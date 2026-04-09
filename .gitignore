@@ -6,6 +6,11 @@ __pycache__/
 # C extensions
 *.so
 
+# 忽略所有 .cache 和缓存目录
+*.cache
+**/.cache/
+**/node_modules/
+
 # Distribution / packaging
 .Python
 build/
