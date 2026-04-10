@@ -61,9 +61,9 @@ except ImportError:
     print("[ERROR] volcenginesdkarkruntime not installed, run: pip install volcenginesdkarkruntime")
     Ark = None
 
-ARK_API_KEY = os.getenv("ARK_API_KEY", "ac144657-f444-4cb1-a898-2d80961ba58b")
+ARK_API_KEY = os.getenv("ARK_API_KEY")
 ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
-ARK_MODEL = "doubao-seed-2-0-lite-260215"
+ARK_MODEL = "doubao-seed-2-0-pro-260215"
 
 ark_client = None
 if Ark and ARK_API_KEY:
@@ -273,6 +273,8 @@ def call_doubao_llm(prompt: str) -> str:
             result_text = result_text.split("```")[1].split("```")[0]
             print(f"[INFO] Extracted JSON from ``` block")
 
+        # 去掉 ** ** 标记
+        result_text = result_text.replace('**', '')
         result_text = result_text.strip()
         print(f"[INFO] Cleaned JSON length: {len(result_text)}")
         return result_text
