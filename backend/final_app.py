@@ -538,7 +538,7 @@ async def upload_and_recognize(file: UploadFile = File(...)):
     file_extension = os.path.splitext(file.filename)[1].lower()
 
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="unsupported format, only mp3/mp4/m4a")
+        raise HTTPException(status_code=400, detail="文件格式不支持，请上传MP3、MP4或M4A格式的音频文件。")
 
     original_filename = file.filename
     unique_filename = f"{uuid.uuid4()}{file_extension}"
@@ -548,17 +548,23 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"save file failed: {str(e)}")
+        print(f"[ERROR] save file failed: {e}")
+        raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
 
     tos_url = upload_to_tos(file_path, original_filename, user_id=None)
     if not tos_url:
-        raise HTTPException(status_code=500, detail="TOS upload failed")
+        raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
 
     try:
         result = recognize_audio_with_url(tos_url)
         return {"success": True, **result, "tos_url": tos_url}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"[ERROR] recognition failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
 
 
 @app.post("/api/analyze")
@@ -608,16 +614,25 @@ async def analyze_interview(request: AnalyzeRequest):
         print(f"错误位置: {e.pos}")
         print(f"原始响应内容: {result_text if 'result_text' in locals() else 'N/A'}")
         print(f"原始响应长度: {len(result_text) if 'result_text' in locals() else 0}")
-        # 尝试返回原始响应给前端调试
+        # 返回友好的错误提示
         raise HTTPException(
             status_code=500, 
-            detail=f"大模型返回格式错误: {str(e)}。原始内容: {result_text[:200] if 'result_text' in locals() else 'N/A'}"
+            detail="AI分析暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。"
         )
     except Exception as e:
         print(f"调用失败: {str(e)}")
         import traceback
         print(traceback.format_exc())
-        raise HTTPException(status_code=500, detail=str(e))
+        # 返回友好的错误提示
+        error_msg = str(e)
+        if "LLM" in error_msg or "Ark" in error_msg:
+            raise HTTPException(status_code=500, detail="AI服务暂时不可用，请稍后重试。")
+        elif "upload" in error_msg.lower() or "TOS" in error_msg:
+            raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
+        elif "recognition" in error_msg.lower() or "ASR" in error_msg:
+            raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
+        else:
+            raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试。")
 
 
 @app.post("/api/upload")
