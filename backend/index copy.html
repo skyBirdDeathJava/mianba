@@ -424,16 +424,27 @@
                                 <div id="audioFileList" class="file-list"></div>
                             </div>
 
-                            <!-- 简历/项目资料 -->
+                            <!-- 简历上传 - 必传 -->
                             <div>
-                                <div class="upload-box" id="resumeUploadBox">
+                                <div class="upload-box required" id="resumeUploadBox" style="border: 2px dashed #1a73e8;">
                                     <div class="upload-box-icon">📄</div>
-                                    <div class="upload-box-title">上传简历/项目资料（选填）</div>
-                                    <div class="upload-box-desc">图片 / PDF / Word / 文本，提升分析精准度</div>
-                                    <input type="file" id="resumeInput" multiple accept=".jpg,.png,.jpeg,.pdf,.doc,.docx,.txt" style="display: none;">
+                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span></div>
+                                    <div class="upload-box-desc">支持：PDF / 图片 / TXT，用于个性化优化</div>
+                                    <input type="file" id="resumeInput" accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
                                 </div>
                                 <div id="resumeFileList" class="file-list"></div>
                             </div>
+                        </div>
+                        
+                        <!-- 项目资料上传 - 选传 -->
+                        <div style="margin-top: 16px;">
+                            <div class="upload-box" id="projectUploadBox" style="border: 2px dashed #d9d9d9;">
+                                <div class="upload-box-icon">📁</div>
+                                <div class="upload-box-title">项目/实习资料（选填）</div>
+                                <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升分析精准度</div>
+                                <input type="file" id="projectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
+                            </div>
+                            <div id="projectFileList" class="file-list"></div>
                         </div>
 
                         <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
@@ -505,16 +516,20 @@
     <script>
         // 状态管理
         let audioFile = null;
-        let resumeFiles = [];
+        let resumeFile = null;
+        let projectFiles = [];
         let analysisResult = null;
 
         // DOM 元素
         const audioInput = document.getElementById('audioInput');
         const resumeInput = document.getElementById('resumeInput');
+        const projectInput = document.getElementById('projectInput');
         const audioUploadBox = document.getElementById('audioUploadBox');
         const resumeUploadBox = document.getElementById('resumeUploadBox');
+        const projectUploadBox = document.getElementById('projectUploadBox');
         const audioFileList = document.getElementById('audioFileList');
         const resumeFileList = document.getElementById('resumeFileList');
+        const projectFileList = document.getElementById('projectFileList');
         const analyzeBtn = document.getElementById('analyzeBtn');
         const extraContext = document.getElementById('extraContext');
         const resultCard = document.getElementById('resultCard');
@@ -545,41 +560,89 @@
             }
         });
 
-        // 简历资料上传
+        // 简历资料上传（必传）
         resumeUploadBox.addEventListener('click', () => resumeInput.click());
-        resumeInput.addEventListener('change', (e) => {
+        resumeInput.addEventListener('change', async (e) => {
+            if (e.target.files[0]) {
+                resumeFile = e.target.files[0];
+                resumeFileList.innerHTML = `<div class="file-tag">📄 ${resumeFile.name} (上传中...)</div>`;
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('file', resumeFile);
+                    const res = await fetch('/api/upload_background?doc_type=resume', { method: 'POST', body: formData });
+                    if (!res.ok) throw new Error('上传失败');
+                    const data = await res.json();
+                    resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${resumeFile.name} (上传成功)</div>`;
+                    console.log('[OK] Resume uploaded:', data);
+                } catch (error) {
+                    resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${resumeFile.name} (上传失败)</div>`;
+                    console.error('[ERROR] Resume upload failed:', error);
+                }
+                checkAnalyzeReady();
+            }
+        });
+
+        // 项目资料上传（选传）
+        projectUploadBox.addEventListener('click', () => projectInput.click());
+        projectInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
-            resumeFiles.push(...files);
-            renderResumeFiles();
+            for (const file of files) {
+                projectFiles.push(file);
+                const idx = projectFiles.length - 1;
+                renderProjectFiles();
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const res = await fetch('/api/upload_background?doc_type=project', { method: 'POST', body: formData });
+                    if (!res.ok) throw new Error('上传失败');
+                    const data = await res.json();
+                    renderProjectFiles();
+                    console.log('[OK] Project uploaded:', data);
+                } catch (error) {
+                    console.error('[ERROR] Project upload failed:', error);
+                }
+            }
             checkAnalyzeReady();
         });
 
-        function renderResumeFiles() {
-            if (resumeFiles.length === 0) {
-                resumeFileList.innerHTML = '';
+        function renderProjectFiles() {
+            if (projectFiles.length === 0) {
+                projectFileList.innerHTML = '';
                 return;
             }
-            resumeFileList.innerHTML = resumeFiles.map((file, idx) => `
+            projectFileList.innerHTML = projectFiles.map((file, idx) => `
                 <div class="file-tag">
-                    📄 ${file.name}
-                    <span style="cursor: pointer; color: #f44336;" onclick="removeResumeFile(${idx})">✕</span>
+                    � ${file.name}
+                    <span style="cursor: pointer; color: #f44336;" onclick="removeProjectFile(${idx})">✕</span>
                 </div>
             `).join('');
         }
 
-        window.removeResumeFile = (idx) => {
-            resumeFiles.splice(idx, 1);
-            renderResumeFiles();
+        window.removeProjectFile = (idx) => {
+            projectFiles.splice(idx, 1);
+            renderProjectFiles();
             checkAnalyzeReady();
         };
 
         function checkAnalyzeReady() {
-            analyzeBtn.disabled = !audioFile;
+            const hasAudio = audioFile !== null;
+            const hasResume = resumeFile !== null;
+            analyzeBtn.disabled = !(hasAudio && hasResume);
+            
+            if (!hasResume) {
+                analyzeBtn.title = "请先上传简历";
+            } else if (!hasAudio) {
+                analyzeBtn.title = "请先上传面试录音";
+            } else {
+                analyzeBtn.title = "";
+            }
         }
 
         // 分析
         analyzeBtn.addEventListener('click', async () => {
-            if (!audioFile) return;
+            if (!audioFile || !resumeFile) return;
 
             resultCard.style.display = 'block';
             loadingPanel.style.display = 'block';
@@ -598,19 +661,11 @@
 
                 progressMsg.innerHTML = '正在深度分析面试内容...';
 
-                // 收集背景资料文本
-                let resumeText = '';
-                for (const file of resumeFiles) {
-                    resumeText += `[文件: ${file.name}]\n`;
-                }
-
                 const analyzeRes = await fetch('/api/analyze', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         dialogue_text: uploadData.full_text || uploadData.raw_text,
-                        resume_text: resumeText,
-                        project_text: '',
                         extra_context: extraContext.value
                     })
                 });
@@ -637,7 +692,24 @@
             function formatSuggestions(text) {
                 if (!text) return '';
                 
-                const lines = text.split('\n');
+                // 调试：打印类型
+                console.log('[DEBUG] suggestions type:', typeof text, 'value:', text);
+                
+                // 如果是数组
+                if (Array.isArray(text)) {
+                    let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                    for (const item of text) {
+                        if (item) {
+                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
+                        }
+                    }
+                    html += '</ul>';
+                    return html;
+                }
+                
+                // 如果是字符串
+                const textStr = String(text);
+                const lines = textStr.split('\n');
                 let html = '';
                 let inList = false;
                 
@@ -698,8 +770,12 @@
 
         function escapeHtml(text) {
             if (!text) return '';
+            // 如果是数组，用换行连接
+            if (Array.isArray(text)) {
+                text = text.join('\n');
+            }
             const div = document.createElement('div');
-            div.textContent = text;
+            div.textContent = String(text);
             return div.innerHTML;
         }
 
