@@ -541,6 +541,35 @@
     </div>
 
     <script>
+        // 认证检查
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // 所有API请求携带token
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            if (!options.headers) {
+                options.headers = {};
+            }
+            options.headers['Authorization'] = `Bearer ${token}`;
+            if (options.body && typeof options.body !== 'string') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(options.body);
+            }
+            return fetch(url, options);
+        }
+
+        // 页面加载时检查登录状态
+        if (!checkAuth()) {
+            throw new Error('未登录');
+        }
+
         // 状态管理
         let audioFile = null;
         let resumeFile = null;
@@ -626,9 +655,14 @@
                 resumeFileList.innerHTML = `<div class="file-tag">📄 ${resumeFile.name} (上传中...)</div>`;
                 
                 try {
+                    const token = localStorage.getItem('token');
                     const formData = new FormData();
                     formData.append('file', resumeFile);
-                    const res = await fetch('/api/upload_background?doc_type=resume', { method: 'POST', body: formData });
+                    const res = await fetch('/api/upload_background?doc_type=resume', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
                     if (!res.ok) throw new Error('上传失败');
                     const data = await res.json();
                     resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${resumeFile.name} (上传成功)</div>`;
@@ -651,9 +685,14 @@
                 renderProjectFiles();
                 
                 try {
+                    const token = localStorage.getItem('token');
                     const formData = new FormData();
                     formData.append('file', file);
-                    const res = await fetch('/api/upload_background?doc_type=project', { method: 'POST', body: formData });
+                    const res = await fetch('/api/upload_background?doc_type=project', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
                     if (!res.ok) throw new Error('上传失败');
                     const data = await res.json();
                     renderProjectFiles();
@@ -742,7 +781,7 @@
         // 加载历史记录列表
         async function loadHistoryList() {
             try {
-                const res = await fetch('/api/history?limit=10');
+                const res = await fetchWithAuth('/api/history?limit=10');
                 const data = await res.json();
                 
                 if (!data.success) return;
@@ -775,7 +814,7 @@
         // 加载历史记录详情
         window.loadHistoryDetail = async (recordId) => {
             try {
-                const res = await fetch(`/api/history/${recordId}`);
+                const res = await fetchWithAuth(`/api/history/${recordId}`);
                 const data = await res.json();
                 
                 if (!data.success) return;
@@ -817,6 +856,7 @@
                 // 阶段1: 上传录音
                 updateProgress(10, '正在上传录音文件...');
                 
+                const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
                 
@@ -829,7 +869,11 @@
                     }
                 }, 200);
 
-                const uploadRes = await fetch('/api/upload_and_recognize', { method: 'POST', body: audioFormData });
+                const uploadRes = await fetch('/api/upload_and_recognize', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: audioFormData
+                });
                 clearInterval(uploadInterval);
                 
                 if (!uploadRes.ok) {
@@ -848,14 +892,13 @@
                 // 阶段3: AI分析
                 updateProgress(70, 'AI正在深度分析面试内容...');
                 
-                const analyzeRes = await fetch('/api/analyze', {
+                const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
+                    body: {
                         dialogue_text: uploadData.full_text || uploadData.raw_text,
                         record_id: currentRecordId,
                         extra_context: extraContext.value
-                    })
+                    }
                 });
 
                 if (!analyzeRes.ok) {
