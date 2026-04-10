@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面霸 - 面试复盘专家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e8ecf0;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-link {
+            cursor: pointer;
+            color: #5f6368;
+            font-weight: 500;
+            transition: all 0.2s;
+            padding: 8px 0;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: #1a73e8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 32px;
+            gap: 32px;
+        }
+
+        /* 左侧边栏 */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #5f6368;
+            margin-bottom: 16px;
+        }
+
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+
+        .quick-action:hover {
+            background: #f0f7ff;
+        }
+
+        .history-item {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background: #f8f9fa;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+
+        /* 右侧内容区 */
+        .content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* 模块卡片 */
+        .module-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .module-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .module-desc {
+            font-size: 13px;
+            color: #5f6368;
+            margin-top: 4px;
+        }
+
+        .module-body {
+            padding: 24px;
+        }
+
+        /* 双列上传布局 */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .upload-box {
+            border: 2px dashed #e0e0e0;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: #1a73e8;
+            background: #f8faff;
+        }
+
+        .upload-box-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .upload-box-title {
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .upload-box-desc {
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+
+        /* 文件列表 */
+        .file-list {
+            margin-top: 16px;
+        }
+
+        .file-tag {
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        /* 分析按钮 */
+        .analyze-btn {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 问答对样式 */
+        .qa-item {
+            border: 1px solid #e8ecf0;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .qa-question {
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-left: 4px solid #1a73e8;
+        }
+
+        .qa-answer {
+            padding: 20px;
+        }
+
+        .optimized {
+            background: #e8f5e9;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        .badge {
+            font-size: 11px;
+            color: #5f6368;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* 加载动画 */
+        .loading-overlay {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #e8ecf0;
+            border-top-color: #1a73e8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #9aa0a6;
+        }
+
+        /* 报告操作栏 */
+        .report-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .action-btn:hover {
+            background: #e4e6e9;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="navbar">
+        <div class="logo">
+            <span>🎤</span> 面霸
+        </div>
+        <div class="nav-links">
+            <span class="nav-link active" data-module="review">面试复盘</span>
+            <span class="nav-link" data-module="mock">模拟面试</span>
+            <span class="nav-link" data-module="reports">我的报告</span>
+        </div>
+        <div class="user-info">
+            <span>我的账户</span>
+            <div class="avatar">王</div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- 左侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-title">⚡ 快速开始</div>
+                <div class="quick-action" onclick="switchModule('review')">
+                    <span>🎙️</span> 上传新面试
+                </div>
+                <div class="quick-action" onclick="switchModule('mock')">
+                    <span>🤖</span> AI 模拟面试
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="sidebar-title">📋 最近分析</div>
+                <div id="historyList">
+                    <div class="history-item" onclick="loadHistory('2026-04-10')">
+                        <div class="history-title">美团后端一面</div>
+                        <div class="history-date">2026-04-10 · 5个问答对</div>
+                    </div>
+                    <div class="history-item" onclick="loadHistory('2026-04-08')">
+                        <div class="history-title">字节跳动 - 抖音后端</div>
+                        <div class="history-date">2026-04-08 · 8个问答对</div>
+                    </div>
+                    <div class="history-item" onclick="loadHistory('2026-04-05')">
+                        <div class="history-title">阿里巴巴 - 菜鸟网络</div>
+                        <div class="history-date">2026-04-05 · 6个问答对</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧内容区 -->
+        <div class="content-area" id="contentArea">
+            <!-- 面试复盘模块 -->
+            <div id="reviewModule">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div>
+                            <div class="module-title">🎙️ 面试复盘</div>
+                            <div class="module-desc">上传面试录音 + 简历资料，获取专家级回答优化建议</div>
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div class="upload-grid">
+                            <!-- 面试录音 -->
+                            <div>
+                                <div class="upload-box" id="audioUploadBox">
+                                    <div class="upload-box-icon">🎤</div>
+                                    <div class="upload-box-title">上传面试录音</div>
+                                    <div class="upload-box-desc">MP3 / MP4 / M4A，支持2小时以内</div>
+                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a" style="display: none;">
+                                </div>
+                                <div id="audioFileList" class="file-list"></div>
+                            </div>
+
+                            <!-- 简历/项目资料 -->
+                            <div>
+                                <div class="upload-box" id="resumeUploadBox">
+                                    <div class="upload-box-icon">📄</div>
+                                    <div class="upload-box-title">上传简历/项目资料（选填）</div>
+                                    <div class="upload-box-desc">图片 / PDF / Word / 文本，提升分析精准度</div>
+                                    <input type="file" id="resumeInput" multiple accept=".jpg,.png,.jpeg,.pdf,.doc,.docx,.txt" style="display: none;">
+                                </div>
+                                <div id="resumeFileList" class="file-list"></div>
+                            </div>
+                        </div>
+
+                        <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
+
+                        <button class="analyze-btn" id="analyzeBtn" disabled>开始分析 →</button>
+                    </div>
+                </div>
+
+                <!-- 分析结果 -->
+                <div class="module-card" id="resultCard" style="display: none;">
+                    <div class="module-header">
+                        <div>
+                            <div class="module-title">📋 分析报告</div>
+                            <div class="module-desc">面试问答对 + 专家优化建议</div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="action-btn" id="downloadReportBtn">📥 下载报告</button>
+                            <button class="action-btn" id="copyReportBtn">📋 复制全文</button>
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div id="loadingPanel" style="display: none;">
+                            <div class="loading-overlay">
+                                <div class="spinner"></div>
+                                <div>正在分析面试内容，请稍候...</div>
+                            </div>
+                        </div>
+                        <div id="qaList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模拟面试模块 -->
+            <div id="mockModule" style="display: none;">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div>
+                            <div class="module-title">🤖 AI 模拟面试</div>
+                            <div class="module-desc">与AI进行模拟面试，提前适应真实场景</div>
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div class="empty-state">
+                            🚧 即将上线，敬请期待...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 我的报告模块 -->
+            <div id="reportsModule" style="display: none;">
+                <div class="module-card">
+                    <div class="module-header">
+                        <div>
+                            <div class="module-title">📁 我的报告</div>
+                            <div class="module-desc">历史分析记录，随时回顾</div>
+                        </div>
+                    </div>
+                    <div class="module-body">
+                        <div class="empty-state">
+                            📋 历史分析记录将在这里展示
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 状态管理
+        let audioFile = null;
+        let resumeFiles = [];
+        let analysisResult = null;
+
+        // DOM 元素
+        const audioInput = document.getElementById('audioInput');
+        const resumeInput = document.getElementById('resumeInput');
+        const audioUploadBox = document.getElementById('audioUploadBox');
+        const resumeUploadBox = document.getElementById('resumeUploadBox');
+        const audioFileList = document.getElementById('audioFileList');
+        const resumeFileList = document.getElementById('resumeFileList');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const extraContext = document.getElementById('extraContext');
+        const resultCard = document.getElementById('resultCard');
+        const qaList = document.getElementById('qaList');
+        const loadingPanel = document.getElementById('loadingPanel');
+
+        // 模块切换
+        function switchModule(module) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.module === module) link.classList.add('active');
+            });
+
+            document.getElementById('reviewModule').style.display = module === 'review' ? 'block' : 'none';
+            document.getElementById('mockModule').style.display = module === 'mock' ? 'block' : 'none';
+            document.getElementById('reportsModule').style.display = module === 'reports' ? 'block' : 'none';
+        }
+
+        window.switchModule = switchModule;
+
+        // 音频上传
+        audioUploadBox.addEventListener('click', () => audioInput.click());
+        audioInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                audioFile = e.target.files[0];
+                audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name}</div>`;
+                checkAnalyzeReady();
+            }
+        });
+
+        // 简历资料上传
+        resumeUploadBox.addEventListener('click', () => resumeInput.click());
+        resumeInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            resumeFiles.push(...files);
+            renderResumeFiles();
+            checkAnalyzeReady();
+        });
+
+        function renderResumeFiles() {
+            if (resumeFiles.length === 0) {
+                resumeFileList.innerHTML = '';
+                return;
+            }
+            resumeFileList.innerHTML = resumeFiles.map((file, idx) => `
+                <div class="file-tag">
+                    📄 ${file.name}
+                    <span style="cursor: pointer; color: #f44336;" onclick="removeResumeFile(${idx})">✕</span>
+                </div>
+            `).join('');
+        }
+
+        window.removeResumeFile = (idx) => {
+            resumeFiles.splice(idx, 1);
+            renderResumeFiles();
+            checkAnalyzeReady();
+        };
+
+        function checkAnalyzeReady() {
+            analyzeBtn.disabled = !audioFile;
+        }
+
+        // 分析
+        analyzeBtn.addEventListener('click', async () => {
+            if (!audioFile) return;
+
+            resultCard.style.display = 'block';
+            loadingPanel.style.display = 'block';
+            qaList.innerHTML = '';
+            analyzeBtn.disabled = true;
+
+            const progressMsg = document.querySelector('#loadingPanel .loading-overlay div:last-child');
+            progressMsg.innerHTML = '正在上传录音文件...';
+
+            try {
+                const audioFormData = new FormData();
+                audioFormData.append('file', audioFile);
+                const uploadRes = await fetch('/api/upload_and_recognize', { method: 'POST', body: audioFormData });
+                if (!uploadRes.ok) throw new Error('上传失败');
+                const uploadData = await uploadRes.json();
+
+                progressMsg.innerHTML = '正在深度分析面试内容...';
+
+                // 收集背景资料文本
+                let resumeText = '';
+                for (const file of resumeFiles) {
+                    resumeText += `[文件: ${file.name}]\n`;
+                }
+
+                const analyzeRes = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dialogue_text: uploadData.full_text || uploadData.raw_text,
+                        resume_text: resumeText,
+                        project_text: '',
+                        extra_context: extraContext.value
+                    })
+                });
+
+                if (!analyzeRes.ok) throw new Error('分析失败');
+                analysisResult = await analyzeRes.json();
+                renderResult(analysisResult);
+
+            } catch (error) {
+                console.error(error);
+                qaList.innerHTML = `<div class="empty-state" style="color: #f44336;">分析失败: ${error.message}</div>`;
+            } finally {
+                loadingPanel.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function renderResult(data) {
+            if (!data.qa_pairs || data.qa_pairs.length === 0) {
+                qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
+                return;
+            }
+
+            function formatSuggestions(text) {
+                if (!text) return '';
+                
+                const lines = text.split('\n');
+                let html = '';
+                let inList = false;
+                
+                for (let line of lines) {
+                    line = line.trim();
+                    if (!line) continue;
+                    
+                    // 匹配 1. 1、1) 等格式
+                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
+                    if (listMatch) {
+                        if (!inList) {
+                            html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                            inList = true;
+                        }
+                        html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                    } else {
+                        if (inList) {
+                            html += '</ul>';
+                            inList = false;
+                        }
+                        html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
+                    }
+                }
+                
+                if (inList) {
+                    html += '</ul>';
+                }
+                
+                return html;
+            }
+
+            let html = '';
+            let index = 1;
+            for (const pair of data.qa_pairs) {
+                if (pair.optimized_answer) {
+                    html += `
+                        <div class="qa-item">
+                            <div class="qa-question">
+                                <div class="badge">面试问题 ${index}</div>
+                                <div style="font-weight: 500;">${escapeHtml(pair.question.text)}</div>
+                            </div>
+                            <div class="qa-answer">
+                                <div class="badge">你的回答</div>
+                                <div>${escapeHtml(pair.answer.text) || '（未回答）'}</div>
+                                <div class="optimized">
+                                    <div class="badge" style="color: #2e7d32;">✨ 专家优化建议</div>
+                                    <div>${escapeHtml(pair.optimized_answer)}</div>
+                                    ${pair.suggestions ? `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span>${formatSuggestions(pair.suggestions)}</div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    index++;
+                }
+            }
+            qaList.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 下载报告
+        document.getElementById('downloadReportBtn')?.addEventListener('click', () => {
+            if (!analysisResult) return;
+            let reportHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>面霸面试复盘报告</title></head><body style="font-family: system-ui; max-width: 800px; margin: 0 auto; padding: 40px;"><h1>🎤 面试复盘报告</h1><p>生成时间：${new Date().toLocaleString()}</p><hr>`;
+            let idx = 1;
+            for (const pair of analysisResult.qa_pairs || []) {
+                if (pair.optimized_answer) {
+                    reportHtml += `<div style="margin-bottom: 30px;"><h3>问题 ${idx}</h3><p><strong>面试官问：</strong> ${pair.question.text}</p><p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p><div style="background: #e8f5e9; padding: 16px; border-radius: 8px;"><strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}</div></div><hr>`;
+                    idx++;
+                }
+            }
+            reportHtml += `</body></html>`;
+            const blob = new Blob([reportHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `面霸报告_${new Date().toISOString().slice(0, 19)}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // 复制全文
+        document.getElementById('copyReportBtn')?.addEventListener('click', () => {
+            let text = '🎤 面霸面试复盘报告\n\n';
+            let idx = 1;
+            for (const pair of analysisResult?.qa_pairs || []) {
+                if (pair.optimized_answer) {
+                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${pair.suggestions ? `回答思路：${pair.suggestions}\n` : ''}\n---\n\n`;
+                    idx++;
+                }
+            }
+            navigator.clipboard.writeText(text);
+            alert('已复制到剪贴板');
+        });
+
+        // 加载历史
+        window.loadHistory = (date) => {
+            alert(`加载 ${date} 的历史分析记录`);
+        };
+    </script>
+</body>
+</html>

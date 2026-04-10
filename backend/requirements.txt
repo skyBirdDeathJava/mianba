@@ -3,3 +3,5 @@ uvicorn
 python-dotenv
 requests
 python-multipart
+volcengine-python-sdk[ark]
+tos
