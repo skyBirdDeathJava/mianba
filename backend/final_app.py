@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Body
+from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -16,6 +16,12 @@ import sys
 load_dotenv()
 
 app = FastAPI()
+
+# 全局变量存储用户资料（MVP 用，后续改数据库）
+user_context = {
+    "resume": "",
+    "projects": []
+}
 
 app.add_middleware(
     CORSMiddleware,
@@ -53,6 +59,23 @@ print(f"TOS AK: {AK[:10]}... (len={len(AK)})")
 print(f"TOS BUCKET: {BUCKET}")
 print(f"TOS ENDPOINT: {ENDPOINT}")
 print(f"TOS REGION: {REGION}")
+
+try:
+    from volcengine.visual.VisualService import VisualService
+    print("[OK] VisualService SDK installed")
+except ImportError:
+    print("[ERROR] VisualService not installed, run: pip install volcengine-python-sdk")
+    VisualService = None
+
+visual_service = None
+if VisualService and AK and SK:
+    try:
+        visual_service = VisualService()
+        visual_service.set_ak(AK)
+        visual_service.set_sk(SK)
+        print("[OK] VisualService initialized")
+    except Exception as e:
+        print(f"[ERROR] VisualService init failed: {e}")
 
 try:
     from volcenginesdkarkruntime import Ark
@@ -198,7 +221,7 @@ def build_analysis_prompt(
 
 使用说明：
 - 如果某部分为空，忽略该部分
-- 优化答案时，尽量引用用户真实的项目经历和技术栈
+- 优化答案时，尽量引用用户真实的项目经历和技术栈，例如：用户简历中提到"使用Redis实现分布式锁"，优化时可以说"根据你的简历，你在XX项目中使用了Redis..."
 - 如果背景资料不足以给出精准建议，在 suggestions 中提示用户补充
 """
 
@@ -246,6 +269,7 @@ def call_doubao_llm(prompt: str) -> str:
 
     print(f"[INFO] Calling LLM with prompt length: {len(prompt)}")
     print(f"[INFO] Using model: {ARK_MODEL}")
+    print(f"[DEBUG] Prompt preview: {prompt[:300]}...")
 
     try:
         response = ark_client.chat.completions.create(
@@ -255,28 +279,57 @@ def call_doubao_llm(prompt: str) -> str:
                 {"role": "user", "content": prompt}
             ],
             temperature=0.3,
-            max_tokens=4000,
+            max_tokens=8000,
             extra_body={
                 "thinking": {"type": "disabled"}
             }
         )
 
-        print(f"[DEBUG] Full LLM response: {response}")
+        print(f"[DEBUG] Full LLM response type: {type(response)}")
         result_text = response.choices[0].message.content
         print(f"[INFO] LLM response received, length: {len(result_text)}")
-        print(f"[DEBUG] LLM raw output: {result_text[:500]}...")
+        print(f"[DEBUG] LLM raw output (full): {result_text}")
 
+        # 尝试提取 JSON
+        original_result = result_text
+        
+        # 方法1: 尝试 ```json 标记
         if "```json" in result_text:
             result_text = result_text.split("```json")[1].split("```")[0]
             print(f"[INFO] Extracted JSON from ```json block")
+        # 方法2: 尝试 ``` 标记
         elif "```" in result_text:
-            result_text = result_text.split("```")[1].split("```")[0]
-            print(f"[INFO] Extracted JSON from ``` block")
-
+            parts = result_text.split("```")
+            if len(parts) >= 3:
+                result_text = parts[1]
+                print(f"[INFO] Extracted JSON from ``` block")
+        
+        # 方法3: 尝试找到第一个 { 和最后一个 }
+        if "{" in result_text and "}" in result_text:
+            first_brace = result_text.find("{")
+            last_brace = result_text.rfind("}")
+            if first_brace < last_brace:
+                result_text = result_text[first_brace:last_brace + 1]
+                print(f"[INFO] Extracted JSON by braces: {first_brace} to {last_brace}")
+        
         # 去掉 ** ** 标记
         result_text = result_text.replace('**', '')
         result_text = result_text.strip()
+        
+        # 检查 JSON 是否完整，尝试修复
+        if not result_text.strip().endswith('}'):
+            print(f"[WARNING] JSON may be truncated, last 100 chars: {result_text[-100:]}")
+            # 尝试修复：添加缺失的结束括号
+            if result_text.rstrip().endswith(','):
+                result_text = result_text.rstrip()[:-1] + '}'
+                print(f"[INFO] Fixed JSON by removing trailing comma and adding }}")
+            elif not result_text.strip().endswith('}'):
+                result_text = result_text.rstrip() + '}'
+                print(f"[INFO] Fixed JSON by adding }}")
+        
         print(f"[INFO] Cleaned JSON length: {len(result_text)}")
+        print(f"[DEBUG] Cleaned JSON preview: {result_text}")
+        
         return result_text
 
     except Exception as e:
@@ -485,7 +538,7 @@ async def upload_and_recognize(file: UploadFile = File(...)):
     file_extension = os.path.splitext(file.filename)[1].lower()
 
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="unsupported format, only mp3/mp4/m4a")
+        raise HTTPException(status_code=400, detail="文件格式不支持，请上传MP3、MP4或M4A格式的音频文件。")
 
     original_filename = file.filename
     unique_filename = f"{uuid.uuid4()}{file_extension}"
@@ -495,40 +548,59 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"save file failed: {str(e)}")
+        print(f"[ERROR] save file failed: {e}")
+        raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
 
     tos_url = upload_to_tos(file_path, original_filename, user_id=None)
     if not tos_url:
-        raise HTTPException(status_code=500, detail="TOS upload failed")
+        raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
 
     try:
         result = recognize_audio_with_url(tos_url)
         return {"success": True, **result, "tos_url": tos_url}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"[ERROR] recognition failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
 
 
 @app.post("/api/analyze")
 async def analyze_interview(request: AnalyzeRequest):
-    """面试分析接口"""
+    """面试分析接口 - 自动注入用户简历"""
     
     print(f"[INFO] Starting interview analysis...")
-    print(f"[DEBUG] dialogue_text length: {len(request.dialogue_text)}")
-    print(f"[DEBUG] resume_text: {len(request.resume_text) if request.resume_text else 0} chars")
-    print(f"[DEBUG] project_text: {len(request.project_text) if request.project_text else 0} chars")
+    
+    # 截断对话文本，防止超出上下文
+    dialogue_text = request.dialogue_text
+    if len(dialogue_text) > 5000:
+        dialogue_text = dialogue_text[-5000:]
+        print(f"[WARNING] Dialogue text truncated to 5000 chars")
+    
+    print(f"[DEBUG] dialogue_text length: {len(dialogue_text)}")
     print(f"[DEBUG] extra_context: {len(request.extra_context) if request.extra_context else 0} chars")
+    
+    # 获取用户的背景资料
+    resume_text = user_context.get("resume", "")
+    project_text = "\n".join(user_context.get("projects", []))
+    
+    print(f"[DEBUG] Using user_context resume length: {len(resume_text)}")
+    print(f"[DEBUG] Using user_context projects count: {len(user_context.get('projects', []))}")
     
     try:
         prompt = build_analysis_prompt(
-            dialogue_text=request.dialogue_text,
-            resume_text=request.resume_text,
-            project_text=request.project_text,
+            dialogue_text=dialogue_text,
+            resume_text=resume_text,
+            project_text=project_text,
             extra_context=request.extra_context
         )
         print(f"[INFO] Prompt built, length: {len(prompt)}")
         
         result_text = call_doubao_llm(prompt)
         print(f"[INFO] LLM result received, length: {len(result_text)}")
+        print(f"[DEBUG] Final JSON to parse: {result_text}")
         
         result = json.loads(result_text)
         print(f"[INFO] JSON parsed successfully")
@@ -539,13 +611,28 @@ async def analyze_interview(request: AnalyzeRequest):
         
     except json.JSONDecodeError as e:
         print(f"JSON 解析失败: {e}")
-        print(f"原始响应: {result_text if 'result_text' in locals() else 'N/A'}")
-        raise HTTPException(status_code=500, detail="大模型返回格式错误")
+        print(f"错误位置: {e.pos}")
+        print(f"原始响应内容: {result_text if 'result_text' in locals() else 'N/A'}")
+        print(f"原始响应长度: {len(result_text) if 'result_text' in locals() else 0}")
+        # 返回友好的错误提示
+        raise HTTPException(
+            status_code=500, 
+            detail="AI分析暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。"
+        )
     except Exception as e:
         print(f"调用失败: {str(e)}")
         import traceback
         print(traceback.format_exc())
-        raise HTTPException(status_code=500, detail=str(e))
+        # 返回友好的错误提示
+        error_msg = str(e)
+        if "LLM" in error_msg or "Ark" in error_msg:
+            raise HTTPException(status_code=500, detail="AI服务暂时不可用，请稍后重试。")
+        elif "upload" in error_msg.lower() or "TOS" in error_msg:
+            raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
+        elif "recognition" in error_msg.lower() or "ASR" in error_msg:
+            raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
+        else:
+            raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试。")
 
 
 @app.post("/api/upload")
@@ -596,8 +683,118 @@ async def serve_frontend():
     return FileResponse(frontend_path)
 
 
+def extract_text_from_resume(file_path: str, file_extension: str) -> str:
+    """从简历文件中提取文本"""
+    
+    if file_extension == '.txt':
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                return f.read()
+        except Exception as e:
+            print(f"[ERROR] read txt failed: {e}")
+            return ""
+    
+    elif file_extension in ['.jpg', '.jpeg', '.png', '.pdf']:
+        if visual_service:
+            try:
+                import base64
+                print(f"[INFO] Starting OCR for {file_extension} file...")
+                
+                with open(file_path, 'rb') as f:
+                    img_base64 = base64.b64encode(f.read()).decode('utf-8')
+                
+                form = {
+                    "image_base64": img_base64
+                }
+                
+                print(f"[INFO] Calling OCR via visual_service.ocr_normal...")
+                resp = visual_service.ocr_normal(form)
+                print(f"[INFO] OCR response: {resp}")
+                
+                texts = []
+                if isinstance(resp, dict):
+                    if resp.get("code") == 10000:
+                        line_texts = resp.get("data", {}).get("line_texts", [])
+                        for line in line_texts:
+                            if line:
+                                texts.append(line)
+                        
+                        result_text = "\n".join(texts)
+                        print(f"[INFO] OCR extracted {len(texts)} lines, total {len(result_text)} chars")
+                        return result_text
+                    else:
+                        print(f"[ERROR] OCR failed: {resp}")
+                        return f"OCR识别失败: {resp.get('message', '未知错误')}"
+                else:
+                    print(f"[WARNING] OCR response not dict, returning filename")
+                    return f"文件: {os.path.basename(file_path)}"
+                    
+            except Exception as e:
+                print(f"[ERROR] OCR exception: {e}")
+                import traceback
+                print(traceback.format_exc())
+                return f"OCR异常: {str(e)}"
+        else:
+            print(f"[WARNING] VisualService not initialized, using filename")
+            return f"文件: {os.path.basename(file_path)}"
+    
+    else:
+        return ""
+
+
+@app.post("/api/upload_background")
+async def upload_background(
+    file: UploadFile = File(...),
+    doc_type: str = Query("resume")  # resume, project
+):
+    """上传背景资料（简历或项目资料）并提取文本"""
+    
+    # 根据文档类型设置不同的文件格式限制
+    if doc_type == "resume":
+        # 简历仅支持PDF和图片
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
+        error_msg = "unsupported format, only pdf/jpg/jpeg/png for resume"
+    else:
+        # 工作/实习/项目经历支持更多格式
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png", ".txt"]
+        error_msg = "unsupported format, only pdf/jpg/jpeg/png/txt"
+    
+    file_extension = os.path.splitext(file.filename)[1].lower()
+    
+    if file_extension not in allowed_extensions:
+        raise HTTPException(status_code=400, detail=error_msg)
+    
+    original_filename = file.filename
+    unique_filename = f"{uuid.uuid4()}{file_extension}"
+    file_path = os.path.join(TEMP_DIR, unique_filename)
+    
+    try:
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"save file failed: {str(e)}")
+    
+    extracted_text = extract_text_from_resume(file_path, file_extension)
+    print(f"[INFO] Extracted text length: {len(extracted_text)}")
+    
+    # 存储到全局变量
+    if doc_type == "resume":
+        user_context["resume"] = extracted_text
+        print(f"[INFO] Resume saved to user_context")
+    else:
+        user_context["projects"].append(extracted_text)
+        print(f"[INFO] Project saved to user_context, total: {len(user_context['projects'])}")
+    
+    return {
+        "success": True,
+        "extracted_length": len(extracted_text),
+        "doc_type": doc_type,
+        "preview": extracted_text[:200] if extracted_text else ""
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
-    port = 8015
+    port = 8022
     print(f"[INFO] Starting server on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port)
