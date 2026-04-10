@@ -413,17 +413,8 @@
             <div class="sidebar-card">
                 <div class="sidebar-title">📋 最近分析</div>
                 <div id="historyList">
-                    <div class="history-item" onclick="loadHistory('2026-04-10')">
-                        <div class="history-title">美团后端一面</div>
-                        <div class="history-date">2026-04-10 · 5个问答对</div>
-                    </div>
-                    <div class="history-item" onclick="loadHistory('2026-04-08')">
-                        <div class="history-title">字节跳动 - 抖音后端</div>
-                        <div class="history-date">2026-04-08 · 8个问答对</div>
-                    </div>
-                    <div class="history-item" onclick="loadHistory('2026-04-05')">
-                        <div class="history-title">阿里巴巴 - 菜鸟网络</div>
-                        <div class="history-date">2026-04-05 · 6个问答对</div>
+                    <div class="empty-state" style="padding: 20px; text-align: center; color: #9aa0a6; font-size: 13px;">
+                        暂无分析记录
                     </div>
                 </div>
             </div>
@@ -482,14 +473,15 @@
                     </div>
                 </div>
 
-                <!-- 分析结果 -->
+                <!-- 分析结果/历史报告视图 -->
                 <div class="module-card" id="resultCard" style="display: none;">
                     <div class="module-header">
                         <div>
-                            <div class="module-title">📋 分析报告</div>
-                            <div class="module-desc">面试问答对 + 专家优化建议</div>
+                            <div class="module-title" id="reportTitle">📋 分析报告</div>
+                            <div class="module-desc" id="reportDesc">面试问答对 + 专家优化建议</div>
                         </div>
-                        <div class="report-actions">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <button class="action-btn" id="backToNewBtn" style="display: none;">← 新建分析</button>
                             <button class="action-btn" id="downloadReportBtn">📥 下载报告</button>
                             <button class="action-btn" id="copyReportBtn">📋 复制全文</button>
                         </div>
@@ -554,6 +546,7 @@
         let resumeFile = null;
         let projectFiles = [];
         let analysisResult = null;
+        let currentRecordId = null;
 
         // DOM 元素
         const audioInput = document.getElementById('audioInput');
@@ -568,8 +561,12 @@
         const analyzeBtn = document.getElementById('analyzeBtn');
         const extraContext = document.getElementById('extraContext');
         const resultCard = document.getElementById('resultCard');
+        const uploadCard = document.querySelector('#reviewModule > .module-card:first-child');
         const qaList = document.getElementById('qaList');
         const loadingPanel = document.getElementById('loadingPanel');
+        const backToNewBtn = document.getElementById('backToNewBtn');
+        const reportTitle = document.getElementById('reportTitle');
+        const reportDesc = document.getElementById('reportDesc');
 
         // 模块切换
         function switchModule(module) {
@@ -584,6 +581,32 @@
         }
 
         window.switchModule = switchModule;
+
+        // 视图切换（上传表单 vs 结果）
+        function switchView(view) {
+            if (view === 'upload') {
+                // 显示上传表单，隐藏结果
+                uploadCard.style.display = 'block';
+                resultCard.style.display = 'none';
+                backToNewBtn.style.display = 'none';
+                reportTitle.textContent = '📋 分析报告';
+                reportDesc.textContent = '面试问答对 + 专家优化建议';
+            } else if (view === 'result') {
+                // 隐藏上传表单，显示结果
+                uploadCard.style.display = 'none';
+                resultCard.style.display = 'block';
+            } else if (view === 'history') {
+                // 历史记录视图：隐藏上传表单，显示结果，显示返回按钮
+                uploadCard.style.display = 'none';
+                resultCard.style.display = 'block';
+                backToNewBtn.style.display = 'inline-flex';
+            }
+        }
+
+        // 回到新建分析
+        backToNewBtn.addEventListener('click', () => {
+            switchView('upload');
+        });
 
         // 音频上传
         audioUploadBox.addEventListener('click', () => audioInput.click());
@@ -709,6 +732,77 @@
             return errorMsg;
         }
 
+        // 格式化日期
+        function formatDate(isoString) {
+            if (!isoString) return '未知时间';
+            const date = new Date(isoString);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        // 加载历史记录列表
+        async function loadHistoryList() {
+            try {
+                const res = await fetch('/api/history?limit=10');
+                const data = await res.json();
+                
+                if (!data.success) return;
+                
+                const historyList = document.getElementById('historyList');
+                if (!historyList) return;
+                
+                if (data.records.length === 0) {
+                    historyList.innerHTML = '<div class="empty-state" style="padding: 20px; text-align: center; color: #9aa0a6; font-size: 13px;">暂无历史记录</div>';
+                    return;
+                }
+                
+                historyList.innerHTML = '';
+                for (const record of data.records) {
+                    const item = document.createElement('div');
+                    item.className = 'history-item';
+                    item.style.cursor = 'pointer';
+                    item.innerHTML = `
+                        <div class="history-title">${escapeHtml(record.audio_filename)}</div>
+                        <div class="history-date">${formatDate(record.created_at)} · ${record.qa_count || 0}个问答对</div>
+                    `;
+                    item.onclick = () => loadHistoryDetail(record.record_id);
+                    historyList.appendChild(item);
+                }
+            } catch (error) {
+                console.error('加载历史记录失败:', error);
+            }
+        }
+
+        // 加载历史记录详情
+        window.loadHistoryDetail = async (recordId) => {
+            try {
+                const res = await fetch(`/api/history/${recordId}`);
+                const data = await res.json();
+                
+                if (!data.success) return;
+                
+                // 切换到面试复盘模块
+                switchModule('review');
+                
+                // 更新标题
+                reportTitle.textContent = '📋 历史面试报告';
+                reportDesc.textContent = `${data.audio_filename || '未命名面试'} - ${formatDate(data.created_at)}`;
+                
+                // 切换到历史记录视图
+                switchView('history');
+                
+                // 渲染历史记录的分析结果
+                if (data.qa_pairs) {
+                    analysisResult = data;
+                    renderResult(data);
+                } else {
+                    qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
+                }
+            } catch (error) {
+                console.error('加载详情失败:', error);
+                alert('加载详情失败');
+            }
+        };
+
         // 分析
         analyzeBtn.addEventListener('click', async () => {
             if (!audioFile || !resumeFile) return;
@@ -717,6 +811,7 @@
             loadingPanel.style.display = 'block';
             qaList.innerHTML = '';
             analyzeBtn.disabled = true;
+            currentRecordId = null;
 
             try {
                 // 阶段1: 上传录音
@@ -742,6 +837,7 @@
                     throw new Error(errorData.detail || '上传失败');
                 }
                 const uploadData = await uploadRes.json();
+                currentRecordId = uploadData.record_id;
                 
                 updateProgress(45, '正在识别语音内容...');
                 
@@ -757,6 +853,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         dialogue_text: uploadData.full_text || uploadData.raw_text,
+                        record_id: currentRecordId,
                         extra_context: extraContext.value
                     })
                 });
@@ -772,11 +869,21 @@
                 updateProgress(100, '分析完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 
+                // 切换到结果视图
+                switchView('result');
+                
                 renderResult(analysisResult);
+                
+                // 刷新历史记录列表
+                loadHistoryList();
 
             } catch (error) {
                 console.error(error);
                 const friendlyError = getFriendlyError(error);
+                
+                // 切换到结果视图显示错误
+                switchView('result');
+                
                 qaList.innerHTML = `
                     <div class="empty-state" style="color: #f44336;">
                         <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
@@ -924,10 +1031,10 @@
             alert('已复制到剪贴板');
         });
 
-        // 加载历史
-        window.loadHistory = (date) => {
-            alert(`加载 ${date} 的历史分析记录`);
-        };
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistoryList();
+        });
     </script>
 </body>
 </html>

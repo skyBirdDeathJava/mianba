@@ -13,15 +13,287 @@ from datetime import datetime
 from dotenv import load_dotenv
 import sys
 
+
+
 load_dotenv()
+
+# ========== 数据库相关代码 (使用 TinyDB) ==========
+from tinydb import TinyDB, Query as TinyQuery
+from contextlib import contextmanager
+
+DB_PATH = "mianba.json"
+
+@contextmanager
+def get_db():
+    """获取数据库连接"""
+    db = TinyDB(DB_PATH, indent=2, ensure_ascii=False)
+    try:
+        yield db
+    finally:
+        db.close()
+
+def init_db():
+    """初始化数据库表"""
+    with get_db() as db:
+        # TinyDB 会自动处理表的创建，不需要显式 CREATE TABLE
+        # 我们只需要确保表存在即可
+        db.table("users")
+        db.table("interview_records")
+        db.table("user_backgrounds")
+        db.table("usage_logs")
+        print("[OK] Database initialized")
+
+# ========== 用户相关操作 ==========
+
+def get_or_create_user(user_id: str) -> Dict[str, Any]:
+    """获取或创建用户"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        
+        # 查询用户
+        user_results = users_table.search(User.user_id == user_id)
+        
+        if user_results:
+            return user_results[0]
+        
+        # 创建用户
+        user_data = {
+            "user_id": user_id,
+            "nickname": user_id,
+            "avatar": None,
+            "phone": None,
+            "email": None,
+            "membership_type": "free",
+            "membership_expire_at": None,
+            "usage_audio_seconds": 0,
+            "usage_count": 0,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        }
+        users_table.insert(user_data)
+        
+        return user_data
+
+def update_user_membership(user_id: str, membership_type: str, expire_at: datetime):
+    """更新用户会员信息"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        users_table.update({
+            "membership_type": membership_type,
+            "membership_expire_at": expire_at.isoformat(),
+            "updated_at": datetime.now().isoformat()
+        }, User.user_id == user_id)
+
+def increment_user_usage(user_id: str, audio_seconds: int):
+    """增加用户使用统计"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        
+        # 先获取当前用户
+        user_results = users_table.search(User.user_id == user_id)
+        if user_results:
+            user = user_results[0]
+            users_table.update({
+                "usage_audio_seconds": user.get("usage_audio_seconds", 0) + audio_seconds,
+                "usage_count": user.get("usage_count", 0) + 1,
+                "updated_at": datetime.now().isoformat()
+            }, User.user_id == user_id)
+
+# ========== 面试记录操作 ==========
+
+def save_interview_record(
+    user_id: str,
+    audio_filename: str,
+    audio_duration: int,
+    tos_url: str,
+    asr_task_id: str,
+    raw_text: str = "",
+    full_text: str = "",
+    speaker_roles: Dict = None,
+    qa_pairs: List = None,
+    status: str = "pending"
+) -> str:
+    """保存面试记录"""
+    record_id = str(uuid.uuid4())
+    
+    with get_db() as db:
+        records_table = db.table("interview_records")
+        record_data = {
+            "record_id": record_id,
+            "user_id": user_id,
+            "audio_filename": audio_filename,
+            "audio_duration": audio_duration,
+            "tos_url": tos_url,
+            "asr_task_id": asr_task_id,
+            "raw_text": raw_text,
+            "full_text": full_text,
+            "speaker_roles": speaker_roles,
+            "qa_pairs": qa_pairs,
+            "status": status,
+            "error_message": None,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        }
+        records_table.insert(record_data)
+    
+    return record_id
+
+def update_interview_result(
+    record_id: str,
+    raw_text: str,
+    full_text: str,
+    speaker_roles: Dict,
+    qa_pairs: List,
+    status: str = "completed"
+):
+    """更新识别和分析结果"""
+    with get_db() as db:
+        records_table = db.table("interview_records")
+        Record = TinyQuery()
+        records_table.update({
+            "raw_text": raw_text,
+            "full_text": full_text,
+            "speaker_roles": speaker_roles,
+            "qa_pairs": qa_pairs,
+            "status": status,
+            "updated_at": datetime.now().isoformat()
+        }, Record.record_id == record_id)
+
+def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
+    """获取用户的历史面试记录"""
+    with get_db() as db:
+        records_table = db.table("interview_records")
+        Record = TinyQuery()
+        results = records_table.search(Record.user_id == user_id)
+        
+        # 按创建时间倒序排序
+        results.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+        
+        # 提取简要信息，并计算问答对数量
+        result = []
+        for record in results[:limit]:
+            qa_pairs = record.get("qa_pairs")
+            qa_count = 0
+            if qa_pairs:
+                try:
+                    qa_list = json.loads(qa_pairs) if isinstance(qa_pairs, str) else qa_pairs
+                    qa_count = len(qa_list) if isinstance(qa_list, list) else 0
+                except:
+                    pass
+            
+            result.append({
+                "record_id": record.get("record_id"),
+                "audio_filename": record.get("audio_filename", "未命名面试"),
+                "audio_duration": record.get("audio_duration", 0),
+                "status": record.get("status", "pending"),
+                "created_at": record.get("created_at"),
+                "qa_count": qa_count
+            })
+        
+        return result
+
+def get_interview_record(record_id: str) -> Optional[Dict]:
+    """获取单条面试记录详情"""
+    with get_db() as db:
+        records_table = db.table("interview_records")
+        Record = TinyQuery()
+        results = records_table.search(Record.record_id == record_id)
+        if results:
+            return results[0]
+        return None
+
+# ========== 背景资料操作 ==========
+
+def save_background(
+    user_id: str,
+    doc_type: str,
+    original_filename: str,
+    file_type: str,
+    tos_url: str,
+    extracted_text: str
+) -> str:
+    """保存用户背景资料"""
+    background_id = str(uuid.uuid4())
+    
+    with get_db() as db:
+        backgrounds_table = db.table("user_backgrounds")
+        Background = TinyQuery()
+        
+        # 如果是简历，将之前的简历设为非活跃
+        if doc_type == "resume":
+            backgrounds_table.update({"is_active": False}, 
+                (Background.user_id == user_id) & (Background.doc_type == "resume"))
+        
+        background_data = {
+            "background_id": background_id,
+            "user_id": user_id,
+            "doc_type": doc_type,
+            "original_filename": original_filename,
+            "file_type": file_type,
+            "tos_url": tos_url,
+            "extracted_text": extracted_text,
+            "text_length": len(extracted_text),
+            "is_active": True,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        }
+        backgrounds_table.insert(background_data)
+    
+    return background_id
+
+def get_active_backgrounds(user_id: str) -> Dict[str, str]:
+    """获取用户当前活跃的背景资料"""
+    with get_db() as db:
+        backgrounds_table = db.table("user_backgrounds")
+        Background = TinyQuery()
+        results = backgrounds_table.search(
+            (Background.user_id == user_id) & (Background.is_active == True))
+        
+        result = {"resume": "", "projects": []}
+        for row in results:
+            if row["doc_type"] == "resume":
+                result["resume"] = row["extracted_text"]
+            elif row["doc_type"] == "project":
+                result["projects"].append(row["extracted_text"])
+        
+        return result
+
+# ========== 使用日志操作 ==========
+
+def add_usage_log(
+    user_id: str,
+    action_type: str,
+    record_id: str = None,
+    audio_duration: int = None,
+    llm_tokens_input: int = None,
+    llm_tokens_output: int = None,
+    cost: float = None
+):
+    """添加使用日志"""
+    with get_db() as db:
+        logs_table = db.table("usage_logs")
+        log_data = {
+            "user_id": user_id,
+            "record_id": record_id,
+            "action_type": action_type,
+            "audio_duration": audio_duration,
+            "llm_tokens_input": llm_tokens_input,
+            "llm_tokens_output": llm_tokens_output,
+            "cost": cost,
+            "created_at": datetime.now().isoformat()
+        }
+        logs_table.insert(log_data)
 
 app = FastAPI()
 
-# 全局变量存储用户资料（MVP 用，后续改数据库）
-user_context = {
-    "resume": "",
-    "projects": []
-}
+# 临时固定用户ID（后续从session获取）
+CURRENT_USER_ID = "test_user_001"
+
+# 启动时初始化数据库
+init_db()
 
 app.add_middleware(
     CORSMiddleware,
@@ -339,11 +611,7 @@ def call_doubao_llm(prompt: str) -> str:
         raise HTTPException(status_code=500, detail=f"LLM call failed: {str(e)}")
 
 
-class AnalyzeRequest(BaseModel):
-    dialogue_text: str
-    resume_text: Optional[str] = ""
-    project_text: Optional[str] = ""
-    extra_context: Optional[str] = ""
+
 
 
 def upload_to_tos(file_path, original_filename, user_id=None):
@@ -557,7 +825,34 @@ async def upload_and_recognize(file: UploadFile = File(...)):
 
     try:
         result = recognize_audio_with_url(tos_url)
-        return {"success": True, **result, "tos_url": tos_url}
+        
+        # 保存面试记录到数据库
+        record_id = save_interview_record(
+            user_id=CURRENT_USER_ID,
+            audio_filename=original_filename,
+            audio_duration=0,  # 暂时设为0，后续获取真实时长
+            tos_url=tos_url,
+            asr_task_id="",
+            raw_text=result.get("raw_text", ""),
+            full_text=result.get("full_text", ""),
+            speaker_roles=None,
+            qa_pairs=None,
+            status="pending"
+        )
+        print(f"[INFO] Interview record saved, id: {record_id}")
+        
+        # 添加使用日志
+        add_usage_log(
+            user_id=CURRENT_USER_ID,
+            action_type="upload_audio",
+            record_id=record_id,
+            audio_duration=None,
+            llm_tokens_input=None,
+            llm_tokens_output=None,
+            cost=None
+        )
+        
+        return {"success": True, **result, "tos_url": tos_url, "record_id": record_id}
     except HTTPException:
         raise
     except Exception as e:
@@ -567,11 +862,22 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
 
 
+class AnalyzeRequest(BaseModel):
+    dialogue_text: str
+    record_id: Optional[str] = None
+    resume_text: Optional[str] = ""
+    project_text: Optional[str] = ""
+    extra_context: Optional[str] = ""
+
+
 @app.post("/api/analyze")
 async def analyze_interview(request: AnalyzeRequest):
     """面试分析接口 - 自动注入用户简历"""
     
     print(f"[INFO] Starting interview analysis...")
+    
+    # 获取或创建用户
+    user = get_or_create_user(CURRENT_USER_ID)
     
     # 截断对话文本，防止超出上下文
     dialogue_text = request.dialogue_text
@@ -582,12 +888,13 @@ async def analyze_interview(request: AnalyzeRequest):
     print(f"[DEBUG] dialogue_text length: {len(dialogue_text)}")
     print(f"[DEBUG] extra_context: {len(request.extra_context) if request.extra_context else 0} chars")
     
-    # 获取用户的背景资料
-    resume_text = user_context.get("resume", "")
-    project_text = "\n".join(user_context.get("projects", []))
+    # 从数据库获取用户的背景资料
+    backgrounds = get_active_backgrounds(CURRENT_USER_ID)
+    resume_text = backgrounds.get("resume", "")
+    project_text = "\n".join(backgrounds.get("projects", []))
     
-    print(f"[DEBUG] Using user_context resume length: {len(resume_text)}")
-    print(f"[DEBUG] Using user_context projects count: {len(user_context.get('projects', []))}")
+    print(f"[DEBUG] Using database resume length: {len(resume_text)}")
+    print(f"[DEBUG] Using database projects count: {len(backgrounds.get('projects', []))}")
     
     try:
         prompt = build_analysis_prompt(
@@ -606,6 +913,32 @@ async def analyze_interview(request: AnalyzeRequest):
         print(f"[INFO] JSON parsed successfully")
         print(f"[DEBUG] speaker_roles: {result.get('speaker_roles', {})}")
         print(f"[DEBUG] qa_pairs count: {len(result.get('qa_pairs', []))}")
+        
+        # 更新面试记录
+        if request.record_id:
+            update_interview_result(
+                record_id=request.record_id,
+                raw_text=dialogue_text,
+                full_text=dialogue_text,
+                speaker_roles=result.get("speaker_roles", {}),
+                qa_pairs=result.get("qa_pairs", []),
+                status="completed"
+            )
+            print(f"[INFO] Interview record updated, id: {request.record_id}")
+            
+            # 更新用户使用统计
+            increment_user_usage(CURRENT_USER_ID, audio_seconds=0)
+            
+            # 添加使用日志
+            add_usage_log(
+                user_id=CURRENT_USER_ID,
+                action_type="analyze",
+                record_id=request.record_id,
+                audio_duration=None,
+                llm_tokens_input=len(prompt),
+                llm_tokens_output=len(result_text),
+                cost=None
+            )
         
         return {"success": True, **result}
         
@@ -633,6 +966,38 @@ async def analyze_interview(request: AnalyzeRequest):
             raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
         else:
             raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试。")
+
+
+# ========== 历史记录接口 ==========
+
+@app.get("/api/history")
+async def get_history(limit: int = 10):
+    """获取用户的历史面试记录"""
+    try:
+        records = get_interview_records(CURRENT_USER_ID, limit)
+        return {"success": True, "records": records}
+    except Exception as e:
+        print(f"[ERROR] Get history failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="获取历史记录失败，请重试。")
+
+
+@app.get("/api/history/{record_id}")
+async def get_history_detail(record_id: str):
+    """获取单条面试记录详情"""
+    try:
+        record = get_interview_record(record_id)
+        if not record:
+            raise HTTPException(status_code=404, detail="记录不存在")
+        return {"success": True, **record}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] Get record detail failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="获取记录详情失败，请重试。")
 
 
 @app.post("/api/upload")
@@ -753,11 +1118,11 @@ async def upload_background(
     if doc_type == "resume":
         # 简历仅支持PDF和图片
         allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
-        error_msg = "unsupported format, only pdf/jpg/jpeg/png for resume"
+        error_msg = "文件格式不支持，请上传PDF或图片格式的简历。"
     else:
         # 工作/实习/项目经历支持更多格式
         allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png", ".txt"]
-        error_msg = "unsupported format, only pdf/jpg/jpeg/png/txt"
+        error_msg = "文件格式不支持，请上传PDF、图片或TXT文件。"
     
     file_extension = os.path.splitext(file.filename)[1].lower()
     
@@ -772,18 +1137,40 @@ async def upload_background(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"save file failed: {str(e)}")
+        print(f"[ERROR] save file failed: {e}")
+        raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
     
     extracted_text = extract_text_from_resume(file_path, file_extension)
     print(f"[INFO] Extracted text length: {len(extracted_text)}")
     
-    # 存储到全局变量
-    if doc_type == "resume":
-        user_context["resume"] = extracted_text
-        print(f"[INFO] Resume saved to user_context")
-    else:
-        user_context["projects"].append(extracted_text)
-        print(f"[INFO] Project saved to user_context, total: {len(user_context['projects'])}")
+    # 保存到数据库
+    try:
+        background_id = save_background(
+            user_id=CURRENT_USER_ID,
+            doc_type=doc_type,
+            original_filename=original_filename,
+            file_type=file_extension,
+            tos_url="",
+            extracted_text=extracted_text
+        )
+        print(f"[INFO] Background saved to database, id: {background_id}")
+        
+        # 添加使用日志
+        add_usage_log(
+            user_id=CURRENT_USER_ID,
+            action_type="upload_background",
+            record_id=None,
+            audio_duration=None,
+            llm_tokens_input=None,
+            llm_tokens_output=None,
+            cost=None
+        )
+        
+    except Exception as e:
+        print(f"[ERROR] Save background failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="保存资料失败，请重试。")
     
     return {
         "success": True,
@@ -795,6 +1182,6 @@ async def upload_background(
 
 if __name__ == "__main__":
     import uvicorn
-    port = 8022
+    port = 8023
     print(f"[INFO] Starting server on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port)
