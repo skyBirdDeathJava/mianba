@@ -3,28 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>音频转文本工具</title>
+    <title>面霸 — 面试录音复盘 + AI 优化</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 2rem;
             background-color: #f5f5f5;
+            color: #333;
         }
         .container {
             background-color: white;
             padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
         }
-        h1, h2 {
+        h1 {
             text-align: center;
             color: #1890ff;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
         }
         .upload-section {
             margin: 2rem 0;
             text-align: center;
+            padding: 2rem;
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+        .upload-section:hover {
+            border-color: #1890ff;
+        }
+        .upload-section h2 {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .upload-section p {
+            color: #666;
+            margin-bottom: 1rem;
         }
         input[type="file"] {
             margin: 1rem 0;
@@ -34,9 +60,10 @@
             color: white;
             border: none;
             padding: 0.8rem 1.5rem;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 1rem;
+            transition: background-color 0.3s;
         }
         button:hover {
             background-color: #40a9ff;
@@ -50,21 +77,84 @@
             padding: 1rem;
             background-color: #f0f9ff;
             border: 1px solid #d6e4ff;
-            border-radius: 4px;
+            border-radius: 6px;
         }
         .result-section {
             margin: 2rem 0;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .tab {
+            padding: 0.5rem 1rem;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #666;
+        }
+        .tab.active {
+            background: #1890ff;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
         }
         textarea {
             width: 100%;
             height: 300px;
             padding: 1rem;
             border: 1px solid #d9d9d9;
-            border-radius: 4px;
+            border-radius: 6px;
             resize: vertical;
-            font-family: Arial, sans-serif;
+            font-family: inherit;
             font-size: 14px;
             line-height: 1.6;
+        }
+        .qa-item {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #fafafa;
+            border-radius: 8px;
+            border-left: 4px solid #1890ff;
+        }
+        .qa-question {
+            background: #fff7e6;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .qa-answer {
+            background: #f6ffed;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .qa-optimized {
+            background: #e6f7ff;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .qa-label {
+            font-weight: bold;
+            color: #1890ff;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+        .qa-label.question {
+            color: #fa8c16;
+        }
+        .qa-label.answer {
+            color: #52c41a;
+        }
+        .qa-label.optimized {
+            color: #1890ff;
         }
         .copy-button {
             margin-top: 1rem;
@@ -74,7 +164,7 @@
             background-color: #fff2f0;
             border: 1px solid #ffccc7;
             padding: 1rem;
-            border-radius: 4px;
+            border-radius: 6px;
             margin: 1rem 0;
         }
         .log {
@@ -82,29 +172,81 @@
             padding: 1rem;
             background-color: #f5f5f5;
             border: 1px solid #d9d9d9;
-            border-radius: 4px;
+            border-radius: 6px;
             font-family: monospace;
             font-size: 12px;
             white-space: pre-wrap;
             max-height: 200px;
             overflow-y: auto;
         }
+        .context-section {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .context-section h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .context-input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .analyze-button {
+            margin: 1rem 0;
+            background: #52c41a;
+        }
+        .analyze-button:hover {
+            background: #73d13d;
+        }
+        .problems-section {
+            background: #fff1f0;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .suggestions-section {
+            background: #fff7e6;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+        .qa-label.problems {
+            color: #ff4d4f;
+        }
+        .qa-label.suggestions {
+            color: #fa8c16;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>音频转文本工具</h1>
+        <h1>面霸</h1>
+        <p class="subtitle">面试录音复盘 + AI 优化，帮你成为面试霸王</p>
         
         <div class="upload-section">
-            <h2>上传音频文件</h2>
+            <h2>上传录音文件</h2>
             <p>支持格式：mp3、mp4、m4a</p>
             <input type="file" id="audioFile" accept=".mp3,.mp4,.m4a">
             <br>
             <button id="uploadButton" onclick="uploadAndRecognize()">上传并识别</button>
         </div>
         
+        <div class="context-section" id="contextSection">
+            <h3>补充背景资料（可选）</h3>
+            <textarea id="resumeText" class="context-input" rows="3" placeholder="简历信息..."></textarea>
+            <textarea id="projectText" class="context-input" rows="3" placeholder="项目/实习经历..."></textarea>
+            <textarea id="extraContext" class="context-input" rows="3" placeholder="其他补充说明..."></textarea>
+            <button id="analyzeButton" class="analyze-button" onclick="analyzeInterview()">AI 优化回答</button>
+        </div>
+        
         <div id="statusSection" class="status-section" style="display: none;">
-            <h2>处理状态</h2>
+            <h3>处理状态</h3>
             <p id="statusText">准备就绪</p>
         </div>
         
@@ -113,14 +255,27 @@
         <div id="errorSection" class="error" style="display: none;"></div>
         
         <div id="resultSection" class="result-section" style="display: none;">
-            <h2>识别结果</h2>
-            <textarea id="resultText" readonly></textarea>
-            <br>
-            <button id="copyButton" class="copy-button" onclick="copyResult()">复制文本</button>
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('qa')">问答对</button>
+                <button class="tab" onclick="switchTab('raw')">原始文本</button>
+            </div>
+            
+            <div id="qaTab" class="tab-content active">
+                <div id="qaPairs"></div>
+            </div>
+            
+            <div id="rawTab" class="tab-content">
+                <textarea id="rawText" readonly></textarea>
+                <br>
+                <button class="copy-button" onclick="copyRawText()">复制原始文本</button>
+            </div>
         </div>
     </div>
 
     <script>
+        let currentResult = null;
+        let rawDialogueText = "";
+
         function addLog(message) {
             const logSection = document.getElementById('logSection');
             logSection.style.display = 'block';
@@ -148,27 +303,36 @@
             statusText.textContent = message;
         }
 
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
         async function uploadAndRecognize() {
-            var fileInput = document.getElementById('audioFile');
-            var file = fileInput.files[0];
+            const fileInput = document.getElementById('audioFile');
+            const file = fileInput.files[0];
             
             if (!file) {
                 alert('请选择一个音频文件');
                 return;
             }
 
-            var uploadButton = document.getElementById('uploadButton');
+            const uploadButton = document.getElementById('uploadButton');
             uploadButton.disabled = true;
             hideError();
+            document.getElementById('resultSection').style.display = 'none';
 
-            var formData = new FormData();
+            const formData = new FormData();
             formData.append('file', file);
 
             try {
                 addLog('开始上传文件: ' + file.name);
                 setStatus('上传文件中，请稍候...');
 
-                var uploadRes = await fetch('/api/upload_and_recognize', {
+                const uploadRes = await fetch('/api/upload_and_recognize', {
                     method: 'POST',
                     body: formData
                 });
@@ -176,26 +340,33 @@
                 addLog('服务器响应状态: ' + uploadRes.status);
 
                 if (!uploadRes.ok) {
-                    var errorText = await uploadRes.text();
+                    const errorText = await uploadRes.text();
                     addLog('错误响应: ' + errorText);
                     throw new Error('处理失败: ' + errorText);
                 }
 
-                var data = await uploadRes.json();
-                addLog('识别完成: ' + JSON.stringify(data).substring(0, 200));
+                const data = await uploadRes.json();
+                addLog('识别完成，收到数据: ' + JSON.stringify(data).substring(0, 300));
 
                 if (data.success) {
                     setStatus('识别完成');
-                    var resultSection = document.getElementById('resultSection');
-                    var resultText = document.getElementById('resultText');
-                    resultSection.style.display = 'block';
-                    resultText.value = data.result;
+                    currentResult = data;
+                    rawDialogueText = data.raw_text || data.full_text || '';
+                    
+                    addLog('raw_text 长度: ' + (data.raw_text ? data.raw_text.length : 0));
+                    addLog('full_text 长度: ' + (data.full_text ? data.full_text.length : 0));
+                    
+                    document.getElementById('rawText').value = rawDialogueText;
+                    document.getElementById('resultSection').style.display = 'block';
+                    
+                    renderQaPairs([]);
                 } else {
                     throw new Error(data.detail || '识别失败');
                 }
 
             } catch (error) {
                 addLog('错误: ' + error.message);
+                addLog('错误堆栈: ' + error.stack);
                 showError('错误: ' + error.message);
                 setStatus('处理失败');
             } finally {
@@ -203,11 +374,147 @@
             }
         }
 
-        function copyResult() {
-            var resultText = document.getElementById('resultText');
-            resultText.select();
+        async function analyzeInterview() {
+            if (!rawDialogueText) {
+                alert('请先上传并识别音频');
+                return;
+            }
+
+            const analyzeButton = document.getElementById('analyzeButton');
+            analyzeButton.disabled = true;
+            hideError();
+
+            try {
+                addLog('开始 AI 分析...');
+                setStatus('AI 分析中，请稍候...');
+
+                const requestData = {
+                    dialogue_text: rawDialogueText,
+                    resume_text: document.getElementById('resumeText').value,
+                    project_text: document.getElementById('projectText').value,
+                    extra_context: document.getElementById('extraContext').value
+                };
+
+                addLog('发送请求: dialogue_text 长度=' + rawDialogueText.length);
+
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                addLog('服务器响应状态: ' + res.status);
+
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    addLog('错误响应: ' + errorText);
+                    throw new Error('分析失败: ' + errorText);
+                }
+
+                const data = await res.json();
+                addLog('AI 分析完成，收到数据: ' + JSON.stringify(data).substring(0, 500));
+                addLog('qa_pairs 数量: ' + (data.qa_pairs ? data.qa_pairs.length : 0));
+
+                if (data.success) {
+                    setStatus('分析完成');
+                    renderQaPairs(data.qa_pairs || [], data.speaker_roles || {});
+                } else {
+                    throw new Error(data.detail || '分析失败');
+                }
+
+            } catch (error) {
+                addLog('错误: ' + error.message);
+                addLog('错误堆栈: ' + error.stack);
+                showError('错误: ' + error.message);
+                setStatus('分析失败');
+            } finally {
+                analyzeButton.disabled = false;
+            }
+        }
+
+        function renderQaPairs(qaPairs, speakerRoles = {}) {
+            const container = document.getElementById('qaPairs');
+            addLog('renderQaPairs 被调用，qaPairs 长度=' + qaPairs.length + ', speakerRoles=' + JSON.stringify(speakerRoles));
+            
+            if (qaPairs.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 2rem;">点击"AI 优化回答"按钮，获取优化后的问答对</p>';
+                return;
+            }
+
+            let html = '';
+            qaPairs.forEach((pair, index) => {
+                addLog('处理问答对 ' + (index + 1) + ': ' + JSON.stringify(pair).substring(0, 200));
+                const q = pair.question || {};
+                const a = pair.answer || {};
+                const qRole = speakerRoles[q.speaker] || q.speaker;
+                const aRole = speakerRoles[a.speaker] || a.speaker;
+
+                html += '<div class="qa-item">';
+                html += '<div class="qa-question">';
+                html += '<span class="qa-label question">Q ' + (index + 1) + '（' + qRole + '）</span>';
+                html += '<p>' + escapeHtml(q.text || '') + '</p>';
+                html += '</div>';
+                
+                html += '<div class="qa-answer">';
+                html += '<span class="qa-label answer">A（' + aRole + ' 原回答）</span>';
+                html += '<p>' + escapeHtml(a.text || '[未回答]') + '</p>';
+                html += '</div>';
+
+                if (pair.answer_type === 'candidate' && pair.optimized_answer) {
+                    html += '<div class="qa-optimized">';
+                    html += '<span class="qa-label optimized">AI 优化回答</span>';
+                    html += '<p>' + escapeHtml(pair.optimized_answer).replace(/\n/g, '<br>') + '</p>';
+                    html += '</div>';
+                }
+
+                if (pair.answer_type === 'candidate' && pair.problems) {
+                    html += '<div class="problems-section">';
+                    html += '<span class="qa-label problems">问题诊断</span>';
+                    html += '<p>' + escapeHtml(pair.problems).replace(/\n/g, '<br>') + '</p>';
+                    html += '</div>';
+                }
+
+                if (pair.answer_type === 'candidate' && pair.suggestions) {
+                    html += '<div class="suggestions-section">';
+                    html += '<span class="qa-label suggestions">改进建议</span>';
+                    html += '<p>' + escapeHtml(pair.suggestions).replace(/\n/g, '<br>') + '</p>';
+                    html += '</div>';
+                }
+
+                html += '</div>';
+            });
+
+            container.innerHTML = html;
+            addLog('问答对渲染完成');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyRawText() {
+            const rawText = document.getElementById('rawText');
+            rawText.select();
             document.execCommand('copy');
             alert('复制成功');
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(function() {
+                    alert('复制成功');
+                });
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('复制成功');
+            }
         }
     </script>
 </body>
