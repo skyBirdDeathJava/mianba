@@ -590,7 +590,7 @@ async def recognize(file_url: str):
 
 @app.get("/")
 async def serve_frontend():
-    frontend_path = os.path.join(os.path.dirname(__file__), "index.html")
+    frontend_path = os.path.join(os.path.dirname(__file__), "index copy.html")
     if not os.path.exists(frontend_path):
         raise HTTPException(status_code=404, detail="frontend not found")
     return FileResponse(frontend_path)
@@ -598,6 +598,6 @@ async def serve_frontend():
 
 if __name__ == "__main__":
     import uvicorn
-    port = 8014
+    port = 8015
     print(f"[INFO] Starting server on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port)
