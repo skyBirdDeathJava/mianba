@@ -734,11 +734,20 @@ async def upload_background(
 ):
     """上传背景资料（简历或项目资料）并提取文本"""
     
-    allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png", ".txt"]
+    # 根据文档类型设置不同的文件格式限制
+    if doc_type == "resume":
+        # 简历仅支持PDF和图片
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
+        error_msg = "unsupported format, only pdf/jpg/jpeg/png for resume"
+    else:
+        # 工作/实习/项目经历支持更多格式
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png", ".txt"]
+        error_msg = "unsupported format, only pdf/jpg/jpeg/png/txt"
+    
     file_extension = os.path.splitext(file.filename)[1].lower()
     
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="unsupported format, only pdf/jpg/jpeg/png/txt")
+        raise HTTPException(status_code=400, detail=error_msg)
     
     original_filename = file.filename
     unique_filename = f"{uuid.uuid4()}{file_extension}"

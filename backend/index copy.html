@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>面霸 - 面试复盘专家</title>
+    <title>面吧 - 面试复盘专家</title>
     <style>
         * {
             margin: 0;
@@ -37,7 +37,7 @@
             gap: 12px;
             font-size: 24px;
             font-weight: 700;
-            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -57,8 +57,8 @@
         }
 
         .nav-link:hover, .nav-link.active {
-            color: #1a73e8;
-            border-bottom: 2px solid #1a73e8;
+            color: #ff6b6b;
+            border-bottom: 2px solid #ff6b6b;
         }
 
         .user-info {
@@ -70,7 +70,7 @@
         .avatar {
             width: 40px;
             height: 40px;
-            background: #1a73e8;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -200,8 +200,8 @@
         }
 
         .upload-box:hover {
-            border-color: #1a73e8;
-            background: #f8faff;
+            border-color: #ff6b6b;
+            background: #fff5f5;
         }
 
         .upload-box-icon {
@@ -249,12 +249,12 @@
 
         textarea:focus {
             outline: none;
-            border-color: #1a73e8;
+            border-color: #ff6b6b;
         }
 
         /* 分析按钮 */
         .analyze-btn {
-            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             color: white;
             border: none;
             padding: 14px 32px;
@@ -280,9 +280,9 @@
         }
 
         .qa-question {
-            background: #f8f9fa;
+            background: #fff5f5;
             padding: 16px 20px;
-            border-left: 4px solid #1a73e8;
+            border-left: 4px solid #ff6b6b;
         }
 
         .qa-answer {
@@ -313,8 +313,8 @@
         .spinner {
             width: 48px;
             height: 48px;
-            border: 3px solid #e8ecf0;
-            border-top-color: #1a73e8;
+            border: 3px solid #ffe0e0;
+            border-top-color: #ff6b6b;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
             margin: 0 auto 16px;
@@ -355,7 +355,7 @@
     <!-- 顶部导航 -->
     <div class="navbar">
         <div class="logo">
-            <span>🎤</span> 面霸
+            <span>🍜</span> 面吧
         </div>
         <div class="nav-links">
             <span class="nav-link active" data-module="review">面试复盘</span>
@@ -426,21 +426,21 @@
 
                             <!-- 简历上传 - 必传 -->
                             <div>
-                                <div class="upload-box required" id="resumeUploadBox" style="border: 2px dashed #1a73e8;">
+                                <div class="upload-box required" id="resumeUploadBox" style="border: 2px dashed #ff6b6b;">
                                     <div class="upload-box-icon">📄</div>
                                     <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span></div>
-                                    <div class="upload-box-desc">支持：PDF / 图片 / TXT，用于个性化优化</div>
-                                    <input type="file" id="resumeInput" accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
+                                    <div class="upload-box-desc">支持：PDF / 图片，用于个性化优化</div>
+                                    <input type="file" id="resumeInput" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
                                 </div>
                                 <div id="resumeFileList" class="file-list"></div>
                             </div>
                         </div>
                         
-                        <!-- 项目资料上传 - 选传 -->
+                        <!-- 工作/实习/项目经历上传 - 选传 -->
                         <div style="margin-top: 16px;">
                             <div class="upload-box" id="projectUploadBox" style="border: 2px dashed #d9d9d9;">
-                                <div class="upload-box-icon">📁</div>
-                                <div class="upload-box-title">项目/实习资料（选填）</div>
+                                <div class="upload-box-icon">💼</div>
+                                <div class="upload-box-title">工作/实习/项目经历（选填）</div>
                                 <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升分析精准度</div>
                                 <input type="file" id="projectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
                             </div>
@@ -782,11 +782,11 @@
         // 下载报告
         document.getElementById('downloadReportBtn')?.addEventListener('click', () => {
             if (!analysisResult) return;
-            let reportHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>面霸面试复盘报告</title></head><body style="font-family: system-ui; max-width: 800px; margin: 0 auto; padding: 40px;"><h1>🎤 面试复盘报告</h1><p>生成时间：${new Date().toLocaleString()}</p><hr>`;
+            let reportHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>面吧面试复盘报告</title></head><body style="font-family: system-ui; max-width: 800px; margin: 0 auto; padding: 40px;"><h1>🍜 面试复盘报告</h1><p>生成时间：${new Date().toLocaleString()}</p><hr>`;
             let idx = 1;
             for (const pair of analysisResult.qa_pairs || []) {
                 if (pair.optimized_answer) {
-                    reportHtml += `<div style="margin-bottom: 30px;"><h3>问题 ${idx}</h3><p><strong>面试官问：</strong> ${pair.question.text}</p><p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p><div style="background: #e8f5e9; padding: 16px; border-radius: 8px;"><strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}</div></div><hr>`;
+                    reportHtml += `<div style="margin-bottom: 30px;"><h3>问题 ${idx}</h3><p><strong>面试官问：</strong> ${pair.question.text}</p><p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p><div style="background: #fff5f5; padding: 16px; border-radius: 8px;"><strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}</div></div><hr>`;
                     idx++;
                 }
             }
@@ -795,14 +795,14 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `面霸报告_${new Date().toISOString().slice(0, 19)}.html`;
+            a.download = `面吧报告_${new Date().toISOString().slice(0, 19)}.html`;
             a.click();
             URL.revokeObjectURL(url);
         });
 
         // 复制全文
         document.getElementById('copyReportBtn')?.addEventListener('click', () => {
-            let text = '🎤 面霸面试复盘报告\n\n';
+            let text = '🍜 面吧面试复盘报告\n\n';
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {
