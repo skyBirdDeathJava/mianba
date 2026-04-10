@@ -1,6 +1,7 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query
+from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import os
@@ -9,13 +10,44 @@ import uuid
 import requests
 import time
 import json
-from datetime import datetime
+import secrets
+import hashlib
+from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import sys
+from passlib.context import CryptContext
+from jose import jwt, JWTError
 
 
 
 load_dotenv()
+
+# ========== JWT和密码加密配置 ==========
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", secrets.token_urlsafe(32))
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7天
+
+def hash_password(password: str) -> str:
+    """加密密码 - 直接使用 SHA256"""
+    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """验证密码"""
+    return hashlib.sha256(plain_password.encode('utf-8')).hexdigest() == hashed_password
+
+def create_access_token(data: dict) -> str:
+    """创建 JWT token"""
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def decode_access_token(token: str) -> dict:
+    """解析 JWT token"""
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return None
 
 # ========== 数据库相关代码 (使用 TinyDB) ==========
 from tinydb import TinyDB, Query as TinyQuery
@@ -45,25 +77,31 @@ def init_db():
 
 # ========== 用户相关操作 ==========
 
-def get_or_create_user(user_id: str) -> Dict[str, Any]:
+def get_or_create_user(user_id: str, username: str = None) -> Dict[str, Any]:
     """获取或创建用户"""
     with get_db() as db:
         users_table = db.table("users")
         User = TinyQuery()
         
-        # 查询用户
-        user_results = users_table.search(User.user_id == user_id)
+        # 查询用户（支持多种方式）
+        if username:
+            user = users_table.get((User.user_id == user_id) | (User.username == username))
+        else:
+            user = users_table.get(User.user_id == user_id)
         
-        if user_results:
-            return user_results[0]
+        if user:
+            return user
         
-        # 创建用户
+        # 创建用户（字段与注册接口保持一致）
+        new_username = username or user_id
         user_data = {
             "user_id": user_id,
-            "nickname": user_id,
-            "avatar": None,
-            "phone": None,
-            "email": None,
+            "username": new_username,
+            "password_hash": None,
+            "nickname": new_username,
+            "avatar": "",
+            "phone": "",
+            "email": "",
             "membership_type": "free",
             "membership_expire_at": None,
             "usage_audio_seconds": 0,
@@ -289,8 +327,155 @@ def add_usage_log(
 
 app = FastAPI()
 
-# 临时固定用户ID（后续从session获取）
-CURRENT_USER_ID = "test_user_001"
+# 根路径路由，跳转到登录页
+@app.get("/")
+async def root():
+    return RedirectResponse(url="/login.html")
+
+# ========== 认证中间件 ==========
+async def get_current_user(authorization: str = Header(None)):
+    """获取当前登录用户"""
+    if not authorization:
+        raise HTTPException(status_code=401, detail="未登录")
+    
+    # 支持 Bearer token 格式
+    if authorization.startswith("Bearer "):
+        token = authorization[7:]
+    else:
+        token = authorization
+    
+    payload = decode_access_token(token)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Token无效或已过期")
+    
+    user_id = payload.get("sub")
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        user = users_table.get(User.user_id == user_id)
+    
+    if not user:
+        raise HTTPException(status_code=401, detail="用户不存在")
+    
+    return user
+
+# ========== 用户注册/登录接口 ==========
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    nickname: Optional[str] = ""
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+@app.post("/api/register")
+async def register(request: RegisterRequest):
+    """用户名密码注册"""
+    
+    try:
+        with get_db() as db:
+            users_table = db.table("users")
+            User = TinyQuery()
+            
+            # 检查用户名是否已存在
+            existing_user = users_table.get(User.username == request.username)
+            if existing_user:
+                raise HTTPException(status_code=400, detail="用户名已存在")
+            
+            # 创建新用户
+            user_id = f"user_{request.username}"
+            hashed_pwd = hash_password(request.password)
+            
+            new_user = {
+                "user_id": user_id,
+                "username": request.username,
+                "password_hash": hashed_pwd,
+                "nickname": request.nickname or request.username,
+                "avatar": "",
+                "phone": "",
+                "email": "",
+                "membership_type": "free",
+                "membership_expire_at": None,
+                "usage_audio_seconds": 0,
+                "usage_count": 0,
+                "created_at": datetime.now().isoformat(),
+                "updated_at": datetime.now().isoformat()
+            }
+            
+            users_table.insert(new_user)
+            print(f"[DEBUG] User created: {new_user}")
+            
+            # 生成 token
+            token = create_access_token({"sub": user_id, "username": request.username})
+            
+            return {
+                "success": True,
+                "token": token,
+                "user": {
+                    "user_id": user_id,
+                    "username": request.username,
+                    "nickname": new_user["nickname"],
+                    "membership_type": "free"
+                }
+            }
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] Register failed: {e}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"注册失败: {str(e)}")
+
+@app.post("/api/login")
+async def login(request: LoginRequest):
+    """用户名密码登录"""
+    
+    try:
+        with get_db() as db:
+            users_table = db.table("users")
+            User = TinyQuery()
+            
+            user = users_table.get(User.username == request.username)
+            
+            if not user:
+                raise HTTPException(status_code=400, detail="用户名或密码错误")
+            
+            if not verify_password(request.password, user.get("password_hash", "")):
+                raise HTTPException(status_code=400, detail="用户名或密码错误")
+            
+            # 更新登录信息
+            users_table.update(
+                {
+                    "last_login_at": datetime.now().isoformat(),
+                    "login_count": user.get("login_count", 0) + 1,
+                    "updated_at": datetime.now().isoformat()
+                },
+                User.username == request.username
+            )
+            
+            print(f"[DEBUG] User logged in: {user['username']}")
+            
+            # 生成 token
+            token = create_access_token({"sub": user["user_id"], "username": request.username})
+            
+            return {
+                "success": True,
+                "token": token,
+                "user": {
+                    "user_id": user["user_id"],
+                    "username": user["username"],
+                    "nickname": user.get("nickname", user["username"]),
+                    "membership_type": user.get("membership_type", "free")
+                }
+            }
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] Login failed: {e}")
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"登录失败: {str(e)}")
 
 # 启动时初始化数据库
 init_db()
@@ -801,7 +986,10 @@ def health_check():
 
 
 @app.post("/api/upload_and_recognize")
-async def upload_and_recognize(file: UploadFile = File(...)):
+async def upload_and_recognize(
+    file: UploadFile = File(...),
+    user: dict = Depends(get_current_user)
+):
     allowed_extensions = [".mp3", ".mp4", ".m4a"]
     file_extension = os.path.splitext(file.filename)[1].lower()
 
@@ -819,7 +1007,8 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         print(f"[ERROR] save file failed: {e}")
         raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
 
-    tos_url = upload_to_tos(file_path, original_filename, user_id=None)
+    current_user_id = user["user_id"]
+    tos_url = upload_to_tos(file_path, original_filename, user_id=current_user_id)
     if not tos_url:
         raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
 
@@ -828,7 +1017,7 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         
         # 保存面试记录到数据库
         record_id = save_interview_record(
-            user_id=CURRENT_USER_ID,
+            user_id=current_user_id,
             audio_filename=original_filename,
             audio_duration=0,  # 暂时设为0，后续获取真实时长
             tos_url=tos_url,
@@ -843,7 +1032,7 @@ async def upload_and_recognize(file: UploadFile = File(...)):
         
         # 添加使用日志
         add_usage_log(
-            user_id=CURRENT_USER_ID,
+            user_id=current_user_id,
             action_type="upload_audio",
             record_id=record_id,
             audio_duration=None,
@@ -871,13 +1060,15 @@ class AnalyzeRequest(BaseModel):
 
 
 @app.post("/api/analyze")
-async def analyze_interview(request: AnalyzeRequest):
+async def analyze_interview(
+    request: AnalyzeRequest,
+    user: dict = Depends(get_current_user)
+):
     """面试分析接口 - 自动注入用户简历"""
     
     print(f"[INFO] Starting interview analysis...")
     
-    # 获取或创建用户
-    user = get_or_create_user(CURRENT_USER_ID)
+    current_user_id = user["user_id"]
     
     # 截断对话文本，防止超出上下文
     dialogue_text = request.dialogue_text
@@ -889,7 +1080,7 @@ async def analyze_interview(request: AnalyzeRequest):
     print(f"[DEBUG] extra_context: {len(request.extra_context) if request.extra_context else 0} chars")
     
     # 从数据库获取用户的背景资料
-    backgrounds = get_active_backgrounds(CURRENT_USER_ID)
+    backgrounds = get_active_backgrounds(current_user_id)
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
     
@@ -927,11 +1118,11 @@ async def analyze_interview(request: AnalyzeRequest):
             print(f"[INFO] Interview record updated, id: {request.record_id}")
             
             # 更新用户使用统计
-            increment_user_usage(CURRENT_USER_ID, audio_seconds=0)
+            increment_user_usage(current_user_id, audio_seconds=0)
             
             # 添加使用日志
             add_usage_log(
-                user_id=CURRENT_USER_ID,
+                user_id=current_user_id,
                 action_type="analyze",
                 record_id=request.record_id,
                 audio_duration=None,
@@ -971,10 +1162,11 @@ async def analyze_interview(request: AnalyzeRequest):
 # ========== 历史记录接口 ==========
 
 @app.get("/api/history")
-async def get_history(limit: int = 10):
+async def get_history(limit: int = 10, user: dict = Depends(get_current_user)):
     """获取用户的历史面试记录"""
     try:
-        records = get_interview_records(CURRENT_USER_ID, limit)
+        current_user_id = user["user_id"]
+        records = get_interview_records(current_user_id, limit)
         return {"success": True, "records": records}
     except Exception as e:
         print(f"[ERROR] Get history failed: {e}")
@@ -984,12 +1176,15 @@ async def get_history(limit: int = 10):
 
 
 @app.get("/api/history/{record_id}")
-async def get_history_detail(record_id: str):
+async def get_history_detail(record_id: str, user: dict = Depends(get_current_user)):
     """获取单条面试记录详情"""
     try:
         record = get_interview_record(record_id)
         if not record:
             raise HTTPException(status_code=404, detail="记录不存在")
+        # 验证记录属于当前用户
+        if record.get("user_id") != user["user_id"]:
+            raise HTTPException(status_code=403, detail="无权访问此记录")
         return {"success": True, **record}
     except HTTPException:
         raise
@@ -1110,9 +1305,12 @@ def extract_text_from_resume(file_path: str, file_extension: str) -> str:
 @app.post("/api/upload_background")
 async def upload_background(
     file: UploadFile = File(...),
-    doc_type: str = Query("resume")  # resume, project
+    doc_type: str = Query("resume"),  # resume, project
+    user: dict = Depends(get_current_user)
 ):
     """上传背景资料（简历或项目资料）并提取文本"""
+    
+    current_user_id = user["user_id"]
     
     # 根据文档类型设置不同的文件格式限制
     if doc_type == "resume":
@@ -1146,7 +1344,7 @@ async def upload_background(
     # 保存到数据库
     try:
         background_id = save_background(
-            user_id=CURRENT_USER_ID,
+            user_id=current_user_id,
             doc_type=doc_type,
             original_filename=original_filename,
             file_type=file_extension,
@@ -1157,7 +1355,7 @@ async def upload_background(
         
         # 添加使用日志
         add_usage_log(
-            user_id=CURRENT_USER_ID,
+            user_id=current_user_id,
             action_type="upload_background",
             record_id=None,
             audio_duration=None,
@@ -1178,6 +1376,10 @@ async def upload_background(
         "doc_type": doc_type,
         "preview": extracted_text[:200] if extracted_text else ""
     }
+
+
+# 挂载静态文件（放在最后，不覆盖API路由）
+app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 
 if __name__ == "__main__":
