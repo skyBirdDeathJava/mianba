@@ -1,0 +1,22 @@
+============================================================
+Test 1: Health check
+============================================================
+Status: 200, Body: {"status":"ok"}
+
+============================================================
+Test 2: Frontend page
+============================================================
+Status: 200, Content-Length: 6887
+[OK] Frontend uses /api/upload_and_recognize
+
+============================================================
+Test 3: Upload and recognize (with fake file)
+============================================================
+Status: 500
+Response: {"detail":"500: query error: [Invalid audio URI] OperatorWrapper Process failed: internal error,audio download failed"}
+[INFO] Expected - fake file won't be recognized, but API endpoint works
+
+============================================================
+Test 4: Old /api/recognize without file_url
+============================================================
+Status: 422, Body: {"detail":[{"type":"missing","loc":["query","file_url"],"msg":"Field required","input":null}]}

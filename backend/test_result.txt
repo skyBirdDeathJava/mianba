@@ -1,0 +1,25 @@
+============================================================
+Step 1: Test health check
+============================================================
+Status: 200
+Response: {"status":"ok"}
+
+============================================================
+Step 2: Upload a test file
+============================================================
+Status: 200
+Response: {"tos_url":"https://interview-audio-2026.tos-cn-beijing.volces.com/audio/20260409/123445_3704558d_test_audio.mp3","filename":"test_audio.mp3","original_filename":"test_audio.mp3"}
+tos_url from upload: https://interview-audio-2026.tos-cn-beijing.volces.com/audio/20260409/123445_3704558d_test_audio.mp3
+
+============================================================
+Step 3: Call recognize API with file_url
+============================================================
+Request URL: http://localhost:8001/api/recognize?file_url=https%3A%2F%2Finterview-audio-2026.tos-cn-beijing.volces.com%2Faudio%2F20260409%2F123445_3704558d_test_audio.mp3
+Status: 500
+Response (first 500 chars): {"detail":"500: 查询错误: [Invalid audio URI] OperatorWrapper Process failed: internal error,audio download failed"}
+
+============================================================
+Step 4: Call recognize API WITHOUT file_url (to reproduce error)
+============================================================
+Status: 422
+Response: {"detail":[{"type":"missing","loc":["query","file_url"],"msg":"Field required","input":null}]}
