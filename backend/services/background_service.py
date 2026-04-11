@@ -1,0 +1,65 @@
+import base64
+import os
+from config import TEMP_DIR
+from database import get_db
+from tinydb import Query
+from datetime import datetime
+import uuid
+from services.ocr_service import get_visual_service
+from fastapi import HTTPException
+
+def extract_text_from_resume(file_path: str, file_extension: str) -> str:
+    if file_extension == '.txt':
+        with open(file_path, 'r', encoding='utf-8') as f:
+            return f.read()
+    elif file_extension in ['.jpg', '.jpeg', '.png', '.pdf']:
+        visual_service = get_visual_service()
+        if visual_service is None:
+            raise HTTPException(status_code=500, detail="OCR服务未初始化，无法识别图片或PDF文件")
+        with open(file_path, 'rb') as f:
+            img_base64 = base64.b64encode(f.read()).decode('utf-8')
+        resp = visual_service.ocr_normal({"image_base64": img_base64})
+        texts = []
+        if isinstance(resp, dict) and resp.get("code") == 10000:
+            for line in resp.get("data", {}).get("line_texts", []):
+                if line:
+                    texts.append(line)
+            return "\n".join(texts)
+        else:
+            raise HTTPException(status_code=500, detail="OCR识别失败")
+    return ""
+
+def save_background(user_id: str, doc_type: str, original_filename: str, file_type: str, tos_url: str, extracted_text: str):
+    background_id = str(uuid.uuid4())
+    with get_db() as db:
+        backgrounds = db.table("user_backgrounds")
+        Background = Query()
+        if doc_type == "resume":
+            backgrounds.update({"is_active": False}, (Background.user_id == user_id) & (Background.doc_type == "resume"))
+        backgrounds.insert({
+            "background_id": background_id,
+            "user_id": user_id,
+            "doc_type": doc_type,
+            "original_filename": original_filename,
+            "file_type": file_type,
+            "tos_url": tos_url,
+            "extracted_text": extracted_text,
+            "text_length": len(extracted_text),
+            "is_active": True,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        })
+    return background_id
+
+def get_active_backgrounds(user_id: str):
+    with get_db() as db:
+        backgrounds = db.table("user_backgrounds")
+        Background = Query()
+        results = backgrounds.search((Background.user_id == user_id) & (Background.is_active == True))
+        result = {"resume": "", "projects": []}
+        for row in results:
+            if row["doc_type"] == "resume":
+                result["resume"] = row["extracted_text"]
+            elif row["doc_type"] == "project":
+                result["projects"].append(row["extracted_text"])
+        return result

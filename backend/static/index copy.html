@@ -761,6 +761,10 @@
         // 回到新建分析
         backToNewBtn.addEventListener('click', () => {
             switchView('upload');
+            // 移除 URL 中的 record_id 参数，防止刷新页面时再次跳转到历史报告页面
+            const url = new URL(window.location.href);
+            url.searchParams.delete('record_id');
+            window.history.replaceState({}, '', url.toString());
         });
 
         // 音频上传
@@ -911,7 +915,7 @@
         // 加载历史记录列表
         async function loadHistoryList() {
             try {
-                const res = await fetchWithAuth('/api/history?limit=10');
+                const res = await fetchWithAuth('/api/interview/list?limit=10');
                 const data = await res.json();
                 
                 if (!data.success) return;
@@ -999,6 +1003,11 @@
                 
                 // 添加浏览历史记录
                 addBrowseHistory(recordId);
+                
+                // 将 record_id 参数添加到 URL 中，以便刷新页面时仍然显示该历史记录
+                const url = new URL(window.location.href);
+                url.searchParams.set('record_id', recordId);
+                window.history.replaceState({}, '', url.toString());
                 
                 const res = await fetchWithAuth(`/api/history/${recordId}`);
                 const data = await res.json();

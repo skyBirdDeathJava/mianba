@@ -1,0 +1,23 @@
+from pydantic import BaseModel
+from typing import Optional, List, Dict, Any
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    nickname: Optional[str] = ""
+    invite_code: Optional[str] = ""
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class AnalyzeRequest(BaseModel):
+    dialogue_text: str
+    record_id: Optional[str] = None
+    resume_text: Optional[str] = ""
+    project_text: Optional[str] = ""
+    extra_context: Optional[str] = ""
+
+class CreateOrderRequest(BaseModel):
+    product_type: str  # "minutes", "times", "membership"
+    product_id: int

@@ -112,7 +112,13 @@ def get_or_create_user(user_id: str, username: str = None) -> Dict[str, Any]:
             "usage_audio_seconds": 0,
             "usage_count": 0,
             "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
+            "updated_at": datetime.now().isoformat(),
+            # 新增字段
+            "free_quota": 0,           # 剩余免费次数
+            "invite_code": "",          # 邀请码
+            "invited_by": "",           # 邀请人 user_id
+            "invite_count": 0,          # 成功邀请人数
+            "invite_bonus": 0           # 通过邀请获得的奖励次数累计
         }
         users_table.insert(user_data)
         
@@ -217,7 +223,7 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
         
         # 提取简要信息，并计算问答对数量
         result = []
-        for record in results[:limit]:
+        for record in results:
             qa_pairs = record.get("qa_pairs")
             qa_count = 0
             if qa_pairs:
@@ -227,14 +233,19 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
                 except:
                     pass
             
-            result.append({
-                "record_id": record.get("record_id"),
-                "audio_filename": record.get("audio_filename", "未命名面试"),
-                "audio_duration": record.get("audio_duration", 0),
-                "status": record.get("status", "pending"),
-                "created_at": record.get("created_at"),
-                "qa_count": qa_count
-            })
+            # 只添加问答对数量大于0的记录
+            if qa_count > 0:
+                result.append({
+                    "record_id": record.get("record_id"),
+                    "audio_filename": record.get("audio_filename", "未命名面试"),
+                    "audio_duration": record.get("audio_duration", 0),
+                    "status": record.get("status", "pending"),
+                    "created_at": record.get("created_at"),
+                    "qa_count": qa_count
+                })
+        
+        # 限制返回数量
+        result = result[:limit]
         
         return result
 
@@ -365,6 +376,13 @@ async def get_current_user(authorization: str = Header(None)):
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在")
     
+    # 确保用户对象包含所有必要字段
+    user.setdefault("free_quota", 0)
+    user.setdefault("invite_code", "")
+    user.setdefault("invited_by", "")
+    user.setdefault("invite_count", 0)
+    user.setdefault("invite_bonus", 0)
+    
     return user
 
 # ========== 用户注册/登录接口 ==========
@@ -372,6 +390,7 @@ class RegisterRequest(BaseModel):
     username: str
     password: str
     nickname: Optional[str] = ""
+    invite_code: Optional[str] = ""   # 新增邀请码参数
 
 class LoginRequest(BaseModel):
     username: str
@@ -379,7 +398,7 @@ class LoginRequest(BaseModel):
 
 @app.post("/api/register")
 async def register(request: RegisterRequest):
-    """用户名密码注册"""
+    """用户名密码注册（送3次免费，支持邀请码）"""
     
     try:
         with get_db() as db:
@@ -391,9 +410,52 @@ async def register(request: RegisterRequest):
             if existing_user:
                 raise HTTPException(status_code=400, detail="用户名已存在")
             
+            # 处理邀请逻辑
+            inviter_user = None
+            inviter_bonus_added = False
+            invite_error = None
+            
+            if request.invite_code:
+                # 查找邀请人
+                inviter_user = users_table.get(User.invite_code == request.invite_code)
+                if inviter_user:
+                    # 检查邀请人是否已达到邀请上限（5人）
+                    if inviter_user.get("invite_count", 0) >= 5:
+                        invite_error = "邀请人已达到邀请上限（5人）"
+                    else:
+                        # 检查邀请人是否还能获得免费次数（最多10次）
+                        current_free = inviter_user.get("free_quota", 0)
+                        if current_free >= 10:
+                            invite_error = "邀请人免费次数已达上限"
+                        else:
+                            # 给邀请人增加1次免费
+                            new_free = min(current_free + 1, 10)
+                            users_table.update({
+                                "free_quota": new_free,
+                                "invite_count": inviter_user.get("invite_count", 0) + 1,
+                                "invite_bonus": inviter_user.get("invite_bonus", 0) + 1,
+                                "updated_at": datetime.now().isoformat()
+                            }, User.user_id == inviter_user["user_id"])
+                            inviter_bonus_added = True
+                else:
+                    invite_error = "邀请码无效"
+            
             # 创建新用户
             user_id = f"user_{request.username}"
             hashed_pwd = hash_password(request.password)
+            
+            # 生成唯一邀请码（6位随机字符串）
+            import random
+            import string
+            invite_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+            # 确保唯一性
+            while users_table.get(User.invite_code == invite_code):
+                invite_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+            
+            # 新用户免费次数：基础3次 + 如果邀请成功再加1次
+            free_quota = 3
+            if inviter_user and inviter_bonus_added:
+                free_quota = min(free_quota + 1, 10)
             
             new_user = {
                 "user_id": user_id,
@@ -408,7 +470,12 @@ async def register(request: RegisterRequest):
                 "usage_audio_seconds": 0,
                 "usage_count": 0,
                 "created_at": datetime.now().isoformat(),
-                "updated_at": datetime.now().isoformat()
+                "updated_at": datetime.now().isoformat(),
+                "free_quota": free_quota,
+                "invite_code": invite_code,
+                "invited_by": inviter_user["user_id"] if inviter_user and inviter_bonus_added else "",
+                "invite_count": 0,
+                "invite_bonus": 0
             }
             
             users_table.insert(new_user)
@@ -417,7 +484,7 @@ async def register(request: RegisterRequest):
             # 生成 token
             token = create_access_token({"sub": user_id, "username": request.username})
             
-            return {
+            response_data = {
                 "success": True,
                 "token": token,
                 "user": {
@@ -427,6 +494,15 @@ async def register(request: RegisterRequest):
                     "membership_type": "free"
                 }
             }
+            
+            # 如果有邀请错误，在响应中提示
+            if invite_error:
+                response_data["invite_warning"] = invite_error
+            elif inviter_user and inviter_bonus_added:
+                response_data["invite_success"] = f"邀请成功！你和 {inviter_user['username']} 各获得1次免费分析"
+            
+            return response_data
+            
     except HTTPException:
         raise
     except Exception as e:
@@ -1249,6 +1325,31 @@ async def upload_and_recognize(
     file: UploadFile = File(...),
     user: dict = Depends(get_current_user)
 ):
+    # ========== 1. 检查免费次数 ==========
+    current_user_id = user["user_id"]
+    # 直接使用get_current_user返回的user对象，确保包含所有字段
+    free_quota = user.get("free_quota", 0)
+    membership_type = user.get("membership_type", "free")
+    membership_expire_at = user.get("membership_expire_at")
+
+    # 检查是否是有效会员
+    is_member = False
+    if membership_type != "free":
+        if membership_expire_at:
+            expire_date = datetime.fromisoformat(membership_expire_at)
+            if expire_date > datetime.now():
+                is_member = True
+        else:
+            is_member = True  # 终身会员
+
+    # 如果不是会员且免费次数为0，则拒绝分析
+    if not is_member and free_quota <= 0:
+        raise HTTPException(
+            status_code=402,
+            detail="免费次数已用完，请购买或邀请好友获取更多免费次数"
+        )
+
+    # ========== 2. 继续原有的上传和识别逻辑 ==========
     allowed_extensions = [".mp3", ".mp4", ".m4a"]
     file_extension = os.path.splitext(file.filename)[1].lower()
 
@@ -1266,7 +1367,6 @@ async def upload_and_recognize(
         print(f"[ERROR] save file failed: {e}")
         raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
 
-    current_user_id = user["user_id"]
     tos_url = upload_to_tos(file_path, original_filename, user_id=current_user_id)
     if not tos_url:
         raise HTTPException(status_code=500, detail="文件上传失败，请检查网络连接后重试。")
@@ -1330,6 +1430,32 @@ async def analyze_interview(
     current_user_id = user["user_id"]
     dialogue_text = request.dialogue_text
     
+    # 获取用户当前免费次数和会员状态
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        current_user = users_table.get(User.user_id == current_user_id)
+        free_quota = current_user.get("free_quota", 0)
+        membership_type = current_user.get("membership_type", "free")
+        membership_expire_at = current_user.get("membership_expire_at")
+    
+    # 检查是否是有效会员
+    is_member = False
+    if membership_type != "free":
+        if membership_expire_at:
+            expire_date = datetime.fromisoformat(membership_expire_at)
+            if expire_date > datetime.now():
+                is_member = True
+        else:
+            is_member = True
+    
+    # 如果不是会员且免费次数为0，则拒绝分析
+    if not is_member and free_quota <= 0:
+        raise HTTPException(
+            status_code=402, 
+            detail="免费次数已用完，请购买或邀请好友获取更多免费次数"
+        )
+    
     print(f"[DEBUG] dialogue_text length: {len(dialogue_text)}")
     print(f"[DEBUG] extra_context: {len(request.extra_context) if request.extra_context else 0} chars")
     
@@ -1380,6 +1506,17 @@ async def analyze_interview(
                 llm_tokens_output=len(str(result.get('qa_pairs', []))),
                 cost=None
             )
+        
+        # 在分析成功后扣减免费次数（如果不是会员）
+        if not is_member:
+            with get_db() as db:
+                users_table = db.table("users")
+                User = TinyQuery()
+                users_table.update({
+                    "free_quota": free_quota - 1,
+                    "updated_at": datetime.now().isoformat()
+                }, User.user_id == current_user_id)
+                print(f"[DEBUG] Free quota deducted: {free_quota - 1}")
         
         return {"success": True, **result}
         
@@ -1810,7 +1947,7 @@ async def upload_background(
 
 @app.get("/api/user/info")
 async def get_user_info(user: dict = Depends(get_current_user)):
-    """获取用户信息（包含剩余次数）"""
+    """获取用户信息（包含剩余免费次数和邀请信息）"""
     with get_db() as db:
         users_table = db.table("users")
         User = TinyQuery()
@@ -1827,8 +1964,36 @@ async def get_user_info(user: dict = Depends(get_current_user)):
                 "membership_type": current_user.get("membership_type", "free"),
                 "total_analyzes": current_user.get("usage_count", 0),
                 "total_audio_seconds": current_user.get("usage_audio_seconds", 0),
-                "created_at": current_user.get("created_at")
+                "created_at": current_user.get("created_at"),
+                "free_quota": current_user.get("free_quota", 0),
+                "invite_code": current_user.get("invite_code", ""),
+                "invite_count": current_user.get("invite_count", 0),
+                "invite_bonus": current_user.get("invite_bonus", 0)
             }
+        }
+
+
+@app.get("/api/user/invite_info")
+async def get_invite_info(user: dict = Depends(get_current_user)):
+    """获取用户的邀请信息"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        current_user = users_table.get(User.user_id == user["user_id"])
+        
+        # 计算还可以邀请的人数
+        remaining_invites = max(0, 5 - current_user.get("invite_count", 0))
+        # 还可以获得的免费次数（最多10次，减去已获得）
+        remaining_bonus = max(0, 10 - current_user.get("free_quota", 0))
+        
+        return {
+            "success": True,
+            "invite_code": current_user.get("invite_code", ""),
+            "invite_count": current_user.get("invite_count", 0),
+            "invite_bonus": current_user.get("invite_bonus", 0),
+            "remaining_invites": remaining_invites,
+            "remaining_bonus": remaining_bonus,
+            "free_quota": current_user.get("free_quota", 0)
         }
 
 

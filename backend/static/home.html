@@ -738,13 +738,15 @@
             const regUsername = document.getElementById('regUsername');
             const regPassword = document.getElementById('regPassword');
             const regNickname = document.getElementById('regNickname');
-            if (!regUsername || !regPassword || !regNickname) {
+            const regInviteCode = document.getElementById('regInviteCode');
+            if (!regUsername || !regPassword || !regNickname || !regInviteCode) {
                 showInfo('表单元素不存在');
                 return;
             }
             const username = regUsername.value.trim();
             const password = regPassword.value;
             const nickname = regNickname.value.trim();
+            const inviteCode = regInviteCode.value.trim();
             if (!username || !password) {
                 showInfo('请填写用户名和密码');
                 return;
@@ -757,15 +759,12 @@
                 const res = await fetch('/api/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password, nickname })
+                    body: JSON.stringify({ username, password, nickname, invite_code: inviteCode })
                 });
                 const data = await res.json();
                 if (data.success) {
-                    localStorage.setItem('token', data.token);
-                    showInfo('注册成功，已自动登录');
-                    closeAuthModal();
-                    await updateNav();
-                    location.reload();
+                    showInfo('注册成功！请登录');
+                    switchTab('login');
                 } else {
                     showInfo(data.detail || '注册失败');
                 }
@@ -914,7 +913,7 @@
             document.head.appendChild(style);
             
             // 添加内容
-            infoBox.innerHTML = `<span style="font-size: 20px;">⚠️</span><span style="font-weight: 500;">${message}</span>`;
+            infoBox.innerHTML = `<span style="font-size: 20px;">🎉</span><span style="font-weight: 500;">${message}</span>`;
             document.body.appendChild(infoBox);
             
             // 3秒后自动消失
@@ -1025,6 +1024,10 @@
                     <div class="input-group">
                         <label>昵称（可选）</label>
                         <input type="text" id="regNickname" placeholder="昵称">
+                    </div>
+                    <div class="input-group">
+                        <label>邀请码（可选）</label>
+                        <input type="text" id="regInviteCode" placeholder="输入邀请码，双方各得1次免费分析">
                     </div>
                     <button class="submit-btn" onclick="submitRegister()">注册</button>
                     <div class="switch-text">
