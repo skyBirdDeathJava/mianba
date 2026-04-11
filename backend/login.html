@@ -193,7 +193,7 @@
                 if (res.ok && data.success) {
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = '/index copy.html';
+                    window.location.href = '/';
                 } else {
                     // 显示更详细的错误信息
                     const errorMsg = data.detail || JSON.stringify(data) || '登录失败';

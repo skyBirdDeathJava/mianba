@@ -4,8 +4,8 @@
       "user_id": "user_skybird",
       "username": "skybird",
       "password_hash": "7574f41a56597c91b226a5cd41a391c7610312e88425456ecceb1e5b56146227",
-      "nickname": "WW",
-      "avatar": "",
+      "nickname": "¿É¿É¶¹",
+      "avatar": "https://interview-audio-2026.tos-cn-beijing.volces.com/avatar/20260411/172951_user_skybird_avatar_user_skybird.png?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260411%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260411T092952Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=b73cf6b79be9ae26b0204cce376a6e1b513059e22e8568af4afdf022e2b163ee",
       "phone": "",
       "email": "",
       "membership_type": "free",
@@ -13,9 +13,9 @@
       "usage_audio_seconds": 0,
       "usage_count": 7,
       "created_at": "2026-04-11T03:05:07.227698",
-      "updated_at": "2026-04-11T09:57:19.665187",
-      "last_login_at": "2026-04-11T09:26:34.119352",
-      "login_count": 11
+      "updated_at": "2026-04-11T17:29:52.169095",
+      "last_login_at": "2026-04-11T17:29:24.914719",
+      "login_count": 56
     },
     "2": {
       "user_id": "user_sky",
@@ -1675,6 +1675,56 @@
       "error_message": null,
       "created_at": "2026-04-11T09:47:41.034414",
       "updated_at": "2026-04-11T09:57:19.544239"
+    }
+  },
+  "browse_history": {
+    "9": {
+      "history_id": "f032ca9d-c7c2-4f6b-8b29-89e052d45af3",
+      "user_id": "user_skybird",
+      "record_id": "fec86a94-f98c-4ef1-98a8-9b1f9bfc01ad",
+      "viewed_at": "2026-04-11T16:27:41.251749"
+    },
+    "14": {
+      "history_id": "9b16fe96-fce1-4327-9fac-94bea88c0843",
+      "user_id": "user_skybird",
+      "record_id": "b3268ea3-7fc0-48e2-99e6-5d5d393db13c",
+      "viewed_at": "2026-04-11T17:29:58.035105"
+    },
+    "15": {
+      "history_id": "4cfde516-e609-4f78-a8a9-94a0ff6f34c5",
+      "user_id": "user_skybird",
+      "record_id": "e18523be-9a98-4396-b609-5a632bf25eb9",
+      "viewed_at": "2026-04-11T17:30:01.697155"
+    }
+  },
+  "favorites": {
+    "1": {
+      "favorite_id": "f996f95f-801c-4007-89ab-8540ee07076e",
+      "user_id": "user_skybird",
+      "record_id": "null",
+      "qa_index": 0,
+      "created_at": "2026-04-11T13:58:22.593849"
+    },
+    "2": {
+      "favorite_id": "6aa1ac12-4aef-44a8-9701-b570a2e5e43d",
+      "user_id": "user_skybird",
+      "record_id": "e18523be-9a98-4396-b609-5a632bf25eb9",
+      "qa_index": -1,
+      "created_at": "2026-04-11T14:07:36.333502"
+    },
+    "3": {
+      "favorite_id": "87a9b448-5d6c-43ee-bde2-459fa4faac49",
+      "user_id": "user_skybird",
+      "record_id": "fec86a94-f98c-4ef1-98a8-9b1f9bfc01ad",
+      "qa_index": -1,
+      "created_at": "2026-04-11T15:24:05.126931"
+    },
+    "4": {
+      "favorite_id": "8658cf27-83f4-494e-836e-d38be18720da",
+      "user_id": "user_skybird",
+      "record_id": "b3268ea3-7fc0-48e2-99e6-5d5d393db13c",
+      "qa_index": -1,
+      "created_at": "2026-04-11T15:24:06.044679"
     }
   }
 }

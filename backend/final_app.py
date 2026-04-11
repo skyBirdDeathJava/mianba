@@ -1,4 +1,6 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query, Depends, Header, BackgroundTasks
+from fastapi.responses import Response
+import io
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -74,6 +76,8 @@ def init_db():
         db.table("user_backgrounds")
         db.table("usage_logs")
         db.table("analysis_tasks")
+        db.table("favorites")      # 新增：收藏表
+        db.table("browse_history") # 新增：浏览历史表
         print("[OK] Database initialized")
 
 # ========== 用户相关操作 ==========
@@ -328,10 +332,13 @@ def add_usage_log(
 
 app = FastAPI()
 
-# 根路径路由，跳转到登录页
+
 @app.get("/")
-async def root():
-    return RedirectResponse(url="/login.html")
+def read_root():
+    """根路径返回 home.html"""
+    return FileResponse("home.html")
+
+
 
 # ========== 认证中间件 ==========
 async def get_current_user(authorization: str = Header(None)):
@@ -1047,7 +1054,7 @@ def analyze_interview_in_chunks(
     }
 
 
-def upload_to_tos(file_path, original_filename, user_id=None):
+def upload_to_tos(file_path, original_filename, user_id=None, directory="audio"):
     if not os.path.exists(file_path):
         print(f"[ERROR] file not found: {file_path}")
         return None
@@ -1064,7 +1071,11 @@ def upload_to_tos(file_path, original_filename, user_id=None):
     if not user_id:
         user_id = uuid.uuid4().hex[:8]
 
-    object_key = f"audio/{date_dir}/{timestamp}_{user_id}_{safe_name}{ext}"
+    # 对于头像，使用特殊的路径格式：avatar/用户id_时间戳
+    if directory == "avatar":
+        object_key = f"{directory}/{user_id}_{timestamp}{ext}"
+    else:
+        object_key = f"{directory}/{date_dir}/{timestamp}_{user_id}_{safe_name}{ext}"
 
     try:
         client = tos.TosClientV2(ak=AK, sk=SK, endpoint=ENDPOINT, region=REGION)
@@ -1793,6 +1804,301 @@ async def upload_background(
         "doc_type": doc_type,
         "preview": extracted_text[:200] if extracted_text else ""
     }
+
+
+# ========== 用户信息接口 ==========
+
+@app.get("/api/user/info")
+async def get_user_info(user: dict = Depends(get_current_user)):
+    """获取用户信息（包含剩余次数）"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        
+        current_user = users_table.get(User.user_id == user["user_id"])
+        
+        return {
+            "success": True,
+            "user": {
+                "user_id": current_user.get("user_id"),
+                "username": current_user.get("username"),
+                "nickname": current_user.get("nickname", current_user.get("username")),
+                "avatar": current_user.get("avatar", ""),
+                "membership_type": current_user.get("membership_type", "free"),
+                "total_analyzes": current_user.get("usage_count", 0),
+                "total_audio_seconds": current_user.get("usage_audio_seconds", 0),
+                "created_at": current_user.get("created_at")
+            }
+        }
+
+
+@app.put("/api/user/profile")
+async def update_user_profile(
+    nickname: Optional[str] = Body(None, embed=True),
+    avatar: Optional[str] = Body(None, embed=True),
+    user: dict = Depends(get_current_user)
+):
+    """更新用户资料（昵称、头像）"""
+    with get_db() as db:
+        users_table = db.table("users")
+        User = TinyQuery()
+        
+        update_data = {"updated_at": datetime.now().isoformat()}
+        if nickname is not None:
+            update_data["nickname"] = nickname
+        if avatar is not None:
+            update_data["avatar"] = avatar
+        
+        users_table.update(update_data, User.user_id == user["user_id"])
+        
+        return {"success": True, "message": "资料更新成功"}
+
+
+@app.post("/api/user/avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    user: dict = Depends(get_current_user)
+):
+    """上传用户头像"""
+    
+    allowed_extensions = [".jpg", ".jpeg", ".png", ".gif"]
+    file_extension = os.path.splitext(file.filename)[1].lower()
+    
+    if file_extension not in allowed_extensions:
+        raise HTTPException(status_code=400, detail="只支持图片格式")
+    
+    # 保存头像
+    avatar_filename = f"avatar_{user['user_id']}{file_extension}"
+    avatar_path = os.path.join(TEMP_DIR, avatar_filename)
+    
+    try:
+        with open(avatar_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        
+        # 上传到 TOS（使用 avatar 目录）
+        avatar_url = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
+        
+        if avatar_url:
+            # 更新数据库
+            with get_db() as db:
+                users_table = db.table("users")
+                User = TinyQuery()
+                users_table.update({
+                    "avatar": avatar_url,
+                    "updated_at": datetime.now().isoformat()
+                }, User.user_id == user["user_id"])
+            
+            return {"success": True, "avatar_url": avatar_url}
+        else:
+            raise HTTPException(status_code=500, detail="头像上传失败")
+            
+    except Exception as e:
+        print(f"[ERROR] Avatar upload failed: {e}")
+        raise HTTPException(status_code=500, detail="头像上传失败")
+
+
+# ========== 收藏功能接口 ==========
+
+@app.post("/api/favorite/add")
+async def add_favorite(
+    record_id: str = Body(..., embed=True),
+    qa_index: int = Body(-1, embed=True),  # -1表示收藏整个面试，>=0表示收藏问答对
+    user: dict = Depends(get_current_user)
+):
+    """添加收藏"""
+    with get_db() as db:
+        favorites_table = db.table("favorites")
+        Favorite = TinyQuery()
+        
+        # 检查是否已收藏
+        existing = favorites_table.get(
+            (Favorite.user_id == user["user_id"]) &
+            (Favorite.record_id == record_id) &
+            (Favorite.qa_index == qa_index)
+        )
+        
+        if existing:
+            return {"success": False, "message": "已经收藏过了"}
+        
+        favorite = {
+            "favorite_id": str(uuid.uuid4()),
+            "user_id": user["user_id"],
+            "record_id": record_id,
+            "qa_index": qa_index,
+            "created_at": datetime.now().isoformat()
+        }
+        favorites_table.insert(favorite)
+        
+        return {"success": True, "message": "收藏成功"}
+
+
+@app.delete("/api/favorite/remove")
+async def remove_favorite(
+    record_id: str = Query(...),
+    qa_index: int = Query(-1),
+    user: dict = Depends(get_current_user)
+):
+    """取消收藏"""
+    with get_db() as db:
+        favorites_table = db.table("favorites")
+        Favorite = TinyQuery()
+        
+        favorites_table.remove(
+            (Favorite.user_id == user["user_id"]) &
+            (Favorite.record_id == record_id) &
+            (Favorite.qa_index == qa_index)
+        )
+        
+        return {"success": True, "message": "取消收藏成功"}
+
+
+@app.get("/api/favorite/list")
+async def get_favorites(user: dict = Depends(get_current_user)):
+    """获取收藏列表"""
+    import json
+    with get_db() as db:
+        favorites_table = db.table("favorites")
+        records_table = db.table("interview_records")
+        Favorite = TinyQuery()
+        Record = TinyQuery()
+        
+        favorites = favorites_table.search(Favorite.user_id == user["user_id"])
+        favorites.sort(key=lambda x: x["created_at"], reverse=True)
+        
+        result = []
+        for fav in favorites:
+            record = records_table.get(Record.record_id == fav["record_id"])
+            if record:
+                item = {
+                    "favorite_id": fav["favorite_id"],
+                    "record_id": fav["record_id"],
+                    "qa_index": fav["qa_index"],
+                    "created_at": fav["created_at"],
+                    "audio_filename": record.get("audio_filename"),
+                    "created_at_record": record.get("created_at")
+                }
+                
+                # 如果是问答对收藏（qa_index >= 0），添加问题文本
+                if fav["qa_index"] >= 0:
+                    qa_pairs = record.get("qa_pairs")
+                    # 确保 qa_pairs 是列表（兼容旧数据可能是 JSON 字符串）
+                    if isinstance(qa_pairs, str):
+                        try:
+                            qa_pairs = json.loads(qa_pairs)
+                        except:
+                            qa_pairs = []
+                    elif qa_pairs is None:
+                        qa_pairs = []
+                    
+                    if 0 <= fav["qa_index"] < len(qa_pairs):
+                        qa = qa_pairs[fav["qa_index"]]
+                        item["question_text"] = qa.get("question", {}).get("text", "")
+                
+                result.append(item)
+        
+        return {"success": True, "favorites": result}
+
+
+@app.get("/api/favorite/check")
+async def check_favorite(
+    record_id: str = Query(...),
+    qa_index: int = Query(-1),
+    user: dict = Depends(get_current_user)
+):
+    """检查是否已收藏"""
+    with get_db() as db:
+        favorites_table = db.table("favorites")
+        Favorite = TinyQuery()
+        
+        existing = favorites_table.get(
+            (Favorite.user_id == user["user_id"]) &
+            (Favorite.record_id == record_id) &
+            (Favorite.qa_index == qa_index)
+        )
+        
+        return {"success": True, "is_favorited": existing is not None}
+
+
+# ========== 浏览历史接口 ==========
+
+@app.post("/api/history/add")
+@app.post("/api/browse-history/add")
+async def add_browse_history(
+    record_id: str = Body(..., embed=True),
+    user: dict = Depends(get_current_user)
+):
+    """添加浏览历史"""
+    with get_db() as db:
+        history_table = db.table("browse_history")
+        records_table = db.table("interview_records")
+        History = TinyQuery()
+        Record = TinyQuery()
+        
+        # 先删除旧的记录（如果存在）
+        history_table.remove(
+            (History.user_id == user["user_id"]) &
+            (History.record_id == record_id)
+        )
+        
+        # 添加新的浏览记录
+        history = {
+            "history_id": str(uuid.uuid4()),
+            "user_id": user["user_id"],
+            "record_id": record_id,
+            "viewed_at": datetime.now().isoformat()
+        }
+        history_table.insert(history)
+        
+        return {"success": True, "message": "浏览历史已更新"}
+
+
+
+
+
+@app.get("/api/history/browse")
+@app.get("/api/browse-history/list")
+async def get_browse_history(
+    limit: int = Query(20),
+    user: dict = Depends(get_current_user)
+):
+    """获取浏览历史"""
+    with get_db() as db:
+        history_table = db.table("browse_history")
+        records_table = db.table("interview_records")
+        History = TinyQuery()
+        Record = TinyQuery()
+        
+        history_list = history_table.search(History.user_id == user["user_id"])
+        history_list.sort(key=lambda x: x["viewed_at"], reverse=True)
+        history_list = history_list[:limit]
+        
+        result = []
+        for hist in history_list:
+            record = records_table.get(Record.record_id == hist["record_id"])
+            if record:
+                result.append({
+                    "history_id": hist["history_id"],
+                    "record_id": hist["record_id"],
+                    "viewed_at": hist["viewed_at"],
+                    "audio_filename": record.get("audio_filename"),
+                    "created_at": record.get("created_at"),
+                    "qa_count": len(record.get("qa_pairs", []))
+                })
+        
+        return {"success": True, "history": result}
+
+
+@app.delete("/api/history/clear")
+@app.delete("/api/browse-history/clear")
+async def clear_browse_history(user: dict = Depends(get_current_user)):
+    """清空浏览历史"""
+    with get_db() as db:
+        history_table = db.table("browse_history")
+        History = TinyQuery()
+        
+        history_table.remove(History.user_id == user["user_id"])
+        
+        return {"success": True, "message": "浏览历史已清空"}
 
 
 # 挂载静态文件（放在最后，不覆盖API路由）

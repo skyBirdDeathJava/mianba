@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>个人中心 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e8ecf0;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-link {
+            cursor: pointer;
+            color: #5f6368;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #ff6b6b;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar-sm {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* 个人信息卡片 */
+        .profile-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .avatar-large {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: white;
+            cursor: pointer;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+        .profile-info h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .profile-info .username {
+            color: #9aa0a6;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        .profile-info .edit-btn {
+            background: #f0f2f5;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .profile-info .edit-btn:hover {
+            background: #e4e6e9;
+        }
+
+        /* 统计卡片行 */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: #9aa0a6;
+            margin-top: 4px;
+        }
+
+        /* 邀请卡片 */
+        .invite-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .invite-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .invite-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .invite-code-box {
+            background: #f0f2f5;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-size: 16px;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+        }
+        .invite-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .invite-stat-item {
+            flex: 1;
+        }
+        .invite-stat-label {
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+        .invite-stat-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .share-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* 选项卡 */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e8ecf0;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: #5f6368;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            color: #ff6b6b;
+            border-bottom-color: #ff6b6b;
+        }
+
+        /* 列表样式 */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            transition: background 0.2s;
+        }
+        .list-item:hover {
+            background: #f0f2f5;
+        }
+        .item-info {
+            flex: 1;
+            cursor: pointer;
+        }
+        .item-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .item-meta {
+            font-size: 12px;
+            color: #9aa0a6;
+        }
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .btn-icon:hover {
+            background: #e4e6e9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9aa0a6;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .modal-content h3 {
+            margin-bottom: 16px;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .modal-buttons button {
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: #ff6b6b;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="navbar">
+        <div class="logo" onclick="goToHome()">🍜 面吧</div>
+        <div class="nav-links">
+            <span class="nav-link" onclick="goToReview()">面试复盘</span>
+            <span class="nav-link" onclick="location.href='/mock.html'">模拟面试</span>
+        </div>
+        <div class="user-info">
+            <div class="avatar-sm" id="navAvatar" onclick="window.location.href='/profile.html'" style="cursor: pointer;">王</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 个人信息卡片 -->
+        <div class="profile-card">
+            <div class="avatar-large" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">
+                <span>👤</span>
+            </div>
+            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif" style="display: none;">
+            <div class="profile-info">
+                <h2 id="profileNickname">加载中...</h2>
+                <div class="username" id="profileUsername">@</div>
+                <button class="edit-btn" id="editProfileBtn">编辑资料</button>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number" id="totalAnalyzes">0</div>
+                <div class="stat-label">分析次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pointsRemaining">0</div>
+                <div class="stat-label">剩余次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="checkinDays">0</div>
+                <div class="stat-label">已签到天数</div>
+            </div>
+        </div>
+
+        <!-- 邀请区域 -->
+        <div class="invite-card">
+            <div class="invite-header">
+                <h3>🎁 邀请好友，免费得次数</h3>
+                <div class="invite-code-box">
+                    <span id="inviteCode">加载中</span>
+                    <button class="copy-btn" onclick="copyInviteCode()">📋</button>
+                </div>
+            </div>
+            <div class="invite-stats">
+                <div class="invite-stat-item">
+                    <div class="invite-stat-label">已邀请</div>
+                    <div class="invite-stat-value" id="inviteCount">0</div>
+                </div>
+                <div class="invite-stat-item">
+                    <div class="invite-stat-label">剩余可邀请</div>
+                    <div class="invite-stat-value" id="remainingInvites">5</div>
+                </div>
+                <div class="invite-stat-item">
+                    <div class="invite-stat-label">邀请获得次数</div>
+                    <div class="invite-stat-value" id="inviteBonus">0</div>
+                </div>
+            </div>
+            <button class="share-btn" onclick="shareInvite()">📤 邀请朋友</button>
+        </div>
+
+        <!-- 选项卡 -->
+        <div class="tabs">
+            <div class="tab active" data-tab="favorites">我的收藏</div>
+            <div class="tab" data-tab="history">浏览历史</div>
+        </div>
+
+        <!-- 收藏列表 -->
+        <div id="favoritesTab">
+            <div id="recordFavoritesList" class="item-list">
+                <div class="empty-state">暂无面试记录收藏</div>
+            </div>
+            <div id="qaFavoritesList" class="item-list" style="margin-top: 24px;">
+                <div class="empty-state">暂无问答对收藏</div>
+            </div>
+        </div>
+
+        <!-- 浏览历史列表 -->
+        <div id="historyTab" style="display: none;">
+            <div id="historyList" class="item-list">
+                <div class="empty-state">暂无浏览记录</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑资料模态框 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>编辑资料</h3>
+            <label>昵称</label>
+            <input type="text" id="editNicknameInput" placeholder="请输入昵称">
+            <div class="modal-buttons">
+                <button onclick="closeModal()">取消</button>
+                <button class="btn-save" onclick="saveNickname()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        let currentUser = null;
+        let favorites = [];
+
+        // ========== 辅助函数 ==========
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            if (options.body && typeof options.body !== 'string') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(options.body);
+            }
+            return fetch(url, options);
+        }
+
+        function goToHome() {
+            window.location.href = '/home.html';
+        }
+
+        function goToReview() {
+            window.location.href = '/index copy.html';
+        }
+
+        // ========== 加载用户信息 ==========
+        async function loadUserInfo() {
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                if (res.status === 401) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    return;
+                }
+                const data = await res.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    updateUI();
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+            }
+        }
+
+        function updateUI() {
+            if (!currentUser) return;
+
+            // 头像
+            const avatarEl = document.getElementById('profileAvatar');
+            if (currentUser.avatar) {
+                avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar">`;
+            } else {
+                avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
+            }
+            document.getElementById('profileNickname').textContent = currentUser.nickname || currentUser.username;
+            document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
+            document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
+            document.getElementById('pointsRemaining').textContent = currentUser.free_quota || 0;
+            document.getElementById('checkinDays').textContent = currentUser.checkin_days || 0;
+            
+            // 导航栏头像
+            const navAvatar = document.getElementById('navAvatar');
+            if (currentUser.avatar) {
+                navAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+            } else {
+                navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+            }
+        }
+
+        // ========== 加载邀请信息 ==========
+        async function loadInviteInfo() {
+            try {
+                const res = await fetchWithAuth('/api/user/invite_info');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('inviteCode').textContent = data.invite_code;
+                    document.getElementById('inviteCount').textContent = data.invite_count;
+                    document.getElementById('remainingInvites').textContent = data.remaining_invites;
+                    document.getElementById('inviteBonus').textContent = data.invite_bonus;
+                }
+            } catch (error) {
+                console.error('加载邀请信息失败:', error);
+            }
+        }
+
+        function copyInviteCode() {
+            const code = document.getElementById('inviteCode').textContent;
+            navigator.clipboard.writeText(code);
+            alert('邀请码已复制');
+        }
+
+        function shareInvite() {
+            const code = document.getElementById('inviteCode').textContent;
+            const url = `${window.location.origin}/register.html?code=${code}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: '面吧 - 面试复盘专家',
+                    text: '送你免费面试分析次数，点击注册：',
+                    url: url
+                });
+            } else {
+                prompt('复制链接分享给好友', url);
+            }
+        }
+
+        // ========== 编辑资料 ==========
+        function showEditProfile() {
+            document.getElementById('editNicknameInput').value = currentUser.nickname || '';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        async function saveNickname() {
+            const newNickname = document.getElementById('editNicknameInput').value.trim();
+            if (!newNickname) return;
+            try {
+                const res = await fetchWithAuth('/api/user/profile', {
+                    method: 'PUT',
+                    body: { nickname: newNickname }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentUser.nickname = newNickname;
+                    updateUI();
+                    closeModal();
+                } else {
+                    console.error('修改失败:', data.message);
+                }
+            } catch (error) {
+                console.error('保存失败:', error);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // 头像上传
+        document.getElementById('avatarInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch('/api/user/avatar', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentUser.avatar = data.avatar_url;
+                    updateUI();
+                    // 保存到localStorage，确保其他页面能看到更新后的头像
+                    localStorage.setItem('user_avatar', data.avatar_url);
+                } else {
+                    console.error('上传失败:', data.message);
+                }
+            } catch (error) {
+                console.error('上传头像失败:', error);
+            }
+        });
+
+        // ========== 加载收藏 ==========
+        async function loadFavorites() {
+            try {
+                const res = await fetchWithAuth('/api/favorite/list');
+                const data = await res.json();
+                if (data.success) {
+                    favorites = data.favorites || [];
+                    renderFavorites();
+                }
+            } catch (error) {
+                console.error('加载收藏失败:', error);
+            }
+        }
+
+        function renderFavorites() {
+            const recordFavs = favorites.filter(f => f.qa_index === -1);
+            const qaFavs = favorites.filter(f => f.qa_index >= 0);
+            
+            const recordContainer = document.getElementById('recordFavoritesList');
+            if (recordFavs.length === 0) {
+                recordContainer.innerHTML = '<div class="empty-state">暂无面试记录收藏</div>';
+            } else {
+                recordContainer.innerHTML = recordFavs.map(fav => `
+                    <div class="list-item">
+                        <div class="item-info" onclick="viewRecord('${fav.record_id}')">
+                            <div class="item-title">${escapeHtml(fav.audio_filename)}</div>
+                            <div class="item-meta">${formatDate(fav.created_at)}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', -1)">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const qaContainer = document.getElementById('qaFavoritesList');
+            if (qaFavs.length === 0) {
+                qaContainer.innerHTML = '<div class="empty-state">暂无问答对收藏</div>';
+            } else {
+                qaContainer.innerHTML = qaFavs.map(fav => `
+                    <div class="list-item">
+                        <div class="item-info" onclick="viewRecord('${fav.record_id}')">
+                            <div class="item-title">${escapeHtml(fav.question_text || '问题 ' + (fav.qa_index+1))}</div>
+                            <div class="item-meta">${escapeHtml(fav.audio_filename)} · ${formatDate(fav.created_at)}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
+                            <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', ${fav.qa_index})">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function removeFavorite(recordId, qaIndex) {
+            try {
+                const res = await fetchWithAuth(`/api/favorite/remove?record_id=${recordId}&qa_index=${qaIndex}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    loadFavorites();
+                }
+            } catch (error) {
+                console.error('取消收藏失败:', error);
+            }
+        }
+
+        // ========== 加载浏览历史 ==========
+        async function loadHistory() {
+            try {
+                const res = await fetchWithAuth('/api/history/browse?limit=20');
+                const data = await res.json();
+                if (data.success) {
+                    renderHistory(data.history || []);
+                }
+            } catch (error) {
+                console.error('加载历史失败:', error);
+            }
+        }
+
+        function renderHistory(history) {
+            const container = document.getElementById('historyList');
+            if (history.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无浏览记录</div>';
+                return;
+            }
+            container.innerHTML = history.map(item => `
+                <div class="list-item">
+                    <div class="item-info" onclick="viewRecord('${item.record_id}')">
+                        <div class="item-title">${escapeHtml(item.audio_filename)}</div>
+                        <div class="item-meta">${formatDate(item.viewed_at)}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon" onclick="viewRecord('${item.record_id}')">👁️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function clearHistory() {
+            if (!confirm('确定要清空浏览历史吗？')) return;
+            try {
+                const res = await fetchWithAuth('/api/history/clear', { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    loadHistory();
+                }
+            } catch (error) {
+                console.error('清空历史失败:', error);
+            }
+        }
+
+        function viewRecord(recordId) {
+            window.location.href = `/index copy.html?record_id=${recordId}&_t=${Date.now()}`;
+        }
+
+        // 选项卡切换
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
+            document.getElementById('favoritesTab').style.display = tab === 'favorites' ? 'block' : 'none';
+            document.getElementById('historyTab').style.display = tab === 'history' ? 'block' : 'none';
+            if (tab === 'favorites') {
+                loadFavorites();
+            } else if (tab === 'history') {
+                loadHistory();
+            }
+        }
+
+        // 工具函数
+        function formatDate(isoString) {
+            if (!isoString) return '未知';
+            const date = new Date(isoString);
+            return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 初始化
+        if (checkAuth()) {
+            loadUserInfo();
+            loadInviteInfo();
+            loadFavorites();
+            // 默认显示收藏选项卡
+            switchTab('favorites');
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+            document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
+            // 可选：清空历史按钮可以加在历史选项卡内，但暂不添加额外按钮
+        }
+    </script>
+</body>
+</html>
