@@ -564,10 +564,56 @@
             }
         }
 
+        // 显示信息提示
+        function showInfo(message) {
+            // 创建信息提示元素
+            const infoBox = document.createElement('div');
+            infoBox.style.cssText = `
+                position: fixed;
+                top: 50px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                color: #333;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                z-index: 10000;
+                font-size: 12px;
+                text-align: center;
+                animation: slideDown 0.3s ease-out;
+                border: 1px solid #e0e0e0;
+            `;
+            
+            // 添加动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideDown {
+                    from { transform: translate(-50%, -30px); opacity: 0; }
+                    to { transform: translate(-50%, 0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 添加文本
+            infoBox.textContent = message;
+            
+            document.body.appendChild(infoBox);
+            setTimeout(() => {
+                infoBox.style.opacity = '0';
+                infoBox.style.transform = 'translate(-50%, -30px)';
+                infoBox.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(infoBox);
+                    document.head.removeChild(style);
+                }, 300);
+            }, 2000);
+        }
+
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').textContent;
             navigator.clipboard.writeText(code);
-            alert('邀请码已复制');
+            showInfo('邀请码已复制');
         }
 
         function shareInvite() {
