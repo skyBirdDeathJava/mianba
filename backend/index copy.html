@@ -482,8 +482,8 @@
                         </div>
                         <div style="display: flex; gap: 12px; align-items: center;">
                             <button class="action-btn" id="backToNewBtn" style="display: none;">← 新建分析</button>
-                            <button class="action-btn" id="downloadReportBtn">📥 下载报告</button>
-                            <button class="action-btn" id="copyReportBtn">📋 复制全文</button>
+                            <button class="action-btn" id="downloadReportBtn" style="display: none;">📥 下载报告</button>
+                            <button class="action-btn" id="copyReportBtn" style="display: none;">📋 复制全文</button>
                         </div>
                     </div>
                     <div class="module-body">
@@ -576,6 +576,12 @@
         let projectFiles = [];
         let analysisResult = null;
         let currentRecordId = null;
+        
+        // 分页相关
+        let currentPage = 1;
+        let itemsPerPage = 5;
+        let allQaPairs = [];
+        let totalQaCount = 0;
 
         // DOM 元素
         const audioInput = document.getElementById('audioInput');
@@ -620,6 +626,46 @@
                 backToNewBtn.style.display = 'none';
                 reportTitle.textContent = '📋 分析报告';
                 reportDesc.textContent = '面试问答对 + 专家优化建议';
+                
+                // 清空分析结果数据
+                analysisResult = null;
+                currentRecordId = null;
+                allQaPairs = [];
+                totalQaCount = 0;
+                currentPage = 1;
+                
+                // 清空 DOM 元素
+                qaList.innerHTML = '';
+                
+                // 移除统计信息和分页控件
+                const statsDiv = document.getElementById('qaStats');
+                if (statsDiv) statsDiv.remove();
+                
+                const paginationDiv = document.getElementById('pagination');
+                if (paginationDiv) paginationDiv.remove();
+                
+                // 隐藏操作按钮
+                document.getElementById('downloadReportBtn').style.display = 'none';
+                document.getElementById('copyReportBtn').style.display = 'none';
+                
+                // 移除页面大小选择器
+                const pageSizeSelector = document.getElementById('pageSizeSelector');
+                if (pageSizeSelector) pageSizeSelector.remove();
+                
+                // 清空上传文件
+                audioFile = null;
+                resumeFile = null;
+                projectFiles = [];
+                audioFileList.innerHTML = '';
+                resumeFileList.innerHTML = '';
+                renderProjectFiles();
+                
+                // 清空补充说明
+                extraContext.value = '';
+                
+                // 禁用分析按钮
+                checkAnalyzeReady();
+                
             } else if (view === 'result') {
                 // 隐藏上传表单，显示结果
                 uploadCard.style.display = 'none';
@@ -722,6 +768,10 @@
             renderProjectFiles();
             checkAnalyzeReady();
         };
+        
+        // 暴露分页相关函数到全局
+        window.goToPage = goToPage;
+        window.changePageSize = changePageSize;
 
         function checkAnalyzeReady() {
             const hasAudio = audioFile !== null;
@@ -829,12 +879,37 @@
                 // 切换到历史记录视图
                 switchView('history');
                 
+                // 清空之前的统计数据和控件
+                analysisResult = null;
+                allQaPairs = [];
+                totalQaCount = 0;
+                currentPage = 1;
+                
+                // 移除之前的统计信息
+                const statsDiv = document.getElementById('qaStats');
+                if (statsDiv) statsDiv.remove();
+                
+                // 移除之前的分页控件
+                const paginationDiv = document.getElementById('pagination');
+                if (paginationDiv) paginationDiv.remove();
+                
+                // 移除页面大小选择器
+                const pageSizeSelector = document.getElementById('pageSizeSelector');
+                if (pageSizeSelector) pageSizeSelector.remove();
+                
+                // 清空问答列表
+                qaList.innerHTML = '';
+                
                 // 渲染历史记录的分析结果
-                if (data.qa_pairs) {
+                if (data.qa_pairs && data.qa_pairs.length > 0) {
                     analysisResult = data;
                     renderResult(data);
                 } else {
+                    // 显示空状态
                     qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
+                    // 确保操作按钮隐藏
+                    document.getElementById('downloadReportBtn').style.display = 'none';
+                    document.getElementById('copyReportBtn').style.display = 'none';
                 }
             } catch (error) {
                 console.error('加载详情失败:', error);
@@ -890,7 +965,7 @@
                 updateProgress(60, '语音识别完成，正在分析...');
                 
                 // 阶段3: AI分析
-                updateProgress(70, 'AI正在深度分析面试内容...');
+                updateProgress(70, '专家正在深度分析中...');
                 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -943,72 +1018,106 @@
             }
         });
 
+        function formatSuggestions(text) {
+            if (!text) return '';
+            
+            // 调试：打印类型
+            console.log('[DEBUG] suggestions type:', typeof text, 'value:', text);
+            
+            // 如果是数组
+            if (Array.isArray(text)) {
+                let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                for (const item of text) {
+                    if (item) {
+                        html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
+                    }
+                }
+                html += '</ul>';
+                return html;
+            }
+            
+            // 如果是字符串
+            const textStr = String(text);
+            const lines = textStr.split('\n');
+            let html = '';
+            let inList = false;
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+                
+                // 匹配 1. 1、1) 等格式
+                const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
+                if (listMatch) {
+                    if (!inList) {
+                        html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                        inList = true;
+                    }
+                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                } else {
+                    if (inList) {
+                        html += '</ul>';
+                        inList = false;
+                    }
+                    html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
+                }
+            }
+            
+            if (inList) {
+                html += '</ul>';
+            }
+            
+            return html;
+        }
+
         function renderResult(data) {
             if (!data.qa_pairs || data.qa_pairs.length === 0) {
                 qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
                 return;
             }
-
-            function formatSuggestions(text) {
-                if (!text) return '';
-                
-                // 调试：打印类型
-                console.log('[DEBUG] suggestions type:', typeof text, 'value:', text);
-                
-                // 如果是数组
-                if (Array.isArray(text)) {
-                    let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
-                    for (const item of text) {
-                        if (item) {
-                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
-                        }
-                    }
-                    html += '</ul>';
-                    return html;
-                }
-                
-                // 如果是字符串
-                const textStr = String(text);
-                const lines = textStr.split('\n');
-                let html = '';
-                let inList = false;
-                
-                for (let line of lines) {
-                    line = line.trim();
-                    if (!line) continue;
-                    
-                    // 匹配 1. 1、1) 等格式
-                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
-                    if (listMatch) {
-                        if (!inList) {
-                            html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
-                            inList = true;
-                        }
-                        html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
-                    } else {
-                        if (inList) {
-                            html += '</ul>';
-                            inList = false;
-                        }
-                        html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
-                    }
-                }
-                
-                if (inList) {
-                    html += '</ul>';
-                }
-                
-                return html;
+            
+            // 保存全部数据
+            allQaPairs = data.qa_pairs;
+            totalQaCount = data.qa_pairs.length;
+            currentPage = 1;
+            
+            console.log(`[INFO] Total Q&A pairs: ${totalQaCount}`);
+            
+            // 显示操作按钮（下载报告、复制全文）
+            document.getElementById('downloadReportBtn').style.display = 'inline-flex';
+            document.getElementById('copyReportBtn').style.display = 'inline-flex';
+            
+            // 渲染分页控件
+            renderPagination();
+            
+            // 渲染当前页的问答对
+            renderCurrentPage();
+            
+            // 显示页面大小选择器
+            createPageSizeSelector();
+        }
+        
+        function renderCurrentPage() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = Math.min(start + itemsPerPage, totalQaCount);
+            const pageItems = allQaPairs.slice(start, end);
+            
+            if (pageItems.length === 0) {
+                qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
+                return;
             }
-
+            
             let html = '';
-            let index = 1;
-            for (const pair of data.qa_pairs) {
+            
+            for (let i = 0; i < pageItems.length; i++) {
+                const pair = pageItems[i];
+                const globalIndex = start + i + 1;
+                
                 if (pair.optimized_answer) {
                     html += `
                         <div class="qa-item">
                             <div class="qa-question">
-                                <div class="badge">面试问题 ${index}</div>
+                                <div class="badge">面试问题 ${globalIndex}</div>
                                 <div style="font-weight: 500;">${escapeHtml(pair.question.text)}</div>
                             </div>
                             <div class="qa-answer">
@@ -1022,10 +1131,104 @@
                             </div>
                         </div>
                     `;
-                    index++;
                 }
             }
+            
             qaList.innerHTML = html;
+        }
+        
+        function renderPagination() {
+            const totalPages = Math.ceil(totalQaCount / itemsPerPage);
+            if (totalPages <= 1) {
+                const existingPagination = document.getElementById('pagination');
+                if (existingPagination) existingPagination.style.display = 'none';
+                return;
+            }
+            
+            let paginationHtml = `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0;">
+                    <button onclick="goToPage(${currentPage - 1})" 
+                            ${currentPage === 1 ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === 1 ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        ← 上一页
+                    </button>
+                    <span style="padding: 8px 16px; background: #f0f2f5; border-radius: 20px; font-size: 14px;">
+                        第 ${currentPage} / ${totalPages} 页
+                    </span>
+                    <span style="color: #666; font-size: 13px;">
+                        共 ${totalQaCount} 个问答对
+                    </span>
+                    <button onclick="goToPage(${currentPage + 1})" 
+                            ${currentPage === totalPages ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === totalPages ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        下一页 →
+                    </button>
+                </div>
+            `;
+            
+            const existingPagination = document.getElementById('pagination');
+            if (existingPagination) {
+                existingPagination.innerHTML = paginationHtml;
+                existingPagination.style.display = 'block';
+            } else {
+                const paginationDiv = document.createElement('div');
+                paginationDiv.id = 'pagination';
+                paginationDiv.innerHTML = paginationHtml;
+                qaList.parentNode.insertBefore(paginationDiv, qaList.nextSibling);
+            }
+        }
+        
+        function goToPage(page) {
+            const totalPages = Math.ceil(totalQaCount / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            renderCurrentPage();
+            renderPagination();
+            
+            // 滚动到报告区域顶部
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function changePageSize() {
+            itemsPerPage = parseInt(document.getElementById('pageSizeSelect').value);
+            currentPage = 1;
+            renderCurrentPage();
+            renderPagination();
+            
+            // 更新统计信息
+            const statsDiv = document.getElementById('qaStats');
+            if (statsDiv) {
+                statsDiv.innerHTML = `
+                    <div style="margin-bottom: 16px; padding: 12px; background: #f8f9fa; border-radius: 12px; text-align: center;">
+                        📊 共提取 <strong>${totalQaCount}</strong> 个问答对，每页显示 ${itemsPerPage} 个
+                    </div>
+                `;
+            }
+        }
+
+        function createPageSizeSelector() {
+            const selectorHtml = `
+                <select id="pageSizeSelect" onchange="changePageSize()" class="action-btn" style="padding: 6px 12px;">
+                    <option value="3">每页3条</option>
+                    <option value="5" selected>每页5条</option>
+                    <option value="10">每页10条</option>
+                    <option value="20">每页20条</option>
+                </select>
+            `;
+            
+            const resultHeaderRight = document.querySelector('#resultCard .module-header > div:last-child');
+            if (resultHeaderRight && !document.getElementById('pageSizeSelect')) {
+                const selectorDiv = document.createElement('div');
+                selectorDiv.id = 'pageSizeSelector';
+                selectorDiv.innerHTML = selectorHtml;
+                resultHeaderRight.appendChild(selectorDiv);
+            }
+            // 确保选择器可见
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            if (pageSizeSelect) {
+                pageSizeSelect.parentElement.style.display = 'flex';
+            }
         }
 
         function escapeHtml(text) {
