@@ -1,0 +1,45 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# JWT
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+
+# 火山引擎 ASR
+APP_ID = os.getenv("VOLCENGINE_APP_ID")
+ACCESS_KEY = os.getenv("VOLCENGINE_ACCESS_KEY")
+SECRET_KEY_VOLC = os.getenv("VOLCENGINE_SECRET_KEY")
+SUBMIT_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/submit"
+QUERY_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/query"
+RESOURCE_ID = "volc.seedasr.auc"
+
+# 火山 TOS
+AK = os.getenv("VOLCENGINE_TOS_AK")
+SK = os.getenv("VOLCENGINE_TOS_SK")
+BUCKET = os.getenv("VOLCENGINE_TOS_BUCKET","interview-audio-2026")
+ENDPOINT = os.getenv("VOLCENGINE_TOS_ENDPOINT", "https://tos-cn-beijing.volces.com")
+REGION = os.getenv("VOLCENGINE_TOS_REGION", "cn-beijing")
+
+# 豆包大模型
+ARK_API_KEY = os.getenv("ARK_API_KEY")
+ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
+ARK_MODEL = "doubao-seed-2-0-pro-260215"
+
+# 通义千问
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
+DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+QWEN_MODEL = "qwen-long"
+
+# 其他
+TEMP_DIR = "./temp"
+DB_PATH = "mianba.json"
+
+# 会员配置
+MEMBERSHIP_LIMITS = {
+    "monthly": {"daily_limit": 5, "monthly_limit": 50, "concurrent_limit": 1},
+    "annual": {"daily_limit": 8, "monthly_limit": 100, "concurrent_limit": 2},
+    "lifetime": {"daily_limit": 10, "monthly_limit": 200, "concurrent_limit": 3}
+}

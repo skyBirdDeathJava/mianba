@@ -726,7 +726,7 @@
 
             const qaContainer = document.getElementById('qaFavoritesList');
             if (qaFavs.length === 0) {
-                qaContainer.innerHTML = '<div class="empty-state">暂无问答对收藏</div>';
+                qaContainer.innerHTML = '';
             } else {
                 qaContainer.innerHTML = qaFavs.map(fav => `
                     <div class="list-item">

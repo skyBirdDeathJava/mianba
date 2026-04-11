@@ -1,0 +1,160 @@
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
+from auth import get_current_user
+from services.user_service import get_user_info, update_user_profile
+from services.background_service import save_background, extract_text_from_resume
+from services.tos_service import upload_to_tos
+from config import TEMP_DIR
+import os
+import uuid
+import shutil
+from datetime import datetime
+
+router = APIRouter()
+
+@router.get("/api/user/info")
+async def user_info(user: dict = Depends(get_current_user)):
+    info = get_user_info(user["user_id"])
+    if not info:
+        raise HTTPException(404, "用户不存在")
+    return {"success": True, "user": info}
+
+@router.put("/api/user/profile")
+async def update_profile(nickname: str = None, avatar: str = None, user: dict = Depends(get_current_user)):
+    update_user_profile(user["user_id"], nickname, avatar)
+    return {"success": True, "message": "资料更新成功"}
+
+@router.post("/api/user/avatar")
+async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".gif"]:
+        raise HTTPException(400, "只支持图片格式")
+    avatar_filename = f"avatar_{user['user_id']}{ext}"
+    avatar_path = os.path.join(TEMP_DIR, avatar_filename)
+    with open(avatar_path, "wb") as buffer:
+        buffer.write(await file.read())
+    avatar_url = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
+    if avatar_url:
+        update_user_profile(user["user_id"], avatar=avatar_url)
+        return {"success": True, "avatar_url": avatar_url}
+    raise HTTPException(500, "头像上传失败")
+
+@router.get("/api/user/invite_info")
+async def invite_info(user: dict = Depends(get_current_user)):
+    info = get_user_info(user["user_id"])
+    remaining_invites = max(0, 5 - info.get("invite_count", 0))
+    remaining_bonus = max(0, 10 - info.get("free_quota", 0))
+    return {
+        "success": True,
+        "invite_code": info.get("invite_code", ""),
+        "invite_count": info.get("invite_count", 0),
+        "invite_bonus": info.get("invite_bonus", 0),
+        "remaining_invites": remaining_invites,
+        "remaining_bonus": remaining_bonus,
+        "free_quota": info.get("free_quota", 0)
+    }
+
+def add_usage_log(
+    user_id: str,
+    action_type: str,
+    record_id: str = None,
+    audio_duration: int = None,
+    llm_tokens_input: int = None,
+    llm_tokens_output: int = None,
+    cost: float = None
+):
+    """添加使用日志"""
+    from database import get_db
+    from tinydb import Query
+    with get_db() as db:
+        logs_table = db.table("usage_logs")
+        log_data = {
+            "user_id": user_id,
+            "record_id": record_id,
+            "action_type": action_type,
+            "audio_duration": audio_duration,
+            "llm_tokens_input": llm_tokens_input,
+            "llm_tokens_output": llm_tokens_output,
+            "cost": cost,
+            "created_at": datetime.now().isoformat()
+        }
+        logs_table.insert(log_data)
+
+@router.post("/api/upload_background")
+async def upload_background(
+    file: UploadFile = File(...),
+    doc_type: str = Query("resume"),  # resume, project
+    user: dict = Depends(get_current_user)
+):
+    """上传背景资料（简历或项目资料）并提取文本"""
+    
+    current_user_id = user["user_id"]
+    
+    # 根据文档类型设置不同的文件格式限制
+    if doc_type == "resume":
+        # 简历仅支持PDF和图片
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
+        error_msg = "文件格式不支持，请上传PDF或图片格式的简历。"
+    else:
+        # 工作/实习/项目经历支持更多格式
+        allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png", ".txt"]
+        error_msg = "文件格式不支持，请上传PDF、图片或TXT文件。"
+    
+    file_extension = os.path.splitext(file.filename)[1].lower()
+    
+    if file_extension not in allowed_extensions:
+        raise HTTPException(status_code=400, detail=error_msg)
+    
+    original_filename = file.filename
+    unique_filename = f"{uuid.uuid4()}{file_extension}"
+    file_path = os.path.join(TEMP_DIR, unique_filename)
+    
+    try:
+        with open(file_path, "wb") as buffer:
+            buffer.write(await file.read())
+    except Exception as e:
+        print(f"[ERROR] save file failed: {e}")
+        raise HTTPException(status_code=500, detail="文件保存失败，请重试。")
+    
+    try:
+        extracted_text = extract_text_from_resume(file_path, file_extension)
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"文本提取失败: {str(e)}")
+    print(f"[INFO] Extracted text length: {len(extracted_text)}")
+    
+    # 保存到数据库
+    try:
+        background_id = save_background(
+            user_id=current_user_id,
+            doc_type=doc_type,
+            original_filename=original_filename,
+            file_type=file_extension,
+            tos_url="",
+            extracted_text=extracted_text
+        )
+        print(f"[INFO] Background saved to database, id: {background_id}")
+        
+        # 添加使用日志
+        add_usage_log(
+            user_id=current_user_id,
+            action_type="upload_background",
+            record_id=None,
+            audio_duration=None,
+            llm_tokens_input=None,
+            llm_tokens_output=None,
+            cost=None
+        )
+        
+    except Exception as e:
+        print(f"[ERROR] Save background failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail="保存资料失败，请重试。")
+    
+    return {
+        "success": True,
+        "extracted_length": len(extracted_text),
+        "doc_type": doc_type,
+        "preview": extracted_text[:200] if extracted_text else ""
+    }

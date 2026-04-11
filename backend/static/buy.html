@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>购买 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #ff6b6b;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* 余额卡片 */
+        .balance-card {
+            background: white;
+            border-radius: 28px;
+            padding: 28px 32px;
+            margin-bottom: 48px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .balance-item {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            background: #f8f9fa;
+            padding: 12px 24px;
+            border-radius: 60px;
+        }
+        .balance-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .balance-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+        .balance-unit {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* 套餐标题 */
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .section-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        /* 套餐卡片网格 */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        .pricing-card {
+            background: white;
+            border-radius: 32px;
+            padding: 32px 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #ffe0e0;
+            position: relative;
+            cursor: pointer;
+        }
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px -10px rgba(255,107,107,0.3);
+            border-color: #ff6b6b;
+        }
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .package-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .package-price {
+            font-size: 48px;
+            font-weight: 800;
+            color: #ff6b6b;
+            margin-bottom: 8px;
+        }
+        .package-price small {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .package-desc {
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        .package-features {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+        .package-features li {
+            padding: 8px 0;
+            color: #333;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-buy {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-buy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.4);
+        }
+        .btn-buy:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 邀请奖励提示 */
+        .invite-tip {
+            background: #fff8e1;
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        .invite-tip p {
+            margin-bottom: 12px;
+        }
+        .invite-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .balance-card { flex-direction: column; align-items: stretch; }
+            .balance-item { justify-content: space-between; }
+            .pricing-grid { gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo" onclick="location.href='/'">🍜 面吧</div>
+        <div class="nav-links">
+            <a href="/">面试复盘</a>
+            <a href="/mock.html">模拟面试</a>
+            <a href="/profile.html">个人中心</a>
+        </div>
+        <div class="user-info">
+            <span id="userName"></span>
+            <div class="avatar" id="navAvatar" onclick="location.href='/profile.html'">👤</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 余额展示 -->
+        <div class="balance-card">
+            <div class="balance-item">
+                <span class="balance-label">免费次数</span>
+                <span class="balance-value" id="freeQuota">0</span>
+                <span class="balance-unit">次</span>
+            </div>
+            <div class="balance-item">
+                <span class="balance-label">付费次数</span>
+                <span class="balance-value" id="paidTimes">0</span>
+                <span class="balance-unit">次</span>
+            </div>
+            <div class="balance-item">
+                <span class="balance-label">会员状态</span>
+                <span class="balance-value" id="membershipType">免费用户</span>
+            </div>
+        </div>
+
+        <div class="section-title">选择适合你的套餐</div>
+        <div class="section-desc">单次分析低至 <strong>5元</strong>，助你拿下理想 Offer</div>
+
+        <div class="pricing-grid">
+            <!-- 单次 -->
+            <div class="pricing-card" data-product-id="1" data-times="1" data-price="9.9">
+                <div class="package-name">单次体验</div>
+                <div class="package-price">¥9.9</div>
+                <div class="package-desc">1次分析 · 30天有效</div>
+                <ul class="package-features">
+                    <li>🎙️ 完整面试复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 问答对提取</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
+
+            <!-- 5次包（推荐） -->
+            <div class="pricing-card" data-product-id="5" data-times="5" data-price="29.9">
+                <div class="popular-badge">🔥 最受欢迎</div>
+                <div class="package-name">5次包</div>
+                <div class="package-price">¥29.9</div>
+                <div class="package-desc">5次分析 · 90天有效 · 单次仅6元</div>
+                <ul class="package-features">
+                    <li>🎙️ 5次完整复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 历史记录保存</li>
+                    <li>💾 导出报告</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
+
+            <!-- 10次包 -->
+            <div class="pricing-card" data-product-id="10" data-times="10" data-price="49.9">
+                <div class="package-name">10次包</div>
+                <div class="package-price">¥49.9</div>
+                <div class="package-desc">10次分析 · 180天有效 · 单次仅5元</div>
+                <ul class="package-features">
+                    <li>🎙️ 10次完整复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 无限历史记录</li>
+                    <li>💾 导出报告</li>
+                    <li>🚀 优先处理</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
+        </div>
+
+        <!-- 邀请奖励提示 -->
+        <div class="invite-tip">
+            <p>🎁 邀请好友，双方各得 <strong>1次免费分析</strong></p>
+            <div class="invite-code" id="inviteCodeDisplay">
+                <span id="inviteCode">加载中...</span>
+                <button class="copy-btn" onclick="copyInviteCode()">📋</button>
+            </div>
+            <p style="margin-top: 12px; font-size: 12px;">每邀请1人，你和好友各得1次免费次数，最多可获10次</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== 通用函数 ==========
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            if (options.body && typeof options.body !== 'string') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(options.body);
+            }
+            return fetch(url, options);
+        }
+
+        // 加载用户余额和邀请码
+        async function loadUserBalance() {
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    document.getElementById('freeQuota').innerText = user.free_quota || 0;
+                    document.getElementById('paidTimes').innerText = user.paid_times || 0;
+                    let membershipText = '免费用户';
+                    if (user.membership_type === 'monthly') membershipText = '月度会员';
+                    else if (user.membership_type === 'annual') membershipText = '年度会员';
+                    else if (user.membership_type === 'lifetime') membershipText = '终身会员';
+                    document.getElementById('membershipType').innerText = membershipText;
+                    document.getElementById('userName').innerText = user.nickname || user.username;
+                    const avatarEl = document.getElementById('navAvatar');
+                    if (user.avatar) {
+                        avatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                    } else {
+                        avatarEl.innerText = (user.nickname || user.username).charAt(0);
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+            }
+        }
+
+        async function loadInviteCode() {
+            try {
+                const res = await fetchWithAuth('/api/user/invite_info');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('inviteCode').innerText = data.invite_code;
+                }
+            } catch (error) {
+                console.error('加载邀请码失败:', error);
+            }
+        }
+
+        function copyInviteCode() {
+            const code = document.getElementById('inviteCode').innerText;
+            navigator.clipboard.writeText(code);
+            alert('邀请码已复制');
+        }
+
+        // 购买套餐
+        async function buyPackage(btn) {
+            const card = btn.closest('.pricing-card');
+            const productId = parseInt(card.dataset.productId);
+            const price = card.dataset.price;
+            const times = card.dataset.times;
+            
+            if (!confirm(`确认购买 ${times} 次分析，支付 ¥${price} 吗？`)) return;
+            
+            btn.disabled = true;
+            btn.innerText = '跳转支付...';
+            
+            try {
+                const res = await fetchWithAuth('/api/create_order', {
+                    method: 'POST',
+                    body: { product_type: 'times', product_id: productId }
+                });
+                const data = await res.json();
+                if (data.pay_url) {
+                    window.location.href = data.pay_url;
+                } else {
+                    alert(data.message || '下单失败，请稍后重试');
+                    btn.disabled = false;
+                    btn.innerText = '立即购买';
+                }
+            } catch (error) {
+                console.error('购买失败:', error);
+                alert('网络错误，请重试');
+                btn.disabled = false;
+                btn.innerText = '立即购买';
+            }
+        }
+
+        // 初始化
+        if (checkAuth()) {
+            loadUserBalance();
+            loadInviteCode();
+        }
+    </script>
+</body>
+</html>
