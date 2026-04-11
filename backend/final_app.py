@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query, Depends, Header
+from fastapi import FastAPI, UploadFile, File, HTTPException, Body, Query, Depends, Header, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -73,6 +73,7 @@ def init_db():
         db.table("interview_records")
         db.table("user_backgrounds")
         db.table("usage_logs")
+        db.table("analysis_tasks")
         print("[OK] Database initialized")
 
 # ========== 用户相关操作 ==========
@@ -559,6 +560,32 @@ if Ark and ARK_API_KEY:
 else:
     print("[WARNING] Ark client not initialized (SDK missing or API key not set)")
 
+# ========== 阿里云 Qwen-Long 配置 ==========
+try:
+    from openai import OpenAI
+    print("[OK] OpenAI SDK installed")
+except ImportError:
+    print("[ERROR] OpenAI SDK not installed, run: pip install --upgrade openai")
+    OpenAI = None
+
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
+DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+QWEN_MODEL = "qwen-long"
+
+qwen_client = None
+if OpenAI and DASHSCOPE_API_KEY:
+    try:
+        qwen_client = OpenAI(
+            api_key=DASHSCOPE_API_KEY,
+            base_url=DASHSCOPE_BASE_URL,
+        )
+        print(f"[OK] Qwen-Long client initialized, model: {QWEN_MODEL}")
+    except Exception as e:
+        print(f"[ERROR] Qwen-Long client init failed: {e}")
+        qwen_client = None
+else:
+    print("[WARNING] Qwen-Long client not initialized (SDK missing or API key not set)")
+
 
 def build_analysis_prompt(
     dialogue_text: str,
@@ -736,9 +763,9 @@ def call_doubao_llm(prompt: str) -> str:
                 {"role": "user", "content": prompt}
             ],
             temperature=0.3,
-            max_tokens=8000,
+            max_tokens=12000,
             extra_body={
-                "thinking": {"type": "disabled"}
+                "thinking": {"type": "enabled"}
             }
         )
 
@@ -796,7 +823,228 @@ def call_doubao_llm(prompt: str) -> str:
         raise HTTPException(status_code=500, detail=f"LLM call failed: {str(e)}")
 
 
+def call_qwen_long(prompt: str) -> str:
+    """调用 Qwen-Long 模型"""
+    if not qwen_client:
+        raise HTTPException(status_code=500, detail="Qwen-Long client not initialized")
+    
+    print(f"[INFO] Calling Qwen-Long, prompt length: {len(prompt)}")
+    
+    try:
+        response = qwen_client.chat.completions.create(
+            model=QWEN_MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的互联网技术面试辅导专家。请严格按照 JSON 格式返回结果。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.3,
+            max_tokens=8000
+        )
+        
+        result_text = response.choices[0].message.content
+        print(f"[INFO] Qwen-Long response received, length: {len(result_text)}")
+        
+        # 提取 JSON
+        if "```json" in result_text:
+            result_text = result_text.split("```json")[1].split("```")[0]
+        elif "```" in result_text:
+            parts = result_text.split("```")
+            if len(parts) >= 3:
+                result_text = parts[1]
+        
+        if "{" in result_text and "}" in result_text:
+            first_brace = result_text.find("{")
+            last_brace = result_text.rfind("}")
+            if first_brace < last_brace:
+                result_text = result_text[first_brace:last_brace + 1]
+        
+        result_text = result_text.replace('**', '').strip()
+        return result_text
+        
+    except Exception as e:
+        print(f"[ERROR] Qwen-Long call failed: {e}")
+        import traceback
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=f"Qwen-Long call failed: {str(e)}")
 
+
+def split_dialogue_by_chunks(dialogue_text: str, max_chars: int = 2500) -> List[str]:
+    """
+    按字符数切分，保证在说话人边界处切分
+    
+    Args:
+        dialogue_text: 带说话人标签的文本
+        max_chars: 每个片段的最大字符数（默认2500）
+    
+    Returns:
+        切分后的文本片段列表
+    """
+    if len(dialogue_text) <= max_chars:
+        return [dialogue_text]
+    
+    lines = dialogue_text.strip().split('\n')
+    segments = []
+    current_segment = []
+    current_len = 0
+    
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        
+        line_len = len(line) + 1  # +1 for newline
+        
+        # 如果当前行加入后会超过限制，且当前片段不为空
+        if current_len + line_len > max_chars and current_segment:
+            # 保存当前片段
+            segments.append('\n'.join(current_segment))
+            current_segment = []
+            current_len = 0
+        
+        current_segment.append(line)
+        current_len += line_len
+    
+    # 添加最后一段
+    if current_segment:
+        segments.append('\n'.join(current_segment))
+    
+    # 如果切分后某段还是太长，强制再切分
+    final_segments = []
+    for seg in segments:
+        if len(seg) > max_chars:
+            # 强制按字符数切分
+            for i in range(0, len(seg), max_chars):
+                final_segments.append(seg[i:i+max_chars])
+        else:
+            final_segments.append(seg)
+    
+    print(f"[INFO] Original: {len(dialogue_text)} chars -> {len(final_segments)} segments (max {max_chars} chars each)")
+    for i, seg in enumerate(final_segments):
+        print(f"[INFO]   Segment {i+1}: {len(seg)} chars")
+    
+    return final_segments
+
+
+def analyze_interview_in_chunks(
+    dialogue_text: str,
+    resume_text: str = "",
+    project_text: str = "",
+    extra_context: str = "",
+    progress_callback=None
+) -> Dict[str, Any]:
+    """
+    分段分析长对话（每段4000字符）
+    """
+    # 1. 按字符数切分（每段 4000 字符）
+    segments = split_dialogue_by_chunks(dialogue_text, max_chars=4000)
+    total_segments = len(segments)
+    
+    all_qa_pairs = []
+    segment_summaries = []
+    speaker_roles = {}
+    
+    for i, segment in enumerate(segments):
+        print(f"[INFO] ========== Segment {i+1}/{total_segments} ==========")
+        print(f"[INFO] Segment length: {len(segment)} chars")
+        print(f"[INFO] Segment preview: {segment[:200]}...")
+        
+        # 构建上下文提示
+        context_hint = ""
+        if segment_summaries:
+            last_segment_lines = segment_summaries[-1].split('\n')[-5:]
+            context_hint = f"""
+【前文回顾】
+{chr(10).join(last_segment_lines)}
+
+【重要】这是面试对话的第 {i+1} 段，共 {total_segments} 段。前面已经提取了 {len(all_qa_pairs)} 个问答对。
+请继续分析后续对话，保持角色识别和问题序号的一致性。只输出本段中出现的新的问答对，不要重复之前的内容。
+"""
+        
+        prompt = build_analysis_prompt(
+            dialogue_text=context_hint + "\n" + segment,
+            resume_text=resume_text,
+            project_text=project_text,
+            extra_context=extra_context
+        )
+        
+        try:
+            result_text = call_doubao_llm(prompt)
+            print(f"[DEBUG] Segment {i+1} response length: {len(result_text)}")
+            print(f"[DEBUG] Segment {i+1} response preview: {result_text[:500]}...")
+            
+            # 尝试解析 JSON
+            try:
+                result = json.loads(result_text)
+            except json.JSONDecodeError:
+                import re
+                # 尝试提取 JSON 块
+                json_match = re.search(r'\{[\s\S]*\}', result_text)
+                if json_match:
+                    result = json.loads(json_match.group())
+                else:
+                    print(f"[ERROR] Segment {i+1} no valid JSON found")
+                    # 保存原始响应到文件以便调试
+                    with open(f"debug_segment_{i+1}.txt", "w", encoding="utf-8") as f:
+                        f.write(result_text)
+                    continue
+            
+            qa_pairs = result.get("qa_pairs", [])
+            print(f"[INFO] Segment {i+1} extracted {len(qa_pairs)} Q&A pairs")
+            
+            # 打印提取到的问答对概览
+            for j, qa in enumerate(qa_pairs):
+                print(f"[DEBUG]   Q{j+1}: {qa.get('question', {}).get('text', '')[:50]}...")
+            
+            # 合并说话人角色
+            segment_speaker_roles = result.get("speaker_roles", {})
+            for speaker, role in segment_speaker_roles.items():
+                if speaker not in speaker_roles:
+                    speaker_roles[speaker] = role
+            
+            all_qa_pairs.extend(qa_pairs)
+            
+            # 生成当前段的摘要
+            segment_lines = segment.split('\n')
+            segment_summaries.append('\n'.join(segment_lines[-5:]))
+            
+        except json.JSONDecodeError as e:
+            print(f"[ERROR] Segment {i+1} JSON parse error: {e}")
+            print(f"[DEBUG] Response content: {result_text[:300] if 'result_text' in locals() else 'N/A'}...")
+            continue
+        except Exception as e:
+            print(f"[ERROR] Segment {i+1} failed: {e}")
+            import traceback
+            traceback.print_exc()
+            continue
+        
+        # 避免请求过快
+        if i < total_segments - 1:
+            time.sleep(0.5)
+    
+    # 如果完全没有提取到问答对，尝试直接分析全部文本（兜底）
+    if len(all_qa_pairs) == 0 and len(dialogue_text) > 0:
+        print(f"[WARNING] No QA pairs extracted from chunks, trying full text analysis...")
+        try:
+            prompt = build_analysis_prompt(
+                dialogue_text=dialogue_text,
+                resume_text=resume_text,
+                project_text=project_text,
+                extra_context=extra_context
+            )
+            result_text = call_doubao_llm(prompt)
+            result = json.loads(result_text)
+            all_qa_pairs = result.get("qa_pairs", [])
+            speaker_roles = result.get("speaker_roles", {})
+            print(f"[INFO] Full text analysis extracted {len(all_qa_pairs)} Q&A pairs")
+        except Exception as e:
+            print(f"[ERROR] Full text analysis also failed: {e}")
+    
+    return {
+        "speaker_roles": speaker_roles if speaker_roles else {"说话人1": "候选人", "说话人2": "面试官"},
+        "qa_pairs": all_qa_pairs,
+        "total_segments": total_segments,
+        "total_qa_pairs": len(all_qa_pairs)
+    }
 
 
 def upload_to_tos(file_path, original_filename, user_id=None):
@@ -1064,17 +1312,12 @@ async def analyze_interview(
     request: AnalyzeRequest,
     user: dict = Depends(get_current_user)
 ):
-    """面试分析接口 - 自动注入用户简历"""
+    """面试分析接口 - 使用豆包 Pro 分段分析"""
     
-    print(f"[INFO] Starting interview analysis...")
+    print(f"[INFO] Starting interview analysis with Doubao Pro...")
     
     current_user_id = user["user_id"]
-    
-    # 截断对话文本，防止超出上下文
     dialogue_text = request.dialogue_text
-    if len(dialogue_text) > 5000:
-        dialogue_text = dialogue_text[-5000:]
-        print(f"[WARNING] Dialogue text truncated to 5000 chars")
     
     print(f"[DEBUG] dialogue_text length: {len(dialogue_text)}")
     print(f"[DEBUG] extra_context: {len(request.extra_context) if request.extra_context else 0} chars")
@@ -1088,22 +1331,18 @@ async def analyze_interview(
     print(f"[DEBUG] Using database projects count: {len(backgrounds.get('projects', []))}")
     
     try:
-        prompt = build_analysis_prompt(
+        # 使用分段分析函数（豆包 Pro）
+        result = analyze_interview_in_chunks(
             dialogue_text=dialogue_text,
             resume_text=resume_text,
             project_text=project_text,
             extra_context=request.extra_context
         )
-        print(f"[INFO] Prompt built, length: {len(prompt)}")
         
-        result_text = call_doubao_llm(prompt)
-        print(f"[INFO] LLM result received, length: {len(result_text)}")
-        print(f"[DEBUG] Final JSON to parse: {result_text}")
-        
-        result = json.loads(result_text)
-        print(f"[INFO] JSON parsed successfully")
+        print(f"[INFO] Analysis completed")
         print(f"[DEBUG] speaker_roles: {result.get('speaker_roles', {})}")
-        print(f"[DEBUG] qa_pairs count: {len(result.get('qa_pairs', []))}")
+        print(f"[DEBUG] qa_pairs count: {result.get('total_qa_pairs', 0)}")
+        print(f"[DEBUG] segments processed: {result.get('total_segments', 1)}")
         
         # 更新面试记录
         if request.record_id:
@@ -1126,8 +1365,8 @@ async def analyze_interview(
                 action_type="analyze",
                 record_id=request.record_id,
                 audio_duration=None,
-                llm_tokens_input=len(prompt),
-                llm_tokens_output=len(result_text),
+                llm_tokens_input=len(dialogue_text),
+                llm_tokens_output=len(str(result.get('qa_pairs', []))),
                 cost=None
             )
         
@@ -1157,6 +1396,184 @@ async def analyze_interview(
             raise HTTPException(status_code=500, detail="语音识别失败，请确保录音文件清晰可辨。")
         else:
             raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试。")
+
+
+# ========== 异步分析接口 ==========
+
+def process_analysis_task(task_id: str, request: AnalyzeRequest, user_id: str):
+    """后台处理分析任务"""
+    print(f"[INFO] Starting background task: {task_id}")
+    
+    try:
+        # 更新任务状态为进行中
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "status": "processing",
+                "progress": 10,
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+        
+        # 获取用户背景资料
+        backgrounds = get_active_backgrounds(user_id)
+        resume_text = backgrounds.get("resume", "")
+        project_text = "\n".join(backgrounds.get("projects", []))
+        
+        # 更新进度
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "progress": 30,
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+        
+        # 构建完整的 prompt
+        prompt = build_analysis_prompt(
+            dialogue_text=request.dialogue_text,
+            resume_text=resume_text,
+            project_text=project_text,
+            extra_context=request.extra_context
+        )
+        
+        # 更新进度
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "progress": 50,
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+        
+        # 使用 Qwen-Long 分析
+        result_text = call_qwen_long(prompt)
+        result = json.loads(result_text)
+        
+        # 更新进度
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "progress": 80,
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+        
+        # 更新面试记录
+        if request.record_id:
+            update_interview_result(
+                record_id=request.record_id,
+                raw_text=request.dialogue_text,
+                full_text=request.dialogue_text,
+                speaker_roles=result.get("speaker_roles", {}),
+                qa_pairs=result.get("qa_pairs", []),
+                status="completed"
+            )
+            print(f"[INFO] Interview record updated, id: {request.record_id}")
+            
+            # 更新用户使用统计
+            increment_user_usage(user_id, audio_seconds=0)
+            
+            # 添加使用日志
+            add_usage_log(
+                user_id=user_id,
+                action_type="analyze",
+                record_id=request.record_id,
+                audio_duration=None,
+                llm_tokens_input=len(request.dialogue_text),
+                llm_tokens_output=len(str(result.get('qa_pairs', []))),
+                cost=None
+            )
+        
+        # 任务完成，保存结果
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "status": "completed",
+                "progress": 100,
+                "result": result,
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+        
+        print(f"[INFO] Background task completed: {task_id}")
+        
+    except Exception as e:
+        print(f"[ERROR] Background task failed: {task_id}, error: {e}")
+        import traceback
+        print(traceback.format_exc())
+        
+        # 任务失败
+        with get_db() as db:
+            tasks_table = db.table("analysis_tasks")
+            Task = TinyQuery()
+            tasks_table.update({
+                "status": "failed",
+                "error": str(e),
+                "updated_at": datetime.now().isoformat()
+            }, Task.task_id == task_id)
+
+
+@app.post("/api/analyze_async")
+async def analyze_async(
+    background_tasks: BackgroundTasks,
+    request: AnalyzeRequest,
+    user: dict = Depends(get_current_user)
+):
+    """异步分析接口 - 后台处理"""
+    
+    print(f"[INFO] Creating async analysis task...")
+    
+    # 创建任务
+    task_id = str(uuid.uuid4())
+    current_user_id = user["user_id"]
+    
+    # 保存任务状态
+    with get_db() as db:
+        tasks_table = db.table("analysis_tasks")
+        tasks_table.insert({
+            "task_id": task_id,
+            "user_id": current_user_id,
+            "record_id": request.record_id,
+            "status": "pending",
+            "progress": 0,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        })
+    
+    # 后台执行
+    background_tasks.add_task(
+        process_analysis_task,
+        task_id=task_id,
+        request=request,
+        user_id=current_user_id
+    )
+    
+    print(f"[INFO] Async task created: {task_id}")
+    return {"task_id": task_id, "status": "pending"}
+
+
+@app.get("/api/task/{task_id}")
+async def get_task_status(task_id: str, user: dict = Depends(get_current_user)):
+    """查询任务状态"""
+    with get_db() as db:
+        tasks_table = db.table("analysis_tasks")
+        Task = TinyQuery()
+        task = tasks_table.get(Task.task_id == task_id)
+        
+        if not task:
+            raise HTTPException(status_code=404, detail="任务不存在")
+        
+        # 验证任务属于当前用户
+        if task.get("user_id") != user["user_id"]:
+            raise HTTPException(status_code=403, detail="无权访问此任务")
+        
+        return {
+            "status": task.get("status"),
+            "progress": task.get("progress", 0),
+            "result": task.get("result") if task.get("status") == "completed" else None,
+            "error": task.get("error") if task.get("status") == "failed" else None
+        }
 
 
 # ========== 历史记录接口 ==========
