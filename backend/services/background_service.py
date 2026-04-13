@@ -1,5 +1,6 @@
 import base64
 import os
+import time
 from config import TEMP_DIR
 from database import get_db
 from tinydb import Query
@@ -18,7 +19,21 @@ def extract_text_from_resume(file_path: str, file_extension: str) -> str:
             raise HTTPException(status_code=500, detail="OCR服务未初始化，无法识别图片或PDF文件")
         with open(file_path, 'rb') as f:
             img_base64 = base64.b64encode(f.read()).decode('utf-8')
-        resp = visual_service.ocr_normal({"image_base64": img_base64})
+        
+        # 重试 2 次，每次等待 2 秒
+        max_retries = 2
+        resp = None
+        for attempt in range(max_retries + 1):
+            try:
+                resp = visual_service.ocr_normal({"image_base64": img_base64})
+                break
+            except Exception as e:
+                if attempt < max_retries:
+                    print(f"[WARN] OCR attempt {attempt+1} failed: {e}, retrying...")
+                    time.sleep(2)
+                else:
+                    raise HTTPException(status_code=500, detail=f"OCR识别超时: {str(e)}")
+        
         texts = []
         if isinstance(resp, dict) and resp.get("code") == 10000:
             for line in resp.get("data", {}).get("line_texts", []):
