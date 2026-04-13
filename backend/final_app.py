@@ -145,11 +145,24 @@ def increment_user_usage(user_id: str, audio_seconds: int):
         user_results = users_table.search(User.user_id == user_id)
         if user_results:
             user = user_results[0]
-            users_table.update({
-                "usage_audio_seconds": user.get("usage_audio_seconds", 0) + audio_seconds,
-                "usage_count": user.get("usage_count", 0) + 1,
-                "updated_at": datetime.now().isoformat()
-            }, User.user_id == user_id)
+            current_usage_count = user.get("usage_count", 0)
+            new_usage_count = current_usage_count + 1
+            
+            # 检查是否达到5次的倍数，额外送一次分析次数
+            if new_usage_count % 5 == 0:
+                new_free_quota = user.get("free_quota", 0) + 1
+                users_table.update({
+                    "usage_audio_seconds": user.get("usage_audio_seconds", 0) + audio_seconds,
+                    "usage_count": new_usage_count,
+                    "free_quota": new_free_quota,
+                    "updated_at": datetime.now().isoformat()
+                }, User.user_id == user_id)
+            else:
+                users_table.update({
+                    "usage_audio_seconds": user.get("usage_audio_seconds", 0) + audio_seconds,
+                    "usage_count": new_usage_count,
+                    "updated_at": datetime.now().isoformat()
+                }, User.user_id == user_id)
 
 # ========== 面试记录操作 ==========
 

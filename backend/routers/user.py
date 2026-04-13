@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
 from auth import get_current_user
 from services.user_service import get_user_info, update_user_profile
 from services.background_service import save_background, extract_text_from_resume
-from services.tos_service import upload_to_tos
+from services.tos_service import upload_to_tos, generate_presigned_url
 from config import TEMP_DIR
 import os
 import uuid
@@ -16,6 +16,19 @@ async def user_info(user: dict = Depends(get_current_user)):
     info = get_user_info(user["user_id"])
     if not info:
         raise HTTPException(404, "用户不存在")
+    # 动态生成头像的预签名URL
+    if info.get("avatar"):
+        avatar_path = info["avatar"]
+        # 检查是否是完整的URL，如果是，则提取对象路径
+        if "?" in avatar_path:
+            # 从完整URL中提取对象路径
+            avatar_path = avatar_path.split("?")[0].split("/")[-1]
+            # 重新构建对象路径
+            avatar_path = f"avatar/{avatar_path}"
+        # 生成新的预签名URL
+        avatar_url = generate_presigned_url(avatar_path)
+        if avatar_url:
+            info["avatar"] = avatar_url
     return {"success": True, "user": info}
 
 @router.put("/api/user/profile")
@@ -32,24 +45,24 @@ async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_c
     avatar_path = os.path.join(TEMP_DIR, avatar_filename)
     with open(avatar_path, "wb") as buffer:
         buffer.write(await file.read())
-    avatar_url = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
-    if avatar_url:
-        update_user_profile(user["user_id"], avatar=avatar_url)
-        return {"success": True, "avatar_url": avatar_url}
+    avatar_object_key = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
+    if avatar_object_key:
+        # 存储对象路径，而不是完整的URL
+        update_user_profile(user["user_id"], avatar=avatar_object_key)
+        # 生成预签名URL返回给前端
+        avatar_url = generate_presigned_url(avatar_object_key)
+        if avatar_url:
+            return {"success": True, "avatar_url": avatar_url}
     raise HTTPException(500, "头像上传失败")
 
 @router.get("/api/user/invite_info")
 async def invite_info(user: dict = Depends(get_current_user)):
     info = get_user_info(user["user_id"])
-    remaining_invites = max(0, 5 - info.get("invite_count", 0))
-    remaining_bonus = max(0, 10 - info.get("free_quota", 0))
     return {
         "success": True,
         "invite_code": info.get("invite_code", ""),
         "invite_count": info.get("invite_count", 0),
         "invite_bonus": info.get("invite_bonus", 0),
-        "remaining_invites": remaining_invites,
-        "remaining_bonus": remaining_bonus,
         "free_quota": info.get("free_quota", 0)
     }
 

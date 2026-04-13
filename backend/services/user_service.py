@@ -19,6 +19,8 @@ def get_or_create_user(user_id: str, username: str = None):
         if user:
             return user
         new_username = username or user_id
+        # 生成唯一邀请码
+        code = generate_unique_invite_code(db)
         user_data = {
             "user_id": user_id,
             "username": new_username,
@@ -34,10 +36,17 @@ def get_or_create_user(user_id: str, username: str = None):
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat(),
             "free_quota": 0,
-            "invite_code": "",
+            "invite_code": code,
             "invited_by": "",
             "invite_count": 0,
-            "invite_bonus": 0
+            "invite_bonus": 0,
+            "cocoa_beans": 0,
+            "signed_days": [],
+            "last_sign_date": "",
+            "consecutive_days": 0,
+            "pdf_quota": 0,
+            "copy_quota": 0,
+            "mock_quota": 0
         }
         users.insert(user_data)
         return user_data
@@ -53,22 +62,22 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
         if invite_code:
             inviter = users.get(User.invite_code == invite_code)
             if inviter:
-                if inviter.get("invite_count", 0) < 5 and inviter.get("free_quota", 0) < 10:
-                    new_free = min(inviter.get("free_quota", 0) + 1, 10)
-                    users.update({
-                        "free_quota": new_free,
-                        "invite_count": inviter.get("invite_count", 0) + 1,
-                        "invite_bonus": inviter.get("invite_bonus", 0) + 1,
-                        "updated_at": datetime.now().isoformat()
-                    }, User.user_id == inviter["user_id"])
-                    inviter_bonus = True
+                # 邀请新用户送1次分析次数，无上限
+                new_free = inviter.get("free_quota", 0) + 1
+                users.update({
+                    "free_quota": new_free,
+                    "invite_count": inviter.get("invite_count", 0) + 1,
+                    "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                    "updated_at": datetime.now().isoformat()
+                }, User.user_id == inviter["user_id"])
+                inviter_bonus = True
         user_id = f"user_{username}"
         hashed_pwd = hash_password(password)
         # 生成唯一邀请码
         code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
         while users.get(User.invite_code == code):
             code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        free_quota = 3 + (1 if inviter_bonus else 0)
+        free_quota = 1 + (1 if inviter_bonus else 0)
         new_user = {
             "user_id": user_id,
             "username": username,
@@ -87,7 +96,14 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
             "invite_code": code,
             "invited_by": inviter["user_id"] if inviter and inviter_bonus else "",
             "invite_count": 0,
-            "invite_bonus": 0
+            "invite_bonus": 0,
+            "cocoa_beans": 0,
+            "signed_days": [],
+            "last_sign_date": "",
+            "consecutive_days": 0,
+            "pdf_quota": 0,
+            "copy_quota": 0,
+            "mock_quota": 0
         }
         users.insert(new_user)
         token = create_access_token({"sub": user_id, "username": username})
@@ -109,11 +125,28 @@ def login_user(username: str, password: str):
         user = users.get(User.username == username)
         if not user or not verify_password(password, user.get("password_hash", "")):
             raise HTTPException(400, "用户名或密码错误")
-        users.update({
+        # 为老用户添加缺失的字段
+        update_data = {
             "last_login_at": datetime.now().isoformat(),
             "login_count": user.get("login_count", 0) + 1,
             "updated_at": datetime.now().isoformat()
-        }, User.username == username)
+        }
+        # 检查并添加缺失的字段
+        if "cocoa_beans" not in user:
+            update_data["cocoa_beans"] = 0
+        if "signed_days" not in user:
+            update_data["signed_days"] = []
+        if "last_sign_date" not in user:
+            update_data["last_sign_date"] = ""
+        if "consecutive_days" not in user:
+            update_data["consecutive_days"] = 0
+        if "pdf_quota" not in user:
+            update_data["pdf_quota"] = 0
+        if "copy_quota" not in user:
+            update_data["copy_quota"] = 0
+        if "mock_quota" not in user:
+            update_data["mock_quota"] = 0
+        users.update(update_data, User.username == username)
         token = create_access_token({"sub": user["user_id"], "username": username})
         return {
             "success": True,
@@ -143,9 +176,16 @@ def get_user_info(user_id: str):
             "total_audio_seconds": user.get("usage_audio_seconds", 0),
             "created_at": user.get("created_at"),
             "free_quota": user.get("free_quota", 0),
+            "pdf_quota": user.get("pdf_quota", 0),
+            "copy_quota": user.get("copy_quota", 0),
+            "mock_quota": user.get("mock_quota", 0),
             "invite_code": user.get("invite_code", ""),
             "invite_count": user.get("invite_count", 0),
-            "invite_bonus": user.get("invite_bonus", 0)
+            "invite_bonus": user.get("invite_bonus", 0),
+            "cocoa_beans": user.get("cocoa_beans", 0),
+            "signed_days": user.get("signed_days", []),
+            "last_sign_date": user.get("last_sign_date", ""),
+            "consecutive_days": user.get("consecutive_days", 0)
         }
 
 def update_user_profile(user_id: str, nickname: str = None, avatar: str = None):
@@ -170,3 +210,23 @@ def update_free_quota(user_id: str, delta: int):
             users.update({"free_quota": new_quota, "updated_at": datetime.now().isoformat()}, User.user_id == user_id)
             return new_quota
     return 0
+
+def fill_missing_invite_codes():
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        for user in users.all():
+            if not user.get("invite_code"):
+                code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+                while users.get(User.invite_code == code):
+                    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+                users.update({"invite_code": code, "updated_at": datetime.now().isoformat()}, User.user_id == user["user_id"])
+                print(f"补充邀请码 {code} 给用户 {user['user_id']}")
+
+def generate_unique_invite_code(db):
+    users = db.table("users")
+    User = Query()
+    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    while users.get(User.invite_code == code):
+        code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    return code

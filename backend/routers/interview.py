@@ -11,6 +11,7 @@ import os
 import uuid
 import time
 import json
+from final_app import increment_user_usage
 
 router = APIRouter()
 
@@ -64,6 +65,8 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
         # 扣减免费次数
         if user.get("membership_type") == "free":
             update_free_quota(user["user_id"], -1)
+        # 增加用户使用统计，触发额外送分析次数的机制
+        increment_user_usage(user["user_id"], 0)  # 音频时长暂时设为0，实际应该从记录中获取
     return {"success": True, **result}
 
 @router.get("/api/interview/list")
