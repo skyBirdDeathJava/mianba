@@ -44,13 +44,17 @@
             box-shadow: 0 2px 20px rgba(0,0,0,0.05);
         }
         .logo {
-            font-size: 28px;
-            font-weight: 800;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
             cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .logo img {
+            transition: all 0.3s ease;
+        }
+        .logo:hover img {
+            filter: brightness(1.1);
         }
         .nav-links {
             display: flex;
@@ -59,21 +63,123 @@
         }
         .nav-links a {
             text-decoration: none;
-            color: #333;
-            font-weight: 500;
-            transition: color 0.2s;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
         }
         .nav-links a:hover {
-            color: #ff6b6b;
+            color: #EE5A24;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(255,107,107,0.3);
         }
         .nav-btn {
-            background: #ff6b6b;
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
             color: white !important;
             padding: 8px 20px;
             border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
         }
         .nav-btn:hover {
-            background: #ee5a24;
+            background: linear-gradient(135deg, #EE5A24, #C44536);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
+
+        /* 头像悬浮菜单 */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        .user-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            padding: 15px 0 0 0;
+        }
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+        #navUser:hover + .user-dropdown {
+            display: block;
+        }
+        .user-dropdown:hover {
+            display: block;
+        }
+        .dropdown-header {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .dropdown-info {
+            flex: 1;
+        }
+        .dropdown-nickname {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        .dropdown-membership {
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
+        }
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-item:hover {
+            background: #f0f2f5;
+        }
+        .logout-btn {
+            color: #f44336;
         }
 
         /* Hero 区域 */
@@ -142,6 +248,29 @@
         .btn-outline:hover {
             background: #ff6b6b;
             color: white;
+        }
+
+        /* 促销信息 */
+        .promo-section {
+            background: linear-gradient(135deg, #fff5f5, #fff0f0);
+            margin: 40px 48px;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #ffe0e0;
+        }
+        .promo-section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FF6B6B;
+            margin-bottom: 16px;
+        }
+        .promo-section p {
+            font-size: 18px;
+            color: #666;
+            margin: 0;
+            line-height: 1.5;
         }
 
         /* 功能卡片区 */
@@ -228,6 +357,24 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.05);
             border: 1px solid #ffe0e0;
         }
+        .signin-promo {
+            margin-bottom: 24px;
+            padding: 16px;
+            background: linear-gradient(135deg, #fff5f5, #fff0f0);
+            border-radius: 16px;
+            border-left: 4px solid #FF6B6B;
+        }
+        .signin-promo h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #FF6B6B;
+            margin-bottom: 8px;
+        }
+        .signin-promo p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
         .signin-header {
             display: flex;
             justify-content: space-between;
@@ -270,15 +417,193 @@
             background: #f8f9fa;
             border-radius: 20px;
             font-weight: 500;
-            transition: 0.2s;
         }
-        .calendar-day.signed {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        .calendar-wrapper {
+            margin: 24px 0;
+        }
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .month-nav {
+            background: none;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .month-nav:hover {
+            background: #f0f2f5;
+        }
+        .current-month {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .calendar-weekdays span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        .calendar-day-cell {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff3e0;
+            color: #e65100;
+            transition: all 0.2s;
+        }
+        .calendar-day-cell:hover {
+            background: #e9ecef;
+        }
+        .calendar-day-cell.other-month {
+            color: #ffcc80;
+            background: #fff8e1;
+        }
+        .calendar-day-cell.signed {
+            background: #4CAF50;
             color: white;
         }
-        .calendar-day.today {
-            border: 2px solid #ff6b6b;
-            background: #fff0f0;
+        .calendar-day-cell.today {
+            background: #FF6B6B;
+            color: white;
+            font-weight: bold;
+        }
+        .calendar-day-cell.past-day {
+            color: #ff9800;
+        }
+        .calendar-day-cell.future-day {
+            color: #ffcc80;
+            cursor: not-allowed;
+        }
+        .check-mark {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-text {
+            font-size: 10px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        /* 分享有礼弹窗 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+        .close-modal:hover {
+            color: #333;
+        }
+        .modal-body {
+            margin-bottom: 24px;
+        }
+        .share-info {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .share-link-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f8f9fa;
+            padding: 16px 20px;
+            border-radius: 20px;
+            width: 100%;
+        }
+        .share-link {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+        }
+        .modal-footer {
+            text-align: center;
+        }
+        .share-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.4);
         }
 
         /* 底部 */
@@ -348,14 +673,15 @@
         /* 左侧品牌区 */
         .modal-left {
             flex: 1;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: white;
             padding: 40px 32px;
-            color: white;
+            color: #333;
             display: flex;
             flex-direction: column;
             justify-content: center;
             position: relative;
             overflow: hidden;
+            border-right: 1px solid #f0f0f0;
         }
         .modal-left::before {
             content: "🎤📄✨";
@@ -363,28 +689,57 @@
             bottom: 20px;
             right: 20px;
             font-size: 80px;
-            opacity: 0.1;
+            opacity: 0.05;
             pointer-events: none;
         }
-        .left-logo {
-            font-size: 36px;
+        .left-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+        .left-title {
+            font-size: 32px;
             font-weight: 800;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: all 0.3s ease;
+        }
+        .left-brand:hover .left-title {
+            transform: scale(1.1);
+        }
+        .left-logo {
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .left-logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .left-logo img {
+            transition: all 0.3s ease;
+        }
+        .left-logo:hover img {
+            filter: brightness(1.1);
         }
         .left-quote {
             font-size: 24px;
             font-weight: 600;
             line-height: 1.3;
             margin-bottom: 16px;
+            color: #FF6B6B;
+            text-align: center;
         }
         .left-desc {
             font-size: 14px;
-            opacity: 0.8;
             line-height: 1.5;
             margin-bottom: 32px;
+            color: #5f6368;
+            text-align: center;
         }
         .left-features {
             list-style: none;
@@ -396,6 +751,7 @@
             align-items: center;
             gap: 12px;
             font-size: 14px;
+            color: #333;
         }
         /* 右侧表单区 */
         .modal-right {
@@ -508,18 +864,39 @@
 </head>
 <body>
     <div class="navbar">
-        <div class="logo" onclick="location.href='/'">🍜 面吧</div>
+        <div class="logo" onclick="location.href='/'">
+            <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
+        </div>
         <div class="nav-links">
             <a href="#" id="reviewLink">面试复盘</a>
             <a href="#" id="mockLink">模拟面试</a>
+            <a href="/exchange.html" id="exchangeLink">兑换中心</a>
+            <a href="#" id="buyLink">购买套餐</a>
         </div>
         <div class="user-info">
-            <div id="navUser" style="display: flex; align-items: center; gap: 12px;">
-                <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="goToUserPage()">登录</span>
-                <span id="profileText" style="color: #ff6b6b; font-weight: 500; cursor: pointer; display: none;" onclick="goToUserPage()">个人中心</span>
-                <span id="logoutBtn" style="color: #999; font-weight: 400; cursor: pointer; display: none;" onclick="logout()">退出</span>
+                <div class="user-menu-container">
+                    <div id="navUser" style="cursor: pointer; display: none;">
+                        <div class="avatar" id="navAvatar">王</div>
+                    </div>
+                    <div id="userDropdown" class="user-dropdown">
+                        <div class="dropdown-header">
+                            <div class="dropdown-avatar" id="dropdownAvatar">王</div>
+                            <div class="dropdown-info">
+                                <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
+                                <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                <a href="/exchange.html" class="dropdown-item">🎁 兑换中心</a>
+                <div class="dropdown-divider"></div>
+                <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                    </div>
+                    <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="openAuthModal()">登录</span>
+                </div>
             </div>
-        </div>
     </div>
 
     <div class="hero">
@@ -530,6 +907,12 @@
             <button class="btn-primary" id="startBtn">🎙️ 开始复盘</button>
             <button class="btn-outline" id="learnMoreBtn">了解更多</button>
         </div>
+    </div>
+
+    <!-- 促销信息 -->
+    <div class="promo-section">
+        <h2>🎁 首次注册登录即享免费面试专业复盘！</h2>
+        <p>体验专业的面试分析，让你的面试更加出色！分享、签到还能获得更多可可豆，兑换专业复盘、AI模拟面试等各种权益</p>
     </div>
 
     <div class="features">
@@ -543,20 +926,80 @@
             <h3>AI 模拟面试</h3>
             <p>与 AI 面试官实时对话，提前演练真实场景</p>
         </div>
-        <div class="feature-card" id="signinCard">
-            <div class="feature-icon">🎁</div>
-            <h3>每日签到</h3>
-            <p>连续签到领取免费分析次数</p>
+        <div class="feature-card" id="exchangeCard">
+            <div class="feature-icon">🍫</div>
+            <h3>可可豆兑换</h3>
+            <p>消耗可可豆换取分析次数、报告下载等权益</p>
+        </div>
+        <div class="feature-card" id="shareCard">
+            <div class="feature-icon">📤</div>
+            <h3>分享有礼</h3>
+            <p>邀请好友注册，双方各得1次免费分析</p>
         </div>
     </div>
 
     <div class="signin-section" id="signinSection">
-        <div class="signin-header">
-            <h2><span>📅</span> 每日签到</h2>
+        <div class="signin-header" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+            <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;"><span>📅</span> 每日签到</h2>
+            <span id="signedDaysDisplay" style="color: #ff6b6b; font-weight: 600; display: none;">已签到 <span id="signedDaysCount">0</span> 天</span>
             <button class="signin-btn" id="signinBtn">立即签到</button>
+            <button class="calendar-toggle" id="calendarToggle" style="background: none; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 4px; display: none;">
+                <span>日历</span>
+                <span id="calendarArrow">▼</span>
+            </button>
         </div>
-        <div id="calendarContainer" class="calendar"></div>
-        <p style="margin-top: 20px; color: #666; font-size: 14px;" id="signinTip">签到可获得 1 次免费分析，连续签到额外奖励！</p>
+        <div class="calendar-wrapper" id="calendarWrapper" style="display: none;">
+            <div class="calendar-nav">
+                <button class="month-nav" id="prevMonthBtn">◀</button>
+                <span class="current-month" id="currentMonthYear"></span>
+                <button class="month-nav" id="nextMonthBtn">▶</button>
+            </div>
+            <div class="calendar-weekdays">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="calendarDays" class="calendar-days"></div>
+        </div>
+        <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗可可豆，连续签到额外奖励！</p>
+    </div>
+
+    <!-- 分享有礼弹窗 -->
+    <div id="shareModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📤 分享有礼</h3>
+                <span class="close-modal" onclick="closeShareModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="share-qr-code">
+                    <div id="qrCodeContainer" style="text-align: center; margin-bottom: 20px;">
+                        <div style="display: inline-block; padding: 10px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div id="qrCode" style="width: 200px; height: 200px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #666;">二维码加载中...</div>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 14px; color: #666;">扫描二维码邀请好友</p>
+                    </div>
+                </div>
+                <div class="share-info">
+                    <div class="invite-code-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px; background: #f8f9fa; padding: 12px 16px; border-radius: 12px;">
+                        <div class="invite-code-label" style="font-size: 14px; color: #666; white-space: nowrap; font-weight: 500;">我的邀请码</div>
+                        <div class="invite-code" id="modalInviteCode" style="flex: 1; text-align: center; font-size: 18px; font-weight: 600; font-family: monospace; letter-spacing: 1px; color: #333;">加载中...</div>
+                        <button class="copy-btn" id="modalCopyBtn" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 6px 10px; border-radius: 6px; transition: background 0.2s;">
+                            📋
+                        </button>
+                    </div>
+                    <div class="share-link-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px; background: #f8f9fa; padding: 12px 16px; border-radius: 12px;">
+                        <div class="share-link-label" style="font-size: 14px; color: #666; white-space: nowrap; font-weight: 500;">分享链接</div>
+                        <div class="share-link" id="shareLink" style="flex: 1; font-size: 14px; color: #333; word-break: break-all;">加载中...</div>
+                        <button class="copy-btn" id="copyLinkBtn" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 6px 10px; border-radius: 6px; transition: background 0.2s;">
+                            📋
+                        </button>
+                    </div>
+                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册并完成首次分析，双方各得 1 次免费分析次数，邀请无上限，免费无上限！</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="share-btn" onclick="shareInvite()">分享到社交平台</button>
+            </div>
+        </div>
     </div>
 
     <div class="intro-section">
@@ -580,6 +1023,16 @@
                 <div class="intro-icon">🔒</div>
                 <h3>隐私安全</h3>
                 <p>录音文件加密存储，仅你可见，放心使用</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">📋</div>
+                <h3>专业复盘报告</h3>
+                <p>生成详细的面试复盘报告，包含问答详情、优化建议和改进方向，支持PDF导出</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">👥</div>
+                <h3>社区面经共享</h3>
+                <p>查看真实面试者的完整问答，学习他人的面试技巧和经验，互补成长，共同进步</p>
             </div>
         </div>
     </div>
@@ -620,21 +1073,75 @@
             }
         }
 
+        // 动态填充用户信息
+        async function updateDropdownUser() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    const nickname = user.nickname || user.username;
+                    const initial = nickname.charAt(0);
+
+                    // 更新下拉菜单中的文字信息
+                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownMembership').innerText = '普通会员';
+
+                    // 处理头像图片
+                    const navAvatarDiv = document.getElementById('navAvatar');
+                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
+
+                    if (user.avatar) {
+                        // 创建图片元素并设置加载失败回退
+                        const createAvatarImg = (src, container, initial) => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '50%';
+                            img.onerror = () => {
+                                // 加载失败时显示文字首字母
+                                container.innerHTML = initial;
+                            };
+                            container.innerHTML = '';
+                            container.appendChild(img);
+                        };
+                        createAvatarImg(user.avatar, navAvatarDiv, initial);
+                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
+                    } else {
+                        // 没有头像，显示首字母
+                        navAvatarDiv.innerHTML = initial;
+                        dropdownAvatarDiv.innerHTML = initial;
+                    }
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                // 出错时显示默认文字
+                document.getElementById('navAvatar').innerHTML = '?';
+                document.getElementById('dropdownAvatar').innerHTML = '?';
+            }
+        }
+
         // 更新导航栏登录状态显示（异步，等待验证结果）
         async function updateNav() {
             const loginText = document.getElementById('loginText');
-            const profileText = document.getElementById('profileText');
-            const logoutBtn = document.getElementById('logoutBtn');
+            const navUser = document.getElementById('navUser');
 
+            // 初始：显示登录文字，隐藏头像容器
             loginText.style.display = 'inline';
-            profileText.style.display = 'none';
-            logoutBtn.style.display = 'none';
+            navUser.style.display = 'none';
 
             const isValid = await verifyToken();
             if (isValid) {
                 loginText.style.display = 'none';
-                profileText.style.display = 'inline';
-                logoutBtn.style.display = 'inline';
+                // 先获取并设置用户信息（包括头像），但头像容器仍隐藏
+                await updateDropdownUser();   // 等待头像设置完成
+                navUser.style.display = 'block'; // 此时内部已是图片，直接显示，无闪烁
             }
         }
 
@@ -774,23 +1281,30 @@
             }
         }
 
-        // 签到相关变量
-        let signedDays = [];
-        let consecutiveDays = 0;
-        let lastSignDate = null;
+        // 全局变量
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth(); // 0-11
+        let signedDates = new Set();   // 存储已签到日期 "YYYY-MM-DD"
+        let cocoaBeans = 0;
 
-        // 获取签到状态（从后端）
-        async function fetchSignStatus() {
+        // 获取签到状态和可可豆（加载全部签到记录）
+        async function fetchSignStatusAndBeans() {
+            // 初始状态：隐藏已签到天数和日历
+            document.getElementById('signedDaysDisplay').style.display = 'none';
+            document.getElementById('calendarToggle').style.display = 'none';
+            document.getElementById('calendarWrapper').style.display = 'none';
+            
             if (!hasToken()) {
-                document.getElementById('signinBtn').disabled = true;
-                document.getElementById('signinTip').innerHTML = '请先登录后再签到';
+                // 未登录时，按钮不置灰
+                document.getElementById('signinBtn').disabled = false;
+                document.getElementById('signinBtn').textContent = '立即签到';
                 return;
             }
-            // 再次验证 token 有效性（避免使用无效 token）
             const isValid = await verifyToken();
             if (!isValid) {
-                document.getElementById('signinBtn').disabled = true;
-                document.getElementById('signinTip').innerHTML = '登录已过期，请重新登录';
+                // 登录过期时，按钮不置灰
+                document.getElementById('signinBtn').disabled = false;
+                document.getElementById('signinBtn').textContent = '立即签到';
                 return;
             }
             try {
@@ -798,36 +1312,41 @@
                 const res = await fetch('/api/sign/status', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                if (res.status === 401) {
-                    localStorage.removeItem('token');
-                    location.reload();
-                    return;
-                }
                 const data = await res.json();
                 if (data.success) {
-                    signedDays = data.signed_days || [];
-                    consecutiveDays = data.consecutive_days || 0;
-                    lastSignDate = data.last_sign_date;
-                    renderCalendar();
-                    // 如果今天已经签到，禁用按钮
-                    const todayStr = new Date().toISOString().slice(0,10);
-                    if (signedDays.includes(todayStr)) {
-                        document.getElementById('signinBtn').disabled = true;
-                        document.getElementById('signinBtn').textContent = '今日已签到';
+                        // 显示已签到天数和日历
+                        document.getElementById('signedDaysDisplay').style.display = 'inline';
+                        document.getElementById('calendarToggle').style.display = 'flex';
+                        
+                        // 假设后端返回所有签到日期列表 signed_days: ["2026-04-01", ...]
+                        signedDates = new Set(data.signed_days || []);
+                        // 更新已签到天数
+                        document.getElementById('signedDaysCount').innerText = signedDates.size;
+                        renderCalendar();  // 刷新当前月历
+                        // 检查今日是否已签到，控制按钮状态
+                        const todayStr = new Date().toISOString().slice(0,10);
+                        if (signedDates.has(todayStr)) {
+                            document.getElementById('signinBtn').disabled = true;
+                            document.getElementById('signinBtn').textContent = '今日已签到';
+                        } else {
+                            document.getElementById('signinBtn').disabled = false;
+                            document.getElementById('signinBtn').textContent = '立即签到';
+                        }
                     } else {
-                        document.getElementById('signinBtn').disabled = false;
-                        document.getElementById('signinBtn').textContent = '立即签到';
-                    }
+                    // 获取失败时不显示日历
+                    document.getElementById('calendarWrapper').style.display = 'none';
                 }
             } catch (error) {
                 console.error('获取签到状态失败:', error);
+                // 出错时不显示日历
+                document.getElementById('calendarWrapper').style.display = 'none';
             }
         }
 
         // 执行签到
         async function doSign() {
             if (!hasToken()) {
-                showInfo('请先登录');
+                showInfo('请先登录/注册');
                 openAuthModal();
                 return;
             }
@@ -840,44 +1359,300 @@
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
                 });
+                
+                if (!res.ok) {
+                    // 处理HTTP错误
+                    const errorData = await res.json();
+                    if (errorData.detail && errorData.detail.includes('今日已签到')) {
+                        showInfo('今日已签到，加油，未来有一天你会感谢今天的自己！');
+                    } else {
+                        showInfo(errorData.detail || '签到失败');
+                    }
+                    btn.disabled = false;
+                    btn.textContent = '立即签到';
+                    return;
+                }
+                
                 const data = await res.json();
                 if (data.success) {
-                    alert(`签到成功！获得 ${data.reward} 次免费分析`);
-                    // 刷新签到状态
-                    fetchSignStatus();
-                    // 刷新用户信息（如果有全局函数）
-                    if (window.refreshUserInfo) window.refreshUserInfo();
+                    showInfo(`签到成功！获得 ${data.reward} 颗可可豆！`);
+                    // 重新加载签到状态，确保已签到天数和日期更新
+                    await fetchSignStatusAndBeans();
                 } else {
-                    alert(data.message || '签到失败');
+                    if (data.message && data.message.includes('今日已签到')) {
+                        showInfo('今日已签到，加油，未来有一天你会感谢今天的自己！');
+                    } else {
+                        showInfo(data.message || '签到失败');
+                    }
                     btn.disabled = false;
                     btn.textContent = '立即签到';
                 }
             } catch (error) {
                 console.error('签到失败:', error);
-                alert('网络错误，请重试');
+                showInfo('网络错误，请重试');
                 btn.disabled = false;
                 btn.textContent = '立即签到';
             }
         }
 
-        // 渲染签到日历（显示最近7天）
+        // 渲染当月日历
         function renderCalendar() {
-            const container = document.getElementById('calendarContainer');
+            const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+            const startWeekday = firstDayOfMonth.getDay(); // 0周日
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            // 获取上月末尾几天用于填充
+            const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+            
+            const calendarContainer = document.getElementById('calendarDays');
+            calendarContainer.innerHTML = '';
+            
+            // 显示年月标题
+            document.getElementById('currentMonthYear').innerText = `${currentYear}年${currentMonth+1}月`;
+            
+            let totalCells = 42; // 6行
             const today = new Date();
-            const days = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date(today);
-                d.setDate(today.getDate() - i);
-                const dateStr = d.toISOString().slice(0,10);
-                const isSigned = signedDays.includes(dateStr);
-                const isToday = (i === 0);
-                days.push({ date: dateStr, display: `${d.getMonth()+1}/${d.getDate()}`, isSigned, isToday });
+            const todayStr = today.toISOString().slice(0,10);
+            
+            for (let i = 0; i < totalCells; i++) {
+                let dayNumber;
+                let isCurrentMonth = true;
+                let dateObj;
+                
+                if (i < startWeekday) {
+                    // 上月日期
+                    dayNumber = prevMonthDays - (startWeekday - i) + 1;
+                    isCurrentMonth = false;
+                    dateObj = new Date(currentYear, currentMonth - 1, dayNumber);
+                } else if (i >= startWeekday + daysInMonth) {
+                    // 下月日期
+                    dayNumber = i - (startWeekday + daysInMonth) + 1;
+                    isCurrentMonth = false;
+                    dateObj = new Date(currentYear, currentMonth + 1, dayNumber);
+                } else {
+                    dayNumber = i - startWeekday + 1;
+                    dateObj = new Date(currentYear, currentMonth, dayNumber);
+                }
+                
+                const year = dateObj.getFullYear();
+                const month = dateObj.getMonth();
+                const day = dateObj.getDate();
+                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const isSigned = signedDates.has(dateStr);
+                const isToday = (year === today.getFullYear() && month === today.getMonth() && day === today.getDate());
+                const isPast = dateStr < todayStr;
+                const isFuture = dateStr > todayStr;
+                
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day-cell';
+                if (!isCurrentMonth) cell.classList.add('other-month');
+                if (isSigned) cell.classList.add('signed');
+                if (isToday) cell.classList.add('today');
+                if (isPast) cell.classList.add('past-day');
+                if (isFuture) cell.classList.add('future-day');
+                let statusText = '';
+                if (isPast && !isSigned && isCurrentMonth) {
+                    statusText = '<div class="status-text">未签到</div>';
+                } else if (isSigned) {
+                    statusText = '<div class="check-mark">✓</div>';
+                }
+                cell.innerHTML = `<div>${dayNumber}</div>${statusText}`;
+                calendarContainer.appendChild(cell);
             }
-            container.innerHTML = days.map(day => `
-                <div class="calendar-day ${day.isSigned ? 'signed' : ''} ${day.isToday ? 'today' : ''}">
-                    ${day.display}<br>${day.isSigned ? '✓' : '○'}
-                </div>
-            `).join('');
+        }
+
+        // 月份切换
+        function prevMonth() {
+            if (currentMonth === 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else {
+                currentMonth--;
+            }
+            renderCalendar();
+        }
+        function nextMonth() {
+            if (currentMonth === 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else {
+                currentMonth++;
+            }
+            renderCalendar();
+        }
+
+        // 跳转兑换页面
+        function goToExchange() {
+            window.location.href = '/exchange.html';
+        }
+
+        // ========== 加载邀请信息 ==========
+        async function loadInviteInfo() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.warn('未登录，无法获取邀请信息');
+                return;
+            }
+            try {
+                const res = await fetch('/api/user/invite_info', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await res.json();
+                if (data.success && data.invite_code) {
+                    // 更新弹窗中的邀请码
+                    const modalInviteCode = document.getElementById('modalInviteCode');
+                    if (modalInviteCode) {
+                        modalInviteCode.textContent = data.invite_code;
+                    }
+                    // 更新分享链接
+                    const shareLink = document.getElementById('shareLink');
+                    if (shareLink) {
+                        const link = `${window.location.origin}?invite=${data.invite_code}`;
+                        shareLink.textContent = link;
+                    }
+                    // 生成二维码
+                    generateQRCode(data.invite_code);
+                } else {
+                    console.error('邀请码获取失败:', data);
+                    const modalInviteCode = document.getElementById('modalInviteCode');
+                    if (modalInviteCode) {
+                        modalInviteCode.textContent = '获取失败';
+                    }
+                    const shareLink = document.getElementById('shareLink');
+                    if (shareLink) {
+                        shareLink.textContent = '获取失败';
+                    }
+                    const qrCode = document.getElementById('qrCode');
+                    if (qrCode) {
+                        qrCode.innerHTML = '<div style="color:#999;">邀请码获取失败</div>';
+                    }
+                }
+            } catch (error) {
+                console.error('加载邀请信息失败:', error);
+                const modalInviteCode = document.getElementById('modalInviteCode');
+                if (modalInviteCode) {
+                    modalInviteCode.textContent = '网络错误';
+                }
+                const shareLink = document.getElementById('shareLink');
+                if (shareLink) {
+                    shareLink.textContent = '网络错误';
+                }
+                const qrCode = document.getElementById('qrCode');
+                if (qrCode) {
+                    qrCode.innerHTML = '<div style="color:#999;">网络错误</div>';
+                }
+            }
+        }
+
+        // 生成二维码
+        function generateQRCode(inviteCode) {
+            const qrCode = document.getElementById('qrCode');
+            if (!qrCode) return;
+            
+            if (!inviteCode) {
+                qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
+                return;
+            }
+            
+            // 使用 QRCode.js 生成二维码（需要确保已引入该库）
+            // 这里使用一个简单的替代方案，实际项目中应该使用专业的二维码生成库
+            const link = `${window.location.origin}?invite=${inviteCode}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
+            
+            qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+        }
+
+        // 打开分享有礼弹窗
+        function openShareModal() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showInfo('请先登录后再分享');
+                openAuthModal();
+                return;
+            }
+            
+            // 加载邀请信息
+            loadInviteInfo();
+            
+            // 显示弹窗
+            const modal = document.getElementById('shareModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        // 关闭分享有礼弹窗
+        function closeShareModal() {
+            const modal = document.getElementById('shareModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // 复制邀请码
+        function copyInviteCode() {
+            const code = document.getElementById('modalInviteCode').textContent;
+            if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
+                navigator.clipboard.writeText(code).then(() => {
+                    showInfo('邀请码已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    showInfo('复制失败，请手动复制');
+                });
+            }
+        }
+
+        // 复制分享链接
+        function copyShareLink() {
+            const link = document.getElementById('shareLink').textContent;
+            if (link && link !== '加载中...') {
+                navigator.clipboard.writeText(link).then(() => {
+                    showInfo('分享链接已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    showInfo('复制失败，请手动复制');
+                });
+            }
+        }
+
+        // 分享邀请
+        function shareInvite() {
+            const code = document.getElementById('modalInviteCode').textContent;
+            if (!code || code === '加载中...') {
+                showInfo('请先登录获取邀请码');
+                return;
+            }
+            const url = `${window.location.origin}?invite=${code}`;
+            const text = `推荐你使用面吧，专业的面试复盘工具！首次注册登录即享免费专业复盘，快来体验吧！\n\n我的邀请码：${code}\n\n注册时填写邀请码，双方各得1次免费分析次数，邀请无上限！`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: '面吧 - 专业面试复盘工具',
+                    text: text,
+                    url: url
+                }).catch(err => {
+                    console.error('分享失败:', err);
+                    fallbackShare(text, url);
+                });
+            } else {
+                fallbackShare(text, url);
+            }
+        }
+
+        // 分享备用方案
+        function fallbackShare(text, url) {
+            const shareText = `${text}\n\n${url}`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showInfo('分享内容已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    alert('请手动复制分享内容:\n\n' + shareText);
+                });
+            } else {
+                alert('请手动复制分享内容:\n\n' + shareText);
+            }
         }
 
         // 显示信息提示
@@ -949,20 +1724,56 @@
         // 页面初始化
         window.addEventListener('DOMContentLoaded', async () => {
             await updateNav();
-            await fetchSignStatus();
+            await fetchSignStatusAndBeans();
+            loadInviteInfo();
 
             // 绑定事件
             document.getElementById('reviewCard').addEventListener('click', goToReview);
             document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
             document.getElementById('mockCard').addEventListener('click', goToMock);
             document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
+            document.getElementById('buyLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/buy.html'; } else { showInfo('请先登录'); openAuthModal(); } });
+            document.getElementById('exchangeLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
             document.getElementById('startBtn').addEventListener('click', goToReview);
             document.getElementById('learnMoreBtn').addEventListener('click', () => {
                 document.querySelector('.intro-section').scrollIntoView({ behavior: 'smooth' });
             });
             document.getElementById('signinBtn').addEventListener('click', doSign);
+            document.getElementById('prevMonthBtn').addEventListener('click', prevMonth);
+            document.getElementById('nextMonthBtn').addEventListener('click', nextMonth);
+            document.getElementById('exchangeCard').addEventListener('click', async () => { const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
+            // 日历展开/收起功能
+            document.getElementById('calendarToggle').addEventListener('click', () => {
+                const calendarWrapper = document.getElementById('calendarWrapper');
+                const calendarArrow = document.getElementById('calendarArrow');
+                if (calendarWrapper.style.display === 'none') {
+                    calendarWrapper.style.display = 'block';
+                    calendarArrow.textContent = '▲';
+                } else {
+                    calendarWrapper.style.display = 'none';
+                    calendarArrow.textContent = '▼';
+                }
+            });
+            // 分享有礼卡片点击事件
+            if (document.getElementById('shareCard')) {
+                document.getElementById('shareCard').addEventListener('click', openShareModal);
+            }
+            // 弹窗中的复制按钮事件
+            if (document.getElementById('modalCopyBtn')) {
+                document.getElementById('modalCopyBtn').addEventListener('click', copyInviteCode);
+            }
+            if (document.getElementById('copyLinkBtn')) {
+                document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
+            }
+            
+            // 绑定退出登录按钮
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
             
             // 验证authModal元素是否存在
+            const authModal = document.getElementById('authModal');
             if (!authModal) {
                 console.error('authModal元素不存在');
             }
@@ -980,13 +1791,20 @@
             <div class="close-modal" onclick="closeAuthModal()">&times;</div>
             <!-- 左侧品牌区 -->
             <div class="modal-left">
-                <div class="left-logo">🍜 面吧</div>
-                <div class="left-quote">让每一次面试<br>都有回响</div>
-                <div class="left-desc">深度专业复盘，个性化优化建议，助你拿下理想 Offer</div>
+                <div class="left-brand">
+                    <div class="left-title">面吧</div>
+                    <div class="left-logo">
+                        <img src="/static/mianbar.png" alt="MianBar" style="height: 60px;"/>
+                    </div>
+                </div>
+                <div class="left-quote">让每一次面试<br>都有价值</div>
+                <div class="left-desc">深度专业复盘，个性化优化建议，社区面经共享，助你拿下理想 Offer</div>
                 <ul class="left-features">
                     <li>🎙️ 自动区分说话人，提取问答对</li>
                     <li>✨ 结合简历生成优化答案</li>
                     <li>📊 面试表现量化分析</li>
+                    <li>📋 生成专业复盘报告，支持PDF导出</li>
+                    <li>👥 社区面经共享，查看真实面试完整问答</li>
                     <li>🔒 隐私加密存储</li>
                 </ul>
             </div>

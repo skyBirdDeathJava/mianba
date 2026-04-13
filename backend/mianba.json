@@ -13,9 +13,17 @@
       "usage_audio_seconds": 0,
       "usage_count": 7,
       "created_at": "2026-04-11T03:05:07.227698",
-      "updated_at": "2026-04-12T01:21:35.493269",
-      "last_login_at": "2026-04-12T01:21:35.493269",
-      "login_count": 64
+      "updated_at": "2026-04-13T08:40:19.006370",
+      "last_login_at": "2026-04-12T22:28:51.628855",
+      "login_count": 78,
+      "invite_code": "W86OBE",
+      "cocoa_beans": 10,
+      "signed_days": [
+        "2026-04-12",
+        "2026-04-13"
+      ],
+      "last_sign_date": "2026-04-13",
+      "consecutive_days": 2
     },
     "2": {
       "user_id": "user_sky",
@@ -30,7 +38,8 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T03:07:01.006735",
-      "updated_at": "2026-04-11T03:07:01.006735"
+      "updated_at": "2026-04-12T16:56:50.629098",
+      "invite_code": "WYOZSG"
     },
     "3": {
       "user_id": "user_skybird11",
@@ -45,7 +54,8 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T03:08:09.007038",
-      "updated_at": "2026-04-11T03:08:09.007038"
+      "updated_at": "2026-04-12T16:56:50.780299",
+      "invite_code": "CPFQ3D"
     },
     "4": {
       "user_id": "user_skybird1111",
@@ -60,7 +70,8 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T03:17:49.818485",
-      "updated_at": "2026-04-11T03:17:49.818485"
+      "updated_at": "2026-04-12T16:56:50.913626",
+      "invite_code": "NBT0WZ"
     },
     "5": {
       "user_id": "user_skybird1111111",
@@ -75,7 +86,8 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T03:18:29.775359",
-      "updated_at": "2026-04-11T03:18:29.775359"
+      "updated_at": "2026-04-12T16:56:51.084605",
+      "invite_code": "UDSG8P"
     },
     "6": {
       "user_id": "user_skybird0",
@@ -90,9 +102,10 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T03:18:50.029051",
-      "updated_at": "2026-04-11T03:18:56.740543",
+      "updated_at": "2026-04-12T16:56:51.162460",
       "last_login_at": "2026-04-11T03:18:56.740543",
-      "login_count": 1
+      "login_count": 1,
+      "invite_code": "NUMVPE"
     },
     "7": {
       "user_id": "user_天天学习",
@@ -147,14 +160,20 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-11T18:49:46.011676",
-      "updated_at": "2026-04-12T01:11:06.789477",
+      "updated_at": "2026-04-12T19:37:25.627427",
       "free_quota": 5,
       "invite_code": "HHAHGO",
       "invited_by": "user_天天学习",
       "invite_count": 2,
       "invite_bonus": 2,
-      "last_login_at": "2026-04-11T22:51:51.378789",
-      "login_count": 4
+      "last_login_at": "2026-04-12T19:23:24.787336",
+      "login_count": 5,
+      "cocoa_beans": 5,
+      "signed_days": [
+        "2026-04-12"
+      ],
+      "last_sign_date": "2026-04-12",
+      "consecutive_days": 1
     },
     "10": {
       "user_id": "user_1234",
@@ -295,6 +314,30 @@
       "invited_by": "",
       "invite_count": 0,
       "invite_bonus": 0
+    },
+    "17": {
+      "user_id": "user_11111111111111",
+      "username": "11111111111111",
+      "password_hash": "534a4a8eafcd8489af32356d5a7a25f88c70cfe0448539a7c42964c1b897a359",
+      "nickname": "11",
+      "avatar": "",
+      "phone": "",
+      "email": "",
+      "membership_type": "free",
+      "membership_expire_at": null,
+      "usage_audio_seconds": 0,
+      "usage_count": 0,
+      "created_at": "2026-04-12T19:23:00.002901",
+      "updated_at": "2026-04-12T19:23:00.002901",
+      "free_quota": 1,
+      "invite_code": "WER31V",
+      "invited_by": "",
+      "invite_count": 0,
+      "invite_bonus": 0,
+      "cocoa_beans": 0,
+      "signed_days": [],
+      "last_sign_date": "",
+      "consecutive_days": 0
     }
   },
   "user_backgrounds": {
@@ -2326,35 +2369,35 @@
       "record_id": "fec86a94-f98c-4ef1-98a8-9b1f9bfc01ad",
       "viewed_at": "2026-04-11T22:24:00.271546"
     },
-    "26": {
-      "history_id": "aa00b262-a66b-4432-b3a8-8be5e5c1fe8d",
-      "user_id": "user_skybird",
-      "record_id": "a3cdc11e-2c9b-4fa0-a791-44eb5becbfb2",
-      "viewed_at": "2026-04-11T22:41:06.505306"
-    },
-    "31": {
-      "history_id": "afca6579-3eb3-4fdb-8c3f-631bfbe9cf7e",
-      "user_id": "user_skybird",
-      "record_id": "b3268ea3-7fc0-48e2-99e6-5d5d393db13c",
-      "viewed_at": "2026-04-11T22:50:59.177732"
-    },
     "32": {
       "history_id": "602b974b-cdcf-432a-86fe-cb6a6a3c34e6",
       "user_id": "user_skybird",
       "record_id": "dea59542-5b24-4bdf-9ae5-4dfd2abfcdd4",
       "viewed_at": "2026-04-11T22:51:02.389728"
     },
-    "33": {
-      "history_id": "cf03f120-4e3d-4b47-8e69-41f375676d3f",
-      "user_id": "user_skybird",
-      "record_id": "e18523be-9a98-4396-b609-5a632bf25eb9",
-      "viewed_at": "2026-04-11T22:51:04.423547"
-    },
     "34": {
       "history_id": "8e0d2aea-fa9e-45a9-9974-da39ee80c71f",
       "user_id": "user_123",
       "record_id": "a988e6e1-08fe-498e-a5fb-1466c1c5c219",
       "viewed_at": "2026-04-12T01:09:39.360788"
+    },
+    "35": {
+      "history_id": "d14b2849-4ab5-41fd-bd80-5f20d35a5d63",
+      "user_id": "user_skybird",
+      "record_id": "a3cdc11e-2c9b-4fa0-a791-44eb5becbfb2",
+      "viewed_at": "2026-04-12T21:44:21.297189"
+    },
+    "37": {
+      "history_id": "33100a41-babd-41df-bfa8-64781fe3ba3d",
+      "user_id": "user_skybird",
+      "record_id": "b3268ea3-7fc0-48e2-99e6-5d5d393db13c",
+      "viewed_at": "2026-04-12T22:11:09.373868"
+    },
+    "38": {
+      "history_id": "f4605e62-1a32-41c5-a0f6-8dcf7f1600bb",
+      "user_id": "user_skybird",
+      "record_id": "e18523be-9a98-4396-b609-5a632bf25eb9",
+      "viewed_at": "2026-04-12T22:18:08.359318"
     }
   },
   "favorites": {

@@ -26,13 +26,21 @@ def upload_to_tos(file_path, original_filename, user_id=None, directory="audio")
         print(f"[INFO] uploading: {file_path} -> {object_key}")
         result = client.put_object_from_file(BUCKET, object_key, file_path)
         print(f"[OK] upload done, status={result.status_code}")
+        return object_key
+    except Exception as e:
+        print(f"[ERROR] upload failed: {e}")
+        return None
+
+def generate_presigned_url(object_key, expires=3600):
+    try:
+        client = tos.TosClientV2(ak=AK, sk=SK, endpoint=ENDPOINT, region=REGION)
         signed_url = client.pre_signed_url(
             http_method=tos.HttpMethodType.Http_Method_Get,
             bucket=BUCKET,
             key=object_key,
-            expires=3600
+            expires=expires
         )
         return signed_url.signed_url
     except Exception as e:
-        print(f"[ERROR] upload failed: {e}")
+        print(f"[ERROR] generate presigned url failed: {e}")
         return None

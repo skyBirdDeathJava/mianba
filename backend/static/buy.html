@@ -39,6 +39,20 @@
             background-clip: text;
             color: transparent;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .logo img {
+            height: 40px;
+            transition: all 0.3s ease;
+        }
+        .logo:hover img {
+            filter: brightness(1.1);
         }
         .nav-links {
             display: flex;
@@ -47,12 +61,29 @@
         }
         .nav-links a {
             text-decoration: none;
-            color: #333;
-            font-weight: 500;
-            transition: color 0.2s;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
         }
         .nav-links a:hover {
-            color: #ff6b6b;
+            color: #EE5A24;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(255,107,107,0.3);
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #EE5A24, #C44536);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
         }
         .user-info {
             display: flex;
@@ -70,6 +101,91 @@
             color: white;
             font-weight: 600;
             cursor: pointer;
+        }
+
+        /* 头像悬浮菜单 */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+        .user-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            padding: 15px 0 0 0;
+        }
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+        #navUser:hover + .user-dropdown {
+            display: block;
+        }
+        .user-dropdown:hover {
+            display: block;
+        }
+        .dropdown-header {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .dropdown-info {
+            flex: 1;
+        }
+        .dropdown-nickname {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        .dropdown-membership {
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
+        }
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-item:hover {
+            background: #f0f2f5;
+        }
+        .logout-btn {
+            color: #f44336;
         }
 
         /* 主容器 */
@@ -255,15 +371,36 @@
 </head>
 <body>
     <div class="navbar">
-        <div class="logo" onclick="location.href='/'">🍜 面吧</div>
+        <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
         <div class="nav-links">
             <a href="/">面试复盘</a>
             <a href="/mock.html">模拟面试</a>
+            <a href="/exchange.html">兑换中心</a>
+            <a href="/buy.html" class="nav-btn">购买套餐</a>
             <a href="/profile.html">个人中心</a>
         </div>
         <div class="user-info">
-            <span id="userName"></span>
-            <div class="avatar" id="navAvatar" onclick="location.href='/profile.html'">👤</div>
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer; display: block;">
+                    <div class="avatar" id="navAvatar">👤</div>
+                </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar" id="dropdownAvatar">👤</div>
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
+                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                    <a href="/exchange.html" class="dropdown-item">🍫 兑换中心</a>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -287,14 +424,14 @@
         </div>
 
         <div class="section-title">选择适合你的套餐</div>
-        <div class="section-desc">单次分析低至 <strong>5元</strong>，助你拿下理想 Offer</div>
+        <div class="section-desc">单次复盘低至 <strong>2.56元</strong>，助你拿下理想 Offer</div>
 
         <div class="pricing-grid">
             <!-- 单次 -->
             <div class="pricing-card" data-product-id="1" data-times="1" data-price="9.9">
-                <div class="package-name">单次体验</div>
+                <div class="package-name">单次</div>
                 <div class="package-price">¥9.9</div>
-                <div class="package-desc">1次分析 · 30天有效</div>
+                <div class="package-desc">1次复盘 · 30天有效 · 尝鲜</div>
                 <ul class="package-features">
                     <li>🎙️ 完整面试复盘</li>
                     <li>✨ AI 优化建议</li>
@@ -304,11 +441,11 @@
             </div>
 
             <!-- 5次包（推荐） -->
-            <div class="pricing-card" data-product-id="5" data-times="5" data-price="29.9">
+            <div class="pricing-card" data-product-id="5" data-times="5" data-price="39.9">
                 <div class="popular-badge">🔥 最受欢迎</div>
                 <div class="package-name">5次包</div>
-                <div class="package-price">¥29.9</div>
-                <div class="package-desc">5次分析 · 90天有效 · 单次仅6元</div>
+                <div class="package-price">¥39.9</div>
+                <div class="package-desc">5次复盘 · 90天有效 · 单次仅7.98元</div>
                 <ul class="package-features">
                     <li>🎙️ 5次完整复盘</li>
                     <li>✨ AI 优化建议</li>
@@ -319,10 +456,10 @@
             </div>
 
             <!-- 10次包 -->
-            <div class="pricing-card" data-product-id="10" data-times="10" data-price="49.9">
+            <div class="pricing-card" data-product-id="10" data-times="10" data-price="69.9">
                 <div class="package-name">10次包</div>
-                <div class="package-price">¥49.9</div>
-                <div class="package-desc">10次分析 · 180天有效 · 单次仅5元</div>
+                <div class="package-price">¥69.9</div>
+                <div class="package-desc">10次复盘 · 180天有效 · 单次仅6.99元</div>
                 <ul class="package-features">
                     <li>🎙️ 10次完整复盘</li>
                     <li>✨ AI 优化建议</li>
@@ -332,16 +469,75 @@
                 </ul>
                 <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
             </div>
+
+            <!-- 月度会员 -->
+            <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="49.9">
+                <div class="package-name">月度会员</div>
+                <div class="package-price">¥49.9</div>
+                <div class="package-desc">30天有效 · 不限次 · 每周限3次</div>
+                <ul class="package-features">
+                    <li>🎙️ 不限次复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 无限历史记录</li>
+                    <li>💾 导出报告</li>
+                    <li>🚀 优先处理</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
+
+            <!-- 季度会员 -->
+            <div class="pricing-card" data-product-id="quarterly" data-type="membership" data-price="129.9">
+                <div class="package-name">季度会员</div>
+                <div class="package-price">¥129.9</div>
+                <div class="package-desc">90天有效 · 不限次 · 每周限3次</div>
+                <ul class="package-features">
+                    <li>🎙️ 不限次复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 无限历史记录</li>
+                    <li>💾 导出报告</li>
+                    <li>🚀 优先处理</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
+
+            <!-- 年度会员 -->
+            <div class="pricing-card" data-product-id="annual" data-type="membership" data-price="399">
+                <div class="package-name">年度会员</div>
+                <div class="package-price">¥399</div>
+                <div class="package-desc">365天有效 · 不限次 · 每周限3次</div>
+                <ul class="package-features">
+                    <li>🎙️ 不限次复盘</li>
+                    <li>✨ AI 优化建议</li>
+                    <li>📊 无限历史记录</li>
+                    <li>💾 导出报告</li>
+                    <li>🚀 优先处理</li>
+                    <li>🎁 专属客服</li>
+                </ul>
+                <button class="btn-buy" onclick="buyPackage(this)">立即购买</button>
+            </div>
         </div>
 
         <!-- 邀请奖励提示 -->
         <div class="invite-tip">
-            <p>🎁 邀请好友，双方各得 <strong>1次免费分析</strong></p>
-            <div class="invite-code" id="inviteCodeDisplay">
+            <h3 style="margin-bottom: 16px; font-size: 18px; font-weight: 600;">🎁 邀请好友，双方各得 <strong>1次免费复盘</strong></h3>
+            <div class="invite-code" id="inviteCodeDisplay" style="margin-bottom: 16px;">
                 <span id="inviteCode">加载中...</span>
                 <button class="copy-btn" onclick="copyInviteCode()">📋</button>
             </div>
-            <p style="margin-top: 12px; font-size: 12px;">每邀请1人，你和好友各得1次免费次数，最多可获10次</p>
+            <div style="margin-bottom: 16px; text-align: left; padding: 12px; background: white; border-radius: 12px;">
+                <div style="margin-bottom: 8px; font-size: 14px; color: #666;">分享链接</div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div id="shareLink" style="flex: 1; font-size: 14px; color: #333; word-break: break-all;">加载中...</div>
+                    <button class="copy-btn" onclick="copyShareLink()">📋</button>
+                </div>
+            </div>
+            <div style="margin-bottom: 16px; text-align: center;">
+                <div style="display: inline-block; padding: 10px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div id="qrCode" style="width: 150px; height: 150px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666;">二维码加载中...</div>
+                </div>
+                <p style="margin-top: 8px; font-size: 12px; color: #666;">扫描二维码邀请好友</p>
+            </div>
+            <p style="margin-top: 12px; font-size: 14px; line-height: 1.4;">邀请好友注册并完成首次复盘，双方各享 1 次免费复盘次数，邀请无上限，免费无上限！</p>
         </div>
     </div>
 
@@ -398,28 +594,124 @@
             try {
                 const res = await fetchWithAuth('/api/user/invite_info');
                 const data = await res.json();
-                if (data.success) {
+                if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
+                    const shareLink = `${window.location.origin}?invite=${data.invite_code}`;
+                    document.getElementById('shareLink').innerText = shareLink;
+                    generateQRCode(data.invite_code);
                 }
             } catch (error) {
                 console.error('加载邀请码失败:', error);
+                document.getElementById('inviteCode').innerText = '获取失败';
+                document.getElementById('shareLink').innerText = '获取失败';
+                document.getElementById('qrCode').innerHTML = '<div style="color:#999;">获取失败</div>';
             }
         }
 
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').innerText;
-            navigator.clipboard.writeText(code);
-            alert('邀请码已复制');
+            if (code && code !== '加载中...' && code !== '获取失败') {
+                navigator.clipboard.writeText(code).then(() => {
+                    showInfo('邀请码已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    showInfo('复制失败，请手动复制');
+                });
+            }
+        }
+
+        function copyShareLink() {
+            const link = document.getElementById('shareLink').innerText;
+            if (link && link !== '加载中...' && link !== '获取失败') {
+                navigator.clipboard.writeText(link).then(() => {
+                    showInfo('分享链接已复制到剪贴板');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    showInfo('复制失败，请手动复制');
+                });
+            }
+        }
+
+        function generateQRCode(inviteCode) {
+            const qrCode = document.getElementById('qrCode');
+            if (!qrCode) return;
+            
+            if (!inviteCode) {
+                qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
+                return;
+            }
+            
+            const link = `${window.location.origin}?invite=${inviteCode}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(link)}`;
+            
+            qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
+        }
+
+        function showInfo(message) {
+            // 创建信息提示元素
+            const infoBox = document.createElement('div');
+            infoBox.style.cssText = `
+                position: fixed;
+                top: 50px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                color: #333;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                z-index: 10000;
+                font-size: 14px;
+                text-align: center;
+                animation: slideDown 0.3s ease-out;
+                border: 1px solid #e0e0e0;
+            `;
+            
+            // 添加动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideDown {
+                    from { transform: translate(-50%, -30px); opacity: 0; }
+                    to { transform: translate(-50%, 0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 添加文本
+            infoBox.textContent = message;
+            
+            document.body.appendChild(infoBox);
+            setTimeout(() => {
+                infoBox.style.opacity = '0';
+                infoBox.style.transform = 'translate(-50%, -30px)';
+                infoBox.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(infoBox);
+                    document.head.removeChild(style);
+                }, 300);
+            }, 2000);
         }
 
         // 购买套餐
         async function buyPackage(btn) {
             const card = btn.closest('.pricing-card');
-            const productId = parseInt(card.dataset.productId);
+            const productId = card.dataset.productId;
             const price = card.dataset.price;
             const times = card.dataset.times;
+            const productType = card.dataset.type || 'times';
             
-            if (!confirm(`确认购买 ${times} 次分析，支付 ¥${price} 吗？`)) return;
+            let confirmMessage;
+            if (productType === 'membership') {
+                let membershipName;
+                if (productId === 'monthly') membershipName = '月度会员';
+                else if (productId === 'quarterly') membershipName = '季度会员';
+                else if (productId === 'annual') membershipName = '年度会员';
+                confirmMessage = `确认购买 ${membershipName}，支付 ¥${price} 吗？`;
+            } else {
+                confirmMessage = `确认购买 ${times} 次分析，支付 ¥${price} 吗？`;
+            }
+            
+            if (!confirm(confirmMessage)) return;
             
             btn.disabled = true;
             btn.innerText = '跳转支付...';
@@ -427,7 +719,7 @@
             try {
                 const res = await fetchWithAuth('/api/create_order', {
                     method: 'POST',
-                    body: { product_type: 'times', product_id: productId }
+                    body: { product_type: productType, product_id: productId }
                 });
                 const data = await res.json();
                 if (data.pay_url) {
@@ -445,11 +737,86 @@
             }
         }
 
-        // 初始化
-        if (checkAuth()) {
-            loadUserBalance();
-            loadInviteCode();
+        // 动态填充用户信息
+        async function updateDropdownUser() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    const nickname = user.nickname || user.username;
+                    const initial = nickname.charAt(0);
+
+                    // 更新下拉菜单中的文字信息
+                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownMembership').innerText = '普通会员';
+
+                    // 处理头像图片
+                    const navAvatarDiv = document.getElementById('navAvatar');
+                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
+
+                    if (user.avatar) {
+                        // 创建图片元素并设置加载失败回退
+                        const createAvatarImg = (src, container, initial) => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '50%';
+                            img.onerror = () => {
+                                // 加载失败时显示文字首字母
+                                container.innerHTML = initial;
+                            };
+                            container.innerHTML = '';
+                            container.appendChild(img);
+                        };
+                        createAvatarImg(user.avatar, navAvatarDiv, initial);
+                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
+                    } else {
+                        // 没有头像，显示首字母
+                        navAvatarDiv.innerHTML = initial;
+                        dropdownAvatarDiv.innerHTML = initial;
+                    }
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                // 出错时显示默认文字
+                document.getElementById('navAvatar').innerHTML = '?';
+                document.getElementById('dropdownAvatar').innerHTML = '?';
+            }
         }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/home.html';
+        }
+
+        // 初始化
+        async function init() {
+            if (checkAuth()) {
+                // 先获取并设置用户信息（包括头像），但头像容器仍隐藏
+                await updateDropdownUser();   // 等待头像设置完成
+                // 显示头像容器
+                const navUser = document.getElementById('navUser');
+                if (navUser) {
+                    navUser.style.display = 'block';
+                }
+                loadUserBalance();
+                loadInviteCode();
+                // 绑定退出登录按钮
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', logout);
+                }
+            }
+        }
+
+        // 执行初始化
+        init();
     </script>
 </body>
 </html>

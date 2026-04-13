@@ -32,16 +32,17 @@
         }
 
         .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 24px;
-            font-weight: 700;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
             cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .logo img {
+            transition: all 0.3s ease;
+        }
+        .logo:hover img {
+            filter: brightness(1.1);
         }
 
         .nav-links {
@@ -51,13 +52,16 @@
 
         .nav-link {
             cursor: pointer;
-            color: #5f6368;
-            font-weight: 500;
-            transition: color 0.2s;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
         }
 
         .nav-link:hover {
-            color: #ff6b6b;
+            color: #EE5A24;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(255,107,107,0.3);
         }
 
         .user-info {
@@ -83,6 +87,91 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+        }
+
+        /* 头像悬浮菜单 */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+        .user-dropdown {
+            position: absolute;
+            top: 45px;
+            right: 0;
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            padding: 15px 0 0 0;
+        }
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+        .user-menu-container:hover .user-dropdown {
+            display: block;
+        }
+        .user-dropdown:hover {
+            display: block;
+        }
+        .dropdown-header {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .dropdown-info {
+            flex: 1;
+        }
+        .dropdown-nickname {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        .dropdown-membership {
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
+        }
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-item:hover {
+            background: #f0f2f5;
+        }
+        .logout-btn {
+            color: #f44336;
         }
 
         /* 主容器 */
@@ -244,6 +333,13 @@
             cursor: pointer;
             width: 100%;
         }
+        .invite-tip {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin: 12px 0;
+            line-height: 1.4;
+        }
 
         /* 选项卡 */
         .tabs {
@@ -367,13 +463,36 @@
 <body>
     <!-- 顶部导航 -->
     <div class="navbar">
-        <div class="logo" onclick="goToHome()">🍜 面吧</div>
+        <div class="logo" onclick="goToHome()">
+            <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
+        </div>
         <div class="nav-links">
             <span class="nav-link" onclick="goToReview()">面试复盘</span>
             <span class="nav-link" onclick="location.href='/mock.html'">模拟面试</span>
+            <span class="nav-link" onclick="location.href='/exchange.html'">兑换中心</span>
+            <span class="nav-link" onclick="location.href='/buy.html'">购买套餐</span>
         </div>
         <div class="user-info">
-            <div class="avatar-sm" id="navAvatar" onclick="window.location.href='/profile.html'" style="cursor: pointer;">王</div>
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer; display: block;">
+                    <div class="avatar-sm" id="navAvatar">王</div>
+                </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar" id="dropdownAvatar">王</div>
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
+                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <a href="/exchange.html" class="dropdown-item">🍬 兑换中心</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -395,15 +514,20 @@
         <div class="stats-row">
             <div class="stat-card">
                 <div class="stat-number" id="totalAnalyzes">0</div>
-                <div class="stat-label">分析次数</div>
+                <div class="stat-label">已复盘次数</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="pointsRemaining">0</div>
-                <div class="stat-label">剩余次数</div>
+                <div class="stat-label">专业复盘剩余次数</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="checkinDays">0</div>
-                <div class="stat-label">已签到天数</div>
+                <div class="stat-number" id="mockInterviewTimes">0</div>
+                <div class="stat-label">模拟面试剩余次数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="cocoaBeans">0</div>
+                <div class="stat-label">🍫 可可豆</div>
+                <a href="/exchange.html" style="text-decoration: none; color: #ff6b6b; font-weight: 600; font-size: 14px; display: block; margin-top: 8px;">去兑换</a>
             </div>
         </div>
 
@@ -422,14 +546,11 @@
                     <div class="invite-stat-value" id="inviteCount">0</div>
                 </div>
                 <div class="invite-stat-item">
-                    <div class="invite-stat-label">剩余可邀请</div>
-                    <div class="invite-stat-value" id="remainingInvites">5</div>
-                </div>
-                <div class="invite-stat-item">
                     <div class="invite-stat-label">邀请获得次数</div>
                     <div class="invite-stat-value" id="inviteBonus">0</div>
                 </div>
             </div>
+            <p class="invite-tip">邀请好友注册并完成首次分析，双方各得 1 次免费分析次数，邀请无上限，免费无上限！</p>
             <button class="share-btn" onclick="shareInvite()">📤 邀请朋友</button>
         </div>
 
@@ -537,7 +658,8 @@
             document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
             document.getElementById('pointsRemaining').textContent = currentUser.free_quota || 0;
-            document.getElementById('checkinDays').textContent = currentUser.checkin_days || 0;
+            document.getElementById('mockInterviewTimes').textContent = currentUser.mock_interview_times || 0;
+            document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
             
             // 导航栏头像
             const navAvatar = document.getElementById('navAvatar');
@@ -546,6 +668,15 @@
             } else {
                 navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
             }
+            
+            // 更新悬浮菜单用户信息
+            document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
+            const dropdownAvatar = document.getElementById('dropdownAvatar');
+            if (currentUser.avatar) {
+                dropdownAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
+            } else {
+                dropdownAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+            }
         }
 
         // ========== 加载邀请信息 ==========
@@ -553,14 +684,21 @@
             try {
                 const res = await fetchWithAuth('/api/user/invite_info');
                 const data = await res.json();
-                if (data.success) {
+                if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').textContent = data.invite_code;
-                    document.getElementById('inviteCount').textContent = data.invite_count;
-                    document.getElementById('remainingInvites').textContent = data.remaining_invites;
-                    document.getElementById('inviteBonus').textContent = data.invite_bonus;
+                    document.getElementById('inviteCount').textContent = data.invite_count || 0;
+                    document.getElementById('inviteBonus').textContent = data.invite_bonus || 0;
+                } else {
+                    console.error('邀请码获取失败:', data);
+                    document.getElementById('inviteCode').textContent = '获取失败';
+                    document.getElementById('inviteCount').textContent = '0';
+                    document.getElementById('inviteBonus').textContent = '0';
                 }
             } catch (error) {
                 console.error('加载邀请信息失败:', error);
+                document.getElementById('inviteCode').textContent = '网络错误';
+                document.getElementById('inviteCount').textContent = '0';
+                document.getElementById('inviteBonus').textContent = '0';
             }
         }
 
@@ -831,19 +969,95 @@
             return div.innerHTML;
         }
 
-        // 初始化
-        if (checkAuth()) {
-            loadUserInfo();
-            loadInviteInfo();
-            loadFavorites();
-            // 默认显示收藏选项卡
-            switchTab('favorites');
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
-            });
-            document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
-            // 可选：清空历史按钮可以加在历史选项卡内，但暂不添加额外按钮
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/home.html';
         }
+
+        // 动态填充用户信息
+        async function updateDropdownUser() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    const nickname = user.nickname || user.username;
+                    const initial = nickname.charAt(0);
+
+                    // 更新下拉菜单中的文字信息
+                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownMembership').innerText = '普通会员';
+
+                    // 处理头像图片
+                    const navAvatarDiv = document.getElementById('navAvatar');
+                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
+
+                    if (user.avatar) {
+                        // 创建图片元素并设置加载失败回退
+                        const createAvatarImg = (src, container, initial) => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '50%';
+                            img.onerror = () => {
+                                // 加载失败时显示文字首字母
+                                container.innerHTML = initial;
+                            };
+                            container.innerHTML = '';
+                            container.appendChild(img);
+                        };
+                        createAvatarImg(user.avatar, navAvatarDiv, initial);
+                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
+                    } else {
+                        // 没有头像，显示首字母
+                        navAvatarDiv.innerHTML = initial;
+                        dropdownAvatarDiv.innerHTML = initial;
+                    }
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                // 出错时显示默认文字
+                document.getElementById('navAvatar').innerHTML = '?';
+                document.getElementById('dropdownAvatar').innerHTML = '?';
+            }
+        }
+
+        // 初始化
+        async function init() {
+            if (checkAuth()) {
+                // 先获取并设置用户信息（包括头像），但头像容器仍隐藏
+                await updateDropdownUser();   // 等待头像设置完成
+                // 显示头像容器
+                const navUser = document.getElementById('navUser');
+                if (navUser) {
+                    navUser.style.display = 'block';
+                }
+                loadUserInfo();
+                loadInviteInfo();
+                loadFavorites();
+                // 默认显示收藏选项卡
+                switchTab('favorites');
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+                });
+                document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
+
+                // 绑定退出登录按钮
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', logout);
+                }
+                // 可选：清空历史按钮可以加在历史选项卡内，但暂不添加额外按钮
+            }
+        }
+
+        // 执行初始化
+        init();
     </script>
 </body>
 </html>
