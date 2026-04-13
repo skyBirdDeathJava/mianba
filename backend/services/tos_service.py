@@ -26,7 +26,17 @@ def upload_to_tos(file_path, original_filename, user_id=None, directory="audio")
         print(f"[INFO] uploading: {file_path} -> {object_key}")
         result = client.put_object_from_file(BUCKET, object_key, file_path)
         print(f"[OK] upload done, status={result.status_code}")
-        return object_key
+        
+        # 生成签名 URL（有效期 1 小时）
+        signed_url = client.pre_signed_url(
+            http_method=tos.HttpMethodType.Http_Method_Get,
+            bucket=BUCKET,
+            key=object_key,
+            expires=3600
+        )
+        signed_url_str = signed_url.signed_url
+        print(f"[INFO] signed URL: {signed_url_str[:100]}...")
+        return signed_url_str
     except Exception as e:
         print(f"[ERROR] upload failed: {e}")
         return None
