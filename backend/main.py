@@ -20,6 +20,10 @@ app.add_middleware(
 # 初始化数据库
 init_db()
 
+# 初始化商品和会员计划
+from services.product_service import init_products_and_plans
+init_products_and_plans()
+
 # 初始化 OCR 服务
 init_visual_service()
 
@@ -66,4 +70,28 @@ async def serve_static(page: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8023)
+    import subprocess
+    import os
+    # 检查端口 8023 是否被占用
+    try:
+        # 使用 netstat 命令查找占用端口 8023 的进程
+        result = subprocess.run(
+            'netstat -ano | findstr :8023',
+            shell=True,
+            capture_output=True,
+            text=True
+        )
+        if result.stdout:
+            # 提取 PID 并杀死进程
+            lines = result.stdout.strip().split('\n')
+            for line in lines:
+                parts = line.split()
+                if len(parts) >= 5:
+                    pid = parts[4]
+                    if pid != '0':  # 跳过 PID 为 0 的系统进程
+                        print(f"Killing process {pid} using port 8023")
+                        os.system(f"taskkill /F /PID {pid}")
+    except Exception as e:
+        print(f"Error checking port: {e}")
+    # 启动服务器
+    uvicorn.run(app, host="localhost", port=8023)

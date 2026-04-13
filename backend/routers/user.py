@@ -171,3 +171,22 @@ async def upload_background(
         "doc_type": doc_type,
         "preview": extracted_text[:200] if extracted_text else ""
     }
+
+@router.get("/api/user/quotas")
+async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
+    from services.quota_service import get_user_quotas, get_user_membership
+    quotas = get_user_quotas(user["user_id"])
+    membership = get_user_membership(user["user_id"])
+    return {
+        "success": True,
+        "review_quota": quotas["review_quota"],
+        "review_quota_expire": quotas["review_quota_expire"],
+        "mock_quota": quotas["mock_quota"],
+        "mock_quota_expire": quotas["mock_quota_expire"],
+        "membership": {
+            "plan_id": membership["plan_id"],
+            "expire_at": membership["expire_at"],
+            "review_used_week": membership["review_used_week"],
+            "mock_used_week": membership["mock_used_week"]
+        }
+    }

@@ -488,7 +488,7 @@
                     <div class="dropdown-divider"></div>
                     <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
                     <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
-                    <a href="/exchange.html" class="dropdown-item">🍬 兑换中心</a>
+                    <a href="/exchange.html" class="dropdown-item">🍫 兑换中心</a>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
                 </div>
@@ -647,6 +647,18 @@
         function updateUI() {
             if (!currentUser) return;
 
+            // 获取面霸系列名称
+            let membershipTitle = '面友';
+            if (currentUser.membership_type === 'monthly') {
+                membershipTitle = '面侠';
+            } else if (currentUser.membership_type === 'quarterly') {
+                membershipTitle = '面师';
+            } else if (currentUser.membership_type === 'annual') {
+                membershipTitle = '面尊';
+            } else if (currentUser.membership_type === 'lifetime') {
+                membershipTitle = '面神';
+            }
+
             // 头像
             const avatarEl = document.getElementById('profileAvatar');
             if (currentUser.avatar) {
@@ -654,7 +666,26 @@
             } else {
                 avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
             }
-            document.getElementById('profileNickname').textContent = currentUser.nickname || currentUser.username;
+            // 在用户名旁显示更大的面霸系列名称和等级勋章
+            let badgeHTML = '';
+            switch (membershipTitle) {
+                case '面友':
+                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">👤 面友</span>';
+                    break;
+                case '面侠':
+                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e8f5e9; color: #4caf50; border-radius: 20px; font-weight: 600; margin-left: 8px;">⚔️ 面侠</span>';
+                    break;
+                case '面师':
+                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #fff3e0; color: #ff9800; border-radius: 20px; font-weight: 600; margin-left: 8px;">🎖️ 面师</span>';
+                    break;
+                case '面尊':
+                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #f3e5f5; color: #9c27b0; border-radius: 20px; font-weight: 600; margin-left: 8px;">👑 面尊</span>';
+                    break;
+                case '面神':
+                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e3f2fd; color: #1976d2; border-radius: 20px; font-weight: 600; margin-left: 8px;">🌟 面神</span>';
+                    break;
+            }
+            document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
             document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
             document.getElementById('pointsRemaining').textContent = currentUser.free_quota || 0;
@@ -671,6 +702,7 @@
             
             // 更新悬浮菜单用户信息
             document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
+            document.getElementById('dropdownMembership').innerText = membershipTitle;
             const dropdownAvatar = document.getElementById('dropdownAvatar');
             if (currentUser.avatar) {
                 dropdownAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
@@ -987,9 +1019,21 @@
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
 
-                    // 更新下拉菜单中的文字信息
+                    // 获取面霸系列名称
+                    let membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') {
+                        membershipTitle = '面侠';
+                    } else if (user.membership_type === 'quarterly') {
+                        membershipTitle = '面师';
+                    } else if (user.membership_type === 'annual') {
+                        membershipTitle = '面尊';
+                    } else if (user.membership_type === 'lifetime') {
+                        membershipTitle = '面神';
+                    }
+
+                    // 更新悬浮菜单用户信息
                     document.getElementById('dropdownNickname').innerText = nickname;
-                    document.getElementById('dropdownMembership').innerText = '普通会员';
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
 
                     // 处理头像图片
                     const navAvatarDiv = document.getElementById('navAvatar');

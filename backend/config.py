@@ -37,6 +37,14 @@ QWEN_MODEL = "qwen-long"
 TEMP_DIR = "./temp"
 DB_PATH = "mianba.json"
 
+# ZPay 支付配置
+ZPAY_PID = os.getenv("ZPAY_PID", "")
+ZPAY_KEY = os.getenv("ZPAY_KEY", "")
+ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
+ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://hddc63c4.natappfree.cc/api/payment/callback")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://hddc63c4.natappfree.cc/buy.html")
+
 # 会员配置
 MEMBERSHIP_LIMITS = {
     "monthly": {"daily_limit": 5, "monthly_limit": 50, "concurrent_limit": 1},
