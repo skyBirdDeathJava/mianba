@@ -3,8 +3,9 @@ from auth import get_current_user
 from services.tos_service import upload_to_tos
 from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records
 from services.llm_service import call_doubao_llm, build_analysis_prompt
-from services.user_service import get_user_info, update_free_quota
+from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
+from services.quota_service import check_and_deduct_review
 from models import AnalyzeRequest
 from config import TEMP_DIR
 import os
@@ -49,9 +50,9 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
 
 @router.post("/api/analyze")
 async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
-    # 再次检查次数
-    if user.get("membership_type") == "free" and user.get("free_quota", 0) <= 0:
-        raise HTTPException(402, "免费次数已用完")
+    # 检查并扣除复盘次数
+    if not check_and_deduct_review(user["user_id"]):
+        raise HTTPException(402, detail="次数不足，请购买")
     backgrounds = get_active_backgrounds(user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
@@ -62,9 +63,6 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     if req.record_id:
         update_interview_result(req.record_id, req.dialogue_text, req.dialogue_text,
                                 result.get("speaker_roles", {}), result.get("qa_pairs", []))
-        # 扣减免费次数
-        if user.get("membership_type") == "free":
-            update_free_quota(user["user_id"], -1)
         # 增加用户使用统计，触发额外送分析次数的机制
         increment_user_usage(user["user_id"], 0)  # 音频时长暂时设为0，实际应该从记录中获取
     return {"success": True, **result}

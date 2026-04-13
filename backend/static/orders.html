@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>我的订单 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+        /* 顶部导航 (复用样式) */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo img { height: 40px; }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover {
+            color: #EE5A24;
+            transform: translateY(-2px);
+        }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 头像悬浮菜单 */
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+        .user-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            padding: 15px 0 0 0;
+        }
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+        #navUser:hover + .user-dropdown {
+            display: block;
+        }
+        .user-dropdown:hover {
+            display: block;
+        }
+        .dropdown-header {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        .dropdown-info {
+            flex: 1;
+        }
+        .dropdown-nickname {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        .dropdown-membership {
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+        .dropdown-divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
+        }
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .dropdown-item:hover {
+            background: #f0f2f5;
+        }
+        .logout-btn {
+            color: #f44336;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #333;
+        }
+        .order-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border: 1px solid #ffe0e0;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #eee;
+        }
+        .order-no {
+            font-weight: 600;
+            color: #333;
+        }
+        .order-status {
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f0f2f5;
+        }
+        .order-status.paid {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .order-status.pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .order-status.expired {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .order-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .order-product {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .order-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+        .order-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .order-actions {
+            text-align: right;
+        }
+        .btn-pay {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-pay:hover {
+            transform: translateY(-2px);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #9aa0a6;
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .order-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .order-info { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
+        <div class="nav-links">
+            <a href="/">面试复盘</a>
+            <a href="/mock.html">模拟面试</a>
+            <a href="/buy.html">购买套餐</a>
+            <a href="/profile.html">个人中心</a>
+        </div>
+        <div class="user-info">
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer; display: block;">
+                    <div class="avatar" id="navAvatar">👤</div>
+                </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar" id="dropdownAvatar">👤</div>
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
+                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                    <a href="/exchange.html" class="dropdown-item">🍫 兑换中心</a>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-title">📦 我的订单</div>
+        <div id="orderList"></div>
+    </div>
+
+    <script>
+        // 认证检查
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return false;
+            }
+            return true;
+        }
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            if (options.body && typeof options.body !== 'string') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(options.body);
+            }
+            return fetch(url, options);
+        }
+        // 动态填充用户信息
+        async function updateDropdownUser() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    const nickname = user.nickname || user.username;
+                    const initial = nickname.charAt(0);
+                    // 获取会员身份（面霸系列命名）
+                    let membershipText = '免费用户';
+                    let membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') {
+                        membershipText = '月度会员';
+                        membershipTitle = '面侠';
+                    } else if (user.membership_type === 'quarterly') {
+                        membershipText = '季度会员';
+                        membershipTitle = '面师';
+                    } else if (user.membership_type === 'annual') {
+                        membershipText = '年度会员';
+                        membershipTitle = '面尊';
+                    } else if (user.membership_type === 'lifetime') {
+                        membershipText = '终身会员';
+                        membershipTitle = '面神';
+                    }
+                    // 更新用户名
+                    document.getElementById('dropdownNickname').innerText = nickname;
+                    // 在悬浮窗口里展示面霸系列名称
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
+                    const navAvatarDiv = document.getElementById('navAvatar');
+                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
+                    if (user.avatar) {
+                        const createAvatarImg = (src, container, initial) => {
+                            const img = document.createElement('img');
+                            img.src = src;
+                            img.style.width = '100%';
+                            img.style.height = '100%';
+                            img.style.objectFit = 'cover';
+                            img.style.borderRadius = '50%';
+                            img.onerror = () => { container.innerHTML = initial; };
+                            container.innerHTML = '';
+                            container.appendChild(img);
+                        };
+                        createAvatarImg(user.avatar, navAvatarDiv, initial);
+                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
+                    } else {
+                        navAvatarDiv.innerHTML = initial;
+                        dropdownAvatarDiv.innerHTML = initial;
+                    }
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+                document.getElementById('navAvatar').innerHTML = '?';
+                document.getElementById('dropdownAvatar').innerHTML = '?';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/home.html';
+        }
+        
+        function showPaymentModal(orderId, payUrl, price) {
+            // 创建弹窗
+            const modal = document.createElement('div');
+            modal.className = 'payment-modal-overlay';
+            modal.innerHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000;">
+                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                        <h2 style="margin-bottom: 20px; color: #333;">请扫码支付</h2>
+                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;">¥${price}</p>
+                        <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;">
+                            <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" alt="支付二维码">
+                        </div>
+                        <p style="color: #666; margin-bottom: 20px;" id="paymentTimeoutTip">请使用支付宝扫码支付，二维码有效时间 <span id="countdown">5:00</span></p>
+                        <p style="color: #999; font-size: 12px;">支付成功后会自动关闭此弹窗</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // 超时计时器（5分钟 = 300秒）
+            let remainingSeconds = 300;
+            const countdownEl = modal.querySelector('#countdown');
+            const tipEl = modal.querySelector('#paymentTimeoutTip');
+            const intervalId = setInterval(() => {
+                remainingSeconds--;
+                if (remainingSeconds <= 0) {
+                    clearInterval(intervalId);
+                    clearInterval(pollInterval);
+                    modal.remove();
+                    // 显示居中的超时提示
+                    const timeoutModal = document.createElement('div');
+                    timeoutModal.innerHTML = `
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 10000;">
+                            <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 300px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                                <h3 style="margin-bottom: 20px; color: #333;">支付超时</h3>
+                                <p style="color: #666; margin-bottom: 20px;">支付二维码已过期，请重新下单</p>
+                                <button onclick="this.closest('div[style*=fixed]').remove();" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 10px 20px; border-radius: 40px; cursor: pointer;">确定</button>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(timeoutModal);
+                    return;
+                }
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                countdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+            
+            // 轮询订单状态（每3秒）
+            const pollInterval = setInterval(async () => {
+                try {
+                    const res = await fetchWithAuth(`/api/order/${orderId}`);
+                    const data = await res.json();
+                    if (data.success && data.order.status === 'paid') {
+                        clearInterval(intervalId);
+                        clearInterval(pollInterval);
+                        modal.remove();
+                        alert('支付成功！');
+                        location.reload(); // 刷新当前页面（购买页或订单页）
+                    }
+                } catch(e) {
+                    console.error('轮询订单状态失败', e);
+                }
+            }, 3000);
+        }
+        async function loadOrders() {
+            const container = document.getElementById('orderList');
+            container.innerHTML = '<div style="text-align:center; padding:40px;">加载中...</div>';
+            try {
+                const res = await fetchWithAuth('/api/orders');
+                const data = await res.json();
+                if (data.success && data.orders.length === 0) {
+                    container.innerHTML = '<div class="empty-state">暂无订单记录</div>';
+                    return;
+                }
+                let html = '';
+                for (const order of data.orders) {
+                    let statusText = '';
+                    let statusClass = '';
+                    if (order.status === 'paid') {
+                        statusText = '已支付';
+                        statusClass = 'paid';
+                    } else if (order.status === 'pending') {
+                        statusText = '待支付';
+                        statusClass = 'pending';
+                    } else if (order.status === 'expired') {
+                        statusText = '已过期';
+                        statusClass = 'expired';
+                    } else {
+                        statusText = order.status;
+                    }
+                    const createdDate = new Date(order.created_at).toLocaleString();
+                    html += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <span class="order-no">订单号：${order.order_id}</span>
+                                <span class="order-status ${statusClass}">${statusText}</span>
+                            </div>
+                            <div class="order-info">
+                                <div class="order-product">${order.product_name}</div>
+                                <div class="order-amount">¥${order.amount}</div>
+                            </div>
+                            <div class="order-time">创建时间：${createdDate}</div>
+                            <div class="order-actions">
+                                ${order.status === 'pending' ? `<button class="btn-pay" data-order-id="${order.order_id}" data-product-type="${order.product_type}" data-product-id="${order.product_id}" data-price="${order.amount}">继续支付</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+                // 绑定继续支付按钮
+                document.querySelectorAll('.btn-pay').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const orderId = btn.dataset.orderId;
+                        const price = btn.dataset.price;
+                        try {
+                            const res = await fetchWithAuth(`/api/order/${orderId}/pay`, { method: 'POST' });
+                            const data = await res.json();
+                            if (data.success && data.pay_url) {
+                                // 显示支付弹窗
+                                showPaymentModal(orderId, data.pay_url, price);
+                            } else {
+                                alert(data.message || '发起支付失败');
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            alert('网络错误');
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<div class="empty-state">加载失败，请刷新重试</div>';
+            }
+        }
+        async function init() {
+            if (checkAuth()) {
+                await updateDropdownUser();
+                const navUser = document.getElementById('navUser');
+                if (navUser) navUser.style.display = 'block';
+                loadOrders();
+                const logoutBtn = document.getElementById('logoutBtn');
+                if (logoutBtn) logoutBtn.addEventListener('click', logout);
+            }
+        }
+        init();
+    </script>
+</body>
+</html>

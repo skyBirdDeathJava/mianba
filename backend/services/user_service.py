@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from database import get_db
 from auth import hash_password, create_access_token, verify_password
 from config import ACCESS_TOKEN_EXPIRE_MINUTES
+from services.quota_service import get_user_quotas, get_user_membership
 
 def get_or_create_user(user_id: str, username: str = None):
     with get_db() as db:
@@ -166,6 +167,8 @@ def get_user_info(user_id: str):
         user = users.get(User.user_id == user_id)
         if not user:
             return None
+        quotas = get_user_quotas(user_id)
+        membership = get_user_membership(user_id)
         return {
             "user_id": user.get("user_id"),
             "username": user.get("username"),
@@ -185,7 +188,11 @@ def get_user_info(user_id: str):
             "cocoa_beans": user.get("cocoa_beans", 0),
             "signed_days": user.get("signed_days", []),
             "last_sign_date": user.get("last_sign_date", ""),
-            "consecutive_days": user.get("consecutive_days", 0)
+            "consecutive_days": user.get("consecutive_days", 0),
+            "review_quota": quotas["review_quota"],
+            "mock_quota": quotas["mock_quota"],
+            "membership_plan": membership["plan_id"],
+            "membership_expire_at": membership["expire_at"]
         }
 
 def update_user_profile(user_id: str, nickname: str = None, avatar: str = None):
@@ -210,6 +217,25 @@ def update_free_quota(user_id: str, delta: int):
             users.update({"free_quota": new_quota, "updated_at": datetime.now().isoformat()}, User.user_id == user_id)
             return new_quota
     return 0
+
+def get_user_field(user_id: str, field: str, default=0):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        return user.get(field, default) if user else default
+
+def update_user_field(user_id: str, field: str, delta: int):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        if not user:
+            return False
+        current = user.get(field, 0)
+        new_value = max(0, current + delta)
+        users.update({field: new_value, "updated_at": datetime.now().isoformat()}, User.user_id == user_id)
+        return new_value
 
 def fill_missing_invite_codes():
     with get_db() as db:

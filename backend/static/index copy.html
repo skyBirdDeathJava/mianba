@@ -752,9 +752,21 @@
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
 
+                    // 获取面霸系列名称
+                    let membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') {
+                        membershipTitle = '面侠';
+                    } else if (user.membership_type === 'quarterly') {
+                        membershipTitle = '面师';
+                    } else if (user.membership_type === 'annual') {
+                        membershipTitle = '面尊';
+                    } else if (user.membership_type === 'lifetime') {
+                        membershipTitle = '面神';
+                    }
+
                     // 更新下拉菜单中的文字信息
                     document.getElementById('dropdownNickname').innerText = nickname;
-                    document.getElementById('dropdownMembership').innerText = '普通会员';
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
 
                     // 处理头像图片
                     const navAvatarDiv = document.getElementById('navAvatar');

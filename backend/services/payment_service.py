@@ -1,0 +1,121 @@
+import uuid
+import hashlib
+import requests
+from datetime import datetime
+from database import get_db
+from tinydb import Query
+from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_RETURN_URL, ZPAY_TYPE
+from services.quota_service import grant_user_benefits
+from services.product_service import get_product
+
+def create_order(user_id: str, _product_type: str, product_id: str, client_ip: str = "127.0.0.1"):
+    """创建订单（_product_type 保留但不使用）"""
+    product = get_product(product_id)
+    if not product:
+        return {"success": False, "message": "无效的产品ID"}
+    
+    order_id = str(uuid.uuid4())
+    
+    with get_db() as db:
+        orders = db.table("orders")
+        orders.insert({
+            "order_id": order_id,
+            "user_id": user_id,
+            "product_id": product_id,
+            "product_type": _product_type,
+            "product_name": product["name"],
+            "amount": product["price"],
+            "status": "pending",
+            "client_ip": client_ip,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        })
+    
+    try:
+        params = {
+            "pid": ZPAY_PID,
+            "type": ZPAY_TYPE,
+            "out_trade_no": order_id,
+            "money": f"{product['price']:.2f}",
+            "name": product["name"],
+            "notify_url": ZPAY_NOTIFY_URL,
+            "return_url": ZPAY_RETURN_URL,
+            "clientip": client_ip
+        }
+        sign = generate_sign_zpay(params, ZPAY_KEY)
+        params["sign"] = sign
+        params["sign_type"] = "MD5"
+        
+        print(f"[INFO] Creating ZPay order: {params}")
+        resp = requests.post(ZPAY_API_URL, data=params, timeout=10)
+        print(f"[INFO] ZPay response: {resp.text}")
+        result = resp.json()
+        
+        if result.get("code") == 1:
+            payurl = result.get("payurl") or result.get("qrcode")
+            if payurl:
+                qrcode_url = f"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={payurl}"
+                return {
+                    "success": True,
+                    "order_id": order_id,
+                    "pay_url": qrcode_url
+                }
+        return {"success": False, "message": result.get("msg", "创建支付失败")}
+    except Exception as e:
+        print(f"[ERROR] create order failed: {e}")
+        return {"success": False, "message": "创建订单失败"}
+
+def get_order(order_id: str):
+    with get_db() as db:
+        orders = db.table("orders")
+        Order = Query()
+        return orders.get(Order.order_id == order_id)
+
+def update_order_status(order_id: str, status: str):
+    with get_db() as db:
+        orders = db.table("orders")
+        Order = Query()
+        orders.update({
+            "status": status,
+            "updated_at": datetime.now().isoformat()
+        }, Order.order_id == order_id)
+
+def verify_sign_zpay(params: dict) -> bool:
+    sign = params.get("sign", "")
+    sorted_params = sorted([(k, v) for k, v in params.items() if k not in ["sign", "sign_type"]])
+    sign_str = "&".join([f"{k}={v}" for k, v in sorted_params if v])
+    sign_str += ZPAY_KEY
+    expected_sign = hashlib.md5(sign_str.encode("utf-8")).hexdigest()
+    return expected_sign == sign
+
+def generate_sign_zpay(params: dict, key: str) -> str:
+    sorted_params = sorted(params.items())
+    sign_str = "&".join([f"{k}={v}" for k, v in sorted_params if v])
+    sign_str += key
+    return hashlib.md5(sign_str.encode("utf-8")).hexdigest()
+
+def process_payment_callback(params: dict):
+    print(f"[INFO] Received callback: {params}")
+    order_id = params.get("out_trade_no")
+    # 忽略未使用的变量（用 _ 占位）
+    _trade_no = params.get("trade_no")
+    _money = params.get("money")
+    
+    if not verify_sign_zpay(params):
+        print(f"[ERROR] Sign verification failed")
+        return {"success": False, "message": "签名验证失败"}
+    
+    if params.get("trade_status") != "TRADE_SUCCESS":
+        return {"success": False, "message": "交易未成功"}
+    
+    order = get_order(order_id)
+    if not order:
+        return {"success": False, "message": "订单不存在"}
+    
+    if order["status"] == "paid":
+        return {"success": True}
+    
+    update_order_status(order_id, "paid")
+    grant_user_benefits(order["user_id"], order["product_id"])
+    print(f"[INFO] Payment processed successfully for order: {order_id}")
+    return {"success": True}

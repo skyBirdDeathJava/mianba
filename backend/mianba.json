@@ -13,9 +13,9 @@
       "usage_audio_seconds": 0,
       "usage_count": 8,
       "created_at": "2026-04-11T03:05:07.227698",
-      "updated_at": "2026-04-13T11:31:21.703739",
-      "last_login_at": "2026-04-13T09:45:27.534323",
-      "login_count": 80,
+      "updated_at": "2026-04-13T20:37:35.226800",
+      "last_login_at": "2026-04-13T20:37:35.226800",
+      "login_count": 84,
       "invite_code": "W86OBE",
       "cocoa_beans": 10,
       "signed_days": [
@@ -400,6 +400,64 @@
       "pdf_quota": 0,
       "copy_quota": 0,
       "mock_quota": 0
+    },
+    "20": {
+      "user_id": "user_2051134100",
+      "username": "2051134100",
+      "password_hash": "86a5e392829b440775afcc0fa6c317e1de2d7c24d841c8252cf17f7b76c9887a",
+      "nickname": "2051134100",
+      "avatar": "",
+      "phone": "",
+      "email": "",
+      "membership_type": "free",
+      "membership_expire_at": null,
+      "usage_audio_seconds": 0,
+      "usage_count": 0,
+      "created_at": "2026-04-13T20:38:06.666933",
+      "updated_at": "2026-04-13T20:38:19.059075",
+      "free_quota": 1,
+      "invite_code": "XRLRHW",
+      "invited_by": "",
+      "invite_count": 0,
+      "invite_bonus": 0,
+      "cocoa_beans": 0,
+      "signed_days": [],
+      "last_sign_date": "",
+      "consecutive_days": 0,
+      "pdf_quota": 0,
+      "copy_quota": 0,
+      "mock_quota": 0,
+      "last_login_at": "2026-04-13T20:38:19.059075",
+      "login_count": 1
+    },
+    "21": {
+      "user_id": "user_12345678",
+      "username": "12345678",
+      "password_hash": "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f",
+      "nickname": "12345678",
+      "avatar": "",
+      "phone": "",
+      "email": "",
+      "membership_type": "free",
+      "membership_expire_at": null,
+      "usage_audio_seconds": 0,
+      "usage_count": 0,
+      "created_at": "2026-04-13T22:26:17.865121",
+      "updated_at": "2026-04-13T22:26:33.677454",
+      "free_quota": 1,
+      "invite_code": "0IKK20",
+      "invited_by": "",
+      "invite_count": 0,
+      "invite_bonus": 0,
+      "cocoa_beans": 0,
+      "signed_days": [],
+      "last_sign_date": "",
+      "consecutive_days": 0,
+      "pdf_quota": 0,
+      "copy_quota": 0,
+      "mock_quota": 0,
+      "last_login_at": "2026-04-13T22:26:33.677454",
+      "login_count": 1
     }
   },
   "user_backgrounds": {
@@ -2632,17 +2690,17 @@
       "record_id": "a3cdc11e-2c9b-4fa0-a791-44eb5becbfb2",
       "viewed_at": "2026-04-12T21:44:21.297189"
     },
-    "37": {
-      "history_id": "33100a41-babd-41df-bfa8-64781fe3ba3d",
+    "39": {
+      "history_id": "394ffe36-03f7-4b70-acce-878503ae19e6",
       "user_id": "user_skybird",
       "record_id": "b3268ea3-7fc0-48e2-99e6-5d5d393db13c",
-      "viewed_at": "2026-04-12T22:11:09.373868"
+      "viewed_at": "2026-04-13T19:44:07.778595"
     },
-    "38": {
-      "history_id": "e546f33b-1c08-4871-822d-a704fbd2566a",
+    "40": {
+      "history_id": "99add2c4-e184-4b78-82bf-152ce9005427",
       "user_id": "user_skybird",
       "record_id": "e18523be-9a98-4396-b609-5a632bf25eb9",
-      "viewed_at": "2026-04-13T09:51:02.034226"
+      "viewed_at": "2026-04-13T20:28:26.813316"
     }
   },
   "favorites": {
@@ -2687,6 +2745,571 @@
       "record_id": "a988e6e1-08fe-498e-a5fb-1466c1c5c219",
       "qa_index": -1,
       "created_at": "2026-04-12T01:08:22.208229"
+    }
+  },
+  "orders": {
+    "1": {
+      "order_id": "082870d0-97c3-4c84-9835-1da088ec72fb",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T15:17:07.566672",
+      "updated_at": "2026-04-13T15:17:07.566672"
+    },
+    "2": {
+      "order_id": "4ba18881-e172-48a0-b42e-6cbee642019e",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T15:17:12.694443",
+      "updated_at": "2026-04-13T15:17:12.694443"
+    },
+    "3": {
+      "order_id": "2038dd3b-ae91-4554-8562-b8762ad87ef3",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T15:17:42.959909",
+      "updated_at": "2026-04-13T15:17:42.959909"
+    },
+    "4": {
+      "order_id": "aa107d26-b6ca-4d81-9f24-fda742d98bd4",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T15:18:29.814237",
+      "updated_at": "2026-04-13T15:18:29.814237"
+    },
+    "5": {
+      "order_id": "4f355cf1-9de1-4407-8af5-f320bed99cf5",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T15:37:42.180384",
+      "updated_at": "2026-04-13T15:37:42.180384"
+    },
+    "6": {
+      "order_id": "1c386e55-dc86-4d93-94f1-0b96ea75b7c2",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:05:53.515787",
+      "updated_at": "2026-04-13T16:05:53.515787"
+    },
+    "7": {
+      "order_id": "e9d084ce-caa2-44a4-8178-70694e25cb0f",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:06:17.872896",
+      "updated_at": "2026-04-13T16:06:17.872896"
+    },
+    "8": {
+      "order_id": "8f41c35a-f9ca-4e3b-a740-798a377c4540",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:31:19.105832",
+      "updated_at": "2026-04-13T16:31:19.105832"
+    },
+    "9": {
+      "order_id": "74c162a9-4e8c-40c6-9d58-b346f9313ab1",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:31:51.364281",
+      "updated_at": "2026-04-13T16:31:51.364281"
+    },
+    "10": {
+      "order_id": "7b099b2d-72c8-48c6-8a82-aa7b93d4e035",
+      "user_id": "user_skybird",
+      "product_id": "0",
+      "product_type": "times",
+      "product_name": "测试商品",
+      "amount": 0.05,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:44:16.363676",
+      "updated_at": "2026-04-13T16:44:16.364191"
+    },
+    "11": {
+      "order_id": "77bdfba4-b569-427e-a88a-9603cb939b18",
+      "user_id": "user_skybird",
+      "product_id": "1",
+      "product_type": "times",
+      "product_name": "单次",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:46:03.462378",
+      "updated_at": "2026-04-13T16:46:03.462378"
+    },
+    "12": {
+      "order_id": "428f4cf5-98d0-4208-91e6-7197b6b18756",
+      "user_id": "user_skybird",
+      "product_id": "1",
+      "product_type": "times",
+      "product_name": "单次",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:47:42.972950",
+      "updated_at": "2026-04-13T16:47:42.972950"
+    },
+    "13": {
+      "order_id": "e993c18c-22a0-4e73-a973-9192f6ed34e9",
+      "user_id": "user_skybird",
+      "product_id": "1",
+      "product_type": "times",
+      "product_name": "单次",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T16:48:21.710368",
+      "updated_at": "2026-04-13T16:48:21.710368"
+    },
+    "14": {
+      "order_id": "9ce1500c-059c-4e4c-ae16-11aa3b5858ec",
+      "user_id": "user_skybird",
+      "product_id": "5",
+      "product_type": "times",
+      "product_name": "5次包",
+      "amount": 39.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T18:12:51.775064",
+      "updated_at": "2026-04-13T18:12:51.775064"
+    },
+    "15": {
+      "order_id": "ce9eda9e-9d87-4da2-abc9-2ad875d6d811",
+      "user_id": "user_skybird",
+      "product_id": "10",
+      "product_type": "times",
+      "product_name": "10次包",
+      "amount": 69.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T18:13:12.490894",
+      "updated_at": "2026-04-13T18:13:12.490894"
+    },
+    "16": {
+      "order_id": "50e2cf79-4c7b-461d-943d-0159dff54f70",
+      "user_id": "user_skybird",
+      "product_id": "annual",
+      "product_type": "membership",
+      "product_name": "年度会员",
+      "amount": 399,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T18:13:26.561419",
+      "updated_at": "2026-04-13T18:13:26.561419"
+    },
+    "17": {
+      "order_id": "1577158e-88fb-417f-85de-f7c73090a425",
+      "user_id": "user_skybird",
+      "product_id": "1",
+      "product_type": "times",
+      "product_name": "单次",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T18:16:43.389654",
+      "updated_at": "2026-04-13T18:16:43.389654"
+    },
+    "18": {
+      "order_id": "cded5490-ce22-417a-938b-e9cdf696a6a0",
+      "user_id": "user_skybird",
+      "product_id": "5",
+      "product_type": "times",
+      "product_name": "5次包",
+      "amount": 39.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T18:16:51.523668",
+      "updated_at": "2026-04-13T18:16:51.523668"
+    },
+    "19": {
+      "order_id": "c8365f7a-b5c4-464d-88c1-6cdb33a8e70d",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T19:28:26.961945",
+      "updated_at": "2026-04-13T19:28:26.961945"
+    },
+    "20": {
+      "order_id": "e8acb8b6-661e-415f-a916-5c2a63b33e72",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "127.0.0.1",
+      "created_at": "2026-04-13T19:28:52.316249",
+      "updated_at": "2026-04-13T19:28:52.316249"
+    },
+    "21": {
+      "order_id": "fea52912-ee98-4658-aad3-957290d8b3f2",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T19:44:34.536717",
+      "updated_at": "2026-04-13T19:44:34.536717"
+    },
+    "22": {
+      "order_id": "36c9aa7f-d35b-4a08-b743-0ac9f61a84cf",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T19:44:51.848604",
+      "updated_at": "2026-04-13T19:44:51.848604"
+    },
+    "23": {
+      "order_id": "67477ab2-cd36-4f0f-bd47-8cdd42a4421a",
+      "user_id": "user_skybird",
+      "product_id": "single_long",
+      "product_type": "times",
+      "product_name": "单次·长录音",
+      "amount": 14.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T19:45:00.202352",
+      "updated_at": "2026-04-13T19:45:00.202352"
+    },
+    "24": {
+      "order_id": "0745674e-eb5d-4936-bd3d-52e547ed7ea3",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T20:23:34.864026",
+      "updated_at": "2026-04-13T20:23:34.864026"
+    },
+    "25": {
+      "order_id": "0576251b-111a-4e03-8db9-6fbb0626ba8b",
+      "user_id": "user_skybird",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "121.229.106.23",
+      "created_at": "2026-04-13T20:37:44.993691",
+      "updated_at": "2026-04-13T20:37:44.993691"
+    },
+    "26": {
+      "order_id": "8f8f3118-937b-4649-9326-f74b620c5ec4",
+      "user_id": "user_2051134100",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "123.158.254.137",
+      "created_at": "2026-04-13T20:38:46.420904",
+      "updated_at": "2026-04-13T20:38:46.420904"
+    },
+    "27": {
+      "order_id": "6573828c-539d-45b6-834f-4b500b24956a",
+      "user_id": "user_2051134100",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "123.158.254.137",
+      "created_at": "2026-04-13T20:39:05.771223",
+      "updated_at": "2026-04-13T20:39:05.771223"
+    },
+    "28": {
+      "order_id": "c1d1979f-ad8e-4757-8d23-f4945ad25693",
+      "user_id": "user_12345678",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T22:37:45.632779",
+      "updated_at": "2026-04-13T22:37:45.632779"
+    },
+    "29": {
+      "order_id": "c24f4098-e56f-4c00-a959-d8ed443b4622",
+      "user_id": "user_12345678",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T22:39:41.680793",
+      "updated_at": "2026-04-13T22:39:41.680793"
+    },
+    "30": {
+      "order_id": "83d87657-7787-47a6-85dd-7297f7008697",
+      "user_id": "user_12345678",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "单次·短录音",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-13T22:49:49.133202",
+      "updated_at": "2026-04-13T22:49:49.133202"
+    }
+  },
+  "products": {
+    "1": {
+      "product_id": "single_short",
+      "name": "单次·短录音",
+      "type": "review_times",
+      "price": 9.9,
+      "times": 1,
+      "max_duration": 60,
+      "expire_days": 30
+    },
+    "2": {
+      "product_id": "single_long",
+      "name": "单次·长录音",
+      "type": "review_times",
+      "price": 14.9,
+      "times": 1,
+      "max_duration": 120,
+      "expire_days": 30
+    },
+    "3": {
+      "product_id": "pack5",
+      "name": "5次包",
+      "type": "review_times",
+      "price": 39.9,
+      "times": 5,
+      "max_duration": 120,
+      "expire_days": 90
+    },
+    "4": {
+      "product_id": "pack10",
+      "name": "10次包",
+      "type": "review_times",
+      "price": 69.9,
+      "times": 10,
+      "max_duration": 180,
+      "expire_days": 180
+    },
+    "5": {
+      "product_id": "mock_single",
+      "name": "单次模拟",
+      "type": "mock_times",
+      "price": 9.9,
+      "times": 1,
+      "expire_days": 30
+    },
+    "6": {
+      "product_id": "mock_pack5",
+      "name": "5次模拟包",
+      "type": "mock_times",
+      "price": 39.9,
+      "times": 5,
+      "expire_days": 90
+    },
+    "7": {
+      "product_id": "mock_pack10",
+      "name": "10次模拟包",
+      "type": "mock_times",
+      "price": 69.9,
+      "times": 10,
+      "expire_days": 180
+    },
+    "8": {
+      "product_id": "bundle_1",
+      "name": "1+1 组合",
+      "type": "bundle",
+      "price": 14.9,
+      "review_times": 1,
+      "mock_times": 1,
+      "max_duration": 60,
+      "expire_days": 30
+    },
+    "9": {
+      "product_id": "bundle_5",
+      "name": "5+5 组合包",
+      "type": "bundle",
+      "price": 69.9,
+      "review_times": 5,
+      "mock_times": 5,
+      "max_duration": 120,
+      "expire_days": 90
+    },
+    "10": {
+      "product_id": "bundle_10",
+      "name": "10+10 组合包",
+      "type": "bundle",
+      "price": 119.9,
+      "review_times": 10,
+      "mock_times": 10,
+      "max_duration": 180,
+      "expire_days": 180
+    },
+    "11": {
+      "product_id": "monthly",
+      "name": "月度会员",
+      "type": "membership",
+      "price": 49.9,
+      "plan_id": "monthly"
+    },
+    "12": {
+      "product_id": "quarterly",
+      "name": "季度会员",
+      "type": "membership",
+      "price": 129.9,
+      "plan_id": "quarterly"
+    },
+    "13": {
+      "product_id": "annual",
+      "name": "年度会员",
+      "type": "membership",
+      "price": 399,
+      "plan_id": "annual"
+    },
+    "14": {
+      "product_id": "lifetime",
+      "name": "终身会员",
+      "type": "membership",
+      "price": 899,
+      "plan_id": "lifetime"
+    }
+  },
+  "membership_plans": {
+    "1": {
+      "plan_id": "monthly",
+      "name": "月度会员",
+      "duration_days": 30,
+      "review_weekly": 3,
+      "mock_weekly": 3,
+      "max_duration": 60
+    },
+    "2": {
+      "plan_id": "quarterly",
+      "name": "季度会员",
+      "duration_days": 90,
+      "review_weekly": 3,
+      "mock_weekly": 5,
+      "max_duration": 120
+    },
+    "3": {
+      "plan_id": "annual",
+      "name": "年度会员",
+      "duration_days": 365,
+      "review_weekly": 3,
+      "mock_weekly": 7,
+      "max_duration": 180
+    },
+    "4": {
+      "plan_id": "lifetime",
+      "name": "终身会员",
+      "duration_days": null,
+      "review_weekly": 3,
+      "mock_weekly": 7,
+      "max_duration": 180
+    }
+  },
+  "user_quotas": {
+    "1": {
+      "user_id": "user_skybird",
+      "review_quota": 0,
+      "review_quota_expire": null,
+      "mock_quota": 0,
+      "mock_quota_expire": null
+    },
+    "2": {
+      "user_id": "user_2051134100",
+      "review_quota": 0,
+      "review_quota_expire": null,
+      "mock_quota": 0,
+      "mock_quota_expire": null
+    },
+    "3": {
+      "user_id": "user_12345678",
+      "review_quota": 0,
+      "review_quota_expire": null,
+      "mock_quota": 0,
+      "mock_quota_expire": null
+    }
+  },
+  "user_membership": {
+    "1": {
+      "user_id": "user_skybird",
+      "plan_id": null,
+      "expire_at": null,
+      "week_start": null,
+      "review_used_week": 0,
+      "mock_used_week": 0
+    },
+    "2": {
+      "user_id": "user_2051134100",
+      "plan_id": null,
+      "expire_at": null,
+      "week_start": null,
+      "review_used_week": 0,
+      "mock_used_week": 0
+    },
+    "3": {
+      "user_id": "user_12345678",
+      "plan_id": null,
+      "expire_at": null,
+      "week_start": null,
+      "review_used_week": 0,
+      "mock_used_week": 0
     }
   }
 }

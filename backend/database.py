@@ -19,4 +19,12 @@ def init_db():
         db.table("analysis_tasks")
         db.table("favorites")
         db.table("browse_history")
+        db.table("orders")
+        db.table("products")
+        db.table("membership_plans")
+        db.table("user_quotas")
+        db.table("user_membership")
+    # 初始化商品和套餐
+    from services.product_service import init_products_and_plans
+    init_products_and_plans()
     print("[OK] Database initialized")
