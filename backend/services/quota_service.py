@@ -2,49 +2,143 @@ from datetime import datetime, timedelta
 from database import get_db
 from tinydb import Query
 from services.product_service import get_membership_plan
+import uuid
+
+# ========== 新配额明细操作 ========== 
+
+def _clean_expired_items(user_id: str = None):
+    """清理过期的配额批次（不扣减，只是标记为0）"""
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+        
+        query = (Item.remaining > 0) & (Item.expires_at != None) & (Item.expires_at <= now)
+        if user_id:
+            query = query & (Item.user_id == user_id)
+        
+        expired = items.search(query)
+        for rec in expired:
+            items.update({"remaining": 0}, Item.id == rec["id"])
+
+def get_user_quotas_summary(user_id: str) -> dict:
+    """获取用户配额汇总（新逻辑）"""
+    _clean_expired_items(user_id)
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+        
+        review_total = 0
+        mock_total = 0
+        
+        records = items.search((Item.user_id == user_id) & (Item.remaining > 0))
+        
+        for rec in records:
+            if rec["expires_at"] is None or rec["expires_at"] > now:
+                if rec["quota_type"] == "review":
+                    review_total += rec["remaining"]
+                elif rec["quota_type"] == "mock":
+                    mock_total += rec["remaining"]
+        
+        return {
+            "review_total": review_total,
+            "mock_total": mock_total
+        }
+
+def update_total_quotas(user_id: str):
+    """更新 user_quotas 表中的总配额（保持兼容性）"""
+    summary = get_user_quotas_summary(user_id)
+    with get_db() as db:
+        quotas = db.table("user_quotas")
+        Quota = Query()
+        quotas.update({
+            "review_quota": summary["review_total"],
+            "mock_quota": summary["mock_total"]
+        }, Quota.user_id == user_id)
+
+def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None):
+    """增加配额（每次购买、邀请、兑换等调用）"""
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        expires_at = None
+        if expires_days:
+            expires_at = (datetime.now() + timedelta(days=expires_days)).isoformat()
+        items.insert({
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "quota_type": quota_type,  # "review" 或 "mock"
+            "source": source,
+            "remaining": amount,
+            "expires_at": expires_at,
+            "created_at": datetime.now().isoformat(),
+            "order_id": order_id
+        })
+        update_total_quotas(user_id)
+
+def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
+    """扣减配额，按过期时间优先（先过期的先扣）"""
+    _clean_expired_items(user_id)
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+        # 查询所有未过期的批次，按过期时间升序（null 排最后）
+        records = items.search(
+            (Item.user_id == user_id) &
+            (Item.quota_type == quota_type) &
+            (Item.remaining > 0) &
+            ((Item.expires_at == None) | (Item.expires_at > now))
+        )
+        # 排序：有 expires_at 的按时间升序，null 的放在最后
+        records.sort(key=lambda x: (x.get("expires_at") is not None, x.get("expires_at", "")))
+        
+        remaining = amount
+        for rec in records:
+            if remaining <= 0:
+                break
+            deduct = min(rec["remaining"], remaining)
+            new_remaining = rec["remaining"] - deduct
+            items.update({"remaining": new_remaining}, Item.id == rec["id"])
+            remaining -= deduct
+        
+        if remaining > 0:
+            return False  # 次数不足
+        
+        update_total_quotas(user_id)
+        return True
+
+def has_quota(user_id: str, quota_type: str) -> bool:
+    """检查是否有可用配额（不扣减）"""
+    summary = get_user_quotas_summary(user_id)
+    if quota_type == "review":
+        return summary.get("review_total", 0) > 0
+    else:
+        return summary.get("mock_total", 0) > 0
+
+# ========== 兼容旧接口（方便调用） ========== 
 
 def get_user_quotas(user_id: str):
-    with get_db() as db:
-        quotas = db.table("user_quotas")
-        Quota = Query()
-        q = quotas.get(Quota.user_id == user_id)
-        if not q:
-            q = {
-                "user_id": user_id,
-                "review_quota": 0,
-                "review_quota_expire": None,
-                "mock_quota": 0,
-                "mock_quota_expire": None
-            }
-            quotas.insert(q)
-        return q
+    """返回旧格式的配额字典（兼容现有代码）"""
+    summary = get_user_quotas_summary(user_id)
+    return {
+        "review_quota": summary.get("review_total", 0),
+        "review_quota_expire": None,  # 不再使用单一过期时间
+        "mock_quota": summary.get("mock_total", 0),
+        "mock_quota_expire": None
+    }
 
 def update_user_quotas(user_id: str, review_delta=0, mock_delta=0, review_expire=None, mock_expire=None):
-    with get_db() as db:
-        quotas = db.table("user_quotas")
-        Quota = Query()
-        q = get_user_quotas(user_id)
-        new_review_quota = max(0, q["review_quota"] + review_delta)
-        new_mock_quota = max(0, q["mock_quota"] + mock_delta)
-        update_data = {
-            "review_quota": new_review_quota,
-            "mock_quota": new_mock_quota
-        }
-        if review_expire:
-            old_expire = q.get("review_quota_expire")
-            if old_expire and old_expire > review_expire:
-                new_expire = old_expire
-            else:
-                new_expire = review_expire
-            update_data["review_quota_expire"] = new_expire
-        if mock_expire:
-            old_expire = q.get("mock_quota_expire")
-            if old_expire and old_expire > mock_expire:
-                new_expire = old_expire
-            else:
-                new_expire = mock_expire
-            update_data["mock_quota_expire"] = new_expire
-        quotas.update(update_data, Quota.user_id == user_id)
+    """
+    兼容旧接口，但实际使用新逻辑：增加配额时使用 add_quota，扣减使用 deduct_quota
+    此函数仅用于增加配额（review_delta > 0 或 mock_delta > 0），不支持过期时间。
+    """
+    if review_delta > 0:
+        add_quota(user_id, "review", review_delta, expires_days=None, source="manual")
+    if mock_delta > 0:
+        add_quota(user_id, "mock", mock_delta, expires_days=None, source="manual")
+
+# ========== 会员相关（保持不变） ========== 
 
 def get_user_membership(user_id: str):
     with get_db() as db:
@@ -103,7 +197,6 @@ def consume_membership_quota(user_id: str, quota_type: str) -> bool:
     m = get_user_membership(user_id)
     if not m["plan_id"]:
         return False
-    # 检查会员是否过期
     if m["expire_at"]:
         expire_date = datetime.fromisoformat(m["expire_at"])
         if expire_date < datetime.now():
@@ -133,27 +226,38 @@ def check_and_deduct_review(user_id: str) -> bool:
     # 1. 会员额度
     if consume_membership_quota(user_id, "review"):
         return True
-    # 2. 次数包
-    quotas = get_user_quotas(user_id)
-    if quotas["review_quota"] > 0:
-        expire = quotas.get("review_quota_expire")
-        if not expire or datetime.now().isoformat() < expire:
-            update_user_quotas(user_id, review_delta=-1)
-            return True
-    return False
+    # 2. 次数包配额+邀请+兑换配额
+    return deduct_quota(user_id, "review", 1)
 
 def check_and_deduct_mock(user_id: str) -> bool:
     if consume_membership_quota(user_id, "mock"):
         return True
-    quotas = get_user_quotas(user_id)
-    if quotas["mock_quota"] > 0:
-        expire = quotas.get("mock_quota_expire")
-        if not expire or datetime.now().isoformat() < expire:
-            update_user_quotas(user_id, mock_delta=-1)
-            return True
-    return False
+    return deduct_quota(user_id, "mock", 1)
+
+def has_review_quota(user_id: str) -> bool:
+    """检查是否有可用复盘次数（不扣减）"""
+    # 1. 会员额度
+    m = get_user_membership(user_id)
+    if m.get("plan_id"):
+        if m.get("expire_at"):
+            expire_date = datetime.fromisoformat(m["expire_at"])
+            if expire_date < datetime.now():
+                pass
+            else:
+                reset_weekly_usage_if_needed(user_id)
+                plan = get_membership_plan(m["plan_id"])
+                if plan and m.get("review_used_week", 0) < plan.get("review_weekly", 0):
+                    return True
+        else:
+            reset_weekly_usage_if_needed(user_id)
+            plan = get_membership_plan(m["plan_id"])
+            if plan and m.get("review_used_week", 0) < plan.get("review_weekly", 0):
+                return True
+    # 2. 次数包
+    return has_quota(user_id, "review")
 
 def grant_user_benefits(user_id: str, product_id: str):
+    """根据商品发放权益（使用新逻辑）"""
     from services.product_service import get_product
     product = get_product(product_id)
     if not product:
@@ -161,21 +265,18 @@ def grant_user_benefits(user_id: str, product_id: str):
     ptype = product["type"]
     if ptype == "review_times":
         times = product["times"]
-        expire_days = product["expire_days"]
-        expire_at = (datetime.now() + timedelta(days=expire_days)).isoformat()
-        update_user_quotas(user_id, review_delta=times, review_expire=expire_at)
+        expire_days = product.get("expire_days")
+        add_quota(user_id, "review", times, expires_days=expire_days, source="purchase")
     elif ptype == "mock_times":
         times = product["times"]
-        expire_days = product["expire_days"]
-        expire_at = (datetime.now() + timedelta(days=expire_days)).isoformat()
-        update_user_quotas(user_id, mock_delta=times, mock_expire=expire_at)
+        expire_days = product.get("expire_days")
+        add_quota(user_id, "mock", times, expires_days=expire_days, source="purchase")
     elif ptype == "bundle":
         review_times = product["review_times"]
         mock_times = product["mock_times"]
-        expire_days = product["expire_days"]
-        expire_at = (datetime.now() + timedelta(days=expire_days)).isoformat()
-        update_user_quotas(user_id, review_delta=review_times, mock_delta=mock_times,
-                           review_expire=expire_at, mock_expire=expire_at)
+        expire_days = product.get("expire_days")
+        add_quota(user_id, "review", review_times, expires_days=expire_days, source="purchase")
+        add_quota(user_id, "mock", mock_times, expires_days=expire_days, source="purchase")
     elif ptype == "membership":
         plan_id = product["plan_id"]
         plan = get_membership_plan(plan_id)

@@ -7,8 +7,8 @@ PRODUCTS_DATA = [
     # 复盘次数包
     {"product_id": "single_short", "name": "标准复盘", "type": "review_times", "price": 9.9, "times": 1, "max_duration": 60, "expire_days": 30},
     {"product_id": "single_long", "name": "深度复盘", "type": "review_times", "price": 14.9, "times": 1, "max_duration": 120, "expire_days": 30},
-    {"product_id": "pack5", "name": "精选5次包", "type": "review_times", "price": 39.9, "times": 5, "max_duration": 120, "expire_days": 90},
-    {"product_id": "pack10", "name": "尊享10次包", "type": "review_times", "price": 69.9, "times": 10, "max_duration": 180, "expire_days": 180},
+    {"product_id": "pack5", "name": "精选5次复盘", "type": "review_times", "price": 39.9, "times": 5, "max_duration": 120, "expire_days": 90},
+    {"product_id": "pack10", "name": "尊享10次复盘", "type": "review_times", "price": 69.9, "times": 10, "max_duration": 180, "expire_days": 180},
     # 模拟次数包
     {"product_id": "mock_single", "name": "模拟体验", "type": "mock_times", "price": 9.9, "times": 1, "expire_days": 30},
     {"product_id": "mock_pack5", "name": "进阶5次模拟", "type": "mock_times", "price": 39.9, "times": 5, "expire_days": 90},

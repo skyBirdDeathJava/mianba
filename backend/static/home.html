@@ -883,7 +883,7 @@
                             <div class="dropdown-avatar" id="dropdownAvatar">王</div>
                             <div class="dropdown-info">
                                 <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
-                                <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                                <div class="dropdown-membership" id="dropdownMembership">面友</div>
                             </div>
                         </div>
                         <div class="dropdown-divider"></div>
@@ -1087,9 +1087,21 @@
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
 
+                    // 获取面霸系列名称
+                    let membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') {
+                        membershipTitle = '面侠';
+                    } else if (user.membership_type === 'quarterly') {
+                        membershipTitle = '面师';
+                    } else if (user.membership_type === 'annual') {
+                        membershipTitle = '面尊';
+                    } else if (user.membership_type === 'lifetime') {
+                        membershipTitle = '面神';
+                    }
+
                     // 更新下拉菜单中的文字信息
                     document.getElementById('dropdownNickname').innerText = nickname;
-                    document.getElementById('dropdownMembership').innerText = '普通会员';
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
 
                     // 处理头像图片
                     const navAvatarDiv = document.getElementById('navAvatar');
@@ -1715,7 +1727,7 @@
             // 模拟面试页面，如果未创建可跳转占位
             const isValid = hasToken();
             if (isValid) {
-                window.location.href = '/mock.html';
+                window.location.href = '/mock_interview.html';
             } else {
                 showInfo('还未登录，请先登录！');
             }

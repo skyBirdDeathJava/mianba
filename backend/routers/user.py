@@ -63,7 +63,7 @@ async def invite_info(user: dict = Depends(get_current_user)):
         "invite_code": info.get("invite_code", ""),
         "invite_count": info.get("invite_count", 0),
         "invite_bonus": info.get("invite_bonus", 0),
-        "free_quota": info.get("free_quota", 0)
+        "review_quota": info.get("review_quota", 0)   # 改为 review_quota
     }
 
 def add_usage_log(
