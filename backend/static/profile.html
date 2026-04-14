@@ -468,7 +468,7 @@
         </div>
         <div class="nav-links">
             <span class="nav-link" onclick="goToReview()">面试复盘</span>
-            <span class="nav-link" onclick="location.href='/mock.html'">模拟面试</span>
+            <span class="nav-link" onclick="location.href='/mock_interview.html'">模拟面试</span>
             <span class="nav-link" onclick="location.href='/exchange.html'">兑换中心</span>
             <span class="nav-link" onclick="location.href='/buy.html'">购买套餐</span>
         </div>
@@ -688,8 +688,8 @@
             document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
             document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
-            document.getElementById('pointsRemaining').textContent = currentUser.free_quota || 0;
-            document.getElementById('mockInterviewTimes').textContent = currentUser.mock_interview_times || 0;
+            document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
+            document.getElementById('mockInterviewTimes').textContent = currentUser.mock_quota || 0;
             document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
             
             // 导航栏头像

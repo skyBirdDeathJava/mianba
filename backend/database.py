@@ -24,6 +24,9 @@ def init_db():
         db.table("membership_plans")
         db.table("user_quotas")
         db.table("user_membership")
+        db.table("user_quota_items")  # 新：配额明细记录表
+        db.table("mock_sessions")   # 模拟面试会话
+        db.table("mock_responses")  # 每道题的问答记录
     # 初始化商品和套餐
     from services.product_service import init_products_and_plans
     init_products_and_plans()

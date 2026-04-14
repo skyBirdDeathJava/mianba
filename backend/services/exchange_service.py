@@ -1,6 +1,7 @@
 from database import get_db
 from tinydb import Query
 from datetime import datetime
+from services.quota_service import update_user_quotas, get_user_quotas
 
 def exchange_analysis(user_id: str) -> dict:
     """用50可可豆兑换1次免费分析"""
@@ -14,16 +15,15 @@ def exchange_analysis(user_id: str) -> dict:
         if beans < 50:
             return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要50颗"}
         new_beans = beans - 50
-        free_quota = user.get("free_quota", 0) + 1
         users.update({
             "cocoa_beans": new_beans,
-            "free_quota": free_quota,
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
+        quotas = update_user_quotas(user_id, review_delta=1)
         return {
             "success": True,
             "message": "兑换成功，获得1次免费分析",
-            "free_quota": free_quota,
+            "review_quota": quotas["review_quota"],
             "cocoa_beans": new_beans
         }
 
@@ -89,15 +89,14 @@ def exchange_mock(user_id: str) -> dict:
         if beans < 100:
             return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要100颗"}
         new_beans = beans - 100
-        mock_quota = user.get("mock_quota", 0) + 1
         users.update({
             "cocoa_beans": new_beans,
-            "mock_quota": mock_quota,
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
+        quotas = update_user_quotas(user_id, mock_delta=1)
         return {
             "success": True,
             "message": "兑换成功，获得1次AI模拟面试",
-            "mock_quota": mock_quota,
+            "mock_quota": quotas["mock_quota"],
             "cocoa_beans": new_beans
         }

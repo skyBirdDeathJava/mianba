@@ -36,7 +36,6 @@ def get_or_create_user(user_id: str, username: str = None):
             "usage_count": 0,
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat(),
-            "free_quota": 0,
             "invite_code": code,
             "invited_by": "",
             "invite_count": 0,
@@ -64,9 +63,9 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
             inviter = users.get(User.invite_code == invite_code)
             if inviter:
                 # 邀请新用户送1次分析次数，无上限
-                new_free = inviter.get("free_quota", 0) + 1
+                from services.quota_service import update_user_quotas
+                update_user_quotas(inviter["user_id"], review_delta=1)
                 users.update({
-                    "free_quota": new_free,
                     "invite_count": inviter.get("invite_count", 0) + 1,
                     "invite_bonus": inviter.get("invite_bonus", 0) + 1,
                     "updated_at": datetime.now().isoformat()
@@ -78,7 +77,6 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
         code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
         while users.get(User.invite_code == code):
             code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        free_quota = 1 + (1 if inviter_bonus else 0)
         new_user = {
             "user_id": user_id,
             "username": username,
@@ -93,7 +91,6 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
             "usage_count": 0,
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat(),
-            "free_quota": free_quota,
             "invite_code": code,
             "invited_by": inviter["user_id"] if inviter and inviter_bonus else "",
             "invite_count": 0,
@@ -107,6 +104,10 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
             "mock_quota": 0
         }
         users.insert(new_user)
+        # 新用户注册送免费次数
+        from services.quota_service import update_user_quotas
+        initial_review_quota = 1 + (1 if inviter_bonus else 0)
+        update_user_quotas(user_id, review_delta=initial_review_quota)
         token = create_access_token({"sub": user_id, "username": username})
         return {
             "success": True,
@@ -175,13 +176,9 @@ def get_user_info(user_id: str):
             "nickname": user.get("nickname", user.get("username")),
             "avatar": user.get("avatar", ""),
             "membership_type": user.get("membership_type", "free"),
-            "total_analyzes": user.get("usage_count", 0),
+            "total_analyzes": user.get("usage_count", 0),          # 历史复盘总次数
             "total_audio_seconds": user.get("usage_audio_seconds", 0),
             "created_at": user.get("created_at"),
-            "free_quota": user.get("free_quota", 0),
-            "pdf_quota": user.get("pdf_quota", 0),
-            "copy_quota": user.get("copy_quota", 0),
-            "mock_quota": user.get("mock_quota", 0),
             "invite_code": user.get("invite_code", ""),
             "invite_count": user.get("invite_count", 0),
             "invite_bonus": user.get("invite_bonus", 0),
@@ -189,6 +186,7 @@ def get_user_info(user_id: str):
             "signed_days": user.get("signed_days", []),
             "last_sign_date": user.get("last_sign_date", ""),
             "consecutive_days": user.get("consecutive_days", 0),
+            # 剩余次数从 user_quotas 获取
             "review_quota": quotas["review_quota"],
             "mock_quota": quotas["mock_quota"],
             "membership_plan": membership["plan_id"],
@@ -207,16 +205,11 @@ def update_user_profile(user_id: str, nickname: str = None, avatar: str = None):
         users.update(update_data, User.user_id == user_id)
         return True
 
+# 废弃原 update_free_quota，改用 quota_service.update_user_quotas
 def update_free_quota(user_id: str, delta: int):
-    with get_db() as db:
-        users = db.table("users")
-        User = Query()
-        user = users.get(User.user_id == user_id)
-        if user:
-            new_quota = max(0, user.get("free_quota", 0) + delta)
-            users.update({"free_quota": new_quota, "updated_at": datetime.now().isoformat()}, User.user_id == user_id)
-            return new_quota
-    return 0
+    """已废弃，请使用 quota_service.update_user_quotas 增加 review_quota"""
+    from services.quota_service import update_user_quotas
+    return update_user_quotas(user_id, review_delta=delta).get("review_quota", 0)
 
 def get_user_field(user_id: str, field: str, default=0):
     with get_db() as db:

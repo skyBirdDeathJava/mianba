@@ -5,7 +5,7 @@ from services.interview_service import recognize_audio_with_url, save_interview_
 from services.llm_service import call_doubao_llm, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
-from services.quota_service import check_and_deduct_review
+from services.quota_service import check_and_deduct_review, has_review_quota
 from models import AnalyzeRequest
 from config import TEMP_DIR
 import os
@@ -18,9 +18,9 @@ router = APIRouter()
 
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    # 检查免费次数
-    if user.get("membership_type") == "free" and user.get("free_quota", 0) <= 0:
-        raise HTTPException(402, "免费次数已用完，请购买或邀请好友")
+    # 检查是否有可用复盘次数（不扣减，仅检查）
+    if not has_review_quota(user["user_id"]):
+        raise HTTPException(402, detail="次数不足，请购买套餐或升级会员")
     # 文件验证
     allowed = [".mp3", ".mp4", ".m4a"]
     ext = os.path.splitext(file.filename)[1].lower()
