@@ -10,7 +10,7 @@ PRODUCTS_DATA = [
     {"product_id": "pack5", "name": "精选5次复盘", "type": "review_times", "price": 39.9, "times": 5, "max_duration": 120, "expire_days": 90},
     {"product_id": "pack10", "name": "尊享10次复盘", "type": "review_times", "price": 69.9, "times": 10, "max_duration": 180, "expire_days": 180},
     # 模拟次数包
-    {"product_id": "mock_single", "name": "模拟体验", "type": "mock_times", "price": 9.9, "times": 1, "expire_days": 30},
+    {"product_id": "mock_single", "name": "模拟体验", "type": "mock_times", "price": 12.9, "times": 1, "expire_days": 30},
     {"product_id": "mock_pack5", "name": "进阶5次模拟", "type": "mock_times", "price": 39.9, "times": 5, "expire_days": 90},
     {"product_id": "mock_pack10", "name": "精英10次模拟", "type": "mock_times", "price": 69.9, "times": 10, "expire_days": 180},
     # 组合包

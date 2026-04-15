@@ -137,6 +137,8 @@ def update_user_quotas(user_id: str, review_delta=0, mock_delta=0, review_expire
         add_quota(user_id, "review", review_delta, expires_days=None, source="manual")
     if mock_delta > 0:
         add_quota(user_id, "mock", mock_delta, expires_days=None, source="manual")
+    # 返回更新后的配额
+    return get_user_quotas(user_id)
 
 # ========== 会员相关（保持不变） ========== 
 
