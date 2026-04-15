@@ -8,8 +8,11 @@ from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 from services.quota_service import grant_user_benefits
 from services.product_service import get_product
 
-def create_order(user_id: str, _product_type: str, product_id: str, client_ip: str = "127.0.0.1"):
-    """创建订单（_product_type 保留但不使用）"""
+def create_order(user_id: str, _product_type: str, product_id: str, 
+                  client_ip: str = "127.0.0.1", payment_type: str):
+    """创建订单（_product_type 保留但不使用）
+    payment_type: 支付宝：alipay 微信支付：wxpay（必传）
+    """
     product = get_product(product_id)
     if not product:
         return {"success": False, "message": "无效的产品ID"}
@@ -23,6 +26,7 @@ def create_order(user_id: str, _product_type: str, product_id: str, client_ip: s
             "user_id": user_id,
             "product_id": product_id,
             "product_type": _product_type,
+            "payment_type": payment_type,
             "product_name": product["name"],
             "amount": product["price"],
             "status": "pending",
@@ -34,7 +38,7 @@ def create_order(user_id: str, _product_type: str, product_id: str, client_ip: s
     try:
         params = {
             "pid": ZPAY_PID,
-            "type": ZPAY_TYPE,
+            "type": payment_type,
             "out_trade_no": order_id,
             "money": f"{product['price']:.2f}",
             "name": product["name"],

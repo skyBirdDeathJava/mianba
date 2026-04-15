@@ -13,11 +13,12 @@ router = APIRouter()
 class CreateOrderRequest(BaseModel):
     product_type: str
     product_id: str
+    payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）
 
 @router.post("/api/create_order")
 async def create_order_endpoint(req: CreateOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     client_ip = request.client.host if request.client else "127.0.0.1"
-    result = create_order(user["user_id"], req.product_type, req.product_id, client_ip)
+    result = create_order(user["user_id"], req.product_type, req.product_id, client_ip, req.payment_type)
     if not result["success"]:
         raise HTTPException(400, detail=result["message"])
     return result
@@ -88,8 +89,12 @@ async def get_user_orders(user: dict = Depends(get_current_user)):
         orders.sort(key=lambda x: x["created_at"], reverse=True)
         return {"success": True, "orders": orders}
 
+class PayOrderRequest(BaseModel):
+    payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）
+
+
 @router.post("/api/order/{order_id}/pay")
-async def pay_order(order_id: str, request: Request, user: dict = Depends(get_current_user)):
+async def pay_order(order_id: str, req: PayOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     """对未支付的订单发起支付（复用原订单号）"""
     order = get_order(order_id)
     if not order:
@@ -110,7 +115,7 @@ async def pay_order(order_id: str, request: Request, user: dict = Depends(get_cu
     try:
         params = {
             "pid": ZPAY_PID,
-            "type": ZPAY_TYPE,
+            "type": req.payment_type,
             "out_trade_no": order_id,
             "money": f"{order['amount']:.2f}",
             "name": order["product_name"],
