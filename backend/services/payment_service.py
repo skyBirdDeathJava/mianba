@@ -4,12 +4,15 @@ import requests
 from datetime import datetime
 from database import get_db
 from tinydb import Query
-from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_RETURN_URL, ZPAY_TYPE
+from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 from services.quota_service import grant_user_benefits
 from services.product_service import get_product
 
-def create_order(user_id: str, _product_type: str, product_id: str, client_ip: str = "127.0.0.1"):
-    """创建订单（_product_type 保留但不使用）"""
+def create_order(user_id: str, _product_type: str, product_id: str, 
+                  client_ip: str = "127.0.0.1", payment_type: str):
+    """创建订单（_product_type 保留但不使用）
+    payment_type: 支付宝：alipay 微信支付：wxpay（必传）
+    """
     product = get_product(product_id)
     if not product:
         return {"success": False, "message": "无效的产品ID"}
@@ -23,6 +26,7 @@ def create_order(user_id: str, _product_type: str, product_id: str, client_ip: s
             "user_id": user_id,
             "product_id": product_id,
             "product_type": _product_type,
+            "payment_type": payment_type,
             "product_name": product["name"],
             "amount": product["price"],
             "status": "pending",
@@ -34,12 +38,11 @@ def create_order(user_id: str, _product_type: str, product_id: str, client_ip: s
     try:
         params = {
             "pid": ZPAY_PID,
-            "type": ZPAY_TYPE,
+            "type": payment_type,
             "out_trade_no": order_id,
             "money": f"{product['price']:.2f}",
             "name": product["name"],
             "notify_url": ZPAY_NOTIFY_URL,
-            "return_url": ZPAY_RETURN_URL,
             "clientip": client_ip
         }
         sign = generate_sign_zpay(params, ZPAY_KEY)
@@ -82,10 +85,13 @@ def update_order_status(order_id: str, status: str):
 
 def verify_sign_zpay(params: dict) -> bool:
     sign = params.get("sign", "")
+    print(f"[VERIFY] Received sign: {sign}")
     sorted_params = sorted([(k, v) for k, v in params.items() if k not in ["sign", "sign_type"]])
     sign_str = "&".join([f"{k}={v}" for k, v in sorted_params if v])
     sign_str += ZPAY_KEY
+    print(f"[VERIFY] sign_str: {sign_str}")
     expected_sign = hashlib.md5(sign_str.encode("utf-8")).hexdigest()
+    print(f"[VERIFY] expected: {expected_sign}, received: {sign}")
     return expected_sign == sign
 
 def generate_sign_zpay(params: dict, key: str) -> str:
@@ -95,24 +101,28 @@ def generate_sign_zpay(params: dict, key: str) -> str:
     return hashlib.md5(sign_str.encode("utf-8")).hexdigest()
 
 def process_payment_callback(params: dict):
-    print(f"[INFO] Received callback: {params}")
+    print(f"[INFO] Received callback params: {params}")
     order_id = params.get("out_trade_no")
-    # 忽略未使用的变量（用 _ 占位）
-    _trade_no = params.get("trade_no")
-    _money = params.get("money")
+    trade_no = params.get("trade_no")
+    money = params.get("money")
+    trade_status = params.get("trade_status")
+    print(f"[INFO] Order: {order_id}, Trade No: {trade_no}, Money: {money}, Status: {trade_status}")
     
     if not verify_sign_zpay(params):
         print(f"[ERROR] Sign verification failed")
         return {"success": False, "message": "签名验证失败"}
     
-    if params.get("trade_status") != "TRADE_SUCCESS":
-        return {"success": False, "message": "交易未成功"}
+    if trade_status not in ["TRADE_SUCCESS", "TRADE_FINISHED"]:
+        print(f"[ERROR] Trade status not successful: {trade_status}")
+        return {"success": False, "message": f"交易未成功: {trade_status}"}
     
     order = get_order(order_id)
     if not order:
+        print(f"[ERROR] Order not found: {order_id}")
         return {"success": False, "message": "订单不存在"}
     
     if order["status"] == "paid":
+        print(f"[INFO] Order already paid: {order_id}")
         return {"success": True}
     
     update_order_status(order_id, "paid")

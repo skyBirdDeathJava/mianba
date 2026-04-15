@@ -337,7 +337,7 @@
         <div class="nav-links">
             <a href="/home.html" id="homeLink">首页</a>
             <a href="/index copy.html" id="reviewLink">面试复盘</a>
-            <a href="#" id="mockLink">AI 模拟面试</a>
+            <a href="javascript:void(0)" id="mockLink" onclick="window.location.href='/mock_interview.html'">AI 模拟面试</a>
             <a href="/exchange.html" id="exchangeLink" class="nav-btn">兑换中心</a>
             <a href="/buy.html" id="buyLink">购买套餐</a>
         </div>
@@ -394,7 +394,7 @@
                 <div class="exchange-item-icon">🤖</div>
                 <div class="exchange-item-title">AI 模拟面试</div>
                 <div class="exchange-item-desc">与 AI 面试官实时对话练习</div>
-                <div class="exchange-item-price">100 豆</div>
+                <div class="exchange-item-price">5 豆</div>
                 <button class="exchange-btn" onclick="exchange('mock')">立即兑换</button>
             </div>
             <div class="exchange-item">
@@ -631,7 +631,7 @@
                     break;
                 case 'mock':
                     endpoint = '/api/exchange/mock';
-                    confirmMsg = '确定消耗100颗可可豆兑换1次AI模拟面试吗？';
+                    confirmMsg = '确定消耗5颗可可豆兑换1次AI模拟面试吗？';
                     break;
                 default: return;
             }
@@ -667,6 +667,15 @@
             }
             await updateDropdownUser();
             await loadUserInfo();
+            
+            // 绑定导航链接点击事件
+            const mockLink = document.getElementById('mockLink');
+            if (mockLink) {
+                mockLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.location.href = '/mock_interview.html';
+                });
+            }
             
             // 绑定退出登录按钮
             const logoutBtn = document.getElementById('logoutBtn');

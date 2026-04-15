@@ -377,71 +377,187 @@
             localStorage.removeItem('token');
             window.location.href = '/home.html';
         }
-        
-        function showPaymentModal(orderId, payUrl, price) {
+
+        // 显示支付弹窗
+        function showPaymentModal(orderId, payUrl, price, productType, productId) {
+            let currentPayType = 'wxpay';
+            let currentPayUrl = payUrl;
+            let currentOrderId = orderId;
+            let intervalId = null;
+            let pollInterval = null;
+            let remainingSeconds = 300;
+            
             // 创建弹窗
             const modal = document.createElement('div');
             modal.className = 'payment-modal-overlay';
             modal.innerHTML = `
-                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000;">
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow-y: auto; padding: 20px 0;">
                     <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                        <h2 style="margin-bottom: 20px; color: #333;">请扫码支付</h2>
+                        <h2 style="margin-bottom: 20px; color: #333;" id="payTypeTitle">微信支付</h2>
                         <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;">¥${price}</p>
-                        <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;">
-                            <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" alt="支付二维码">
+                        <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;" id="qrcodeContainer">
+                            <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" alt="支付二维码" id="qrcodeImg">
                         </div>
-                        <p style="color: #666; margin-bottom: 20px;" id="paymentTimeoutTip">请使用支付宝扫码支付，二维码有效时间 <span id="countdown">5:00</span></p>
+                        <p style="color: #ff6b6b; font-weight: 600; margin-bottom: 10px;">订单有效期5分钟请及时扫码支付</p>
+                        <p style="color: #666; margin-bottom: 15px;" id="paymentTimeoutTip">二维码有效时间 <span id="countdown" style="font-weight: bold;">5:00</span></p>
+                        <button id="refreshQrcodeBtn" style="display: none; width: 100%; padding: 12px; border: 1px solid #ff6b6b; border-radius: 40px; background: white; color: #ff6b6b; cursor: pointer; font-weight: 600; margin-bottom: 15px;">重新获取二维码</button>
+                        <div style="margin-bottom: 15px;">
+                            <span style="color: #999; font-size: 14px;">或者选择：</span>
+                            <button id="switchPayTypeBtn" style="border: none; background: none; color: #1677FF; cursor: pointer; text-decoration: underline; font-size: 14px;">支付宝支付</button>
+                        </div>
                         <p style="color: #999; font-size: 12px;">支付成功后会自动关闭此弹窗</p>
                     </div>
                 </div>
             `;
             document.body.appendChild(modal);
             
-            // 超时计时器（5分钟 = 300秒）
-            let remainingSeconds = 300;
-            const countdownEl = modal.querySelector('#countdown');
             const tipEl = modal.querySelector('#paymentTimeoutTip');
-            const intervalId = setInterval(() => {
+            const refreshBtn = modal.querySelector('#refreshQrcodeBtn');
+            const switchBtn = modal.querySelector('#switchPayTypeBtn');
+            const payTypeTitle = modal.querySelector('#payTypeTitle');
+            const qrcodeImg = modal.querySelector('#qrcodeImg');
+            
+            // 倒计时
+            const initialCountdownEl = modal.querySelector('#countdown');
+            intervalId = setInterval(() => {
                 remainingSeconds--;
-                if (remainingSeconds <= 0) {
-                    clearInterval(intervalId);
-                    clearInterval(pollInterval);
-                    modal.remove();
-                    // 显示居中的超时提示
-                    const timeoutModal = document.createElement('div');
-                    timeoutModal.innerHTML = `
-                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 10000;">
-                            <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 300px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                                <h3 style="margin-bottom: 20px; color: #333;">支付超时</h3>
-                                <p style="color: #666; margin-bottom: 20px;">支付二维码已过期，请重新下单</p>
-                                <button onclick="this.closest('div[style*=fixed]').remove();" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 10px 20px; border-radius: 40px; cursor: pointer;">确定</button>
-                            </div>
-                        </div>
-                    `;
-                    document.body.appendChild(timeoutModal);
-                    return;
-                }
                 const minutes = Math.floor(remainingSeconds / 60);
                 const seconds = remainingSeconds % 60;
-                countdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                initialCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (remainingSeconds <= 0) {
+                    clearInterval(intervalId);
+                    refreshBtn.style.display = 'block';
+                    tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
+                }
             }, 1000);
             
-            // 轮询订单状态（每3秒）
-            const pollInterval = setInterval(async () => {
+            // 切换支付方式
+            async function switchPayType() {
+                currentPayType = currentPayType === 'wxpay' ? 'alipay' : 'wxpay';
+                
+                // 调用支付接口
                 try {
-                    const res = await fetchWithAuth(`/api/order/${orderId}`);
+                    qrcodeImg.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23f5f5f5" width="200" height="200"/><text x="100" y="100" text-anchor="middle" fill="%23999" font-size="14">加载中...</text></svg>';
+                    
+                    const res = await fetchWithAuth(`/api/order/${currentOrderId}/pay`, { 
+                        method: 'POST',
+                        body: { payment_type: currentPayType }
+                    });
+                    const data = await res.json();
+                    if (data.success && data.pay_url) {
+                        currentPayUrl = data.pay_url;
+                        qrcodeImg.src = currentPayUrl;
+                        
+                        // 更新UI
+                        if (currentPayType === 'wxpay') {
+                            payTypeTitle.textContent = '微信支付';
+                            switchBtn.textContent = '支付宝支付';
+                        } else {
+                            payTypeTitle.textContent = '支付宝支付';
+                            switchBtn.textContent = '微信支付';
+                        }
+                        
+                        // 重置倒计时
+                        clearInterval(intervalId);
+                        clearInterval(pollInterval);
+                        remainingSeconds = 300;
+                        refreshBtn.style.display = 'none';
+                        // 重新设置倒计时显示
+                        tipEl.innerHTML = '二维码有效时间 <span id="countdown" style="font-weight: bold;">5:00</span>';
+                        const newCountdownEl = modal.querySelector('#countdown');
+                        
+                        // 重新开始倒计时和轮询
+                        intervalId = setInterval(() => {
+                            remainingSeconds--;
+                            const minutes = Math.floor(remainingSeconds / 60);
+                            const seconds = remainingSeconds % 60;
+                            newCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                            
+                            if (remainingSeconds <= 0) {
+                                clearInterval(intervalId);
+                                refreshBtn.style.display = 'block';
+                                tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
+                            }
+                        }, 1000);
+                        pollInterval = setInterval(pollOrderStatus, 3000);
+                    } else {
+                        alert(data.message || '发起支付失败');
+                    }
+                } catch (error) {
+                    console.error('切换支付方式失败:', error);
+                    alert('网络错误，请重试');
+                }
+            }
+            
+            switchBtn.addEventListener('click', switchPayType);
+            
+            // 重新获取二维码
+            async function refreshQrcode() {
+                try {
+                    qrcodeImg.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23f5f5f5" width="200" height="200"/><text x="100" y="100" text-anchor="middle" fill="%23999" font-size="14">加载中...</text></svg>';
+                    
+                    const res = await fetchWithAuth(`/api/order/${currentOrderId}/pay`, { 
+                        method: 'POST',
+                        body: { payment_type: currentPayType }
+                    });
+                    const data = await res.json();
+                    if (data.success && data.pay_url) {
+                        currentPayUrl = data.pay_url;
+                        qrcodeImg.src = currentPayUrl;
+                        
+                        // 重置倒计时
+                        clearInterval(intervalId);
+                        clearInterval(pollInterval);
+                        remainingSeconds = 300;
+                        refreshBtn.style.display = 'none';
+                        // 重新设置倒计时显示
+                        tipEl.innerHTML = '二维码有效时间 <span id="countdown" style="font-weight: bold;">5:00</span>';
+                        const newCountdownEl = modal.querySelector('#countdown');
+                        
+                        // 重新开始倒计时和轮询
+                        intervalId = setInterval(() => {
+                            remainingSeconds--;
+                            const minutes = Math.floor(remainingSeconds / 60);
+                            const seconds = remainingSeconds % 60;
+                            newCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                            
+                            if (remainingSeconds <= 0) {
+                                clearInterval(intervalId);
+                                refreshBtn.style.display = 'block';
+                                tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
+                            }
+                        }, 1000);
+                        pollInterval = setInterval(pollOrderStatus, 3000);
+                    } else {
+                        alert(data.message || '获取二维码失败');
+                    }
+                } catch (error) {
+                    console.error('重新获取二维码失败:', error);
+                    alert('网络错误，请重试');
+                }
+            }
+            
+            refreshBtn.addEventListener('click', refreshQrcode);
+            
+            // 轮询订单状态
+            async function pollOrderStatus() {
+                try {
+                    const res = await fetchWithAuth(`/api/order/${currentOrderId}`);
                     const data = await res.json();
                     if (data.success && data.order.status === 'paid') {
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         modal.remove();
                         alert('支付成功！');
-                        location.reload(); // 刷新当前页面（购买页或订单页）
+                        location.reload();
                     }
                 } catch(e) {
                     console.error('轮询订单状态失败', e);
                 }
-            }, 3000);
+            }
+            
+            pollInterval = setInterval(pollOrderStatus, 3000);
         }
         async function loadOrders() {
             const container = document.getElementById('orderList');
@@ -493,12 +609,19 @@
                     btn.addEventListener('click', async (e) => {
                         const orderId = btn.dataset.orderId;
                         const price = btn.dataset.price;
+                        const productType = btn.dataset.productType;
+                        const productId = btn.dataset.productId;
+                        
                         try {
-                            const res = await fetchWithAuth(`/api/order/${orderId}/pay`, { method: 'POST' });
+                            // 默认微信支付
+                            const res = await fetchWithAuth(`/api/order/${orderId}/pay`, { 
+                                method: 'POST',
+                                body: { payment_type: 'wxpay' }
+                            });
                             const data = await res.json();
                             if (data.success && data.pay_url) {
                                 // 显示支付弹窗
-                                showPaymentModal(orderId, data.pay_url, price);
+                                showPaymentModal(orderId, data.pay_url, price, productType, productId);
                             } else {
                                 alert(data.message || '发起支付失败');
                             }

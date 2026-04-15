@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 from auth import get_current_user
 from services.payment_service import create_order, get_order, process_payment_callback, generate_sign_zpay
 from services.product_service import get_product
 from database import get_db
 from tinydb import Query as TinyQuery
-from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_RETURN_URL, ZPAY_TYPE
+from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 import requests
 
 router = APIRouter()
@@ -13,11 +13,12 @@ router = APIRouter()
 class CreateOrderRequest(BaseModel):
     product_type: str
     product_id: str
+    payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）
 
 @router.post("/api/create_order")
 async def create_order_endpoint(req: CreateOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     client_ip = request.client.host if request.client else "127.0.0.1"
-    result = create_order(user["user_id"], req.product_type, req.product_id, client_ip)
+    result = create_order(user["user_id"], req.product_type, req.product_id, client_ip, req.payment_type)
     if not result["success"]:
         raise HTTPException(400, detail=result["message"])
     return result
@@ -31,46 +32,52 @@ async def get_order_endpoint(order_id: str, user: dict = Depends(get_current_use
         raise HTTPException(403, detail="无权访问此订单")
     return {"success": True, "order": order}
 
-@router.post("/api/payment/callback")
+@router.api_route("/api/payment/callback", methods=["GET", "POST"])
 async def payment_callback_endpoint(request: Request):
-    try:
-        # 打印原始请求体
-        body = await request.body()
-        print(f"[DEBUG] Raw callback body: {body}")
-        
-        # 尝试获取参数
-        params = {}
+    print(f"[CALLBACK] Received {request.method} request")
+    
+    # 根据请求方法获取参数
+    params = {}
+    if request.method == "GET":
+        params = dict(request.query_params)
+        print(f"[CALLBACK] GET query params: {params}")
+    else:
+        # POST 请求处理（保留原有逻辑）
         try:
-            params = dict(await request.form())
-            print(f"[DEBUG] Form params: {params}")
-        except Exception as e:
-            print(f"[DEBUG] Form parse error: {e}")
-            try:
-                params = await request.json()
-                print(f"[DEBUG] JSON params: {params}")
-            except Exception as e:
-                print(f"[DEBUG] JSON parse error: {e}")
-                params = dict(request.query_params)
-                print(f"[DEBUG] Query params: {params}")
-        
-        # 处理回调
-        try:
-            result = process_payment_callback(params)
-            print(f"[DEBUG] Callback process result: {result}")
+            body = await request.body()
+            headers = dict(request.headers)
+            print(f"[CALLBACK] Headers: {headers}")
+            print(f"[CALLBACK] Raw body: {body.decode() if body else 'empty'}")
             
-            if result["success"]:
-                return "success"
+            content_type = request.headers.get("content-type", "")
+            if "application/x-www-form-urlencoded" in content_type:
+                params = dict(await request.form())
+                print(f"[CALLBACK] Form params: {params}")
+            elif "application/json" in content_type:
+                params = await request.json()
+                print(f"[CALLBACK] JSON params: {params}")
             else:
-                print(f"[ERROR] Callback failed: {result.get('message', 'Unknown error')}")
-                raise HTTPException(400, detail=result.get("message", "处理失败"))
+                params = dict(request.query_params)
+                print(f"[CALLBACK] Fallback query params: {params}")
         except Exception as e:
-            print(f"[ERROR] Process callback error: {e}")
-            # 即使处理失败，也要返回 success 给 ZPay，避免重复回调
-            return "success"
+            print(f"[CALLBACK] Error parsing POST request: {e}")
+            params = dict(request.query_params)
+    
+    # 处理回调业务逻辑
+    try:
+        result = process_payment_callback(params)
+        print(f"[CALLBACK] Process result: {result}")
+        
+        if result["success"]:
+            return Response(content="success", media_type="text/plain")
+        else:
+            print(f"[ERROR] Callback failed: {result.get('message', 'Unknown error')}")
+            # 注意：虽然业务失败，但为避免 ZPay 无限重试，仍返回 success
+            # 如果需要 ZPay 重试，可返回非 200 状态码或非 "success" 内容
+            return Response(content="success", media_type="text/plain")
     except Exception as e:
-        print(f"[ERROR] Callback endpoint error: {e}")
-        # 即使出现异常，也要返回 success 给 ZPay，避免重复回调
-        return "success"
+        print(f"[ERROR] Process callback error: {e}")
+        return Response(content="success", media_type="text/plain")
 
 @router.get("/api/orders")
 async def get_user_orders(user: dict = Depends(get_current_user)):
@@ -82,8 +89,12 @@ async def get_user_orders(user: dict = Depends(get_current_user)):
         orders.sort(key=lambda x: x["created_at"], reverse=True)
         return {"success": True, "orders": orders}
 
+class PayOrderRequest(BaseModel):
+    payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）
+
+
 @router.post("/api/order/{order_id}/pay")
-async def pay_order(order_id: str, request: Request, user: dict = Depends(get_current_user)):
+async def pay_order(order_id: str, req: PayOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     """对未支付的订单发起支付（复用原订单号）"""
     order = get_order(order_id)
     if not order:
@@ -104,12 +115,11 @@ async def pay_order(order_id: str, request: Request, user: dict = Depends(get_cu
     try:
         params = {
             "pid": ZPAY_PID,
-            "type": ZPAY_TYPE,
+            "type": req.payment_type,
             "out_trade_no": order_id,
             "money": f"{order['amount']:.2f}",
             "name": order["product_name"],
             "notify_url": ZPAY_NOTIFY_URL,
-            "return_url": ZPAY_RETURN_URL,
             "clientip": client_ip
         }
         sign = generate_sign_zpay(params, ZPAY_KEY)

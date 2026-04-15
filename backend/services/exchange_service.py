@@ -78,7 +78,7 @@ def exchange_copy(user_id: str) -> dict:
         }
 
 def exchange_mock(user_id: str) -> dict:
-    """用100可可豆兑换1次AI模拟面试"""
+    """用5可可豆兑换1次AI模拟面试"""
     with get_db() as db:
         users = db.table("users")
         User = Query()
@@ -86,9 +86,9 @@ def exchange_mock(user_id: str) -> dict:
         if not user:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
-        if beans < 100:
-            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要100颗"}
-        new_beans = beans - 100
+        if beans < 5:
+            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要5颗"}
+        new_beans = beans - 5
         users.update({
             "cocoa_beans": new_beans,
             "updated_at": datetime.now().isoformat()

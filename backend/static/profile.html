@@ -267,6 +267,113 @@
             margin-top: 4px;
         }
 
+        /* 会员卡片 */
+        .membership-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .membership-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .membership-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .membership-expire {
+            font-size: 13px;
+            color: #9aa0a6;
+        }
+        .progress-item {
+            margin-bottom: 16px;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .progress-bar-bg {
+            background: #e8ecf0;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            height: 100%;
+            border-radius: 20px;
+            width: 0%;
+        }
+
+        /* 次数包明细 */
+        .quotas-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .quotas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .quotas-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .toggle-icon {
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+        .quotas-list {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .quotas-list.open {
+            display: flex;
+        }
+        .quota-item {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .quota-name {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .quota-detail {
+            font-size: 13px;
+            color: #5f6368;
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fff3e0;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #e65100;
+        }
+        .quota-progress {
+            font-size: 13px;
+            color: #ff6b6b;
+            font-weight: 500;
+        }
+
         /* 邀请卡片 */
         .invite-card {
             background: white;
@@ -458,10 +565,26 @@
             background: #ff6b6b;
             color: white;
         }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 16px;
+            }
+            .nav-links {
+                gap: 16px;
+            }
+            .profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .stats-row {
+                gap: 12px;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- 顶部导航 -->
+    <!-- 顶部导航（与原保持一致） -->
     <div class="navbar">
         <div class="logo" onclick="goToHome()">
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
@@ -510,7 +633,7 @@
             </div>
         </div>
 
-        <!-- 统计卡片 -->
+        <!-- 统计卡片（汇总剩余次数） -->
         <div class="stats-row">
             <div class="stat-card">
                 <div class="stat-number" id="totalAnalyzes">0</div>
@@ -531,7 +654,40 @@
             </div>
         </div>
 
-        <!-- 邀请区域 -->
+        <!-- 会员卡片（仅当用户是会员时显示） -->
+        <div id="membershipCard" class="membership-card" style="display: none;">
+            <div class="membership-header">
+                <span class="membership-title" id="membershipTitle"></span>
+                <span class="membership-expire" id="membershipExpire"></span>
+            </div>
+            <div class="progress-item" id="reviewWeeklyProgress">
+                <div class="progress-label">
+                    <span>本周复盘进度</span>
+                    <span id="reviewWeeklyUsed">0/0</span>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="reviewProgressFill" style="width:0%"></div></div>
+            </div>
+            <div class="progress-item" id="mockWeeklyProgress">
+                <div class="progress-label">
+                    <span>本周模拟面试进度</span>
+                    <span id="mockWeeklyUsed">0/0</span>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="mockProgressFill" style="width:0%"></div></div>
+            </div>
+        </div>
+
+        <!-- 次数包明细（可折叠） -->
+        <div class="quotas-card">
+            <div class="quotas-header" id="toggleQuotasBtn">
+                <h3>📦 我的次数包明细</h3>
+                <span class="toggle-icon" id="toggleIcon">▼</span>
+            </div>
+            <div id="quotasList" class="quotas-list">
+                <div class="empty-state">暂无次数包，去购买套餐吧～</div>
+            </div>
+        </div>
+
+        <!-- 邀请卡片 -->
         <div class="invite-card">
             <div class="invite-header">
                 <h3>🎁 邀请好友，免费得次数</h3>
@@ -647,17 +803,19 @@
         function updateUI() {
             if (!currentUser) return;
 
-            // 获取面霸系列名称
             let membershipTitle = '面友';
-            if (currentUser.membership_type === 'monthly') {
-                membershipTitle = '面侠';
-            } else if (currentUser.membership_type === 'quarterly') {
-                membershipTitle = '面师';
-            } else if (currentUser.membership_type === 'annual') {
-                membershipTitle = '面尊';
-            } else if (currentUser.membership_type === 'lifetime') {
-                membershipTitle = '面神';
-            }
+            if (currentUser.membership_type === 'monthly') membershipTitle = '面侠';
+            else if (currentUser.membership_type === 'quarterly') membershipTitle = '面师';
+            else if (currentUser.membership_type === 'annual') membershipTitle = '面尊';
+            else if (currentUser.membership_type === 'lifetime') membershipTitle = '面神';
+
+            const badgeHTML = `<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">${membershipTitle}</span>`;
+            document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
+            document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
+            document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
+            document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
+            document.getElementById('mockInterviewTimes').textContent = currentUser.mock_quota || 0;
+            document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
 
             // 头像
             const avatarEl = document.getElementById('profileAvatar');
@@ -666,32 +824,7 @@
             } else {
                 avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
             }
-            // 在用户名旁显示更大的面霸系列名称和等级勋章
-            let badgeHTML = '';
-            switch (membershipTitle) {
-                case '面友':
-                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">👤 面友</span>';
-                    break;
-                case '面侠':
-                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e8f5e9; color: #4caf50; border-radius: 20px; font-weight: 600; margin-left: 8px;">⚔️ 面侠</span>';
-                    break;
-                case '面师':
-                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #fff3e0; color: #ff9800; border-radius: 20px; font-weight: 600; margin-left: 8px;">🎖️ 面师</span>';
-                    break;
-                case '面尊':
-                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #f3e5f5; color: #9c27b0; border-radius: 20px; font-weight: 600; margin-left: 8px;">👑 面尊</span>';
-                    break;
-                case '面神':
-                    badgeHTML = '<span style="display: inline-block; padding: 4px 12px; background: #e3f2fd; color: #1976d2; border-radius: 20px; font-weight: 600; margin-left: 8px;">🌟 面神</span>';
-                    break;
-            }
-            document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
-            document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
-            document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
-            document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
-            document.getElementById('mockInterviewTimes').textContent = currentUser.mock_quota || 0;
-            document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
-            
+
             // 导航栏头像
             const navAvatar = document.getElementById('navAvatar');
             if (currentUser.avatar) {
@@ -699,8 +832,6 @@
             } else {
                 navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
             }
-            
-            // 更新悬浮菜单用户信息
             document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
             document.getElementById('dropdownMembership').innerText = membershipTitle;
             const dropdownAvatar = document.getElementById('dropdownAvatar');
@@ -711,7 +842,92 @@
             }
         }
 
-        // ========== 加载邀请信息 ==========
+        // ========== 会员周进度 ==========
+        async function loadMembershipQuotas() {
+            try {
+                const res = await fetchWithAuth('/api/user/quotas');
+                const data = await res.json();
+                if (data.success && data.membership && data.membership.plan_id) {
+                    const membershipCard = document.getElementById('membershipCard');
+                    membershipCard.style.display = 'block';
+                    let planName = '';
+                    switch (data.membership.plan_id) {
+                        case 'monthly': planName = '月卡会员'; break;
+                        case 'quarterly': planName = '季卡会员'; break;
+                        case 'annual': planName = '年卡会员'; break;
+                        case 'lifetime': planName = '终身会员'; break;
+                        default: planName = '会员';
+                    }
+                    document.getElementById('membershipTitle').innerHTML = `👑 ${planName}`;
+                    const expireDate = data.membership.expire_at ? new Date(data.membership.expire_at).toLocaleDateString() : '永久';
+                    document.getElementById('membershipExpire').innerHTML = expireDate === '永久' ? '永久有效' : `有效期至 ${expireDate}`;
+
+                    const reviewUsed = data.membership.review_used_week || 0;
+                    const reviewTotal = data.membership.review_total_week || 0;
+                    const mockUsed = data.membership.mock_used_week || 0;
+                    const mockTotal = data.membership.mock_total_week || 0;
+
+                    document.getElementById('reviewWeeklyUsed').innerText = `${reviewUsed}/${reviewTotal}`;
+                    document.getElementById('reviewProgressFill').style.width = reviewTotal ? `${(reviewUsed/reviewTotal)*100}%` : '0%';
+                    document.getElementById('mockWeeklyUsed').innerText = `${mockUsed}/${mockTotal}`;
+                    document.getElementById('mockProgressFill').style.width = mockTotal ? `${(mockUsed/mockTotal)*100}%` : '0%';
+                } else {
+                    document.getElementById('membershipCard').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载会员额度失败:', error);
+            }
+        }
+
+        // ========== 加载次数包明细 ==========
+        // 替换原有的 loadQuotaItems 函数
+        async function loadQuotaItems() {
+            try {
+                const res = await fetchWithAuth('/api/user/quota_items');
+                const data = await res.json();
+                const container = document.getElementById('quotasList');
+                if (data.success && data.items && data.items.length > 0) {
+                    container.innerHTML = data.items.map(item => {
+                        // 根据等级显示不同颜色标签
+                        let levelBadge = '';
+                        if (item.level === 'senior') {
+                            levelBadge = '<span class="badge" style="background:#e3f2fd; color:#1976d2;">✨ 资深复盘</span>';
+                        } else if (item.level === 'advanced') {
+                            levelBadge = '<span class="badge" style="background:#fff3e0; color:#e65100;">⭐ 高级复盘</span>';
+                        } else {
+                            levelBadge = '<span class="badge">📝 复盘</span>';
+                        }
+                        // 时长显示
+                        const durationText = item.max_duration ? `⏱️ ${item.max_duration}分钟/次` : '';
+                        // 有效期
+                        const expireText = item.expires_at ? `📅 ${new Date(item.expires_at).toLocaleDateString()} 到期` : '⏳ 长期有效';
+                        // 额外权益
+                        const extraBadges = [];
+                        if (item.can_export) extraBadges.push('<span class="badge">📄 可导出报告</span>');
+                        if (item.no_watermark) extraBadges.push('<span class="badge">💧 无水印</span>');
+                        if (item.priority) extraBadges.push('<span class="badge">⚡ 优先处理</span>');
+                        return `
+                            <div class="quota-item">
+                                <div class="quota-name">${escapeHtml(item.product_name || (item.quota_type === 'review' ? '复盘次数包' : '模拟面试包'))}</div>
+                                <div class="quota-detail">
+                                    ${levelBadge}
+                                    <span>剩余 ${item.remaining} / ${item.total} 次</span>
+                                    ${durationText ? `<span>${durationText}</span>` : ''}
+                                    <span>${expireText}</span>
+                                </div>
+                                ${extraBadges.length ? `<div class="quota-detail" style="margin-top: 4px;">${extraBadges.join(' ')}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-state">暂无次数包，去购买套餐吧～</div>';
+                }
+            } catch (error) {
+                console.error('加载次数包明细失败:', error);
+            }
+        }
+
+        // ========== 邀请信息 ==========
         async function loadInviteInfo() {
             try {
                 const res = await fetchWithAuth('/api/user/invite_info');
@@ -721,63 +937,11 @@
                     document.getElementById('inviteCount').textContent = data.invite_count || 0;
                     document.getElementById('inviteBonus').textContent = data.invite_bonus || 0;
                 } else {
-                    console.error('邀请码获取失败:', data);
                     document.getElementById('inviteCode').textContent = '获取失败';
-                    document.getElementById('inviteCount').textContent = '0';
-                    document.getElementById('inviteBonus').textContent = '0';
                 }
             } catch (error) {
                 console.error('加载邀请信息失败:', error);
-                document.getElementById('inviteCode').textContent = '网络错误';
-                document.getElementById('inviteCount').textContent = '0';
-                document.getElementById('inviteBonus').textContent = '0';
             }
-        }
-
-        // 显示信息提示
-        function showInfo(message) {
-            // 创建信息提示元素
-            const infoBox = document.createElement('div');
-            infoBox.style.cssText = `
-                position: fixed;
-                top: 50px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: white;
-                color: #333;
-                padding: 12px 20px;
-                border-radius: 12px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-                z-index: 10000;
-                font-size: 12px;
-                text-align: center;
-                animation: slideDown 0.3s ease-out;
-                border: 1px solid #e0e0e0;
-            `;
-            
-            // 添加动画
-            const style = document.createElement('style');
-            style.textContent = `
-                @keyframes slideDown {
-                    from { transform: translate(-50%, -30px); opacity: 0; }
-                    to { transform: translate(-50%, 0); opacity: 1; }
-                }
-            `;
-            document.head.appendChild(style);
-            
-            // 添加文本
-            infoBox.textContent = message;
-            
-            document.body.appendChild(infoBox);
-            setTimeout(() => {
-                infoBox.style.opacity = '0';
-                infoBox.style.transform = 'translate(-50%, -30px)';
-                infoBox.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                setTimeout(() => {
-                    document.body.removeChild(infoBox);
-                    document.head.removeChild(style);
-                }, 300);
-            }, 2000);
         }
 
         function copyInviteCode() {
@@ -848,8 +1012,6 @@
                 if (data.success) {
                     currentUser.avatar = data.avatar_url;
                     updateUI();
-                    // 保存到localStorage，确保其他页面能看到更新后的头像
-                    localStorage.setItem('user_avatar', data.avatar_url);
                 } else {
                     console.error('上传失败:', data.message);
                 }
@@ -858,7 +1020,7 @@
             }
         });
 
-        // ========== 加载收藏 ==========
+        // ========== 收藏 ==========
         async function loadFavorites() {
             try {
                 const res = await fetchWithAuth('/api/favorite/list');
@@ -875,7 +1037,6 @@
         function renderFavorites() {
             const recordFavs = favorites.filter(f => f.qa_index === -1);
             const qaFavs = favorites.filter(f => f.qa_index >= 0);
-            
             const recordContainer = document.getElementById('recordFavoritesList');
             if (recordFavs.length === 0) {
                 recordContainer.innerHTML = '<div class="empty-state">暂无面试记录收藏</div>';
@@ -893,10 +1054,9 @@
                     </div>
                 `).join('');
             }
-
             const qaContainer = document.getElementById('qaFavoritesList');
             if (qaFavs.length === 0) {
-                qaContainer.innerHTML = '';
+                qaContainer.innerHTML = '<div class="empty-state">暂无问答对收藏</div>';
             } else {
                 qaContainer.innerHTML = qaFavs.map(fav => `
                     <div class="list-item">
@@ -917,22 +1077,18 @@
             try {
                 const res = await fetchWithAuth(`/api/favorite/remove?record_id=${recordId}&qa_index=${qaIndex}`, { method: 'DELETE' });
                 const data = await res.json();
-                if (data.success) {
-                    loadFavorites();
-                }
+                if (data.success) loadFavorites();
             } catch (error) {
                 console.error('取消收藏失败:', error);
             }
         }
 
-        // ========== 加载浏览历史 ==========
+        // ========== 浏览历史 ==========
         async function loadHistory() {
             try {
                 const res = await fetchWithAuth('/api/history/browse?limit=20');
                 const data = await res.json();
-                if (data.success) {
-                    renderHistory(data.history || []);
-                }
+                if (data.success) renderHistory(data.history || []);
             } catch (error) {
                 console.error('加载历史失败:', error);
             }
@@ -957,19 +1113,6 @@
             `).join('');
         }
 
-        async function clearHistory() {
-            if (!confirm('确定要清空浏览历史吗？')) return;
-            try {
-                const res = await fetchWithAuth('/api/history/clear', { method: 'DELETE' });
-                const data = await res.json();
-                if (data.success) {
-                    loadHistory();
-                }
-            } catch (error) {
-                console.error('清空历史失败:', error);
-            }
-        }
-
         function viewRecord(recordId) {
             window.location.href = `/index copy.html?record_id=${recordId}&_t=${Date.now()}`;
         }
@@ -980,11 +1123,8 @@
             document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
             document.getElementById('favoritesTab').style.display = tab === 'favorites' ? 'block' : 'none';
             document.getElementById('historyTab').style.display = tab === 'history' ? 'block' : 'none';
-            if (tab === 'favorites') {
-                loadFavorites();
-            } else if (tab === 'history') {
-                loadHistory();
-            }
+            if (tab === 'favorites') loadFavorites();
+            else if (tab === 'history') loadHistory();
         }
 
         // 工具函数
@@ -1001,13 +1141,46 @@
             return div.innerHTML;
         }
 
-        // 退出登录
+        function showInfo(message) {
+            const infoBox = document.createElement('div');
+            infoBox.style.cssText = `
+                position: fixed;
+                top: 50px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                color: #333;
+                padding: 12px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                z-index: 10000;
+                font-size: 12px;
+                text-align: center;
+                animation: slideDown 0.3s ease-out;
+                border: 1px solid #e0e0e0;
+            `;
+            const style = document.createElement('style');
+            style.textContent = `@keyframes slideDown{from{transform:translate(-50%,-30px);opacity:0;}to{transform:translate(-50%,0);opacity:1;}}`;
+            document.head.appendChild(style);
+            infoBox.textContent = message;
+            document.body.appendChild(infoBox);
+            setTimeout(() => {
+                infoBox.style.opacity = '0';
+                infoBox.style.transform = 'translate(-50%, -30px)';
+                infoBox.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(infoBox);
+                    document.head.removeChild(style);
+                }, 300);
+            }, 2000);
+        }
+
         function logout() {
             localStorage.removeItem('token');
             window.location.href = '/home.html';
         }
 
-        // 动态填充用户信息
+        // 动态填充悬浮菜单用户信息
         async function updateDropdownUser() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -1018,29 +1191,16 @@
                     const user = data.user;
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
-
-                    // 获取面霸系列名称
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipTitle = '面神';
-                    }
-
-                    // 更新悬浮菜单用户信息
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-
-                    // 处理头像图片
                     const navAvatarDiv = document.getElementById('navAvatar');
                     const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-
                     if (user.avatar) {
-                        // 创建图片元素并设置加载失败回退
                         const createAvatarImg = (src, container, initial) => {
                             const img = document.createElement('img');
                             img.src = src;
@@ -1048,59 +1208,48 @@
                             img.style.height = '100%';
                             img.style.objectFit = 'cover';
                             img.style.borderRadius = '50%';
-                            img.onerror = () => {
-                                // 加载失败时显示文字首字母
-                                container.innerHTML = initial;
-                            };
+                            img.onerror = () => { container.innerHTML = initial; };
                             container.innerHTML = '';
                             container.appendChild(img);
                         };
                         createAvatarImg(user.avatar, navAvatarDiv, initial);
                         createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
                     } else {
-                        // 没有头像，显示首字母
                         navAvatarDiv.innerHTML = initial;
                         dropdownAvatarDiv.innerHTML = initial;
                     }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);
-                // 出错时显示默认文字
-                document.getElementById('navAvatar').innerHTML = '?';
-                document.getElementById('dropdownAvatar').innerHTML = '?';
             }
         }
+
+        // 折叠/展开次数包明细
+        document.getElementById('toggleQuotasBtn').addEventListener('click', () => {
+            const list = document.getElementById('quotasList');
+            const icon = document.getElementById('toggleIcon');
+            list.classList.toggle('open');
+            icon.textContent = list.classList.contains('open') ? '▲' : '▼';
+        });
 
         // 初始化
         async function init() {
             if (checkAuth()) {
-                // 先获取并设置用户信息（包括头像），但头像容器仍隐藏
-                await updateDropdownUser();   // 等待头像设置完成
-                // 显示头像容器
-                const navUser = document.getElementById('navUser');
-                if (navUser) {
-                    navUser.style.display = 'block';
-                }
-                loadUserInfo();
-                loadInviteInfo();
-                loadFavorites();
-                // 默认显示收藏选项卡
+                await updateDropdownUser();
+                await loadUserInfo();
+                await loadInviteInfo();
+                await loadMembershipQuotas();
+                await loadQuotaItems();
+                // 默认显示收藏选项卡，但需要等待DOM加载完成
                 switchTab('favorites');
                 document.querySelectorAll('.tab').forEach(tab => {
                     tab.addEventListener('click', () => switchTab(tab.dataset.tab));
                 });
                 document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
-
-                // 绑定退出登录按钮
-                const logoutBtn = document.getElementById('logoutBtn');
-                if (logoutBtn) {
-                    logoutBtn.addEventListener('click', logout);
-                }
-                // 可选：清空历史按钮可以加在历史选项卡内，但暂不添加额外按钮
+                document.getElementById('logoutBtn').addEventListener('click', logout);
             }
         }
 
-        // 执行初始化
         init();
     </script>
 </body>
