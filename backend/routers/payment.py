@@ -18,7 +18,7 @@ class CreateOrderRequest(BaseModel):
 @router.post("/api/create_order")
 async def create_order_endpoint(req: CreateOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     client_ip = request.client.host if request.client else "127.0.0.1"
-    result = create_order(user["user_id"], req.product_type, req.product_id, client_ip, req.payment_type)
+    result = create_order(user["user_id"], req.product_type, req.product_id, req.payment_type, client_ip)
     if not result["success"]:
         raise HTTPException(400, detail=result["message"])
     return result

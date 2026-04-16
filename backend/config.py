@@ -51,3 +51,9 @@ MEMBERSHIP_LIMITS = {
     "annual": {"daily_limit": 8, "monthly_limit": 100, "concurrent_limit": 2},
     "lifetime": {"daily_limit": 10, "monthly_limit": 200, "concurrent_limit": 3}
 }
+
+# 阿里云短信服务
+ALIYUN_ACCESS_KEY_ID = os.getenv("ALIYUN_ACCESS_KEY_ID", "")
+ALIYUN_ACCESS_KEY_SECRET = os.getenv("ALIYUN_ACCESS_KEY_SECRET", "")
+ALIYUN_SMS_SIGN_NAME = os.getenv("ALIYUN_SMS_SIGN_NAME", "")
+ALIYUN_SMS_TEMPLATE_CODE = os.getenv("ALIYUN_SMS_TEMPLATE_CODE", "")

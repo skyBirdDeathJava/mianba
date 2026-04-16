@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SMS Test</title>
+</head>
+<body>
+    <h1>SMS Code Test</h1>
+    <div>
+        <input type="tel" id="phoneNumber" placeholder="请输入手机号" value="13800138005">
+        <button id="getSmsCodeBtn" onclick="testGetSmsCode()">获取验证码</button>
+    </div>
+    <div id="result"></div>
+    
+    <script>
+        async function testGetSmsCode() {
+            const phoneNumber = document.getElementById('phoneNumber');
+            const getSmsCodeBtn = document.getElementById('getSmsCodeBtn');
+            const result = document.getElementById('result');
+            
+            if (!phoneNumber || !getSmsCodeBtn) {
+                result.innerHTML = '<p style="color:red;">表单元素不存在</p>';
+                return;
+            }
+            
+            const phone = phoneNumber.value.trim();
+            if (!phone) {
+                result.innerHTML = '<p style="color:red;">请输入手机号</p>';
+                return;
+            }
+            
+            const phonePattern = /^1[3-9]\d{9}$/;
+            if (!phonePattern.test(phone)) {
+                result.innerHTML = '<p style="color:red;">手机号格式不正确</p>';
+                return;
+            }
+            
+            result.innerHTML = '<p>正在发送请求...</p>';
+            
+            try {
+                console.log('Sending request to /api/send_code');
+                const res = await fetch('/api/send_code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone })
+                });
+                console.log('Response received:', res);
+                
+                const data = await res.json();
+                console.log('Data:', data);
+                
+                result.innerHTML = `
+                    <p>Status: ${res.status}</p>
+                    <p>Response: ${JSON.stringify(data)}</p>
+                `;
+                
+                if (data.success) {
+                    result.innerHTML += '<p style="color:green;">验证码已发送！</p>';
+                    // 开始倒计时
+                    let countdown = 60;
+                    getSmsCodeBtn.disabled = true;
+                    getSmsCodeBtn.style.opacity = '0.6';
+                    const timer = setInterval(() => {
+                        countdown--;
+                        getSmsCodeBtn.textContent = `${countdown}秒后重发`;
+                        if (countdown <= 0) {
+                            clearInterval(timer);
+                            getSmsCodeBtn.disabled = false;
+                            getSmsCodeBtn.style.opacity = '1';
+                            getSmsCodeBtn.textContent = '获取验证码';
+                        }
+                    }, 1000);
+                } else {
+                    result.innerHTML += `<p style="color:red;">发送失败: ${data.message || data.detail || '未知错误'}</p>`;
+                }
+            } catch (e) {
+                console.error('Error:', e);
+                result.innerHTML = `<p style="color:red;">网络错误: ${e.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

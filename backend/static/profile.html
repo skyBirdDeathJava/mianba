@@ -222,10 +222,10 @@
             font-weight: 600;
             margin-bottom: 4px;
         }
-        .profile-info .username {
+        .profile-info .phone {
             color: #9aa0a6;
             font-size: 14px;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
         .profile-info .edit-btn {
             background: #f0f2f5;
@@ -235,9 +235,23 @@
             font-size: 13px;
             cursor: pointer;
             transition: background 0.2s;
+            margin-right: 8px;
         }
         .profile-info .edit-btn:hover {
             background: #e4e6e9;
+        }
+        .profile-info .set-password-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .profile-info .set-password-btn:hover {
+            background: linear-gradient(135deg, #ee5a24, #c44536);
         }
 
         /* 统计卡片行 */
@@ -611,7 +625,7 @@
                     <div class="dropdown-divider"></div>
                     <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
                     <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
-                    <a href="/exchange.html" class="dropdown-item">🍫 兑换中心</a>
+                    <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
                 </div>
@@ -628,8 +642,11 @@
             <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif" style="display: none;">
             <div class="profile-info">
                 <h2 id="profileNickname">加载中...</h2>
-                <div class="username" id="profileUsername">@</div>
-                <button class="edit-btn" id="editProfileBtn">编辑资料</button>
+                <div class="phone" id="profilePhone"></div>
+                <div id="profileActions">
+                    <button class="edit-btn" id="editProfileBtn">编辑资料</button>
+                    <button class="set-password-btn" id="setPasswordBtn" style="display: none;">设置密码</button>
+                </div>
             </div>
         </div>
 
@@ -649,7 +666,7 @@
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="cocoaBeans">0</div>
-                <div class="stat-label">🍫 可可豆</div>
+                <div class="stat-label">🥜 面豆</div>
                 <a href="/exchange.html" style="text-decoration: none; color: #ff6b6b; font-weight: 600; font-size: 14px; display: block; margin-top: 8px;">去兑换</a>
             </div>
         </div>
@@ -721,9 +738,6 @@
             <div id="recordFavoritesList" class="item-list">
                 <div class="empty-state">暂无面试记录收藏</div>
             </div>
-            <div id="qaFavoritesList" class="item-list" style="margin-top: 24px;">
-                <div class="empty-state">暂无问答对收藏</div>
-            </div>
         </div>
 
         <!-- 浏览历史列表 -->
@@ -737,12 +751,18 @@
     <!-- 编辑资料模态框 -->
     <div id="editModal" class="modal">
         <div class="modal-content">
-            <h3>编辑资料</h3>
-            <label>昵称</label>
-            <input type="text" id="editNicknameInput" placeholder="请输入昵称">
+            <h3 id="editModalTitle">编辑资料</h3>
+            <div id="nicknameSection">
+                <label>昵称</label>
+                <input type="text" id="editNicknameInput" placeholder="请输入昵称">
+            </div>
+            <div id="passwordSection" style="display: none;">
+                <label>新密码</label>
+                <input type="password" id="editPasswordInput" placeholder="请输入新密码（至少6位）">
+            </div>
             <div class="modal-buttons">
                 <button onclick="closeModal()">取消</button>
-                <button class="btn-save" onclick="saveNickname()">保存</button>
+                <button class="btn-save" id="saveEditBtn" onclick="saveNickname()">保存</button>
             </div>
         </div>
     </div>
@@ -756,10 +776,23 @@
         function checkAuth() {
             const token = localStorage.getItem('token');
             if (!token) {
-                window.location.href = '/login.html';
+                showAuthRequired();
                 return false;
             }
             return true;
+        }
+
+        function showAuthRequired() {
+            document.body.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 20px;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">🔒</div>
+                    <h2 style="color: #333; margin-bottom: 12px;">请先登录</h2>
+                    <p style="color: #666; margin-bottom: 24px;">您需要登录才能访问此页面</p>
+                    <button onclick="window.location.href='/home.html'" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 12px 32px; border-radius: 40px; font-size: 16px; cursor: pointer;">
+                        去登录
+                    </button>
+                </div>
+            `;
         }
 
         async function fetchWithAuth(url, options = {}) {
@@ -787,7 +820,7 @@
                 const res = await fetchWithAuth('/api/user/info');
                 if (res.status === 401) {
                     localStorage.removeItem('token');
-                    window.location.href = '/login.html';
+                    showAuthRequired();
                     return;
                 }
                 const data = await res.json();
@@ -811,13 +844,18 @@
 
             const badgeHTML = `<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">${membershipTitle}</span>`;
             document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
-            document.getElementById('profileUsername').innerHTML = `@${currentUser.username}`;
+            document.getElementById('profilePhone').innerHTML = currentUser.phone ? `📱 ${currentUser.phone}` : '';
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
             document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
             document.getElementById('mockInterviewTimes').textContent = currentUser.mock_quota || 0;
             document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
 
-            // 头像
+            if (!currentUser.has_password) {
+                document.getElementById('setPasswordBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('setPasswordBtn').style.display = 'none';
+            }
+
             const avatarEl = document.getElementById('profileAvatar');
             if (currentUser.avatar) {
                 avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar">`;
@@ -825,7 +863,6 @@
                 avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
             }
 
-            // 导航栏头像
             const navAvatar = document.getElementById('navAvatar');
             if (currentUser.avatar) {
                 navAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
@@ -966,7 +1003,20 @@
 
         // ========== 编辑资料 ==========
         function showEditProfile() {
+            document.getElementById('editModalTitle').textContent = '编辑资料';
+            document.getElementById('nicknameSection').style.display = 'block';
+            document.getElementById('passwordSection').style.display = 'none';
             document.getElementById('editNicknameInput').value = currentUser.nickname || '';
+            document.getElementById('saveEditBtn').onclick = saveNickname;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function showSetPassword() {
+            document.getElementById('editModalTitle').textContent = '设置密码';
+            document.getElementById('nicknameSection').style.display = 'none';
+            document.getElementById('passwordSection').style.display = 'block';
+            document.getElementById('editPasswordInput').value = '';
+            document.getElementById('saveEditBtn').onclick = savePassword;
             document.getElementById('editModal').style.display = 'flex';
         }
 
@@ -974,7 +1024,7 @@
             const newNickname = document.getElementById('editNicknameInput').value.trim();
             if (!newNickname) return;
             try {
-                const res = await fetchWithAuth('/api/user/profile', {
+                const res = await fetchWithAuth('/api/user/nickname', {
                     method: 'PUT',
                     body: { nickname: newNickname }
                 });
@@ -983,11 +1033,40 @@
                     currentUser.nickname = newNickname;
                     updateUI();
                     closeModal();
+                    showInfo('昵称修改成功');
                 } else {
                     console.error('修改失败:', data.message);
+                    showInfo(data.message || '修改失败');
                 }
             } catch (error) {
                 console.error('保存失败:', error);
+                showInfo('网络错误');
+            }
+        }
+
+        async function savePassword() {
+            const newPassword = document.getElementById('editPasswordInput').value;
+            if (!newPassword || newPassword.length < 6) {
+                showInfo('密码至少6位');
+                return;
+            }
+            try {
+                const res = await fetchWithAuth('/api/set_password', {
+                    method: 'POST',
+                    body: { password: newPassword }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentUser.has_password = true;
+                    updateUI();
+                    closeModal();
+                    showInfo('密码设置成功');
+                } else {
+                    showInfo(data.message || '密码设置失败');
+                }
+            } catch (error) {
+                console.error('保存失败:', error);
+                showInfo('网络错误');
             }
         }
 
@@ -1246,6 +1325,7 @@
                     tab.addEventListener('click', () => switchTab(tab.dataset.tab));
                 });
                 document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
+                document.getElementById('setPasswordBtn').addEventListener('click', showSetPassword);
                 document.getElementById('logoutBtn').addEventListener('click', logout);
             }
         }

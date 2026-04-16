@@ -4,7 +4,7 @@ from datetime import datetime
 from services.quota_service import update_user_quotas, get_user_quotas
 
 def exchange_analysis(user_id: str) -> dict:
-    """用50可可豆兑换1次免费分析"""
+    """用50面豆兑换1次免费分析"""
     with get_db() as db:
         users = db.table("users")
         User = Query()
@@ -13,7 +13,7 @@ def exchange_analysis(user_id: str) -> dict:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
         if beans < 50:
-            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要50颗"}
+            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要50颗"}
         new_beans = beans - 50
         users.update({
             "cocoa_beans": new_beans,
@@ -28,7 +28,7 @@ def exchange_analysis(user_id: str) -> dict:
         }
 
 def exchange_pdf(user_id: str) -> dict:
-    """用25可可豆兑换1次PDF下载权限"""
+    """用25面豆兑换1次PDF下载权限"""
     with get_db() as db:
         users = db.table("users")
         User = Query()
@@ -37,7 +37,7 @@ def exchange_pdf(user_id: str) -> dict:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
         if beans < 25:
-            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要25颗"}
+            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要25颗"}
         new_beans = beans - 25
         pdf_quota = user.get("pdf_quota", 0) + 1
         users.update({
@@ -53,7 +53,7 @@ def exchange_pdf(user_id: str) -> dict:
         }
 
 def exchange_copy(user_id: str) -> dict:
-    """用25可可豆兑换1次报告复制权限"""
+    """用25面豆兑换1次报告复制权限"""
     with get_db() as db:
         users = db.table("users")
         User = Query()
@@ -62,7 +62,7 @@ def exchange_copy(user_id: str) -> dict:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
         if beans < 25:
-            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要25颗"}
+            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要25颗"}
         new_beans = beans - 25
         copy_quota = user.get("copy_quota", 0) + 1
         users.update({
@@ -78,7 +78,7 @@ def exchange_copy(user_id: str) -> dict:
         }
 
 def exchange_mock(user_id: str) -> dict:
-    """用5可可豆兑换1次AI模拟面试"""
+    """用5面豆兑换1次AI模拟面试"""
     with get_db() as db:
         users = db.table("users")
         User = Query()
@@ -87,7 +87,7 @@ def exchange_mock(user_id: str) -> dict:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
         if beans < 5:
-            return {"success": False, "message": f"可可豆不足，当前{beans}颗，需要5颗"}
+            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要5颗"}
         new_beans = beans - 5
         users.update({
             "cocoa_beans": new_beans,

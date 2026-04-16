@@ -55,7 +55,7 @@ def do_sign(user_id: str):
         else:
             consecutive = 1
         
-        # 基础奖励5颗可可豆
+        # 基础奖励5颗面豆
         reward = 5
         
         # 连续签到额外奖励

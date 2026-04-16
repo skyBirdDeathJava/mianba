@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from database import get_db
 from auth import hash_password, create_access_token, verify_password
 from config import ACCESS_TOKEN_EXPIRE_MINUTES
-from services.quota_service import get_user_quotas, get_user_membership
+from services.quota_service import get_user_quotas, get_user_membership, update_user_quotas
 
 def get_or_create_user(user_id: str, username: str = None):
     with get_db() as db:
@@ -51,18 +51,19 @@ def get_or_create_user(user_id: str, username: str = None):
         users.insert(user_data)
         return user_data
 
-def register_user(username: str, password: str, nickname: str = "", invite_code: str = ""):
+def register_user(phone: str, password: str, code: str, invite_code: str = ""):
     with get_db() as db:
         users = db.table("users")
         User = Query()
-        if users.get(User.username == username):
-            raise HTTPException(400, "用户名已存在")
+        
+        if users.get(User.phone == phone):
+            raise HTTPException(400, "该手机号已注册")
+        
         inviter = None
         inviter_bonus = False
         if invite_code:
             inviter = users.get(User.invite_code == invite_code)
             if inviter:
-                # 邀请新用户送1次分析次数，无上限
                 from services.quota_service import update_user_quotas
                 update_user_quotas(inviter["user_id"], review_delta=1)
                 users.update({
@@ -71,19 +72,21 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
                     "updated_at": datetime.now().isoformat()
                 }, User.user_id == inviter["user_id"])
                 inviter_bonus = True
-        user_id = f"user_{username}"
+        
+        user_id = f"user_{phone}"
         hashed_pwd = hash_password(password)
-        # 生成唯一邀请码
-        code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        while users.get(User.invite_code == code):
-            code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        code = generate_unique_invite_code(db)
+        
+        random_nicknames = ["面友", "求职者", "面试者", "职场新人", "追梦人", "奋斗者"]
+        nickname = f"{random.choice(random_nicknames)}{phone[-4:]}"
+        
         new_user = {
             "user_id": user_id,
-            "username": username,
+            "username": phone,
             "password_hash": hashed_pwd,
-            "nickname": nickname or username,
+            "nickname": nickname,
             "avatar": "",
-            "phone": "",
+            "phone": phone,
             "email": "",
             "membership_type": "free",
             "membership_expire_at": None,
@@ -104,36 +107,40 @@ def register_user(username: str, password: str, nickname: str = "", invite_code:
             "mock_quota": 0
         }
         users.insert(new_user)
-        # 新用户注册送免费次数
+        
         from services.quota_service import update_user_quotas
         initial_review_quota = 1 + (1 if inviter_bonus else 0)
         update_user_quotas(user_id, review_delta=initial_review_quota)
-        token = create_access_token({"sub": user_id, "username": username})
+        
+        token = create_access_token({"sub": user_id, "username": phone})
         return {
             "success": True,
             "token": token,
             "user": {
                 "user_id": user_id,
-                "username": username,
-                "nickname": new_user["nickname"],
+                "username": phone,
+                "nickname": nickname,
                 "membership_type": "free"
             }
         }
 
-def login_user(username: str, password: str):
+def login_user(phone: str, password: str):
     with get_db() as db:
         users = db.table("users")
         User = Query()
-        user = users.get(User.username == username)
-        if not user or not verify_password(password, user.get("password_hash", "")):
-            raise HTTPException(400, "用户名或密码错误")
-        # 为老用户添加缺失的字段
+        user = users.get(User.phone == phone)
+        if not user:
+            raise HTTPException(400, "手机号或密码错误")
+        if not user.get("password_hash"):
+            raise HTTPException(400, "该账号未设置密码，请使用验证码登录")
+        if not verify_password(password, user.get("password_hash", "")):
+            raise HTTPException(400, "手机号或密码错误")
+        
         update_data = {
             "last_login_at": datetime.now().isoformat(),
             "login_count": user.get("login_count", 0) + 1,
             "updated_at": datetime.now().isoformat()
         }
-        # 检查并添加缺失的字段
         if "cocoa_beans" not in user:
             update_data["cocoa_beans"] = 0
         if "signed_days" not in user:
@@ -148,8 +155,9 @@ def login_user(username: str, password: str):
             update_data["copy_quota"] = 0
         if "mock_quota" not in user:
             update_data["mock_quota"] = 0
-        users.update(update_data, User.username == username)
-        token = create_access_token({"sub": user["user_id"], "username": username})
+        users.update(update_data, User.phone == phone)
+        
+        token = create_access_token({"sub": user["user_id"], "username": phone})
         return {
             "success": True,
             "token": token,
@@ -170,10 +178,14 @@ def get_user_info(user_id: str):
             return None
         quotas = get_user_quotas(user_id)
         membership = get_user_membership(user_id)
+        phone = user.get("phone", "")
+        masked_phone = phone[:3] + "****" + phone[-4:] if phone and len(phone) == 11 else phone
         return {
             "user_id": user.get("user_id"),
             "username": user.get("username"),
             "nickname": user.get("nickname", user.get("username")),
+            "phone": masked_phone,
+            "has_password": bool(user.get("password_hash")),
             "avatar": user.get("avatar", ""),
             "membership_type": user.get("membership_type", "free"),
             "total_analyzes": user.get("usage_count", 0),          # 历史复盘总次数
@@ -249,3 +261,122 @@ def generate_unique_invite_code(db):
     while users.get(User.invite_code == code):
         code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
     return code
+
+def phone_login_user(phone: str, invite_code: str = ""):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        
+        # 查找手机号对应的用户
+        user = users.get(User.phone == phone)
+        
+        if user:
+            # 用户已存在，直接登录
+            user_id = user["user_id"]
+            username = user["username"]
+            nickname = user.get("nickname", username)
+        else:
+            # 用户不存在，自动注册
+            user_id = f"user_{phone}"
+            username = phone
+            nickname = f"用户{phone[-4:]}"
+            
+            # 生成唯一邀请码
+            code = generate_unique_invite_code(db)
+            
+            # 处理邀请人
+            inviter = None
+            if invite_code:
+                inviter = users.get(User.invite_code == invite_code)
+                if inviter:
+                    # 邀请新用户送1次分析次数
+                    from services.quota_service import update_user_quotas
+                    update_user_quotas(inviter["user_id"], review_delta=1)
+                    users.update({
+                        "invite_count": inviter.get("invite_count", 0) + 1,
+                        "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                        "updated_at": datetime.now().isoformat()
+                    }, User.user_id == inviter["user_id"])
+            
+            new_user = {
+                "user_id": user_id,
+                "username": username,
+                "password_hash": None,
+                "nickname": nickname,
+                "avatar": "",
+                "phone": phone,
+                "email": "",
+                "membership_type": "free",
+                "membership_expire_at": None,
+                "usage_audio_seconds": 0,
+                "usage_count": 0,
+                "created_at": datetime.now().isoformat(),
+                "updated_at": datetime.now().isoformat(),
+                "invite_code": code,
+                "invited_by": inviter["user_id"] if inviter else "",
+                "invite_count": 0,
+                "invite_bonus": 0,
+                "cocoa_beans": 0,
+                "signed_days": [],
+                "last_sign_date": "",
+                "consecutive_days": 0,
+                "pdf_quota": 0,
+                "copy_quota": 0,
+                "mock_quota": 0
+            }
+            users.insert(new_user)
+            
+            # 新用户注册送免费次数（基础1次 + 邀请奖励1次）
+            from services.quota_service import update_user_quotas
+            initial_review_quota = 1 + (1 if inviter else 0)
+            update_user_quotas(user_id, review_delta=initial_review_quota)
+            user = new_user
+        
+        # 更新登录信息
+        update_data = {
+            "last_login_at": datetime.now().isoformat(),
+            "login_count": user.get("login_count", 0) + 1,
+            "updated_at": datetime.now().isoformat()
+        }
+        users.update(update_data, User.user_id == user_id)
+        
+        token = create_access_token({"sub": user_id, "username": username})
+        return {
+            "success": True,
+            "token": token,
+            "user": {
+                "user_id": user_id,
+                "username": username,
+                "nickname": user.get("nickname", username),
+                "membership_type": user.get("membership_type", "free")
+            }
+        }
+
+def set_password_user(user_id: str, password: str):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        if not user:
+            raise HTTPException(404, "用户不存在")
+        
+        hashed_pwd = hash_password(password)
+        users.update({
+            "password_hash": hashed_pwd,
+            "updated_at": datetime.now().isoformat()
+        }, User.user_id == user_id)
+        return {"success": True, "message": "密码设置成功"}
+
+def update_nickname_user(user_id: str, nickname: str):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        if not user:
+            raise HTTPException(404, "用户不存在")
+        
+        users.update({
+            "nickname": nickname,
+            "updated_at": datetime.now().isoformat()
+        }, User.user_id == user_id)
+        return {"success": True, "message": "昵称修改成功"}
