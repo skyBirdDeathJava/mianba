@@ -2,13 +2,13 @@ from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 
 class RegisterRequest(BaseModel):
-    username: str
+    phone: str
     password: str
-    nickname: Optional[str] = ""
+    code: str
     invite_code: Optional[str] = ""
 
 class LoginRequest(BaseModel):
-    username: str
+    phone: str
     password: str
 
 class SendCodeRequest(BaseModel):
@@ -18,6 +18,12 @@ class PhoneLoginRequest(BaseModel):
     phone: str
     code: str
     invite_code: Optional[str] = ""
+
+class SetPasswordRequest(BaseModel):
+    password: str
+
+class UpdateNicknameRequest(BaseModel):
+    nickname: str
 
 class AnalyzeRequest(BaseModel):
     dialogue_text: str

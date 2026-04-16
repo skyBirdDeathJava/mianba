@@ -299,8 +299,8 @@
     "6": {
       "user_id": "user_18114721865",
       "username": "18114721865",
-      "password_hash": null,
-      "nickname": "用户1865",
+      "password_hash": "7574f41a56597c91b226a5cd41a391c7610312e88425456ecceb1e5b56146227",
+      "nickname": "可可",
       "avatar": "",
       "phone": "18114721865",
       "email": "",
@@ -309,7 +309,7 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-16T17:07:58.526351",
-      "updated_at": "2026-04-16T17:07:58.543663",
+      "updated_at": "2026-04-16T21:13:14.121587",
       "invite_code": "OTVV3B",
       "invited_by": "",
       "invite_count": 0,
@@ -321,8 +321,8 @@
       "pdf_quota": 0,
       "copy_quota": 0,
       "mock_quota": 0,
-      "last_login_at": "2026-04-16T17:07:58.543663",
-      "login_count": 1
+      "last_login_at": "2026-04-16T21:13:14.121587",
+      "login_count": 5
     },
     "7": {
       "user_id": "user_19317686130",
@@ -733,6 +733,45 @@
       "client_ip": "180.98.196.82",
       "created_at": "2026-04-16T17:14:34.527755",
       "updated_at": "2026-04-16T17:14:59.676205"
+    },
+    "19": {
+      "order_id": "c3227c8c-e894-4c6d-be2a-5f3e482bfeff",
+      "user_id": "user_18114721865",
+      "product_id": "single_short",
+      "product_type": "times",
+      "payment_type": "wxpay",
+      "product_name": "标准复盘",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-16T20:24:35.772766",
+      "updated_at": "2026-04-16T20:24:35.772766"
+    },
+    "20": {
+      "order_id": "96759abb-a540-4354-8800-998adb680d16",
+      "user_id": "user_18114721865",
+      "product_id": "single_short",
+      "product_type": "times",
+      "payment_type": "alipay",
+      "product_name": "标准复盘",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-16T20:24:43.716224",
+      "updated_at": "2026-04-16T20:24:43.716224"
+    },
+    "21": {
+      "order_id": "fa2045f2-3764-4952-b1ff-c478f3767637",
+      "user_id": "user_18114721865",
+      "product_id": "single_short",
+      "product_type": "times",
+      "payment_type": "wxpay",
+      "product_name": "标准复盘",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-16T20:24:47.366326",
+      "updated_at": "2026-04-16T20:24:47.366326"
     }
   }
 }

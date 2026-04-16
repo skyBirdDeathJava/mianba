@@ -299,11 +299,25 @@
         function checkAuth() {
             const token = localStorage.getItem('token');
             if (!token) {
-                window.location.href = '/login.html';
+                showAuthRequired();
                 return false;
             }
             return true;
         }
+
+        function showAuthRequired() {
+            document.body.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 20px;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">🔒</div>
+                    <h2 style="color: #333; margin-bottom: 12px;">请先登录</h2>
+                    <p style="color: #666; margin-bottom: 24px;">您需要登录才能访问此页面</p>
+                    <button onclick="window.location.href='/home.html'" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 12px 32px; border-radius: 40px; font-size: 16px; cursor: pointer;">
+                        去登录
+                    </button>
+                </div>
+            `;
+        }
+
         async function fetchWithAuth(url, options = {}) {
             const token = localStorage.getItem('token');
             if (!options.headers) options.headers = {};
