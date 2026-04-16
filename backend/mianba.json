@@ -295,6 +295,62 @@
       "mock_quota": 0,
       "last_login_at": "2026-04-15T19:13:30.848235",
       "login_count": 1
+    },
+    "6": {
+      "user_id": "user_18114721865",
+      "username": "18114721865",
+      "password_hash": null,
+      "nickname": "用户1865",
+      "avatar": "",
+      "phone": "18114721865",
+      "email": "",
+      "membership_type": "free",
+      "membership_expire_at": null,
+      "usage_audio_seconds": 0,
+      "usage_count": 0,
+      "created_at": "2026-04-16T17:07:58.526351",
+      "updated_at": "2026-04-16T17:07:58.543663",
+      "invite_code": "OTVV3B",
+      "invited_by": "",
+      "invite_count": 0,
+      "invite_bonus": 0,
+      "cocoa_beans": 0,
+      "signed_days": [],
+      "last_sign_date": "",
+      "consecutive_days": 0,
+      "pdf_quota": 0,
+      "copy_quota": 0,
+      "mock_quota": 0,
+      "last_login_at": "2026-04-16T17:07:58.543663",
+      "login_count": 1
+    },
+    "7": {
+      "user_id": "user_19317686130",
+      "username": "19317686130",
+      "password_hash": null,
+      "nickname": "用户6130",
+      "avatar": "",
+      "phone": "19317686130",
+      "email": "",
+      "membership_type": "free",
+      "membership_expire_at": null,
+      "usage_audio_seconds": 0,
+      "usage_count": 0,
+      "created_at": "2026-04-16T17:12:21.131238",
+      "updated_at": "2026-04-16T17:12:21.151272",
+      "invite_code": "HPXWG0",
+      "invited_by": "",
+      "invite_count": 0,
+      "invite_bonus": 0,
+      "cocoa_beans": 0,
+      "signed_days": [],
+      "last_sign_date": "",
+      "consecutive_days": 0,
+      "pdf_quota": 0,
+      "copy_quota": 0,
+      "mock_quota": 0,
+      "last_login_at": "2026-04-16T17:12:21.151272",
+      "login_count": 1
     }
   },
   "user_quota_items": {
@@ -377,6 +433,36 @@
       "expires_at": null,
       "created_at": "2026-04-15T19:13:28.499041",
       "order_id": null
+    },
+    "9": {
+      "id": "44e82765-5980-4588-b7e5-7faa6dea8454",
+      "user_id": "user_18114721865",
+      "quota_type": "review",
+      "source": "manual",
+      "remaining": 1,
+      "expires_at": null,
+      "created_at": "2026-04-16T17:07:58.530989",
+      "order_id": null
+    },
+    "10": {
+      "id": "8c5afe9e-ef9b-4269-ba76-5e6cedfefec8",
+      "user_id": "user_19317686130",
+      "quota_type": "review",
+      "source": "manual",
+      "remaining": 1,
+      "expires_at": null,
+      "created_at": "2026-04-16T17:12:21.136561",
+      "order_id": null
+    },
+    "11": {
+      "id": "512a965f-ef93-4c73-b129-3b75f0ddbdf3",
+      "user_id": "user_19317686130",
+      "quota_type": "review",
+      "source": "purchase",
+      "remaining": 1,
+      "expires_at": "2026-05-16T17:14:59.680258",
+      "created_at": "2026-04-16T17:14:59.680258",
+      "order_id": null
     }
   },
   "user_quotas": {},
@@ -407,6 +493,22 @@
     },
     "4": {
       "user_id": "user_186500",
+      "plan_id": null,
+      "expire_at": null,
+      "week_start": null,
+      "review_used_week": 0,
+      "mock_used_week": 0
+    },
+    "5": {
+      "user_id": "user_18114721865",
+      "plan_id": null,
+      "expire_at": null,
+      "week_start": null,
+      "review_used_week": 0,
+      "mock_used_week": 0
+    },
+    "6": {
+      "user_id": "user_19317686130",
       "plan_id": null,
       "expire_at": null,
       "week_start": null,
@@ -606,6 +708,31 @@
       "client_ip": "::1",
       "created_at": "2026-04-15T20:01:41.933574",
       "updated_at": "2026-04-15T20:01:41.933574"
+    },
+    "17": {
+      "order_id": "b45dc718-ebf0-44e0-902f-3ceb3db9c22b",
+      "user_id": "user_186500",
+      "product_id": "single_short",
+      "product_type": "times",
+      "product_name": "标准复盘",
+      "amount": 9.9,
+      "status": "pending",
+      "client_ip": "::1",
+      "created_at": "2026-04-15T20:20:24.418600",
+      "updated_at": "2026-04-15T20:20:24.418600"
+    },
+    "18": {
+      "order_id": "13551c69-76ba-4d74-b0e8-34abf6c58460",
+      "user_id": "user_19317686130",
+      "product_id": "single_short",
+      "product_type": "times",
+      "payment_type": "wxpay",
+      "product_name": "标准复盘",
+      "amount": 9.9,
+      "status": "paid",
+      "client_ip": "180.98.196.82",
+      "created_at": "2026-04-16T17:14:34.527755",
+      "updated_at": "2026-04-16T17:14:59.676205"
     }
   }
 }

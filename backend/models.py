@@ -11,6 +11,14 @@ class LoginRequest(BaseModel):
     username: str
     password: str
 
+class SendCodeRequest(BaseModel):
+    phone: str
+
+class PhoneLoginRequest(BaseModel):
+    phone: str
+    code: str
+    invite_code: Optional[str] = ""
+
 class AnalyzeRequest(BaseModel):
     dialogue_text: str
     record_id: Optional[str] = None

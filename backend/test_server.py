@@ -1,29 +1,40 @@
+import sys
 import subprocess
 import time
-import requests
 
 # 启动服务器
 print("Starting server...")
-server_process = subprocess.Popen(["python", "main.py"])
+server_process = subprocess.Popen(
+    [sys.executable, "main.py"],
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    text=True,
+    cwd="e:\\trae_project\\mianba\\backend"
+)
 
 # 等待服务器启动
-print("Waiting for server to start...")
-time.sleep(5)
+time.sleep(4)
 
-# 测试 /api/interview/list 端点
-print("Testing /api/interview/list endpoint...")
+print("\n--- Server Output ---")
+
+# 测试接口
+import requests
+
 try:
-    response = requests.get(
-        "http://localhost:8023/api/interview/list",
-        headers={"Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyX3Rlc3R1c2VyIiwidXNlcm5hbWUiOiJ0ZXN0dXNlciIsImV4cCI6MTc3NjUxOTY0OH0.gyuNBQJ9ts6EM5baoZQyJVFs5uLoHcd8l0A4Dt6vcGc"}
+    print("\nSending test request to /api/send_code...")
+    response = requests.post(
+        "http://localhost:8023/api/send_code",
+        json={"phone": "13800138000"},
+        timeout=5
     )
-    print(f"Response status code: {response.status_code}")
-    print(f"Response content: {response.text}")
+    print(f"Status Code: {response.status_code}")
+    print(f"Response: {response.text}")
 except Exception as e:
-    print(f"Error: {e}")
+    print(f"Request failed: {e}")
 
-# 停止服务器
-print("Stopping server...")
-server_process.terminate()
-server_process.wait()
-print("Server stopped.")
+# 获取服务器输出
+stdout, stderr = server_process.communicate(timeout=2)
+print("\n--- Server Stdout ---")
+print(stdout)
+print("\n--- Server Stderr ---")
+print(stderr)

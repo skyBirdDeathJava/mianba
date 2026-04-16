@@ -890,7 +890,7 @@
                         <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
                 <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
                 <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
-                <a href="/exchange.html" class="dropdown-item">🎁 兑换中心</a>
+                <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
                 <div class="dropdown-divider"></div>
                 <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
                     </div>
@@ -912,7 +912,7 @@
     <!-- 促销信息 -->
     <div class="promo-section">
         <h2>🎁 首次注册登录即享免费面试专业复盘！</h2>
-        <p>体验专业的面试分析，让你的面试更加出色！分享、签到还能获得更多可可豆，兑换专业复盘、AI模拟面试等各种权益</p>
+        <p>体验专业的面试分析，让你的面试更加出色！分享、签到还能获得更多面豆，兑换专业复盘、AI模拟面试等各种权益</p>
     </div>
 
     <div class="features">
@@ -927,9 +927,9 @@
             <p>与 AI 面试官实时对话，提前演练真实场景</p>
         </div>
         <div class="feature-card" id="exchangeCard">
-            <div class="feature-icon">🍫</div>
-            <h3>可可豆兑换</h3>
-            <p>消耗可可豆换取分析次数、报告下载等权益</p>
+            <div class="feature-icon">🥜</div>
+            <h3>面豆兑换</h3>
+            <p>消耗面豆换取分析次数、报告下载等权益</p>
         </div>
         <div class="feature-card" id="shareCard">
             <div class="feature-icon">📤</div>
@@ -959,7 +959,7 @@
             </div>
             <div id="calendarDays" class="calendar-days"></div>
         </div>
-        <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗可可豆，连续签到额外奖励！</p>
+        <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗面豆，连续签到额外奖励！</p>
     </div>
 
     <!-- 分享有礼弹窗 -->
@@ -1193,24 +1193,112 @@
             }
         }
         function switchTab(tab) {
-            currentTab = tab;
             const loginForm = document.getElementById('loginForm');
+            const phoneLoginForm = document.getElementById('phoneLoginForm');
             const registerForm = document.getElementById('registerForm');
-            const tabs = document.querySelectorAll('.tab-btn');
-            if (loginForm && registerForm && tabs.length > 0) {
-                tabs.forEach(btn => {
-                    if (btn.dataset.tab === tab) btn.classList.add('active');
-                    else btn.classList.remove('active');
-                });
+            if (loginForm && phoneLoginForm && registerForm) {
+                loginForm.style.display = 'none';
+                phoneLoginForm.style.display = 'none';
+                registerForm.style.display = 'none';
                 if (tab === 'login') {
                     loginForm.style.display = 'block';
-                    registerForm.style.display = 'none';
-                } else {
-                    loginForm.style.display = 'none';
+                } else if (tab === 'phone') {
+                    phoneLoginForm.style.display = 'block';
+                } else if (tab === 'register') {
                     registerForm.style.display = 'block';
                 }
             } else {
                 console.error('表单元素不存在');
+            }
+        }
+
+        // 获取验证码
+        let countdownTimer = null;
+        async function getSmsCode() {
+            const phoneNumber = document.getElementById('phoneNumber');
+            const getSmsCodeBtn = document.getElementById('getSmsCodeBtn');
+            if (!phoneNumber || !getSmsCodeBtn) {
+                showInfo('表单元素不存在');
+                return;
+            }
+            const phone = phoneNumber.value.trim();
+            if (!phone) {
+                showInfo('请输入手机号');
+                return;
+            }
+            const phonePattern = /^1[3-9]\d{9}$/;
+            if (!phonePattern.test(phone)) {
+                showInfo('手机号格式不正确');
+                return;
+            }
+            try {
+                const res = await fetch('/api/send_code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showInfo('验证码已发送');
+                    // 开始倒计时
+                    let countdown = 60;
+                    getSmsCodeBtn.disabled = true;
+                    getSmsCodeBtn.style.opacity = '0.6';
+                    countdownTimer = setInterval(() => {
+                        countdown--;
+                        getSmsCodeBtn.textContent = `${countdown}秒后重发`;
+                        if (countdown <= 0) {
+                            clearInterval(countdownTimer);
+                            getSmsCodeBtn.disabled = false;
+                            getSmsCodeBtn.style.opacity = '1';
+                            getSmsCodeBtn.textContent = '获取验证码';
+                        }
+                    }, 1000);
+                } else {
+                    showInfo(data.message || '发送失败');
+                }
+            } catch (e) {
+                showInfo('网络错误');
+            }
+        }
+
+        // 手机号登录提交
+        async function submitPhoneLogin() {
+            const phoneNumber = document.getElementById('phoneNumber');
+            const smsCode = document.getElementById('smsCode');
+            const phoneInviteCode = document.getElementById('phoneInviteCode');
+            if (!phoneNumber || !smsCode) {
+                showInfo('表单元素不存在');
+                return;
+            }
+            const phone = phoneNumber.value.trim();
+            const code = smsCode.value.trim();
+            const inviteCode = phoneInviteCode ? phoneInviteCode.value.trim() : '';
+            if (!phone || !code) {
+                showInfo('请填写手机号和验证码');
+                return;
+            }
+            try {
+                const res = await fetch('/api/login_by_phone', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: phone, code: code, invite_code: inviteCode })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('userInfo', JSON.stringify(data.user));
+                    showInfo('登录成功');
+                    closeAuthModal();
+                    // 刷新导航栏状态
+                    await updateNav();
+                    // 刷新页面
+                    location.reload();
+                } else {
+                    showInfo(data.message || '登录失败');
+                }
+            } catch (e) {
+                showInfo('网络错误');
             }
         }
 
@@ -1299,7 +1387,7 @@
         let signedDates = new Set();   // 存储已签到日期 "YYYY-MM-DD"
         let cocoaBeans = 0;
 
-        // 获取签到状态和可可豆（加载全部签到记录）
+        // 获取签到状态和面豆（加载全部签到记录）
         async function fetchSignStatusAndBeans() {
             // 初始状态：隐藏已签到天数和日历
             document.getElementById('signedDaysDisplay').style.display = 'none';
@@ -1387,7 +1475,7 @@
                 
                 const data = await res.json();
                 if (data.success) {
-                    showInfo(`签到成功！获得 ${data.reward} 颗可可豆！`);
+                    showInfo(`签到成功！获得 ${data.reward} 颗面豆！`);
                     // 重新加载签到状态，确保已签到天数和日期更新
                     await fetchSignStatusAndBeans();
                 } else {
@@ -1814,12 +1902,30 @@
             </div>
             <!-- 右侧表单区 -->
             <div class="modal-right">
-                <div class="tabs">
-                    <div class="tab-btn active" data-tab="login" onclick="switchTab('login')">登录</div>
-                    <div class="tab-btn" data-tab="register" onclick="switchTab('register')">注册</div>
+                <!-- 手机号登录表单 - 默认显示 -->
+                <div id="phoneLoginForm">
+                    <div class="input-group">
+                        <label>手机号</label>
+                        <input type="tel" id="phoneNumber" placeholder="请输入手机号">
+                    </div>
+                    <div class="input-group">
+                        <label>验证码</label>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;">
+                            <button type="button" id="getSmsCodeBtn" onclick="getSmsCode()" style="background: #ff6b6b; color: white; border: none; padding: 0 20px; border-radius: 40px; cursor: pointer; white-space: nowrap;">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>邀请码（可选）</label>
+                        <input type="text" id="phoneInviteCode" placeholder="输入邀请码，双方各得1次免费分析">
+                    </div>
+                    <button class="submit-btn" onclick="submitPhoneLogin()">登录 / 注册</button>
+                    <div class="switch-text">
+                        使用 <a onclick="switchTab('login')">账号密码登录</a>
+                    </div>
                 </div>
-                <!-- 登录表单 -->
-                <div id="loginForm">
+                <!-- 密码登录表单 -->
+                <div id="loginForm" style="display: none;">
                     <div class="input-group">
                         <label>用户名</label>
                         <input type="text" id="loginUsername" placeholder="请输入用户名">
@@ -1830,10 +1936,13 @@
                     </div>
                     <button class="submit-btn" onclick="submitLogin()">登录</button>
                     <div class="switch-text">
+                        使用 <a onclick="switchTab('phone')">短信验证码登录</a>
+                    </div>
+                    <div class="switch-text">
                         还没有账号？ <a onclick="switchTab('register')">立即注册</a>
                     </div>
                 </div>
-                <!-- 注册表单（初始隐藏） -->
+                <!-- 注册表单 -->
                 <div id="registerForm" style="display: none;">
                     <div class="input-group">
                         <label>用户名</label>

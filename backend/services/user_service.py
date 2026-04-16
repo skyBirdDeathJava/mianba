@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from database import get_db
 from auth import hash_password, create_access_token, verify_password
 from config import ACCESS_TOKEN_EXPIRE_MINUTES
-from services.quota_service import get_user_quotas, get_user_membership
+from services.quota_service import get_user_quotas, get_user_membership, update_user_quotas
 
 def get_or_create_user(user_id: str, username: str = None):
     with get_db() as db:
@@ -249,3 +249,93 @@ def generate_unique_invite_code(db):
     while users.get(User.invite_code == code):
         code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
     return code
+
+def phone_login_user(phone: str, invite_code: str = ""):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        
+        # 查找手机号对应的用户
+        user = users.get(User.phone == phone)
+        
+        if user:
+            # 用户已存在，直接登录
+            user_id = user["user_id"]
+            username = user["username"]
+            nickname = user.get("nickname", username)
+        else:
+            # 用户不存在，自动注册
+            user_id = f"user_{phone}"
+            username = phone
+            nickname = f"用户{phone[-4:]}"
+            
+            # 生成唯一邀请码
+            code = generate_unique_invite_code(db)
+            
+            # 处理邀请人
+            inviter = None
+            if invite_code:
+                inviter = users.get(User.invite_code == invite_code)
+                if inviter:
+                    # 邀请新用户送1次分析次数
+                    from services.quota_service import update_user_quotas
+                    update_user_quotas(inviter["user_id"], review_delta=1)
+                    users.update({
+                        "invite_count": inviter.get("invite_count", 0) + 1,
+                        "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                        "updated_at": datetime.now().isoformat()
+                    }, User.user_id == inviter["user_id"])
+            
+            new_user = {
+                "user_id": user_id,
+                "username": username,
+                "password_hash": None,
+                "nickname": nickname,
+                "avatar": "",
+                "phone": phone,
+                "email": "",
+                "membership_type": "free",
+                "membership_expire_at": None,
+                "usage_audio_seconds": 0,
+                "usage_count": 0,
+                "created_at": datetime.now().isoformat(),
+                "updated_at": datetime.now().isoformat(),
+                "invite_code": code,
+                "invited_by": inviter["user_id"] if inviter else "",
+                "invite_count": 0,
+                "invite_bonus": 0,
+                "cocoa_beans": 0,
+                "signed_days": [],
+                "last_sign_date": "",
+                "consecutive_days": 0,
+                "pdf_quota": 0,
+                "copy_quota": 0,
+                "mock_quota": 0
+            }
+            users.insert(new_user)
+            
+            # 新用户注册送免费次数（基础1次 + 邀请奖励1次）
+            from services.quota_service import update_user_quotas
+            initial_review_quota = 1 + (1 if inviter else 0)
+            update_user_quotas(user_id, review_delta=initial_review_quota)
+            user = new_user
+        
+        # 更新登录信息
+        update_data = {
+            "last_login_at": datetime.now().isoformat(),
+            "login_count": user.get("login_count", 0) + 1,
+            "updated_at": datetime.now().isoformat()
+        }
+        users.update(update_data, User.user_id == user_id)
+        
+        token = create_access_token({"sub": user_id, "username": username})
+        return {
+            "success": True,
+            "token": token,
+            "user": {
+                "user_id": user_id,
+                "username": username,
+                "nickname": user.get("nickname", username),
+                "membership_type": user.get("membership_type", "free")
+            }
+        }

@@ -9,7 +9,7 @@ from services.quota_service import grant_user_benefits
 from services.product_service import get_product
 
 def create_order(user_id: str, _product_type: str, product_id: str, 
-                  client_ip: str = "127.0.0.1", payment_type: str):
+                  payment_type: str, client_ip: str = "127.0.0.1"):
     """创建订单（_product_type 保留但不使用）
     payment_type: 支付宝：alipay 微信支付：wxpay（必传）
     """

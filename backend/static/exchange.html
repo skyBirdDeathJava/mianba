@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>可可豆兑换 - 面吧</title>
+    <title>面豆兑换 - 面吧</title>
     <style>
         * {
             margin: 0;
@@ -357,7 +357,7 @@
                 <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
                 <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
                 <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
-                <a href="/exchange.html" class="dropdown-item">🍫 兑换中心</a>
+                <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
                 <div class="dropdown-divider"></div>
                 <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
             </div>
@@ -366,17 +366,17 @@
 
     <!-- 页面标题 -->
     <div class="hero">
-        <h1>🍫 可可豆兑换</h1>
-        <p>消耗可可豆换取各种权益，让你的面试准备更高效</p>
+        <h1>🥜 面豆兑换</h1>
+        <p>消耗面豆换取各种权益，让你的面试准备更高效</p>
     </div>
 
     <!-- 余额显示 -->
     <div class="balance-section">
         <div class="balance-header">
-            <h2>我的可可豆</h2>
+            <h2>我的面豆</h2>
         </div>
         <div class="balance-amount" id="cocoaBeans">0</div>
-        <div class="balance-label">颗可可豆</div>
+        <div class="balance-label">颗面豆</div>
     </div>
 
     <!-- 兑换项目 -->
@@ -387,28 +387,28 @@
                 <div class="exchange-item-icon">🎙️</div>
                 <div class="exchange-item-title">专业面试复盘</div>
                 <div class="exchange-item-desc">上传录音，获得专业面试复盘</div>
-                <div class="exchange-item-price">50 豆</div>
+                <div class="exchange-item-price">50 面豆</div>
                 <button class="exchange-btn" onclick="exchange('analysis')">立即兑换</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">🤖</div>
                 <div class="exchange-item-title">AI 模拟面试</div>
                 <div class="exchange-item-desc">与 AI 面试官实时对话练习</div>
-                <div class="exchange-item-price">5 豆</div>
+                <div class="exchange-item-price">5 面豆</div>
                 <button class="exchange-btn" onclick="exchange('mock')">立即兑换</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">📄</div>
                 <div class="exchange-item-title">复盘报告下载</div>
                 <div class="exchange-item-desc">将面试复盘导出为 PDF 格式</div>
-                <div class="exchange-item-price">25 豆</div>
+                <div class="exchange-item-price">25 面豆</div>
                 <button class="exchange-btn" onclick="exchange('pdf')">立即兑换</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">📋</div>
                 <div class="exchange-item-title">复盘报告复制</div>
                 <div class="exchange-item-desc">复制面试复盘内容到剪贴板</div>
-                <div class="exchange-item-price">25 豆</div>
+                <div class="exchange-item-price">25 面豆</div>
                 <button class="exchange-btn" onclick="exchange('copy')">立即兑换</button>
             </div>
         </div>
@@ -496,7 +496,7 @@
             }
         }
 
-        // 加载用户可可豆余额
+        // 加载用户面豆余额
         async function loadUserInfo() {
             if (!hasToken()) {
                 window.location.href = '/home.html';
@@ -619,19 +619,19 @@
             switch (type) {
                 case 'analysis':
                     endpoint = '/api/exchange/analysis';
-                    confirmMsg = '确定消耗50颗可可豆兑换1次免费分析吗？';
+                    confirmMsg = '确定消耗50颗面豆兑换1次免费分析吗？';
                     break;
                 case 'pdf':
                     endpoint = '/api/exchange/pdf';
-                    confirmMsg = '确定消耗25颗可可豆兑换1次PDF下载权限吗？';
+                    confirmMsg = '确定消耗25颗面豆兑换1次PDF下载权限吗？';
                     break;
                 case 'copy':
                     endpoint = '/api/exchange/copy';
-                    confirmMsg = '确定消耗25颗可可豆兑换1次报告复制权限吗？';
+                    confirmMsg = '确定消耗25颗面豆兑换1次报告复制权限吗？';
                     break;
                 case 'mock':
                     endpoint = '/api/exchange/mock';
-                    confirmMsg = '确定消耗5颗可可豆兑换1次AI模拟面试吗？';
+                    confirmMsg = '确定消耗5颗面豆兑换1次AI模拟面试吗？';
                     break;
                 default: return;
             }
@@ -647,7 +647,7 @@
                     const data = await res.json();
                     if (data.success) {
                         showInfo(data.message);
-                        // 更新可可豆显示
+                        // 更新面豆显示
                         document.getElementById('cocoaBeans').innerText = data.cocoa_beans;
                     } else {
                         showInfo(data.detail || data.message || '兑换失败');
