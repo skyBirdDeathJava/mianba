@@ -64,8 +64,8 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
         if invite_code:
             inviter = users.get(User.invite_code == invite_code)
             if inviter:
-                from services.quota_service import update_user_quotas
-                update_user_quotas(inviter["user_id"], review_delta=1)
+                from services.quota_service import grant_basic_review_quota
+                grant_basic_review_quota(inviter["user_id"], 1, source="invite")
                 users.update({
                     "invite_count": inviter.get("invite_count", 0) + 1,
                     "invite_bonus": inviter.get("invite_bonus", 0) + 1,
@@ -108,9 +108,10 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
         }
         users.insert(new_user)
         
-        from services.quota_service import update_user_quotas
+        from services.quota_service import grant_basic_review_quota
         initial_review_quota = 1 + (1 if inviter_bonus else 0)
-        update_user_quotas(user_id, review_delta=initial_review_quota)
+        if initial_review_quota > 0:
+            grant_basic_review_quota(user_id, initial_review_quota, source="register")
         
         token = create_access_token({"sub": user_id, "username": phone})
         return {
@@ -290,8 +291,8 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 inviter = users.get(User.invite_code == invite_code)
                 if inviter:
                     # 邀请新用户送1次分析次数
-                    from services.quota_service import update_user_quotas
-                    update_user_quotas(inviter["user_id"], review_delta=1)
+                    from services.quota_service import grant_basic_review_quota
+                    grant_basic_review_quota(inviter["user_id"], 1, source="invite")
                     users.update({
                         "invite_count": inviter.get("invite_count", 0) + 1,
                         "invite_bonus": inviter.get("invite_bonus", 0) + 1,
@@ -327,9 +328,10 @@ def phone_login_user(phone: str, invite_code: str = ""):
             users.insert(new_user)
             
             # 新用户注册送免费次数（基础1次 + 邀请奖励1次）
-            from services.quota_service import update_user_quotas
+            from services.quota_service import grant_basic_review_quota
             initial_review_quota = 1 + (1 if inviter else 0)
-            update_user_quotas(user_id, review_delta=initial_review_quota)
+            if initial_review_quota > 0:
+                grant_basic_review_quota(user_id, initial_review_quota, source="register")
             user = new_user
         
         # 更新登录信息

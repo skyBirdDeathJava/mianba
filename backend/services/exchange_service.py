@@ -1,7 +1,8 @@
 from database import get_db
 from tinydb import Query
 from datetime import datetime
-from services.quota_service import update_user_quotas, get_user_quotas
+from services.quota_service import get_user_quotas
+from services.quota_service import grant_basic_review_quota, grant_basic_mock_quota
 
 def exchange_analysis(user_id: str) -> dict:
     """用50面豆兑换1次免费分析"""
@@ -19,10 +20,11 @@ def exchange_analysis(user_id: str) -> dict:
             "cocoa_beans": new_beans,
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
-        quotas = update_user_quotas(user_id, review_delta=1)
+        grant_basic_review_quota(user_id, 1, source="exchange")
+        quotas = get_user_quotas(user_id)
         return {
             "success": True,
-            "message": "兑换成功，获得1次免费分析",
+            "message": "兑换成功，获得1次免费高级复盘",
             "review_quota": quotas["review_quota"],
             "cocoa_beans": new_beans
         }
@@ -93,7 +95,8 @@ def exchange_mock(user_id: str) -> dict:
             "cocoa_beans": new_beans,
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
-        quotas = update_user_quotas(user_id, mock_delta=1)
+        grant_basic_mock_quota(user_id, 1, source="exchange")
+        quotas = get_user_quotas(user_id)
         return {
             "success": True,
             "message": "兑换成功，获得1次AI模拟面试",
