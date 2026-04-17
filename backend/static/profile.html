@@ -382,11 +382,6 @@
             font-size: 11px;
             color: #e65100;
         }
-        .quota-progress {
-            font-size: 13px;
-            color: #ff6b6b;
-            font-weight: 500;
-        }
 
         /* 邀请卡片 */
         .invite-card {
@@ -598,7 +593,6 @@
     </style>
 </head>
 <body>
-    <!-- 顶部导航（与原保持一致） -->
     <div class="navbar">
         <div class="logo" onclick="goToHome()">
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
@@ -650,7 +644,7 @@
             </div>
         </div>
 
-        <!-- 统计卡片（汇总剩余次数） -->
+        <!-- 统计卡片 -->
         <div class="stats-row">
             <div class="stat-card">
                 <div class="stat-number" id="totalAnalyzes">0</div>
@@ -671,7 +665,7 @@
             </div>
         </div>
 
-        <!-- 会员卡片（仅当用户是会员时显示） -->
+        <!-- 会员卡片 -->
         <div id="membershipCard" class="membership-card" style="display: none;">
             <div class="membership-header">
                 <span class="membership-title" id="membershipTitle"></span>
@@ -693,14 +687,14 @@
             </div>
         </div>
 
-        <!-- 次数包明细（可折叠） -->
+        <!-- 次数包明细 -->
         <div class="quotas-card">
             <div class="quotas-header" id="toggleQuotasBtn">
-                <h3>📦 我的次数包明细</h3>
+                <h3>📦 我的优惠包明细</h3>
                 <span class="toggle-icon" id="toggleIcon">▼</span>
             </div>
             <div id="quotasList" class="quotas-list">
-                <div class="empty-state">暂无次数包，去购买套餐吧～</div>
+                <div class="empty-state">暂无优惠包，去购买套餐吧～</div>
             </div>
         </div>
 
@@ -723,7 +717,7 @@
                     <div class="invite-stat-value" id="inviteBonus">0</div>
                 </div>
             </div>
-            <p class="invite-tip">邀请好友注册并完成首次分析，双方各得 1 次免费分析次数，邀请无上限，免费无上限！</p>
+            <p class="invite-tip">邀请好友注册，双方各享 1 次免费复盘，邀请无上限，免费复盘无上限！</p>
             <button class="share-btn" onclick="shareInvite()">📤 邀请朋友</button>
         </div>
 
@@ -733,14 +727,11 @@
             <div class="tab" data-tab="history">浏览历史</div>
         </div>
 
-        <!-- 收藏列表 -->
         <div id="favoritesTab">
             <div id="recordFavoritesList" class="item-list">
                 <div class="empty-state">暂无面试记录收藏</div>
             </div>
         </div>
-
-        <!-- 浏览历史列表 -->
         <div id="historyTab" style="display: none;">
             <div id="historyList" class="item-list">
                 <div class="empty-state">暂无浏览记录</div>
@@ -762,12 +753,13 @@
             </div>
             <div class="modal-buttons">
                 <button onclick="closeModal()">取消</button>
-                <button class="btn-save" id="saveEditBtn" onclick="saveNickname()">保存</button>
+                <button class="btn-save" id="saveEditBtn">保存</button>
             </div>
         </div>
     </div>
 
     <script>
+        // ========== 全局变量 ==========
         const API_BASE = '';
         let currentUser = null;
         let favorites = [];
@@ -843,39 +835,45 @@
             else if (currentUser.membership_type === 'lifetime') membershipTitle = '面神';
 
             const badgeHTML = `<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">${membershipTitle}</span>`;
-            document.getElementById('profileNickname').innerHTML = `${currentUser.nickname || currentUser.username} ${badgeHTML}`;
+            document.getElementById('profileNickname').innerHTML = `${escapeHtml(currentUser.nickname || currentUser.username)} ${badgeHTML}`;
             document.getElementById('profilePhone').innerHTML = currentUser.phone ? `📱 ${currentUser.phone}` : '';
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
             document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
             document.getElementById('mockInterviewTimes').textContent = currentUser.mock_quota || 0;
             document.getElementById('cocoaBeans').textContent = currentUser.cocoa_beans || 0;
 
-            if (!currentUser.has_password) {
-                document.getElementById('setPasswordBtn').style.display = 'inline-block';
-            } else {
-                document.getElementById('setPasswordBtn').style.display = 'none';
+            const setPasswordBtn = document.getElementById('setPasswordBtn');
+            if (setPasswordBtn) {
+                setPasswordBtn.style.display = !currentUser.has_password ? 'inline-block' : 'none';
             }
 
             const avatarEl = document.getElementById('profileAvatar');
-            if (currentUser.avatar) {
-                avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar">`;
-            } else {
-                avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
+            if (avatarEl) {
+                if (currentUser.avatar) {
+                    avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar">`;
+                } else {
+                    avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
+                }
             }
 
             const navAvatar = document.getElementById('navAvatar');
-            if (currentUser.avatar) {
-                navAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
-            } else {
-                navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+            if (navAvatar) {
+                if (currentUser.avatar) {
+                    navAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
+                } else {
+                    navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+                }
             }
+
             document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
             document.getElementById('dropdownMembership').innerText = membershipTitle;
             const dropdownAvatar = document.getElementById('dropdownAvatar');
-            if (currentUser.avatar) {
-                dropdownAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
-            } else {
-                dropdownAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+            if (dropdownAvatar) {
+                if (currentUser.avatar) {
+                    dropdownAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
+                } else {
+                    dropdownAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
+                }
             }
         }
 
@@ -886,7 +884,7 @@
                 const data = await res.json();
                 if (data.success && data.membership && data.membership.plan_id) {
                     const membershipCard = document.getElementById('membershipCard');
-                    membershipCard.style.display = 'block';
+                    if (membershipCard) membershipCard.style.display = 'block';
                     let planName = '';
                     switch (data.membership.plan_id) {
                         case 'monthly': planName = '月卡会员'; break;
@@ -909,58 +907,69 @@
                     document.getElementById('mockWeeklyUsed').innerText = `${mockUsed}/${mockTotal}`;
                     document.getElementById('mockProgressFill').style.width = mockTotal ? `${(mockUsed/mockTotal)*100}%` : '0%';
                 } else {
-                    document.getElementById('membershipCard').style.display = 'none';
+                    const membershipCard = document.getElementById('membershipCard');
+                    if (membershipCard) membershipCard.style.display = 'none';
                 }
             } catch (error) {
                 console.error('加载会员额度失败:', error);
             }
         }
 
-        // ========== 加载次数包明细 ==========
-        // 替换原有的 loadQuotaItems 函数
+        // ========== 加载次数包明细（包括注册赠送、兑换、购买） ==========
         async function loadQuotaItems() {
             try {
                 const res = await fetchWithAuth('/api/user/quota_items');
                 const data = await res.json();
                 const container = document.getElementById('quotasList');
-                if (data.success && data.items && data.items.length > 0) {
-                    container.innerHTML = data.items.map(item => {
-                        // 根据等级显示不同颜色标签
-                        let levelBadge = '';
-                        if (item.level === 'senior') {
-                            levelBadge = '<span class="badge" style="background:#e3f2fd; color:#1976d2;">✨ 资深复盘</span>';
-                        } else if (item.level === 'advanced') {
-                            levelBadge = '<span class="badge" style="background:#fff3e0; color:#e65100;">⭐ 高级复盘</span>';
-                        } else {
-                            levelBadge = '<span class="badge">📝 复盘</span>';
-                        }
-                        // 时长显示
-                        const durationText = item.max_duration ? `⏱️ ${item.max_duration}分钟/次` : '';
-                        // 有效期
-                        const expireText = item.expires_at ? `📅 ${new Date(item.expires_at).toLocaleDateString()} 到期` : '⏳ 长期有效';
-                        // 额外权益
-                        const extraBadges = [];
-                        if (item.can_export) extraBadges.push('<span class="badge">📄 可导出报告</span>');
-                        if (item.no_watermark) extraBadges.push('<span class="badge">💧 无水印</span>');
-                        if (item.priority) extraBadges.push('<span class="badge">⚡ 优先处理</span>');
-                        return `
-                            <div class="quota-item">
-                                <div class="quota-name">${escapeHtml(item.product_name || (item.quota_type === 'review' ? '复盘次数包' : '模拟面试包'))}</div>
-                                <div class="quota-detail">
-                                    ${levelBadge}
-                                    <span>剩余 ${item.remaining} / ${item.total} 次</span>
-                                    ${durationText ? `<span>${durationText}</span>` : ''}
-                                    <span>${expireText}</span>
+                if (container) {
+                    if (data.success && data.items && data.items.length > 0) {
+                        container.innerHTML = data.items.map(item => {
+                            // 构建名称行
+                            let nameText = item.product_name || '次数包';
+
+                            // 构建次数行
+                            let timesText = '';
+                            if (item.review_times > 0 && item.mock_times > 0) {
+                                timesText = `复盘 ${item.review_times}次 + 模拟 ${item.mock_times}次`;
+                            } else if (item.review_times > 0) {
+                                timesText = `复盘 ${item.review_times}次`;
+                            } else if (item.mock_times > 0) {
+                                timesText = `模拟 ${item.mock_times}次`;
+                            }
+
+                            // 构建时长描述
+                            let durationText = item.duration_text || '';
+
+                            // 构建到期描述
+                            let expireText = item.expires_at ? `📅 ${new Date(item.expires_at).toLocaleDateString()} 到期` : '⏳ 长期有效';
+
+                            // 构建权益标签
+                            let badgesHtml = '';
+                            if (item.badges && item.badges.length > 0) {
+                                const badgeHtmls = item.badges.map(b => `<span class="badge">${b}</span>`).join(' ');
+                                badgesHtml = `<div class="quota-detail" style="margin-top: 4px;">${badgeHtmls}</div>`;
+                            }
+
+                            return `
+                                <div class="quota-item">
+                                    <div class="quota-name">${escapeHtml(nameText)}</div>
+                                    <div class="quota-detail">
+                                        <span>${timesText}</span>
+                                        ${durationText ? `<span>⏱️ ${durationText}</span>` : ''}
+                                        <span>${expireText}</span>
+                                    </div>
+                                    ${badgesHtml}
                                 </div>
-                                ${extraBadges.length ? `<div class="quota-detail" style="margin-top: 4px;">${extraBadges.join(' ')}</div>` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                } else {
-                    container.innerHTML = '<div class="empty-state">暂无次数包，去购买套餐吧～</div>';
+                            `;
+                        }).join('');
+                    } else {
+                        container.innerHTML = '<div class="empty-state">暂无次数包，去购买套餐吧～</div>';
+                    }
                 }
             } catch (error) {
                 console.error('加载次数包明细失败:', error);
+                const container = document.getElementById('quotasList');
+                if (container) container.innerHTML = '<div class="empty-state">加载失败，请刷新重试</div>';
             }
         }
 
@@ -989,7 +998,7 @@
 
         function shareInvite() {
             const code = document.getElementById('inviteCode').textContent;
-            const url = `http://hddc63c4.natappfree.cc?invite=${code}`;
+            const url = `http://s2628e49.natappfree.cc?invite=${code}`;
             if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
@@ -1007,7 +1016,6 @@
             document.getElementById('nicknameSection').style.display = 'block';
             document.getElementById('passwordSection').style.display = 'none';
             document.getElementById('editNicknameInput').value = currentUser.nickname || '';
-            document.getElementById('saveEditBtn').onclick = saveNickname;
             document.getElementById('editModal').style.display = 'flex';
         }
 
@@ -1016,7 +1024,6 @@
             document.getElementById('nicknameSection').style.display = 'none';
             document.getElementById('passwordSection').style.display = 'block';
             document.getElementById('editPasswordInput').value = '';
-            document.getElementById('saveEditBtn').onclick = savePassword;
             document.getElementById('editModal').style.display = 'flex';
         }
 
@@ -1035,7 +1042,6 @@
                     closeModal();
                     showInfo('昵称修改成功');
                 } else {
-                    console.error('修改失败:', data.message);
                     showInfo(data.message || '修改失败');
                 }
             } catch (error) {
@@ -1074,31 +1080,6 @@
             document.getElementById('editModal').style.display = 'none';
         }
 
-        // 头像上传
-        document.getElementById('avatarInput').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const formData = new FormData();
-            formData.append('file', file);
-            try {
-                const token = localStorage.getItem('token');
-                const res = await fetch('/api/user/avatar', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: formData
-                });
-                const data = await res.json();
-                if (data.success) {
-                    currentUser.avatar = data.avatar_url;
-                    updateUI();
-                } else {
-                    console.error('上传失败:', data.message);
-                }
-            } catch (error) {
-                console.error('上传头像失败:', error);
-            }
-        });
-
         // ========== 收藏 ==========
         async function loadFavorites() {
             try {
@@ -1117,38 +1098,42 @@
             const recordFavs = favorites.filter(f => f.qa_index === -1);
             const qaFavs = favorites.filter(f => f.qa_index >= 0);
             const recordContainer = document.getElementById('recordFavoritesList');
-            if (recordFavs.length === 0) {
-                recordContainer.innerHTML = '<div class="empty-state">暂无面试记录收藏</div>';
-            } else {
-                recordContainer.innerHTML = recordFavs.map(fav => `
-                    <div class="list-item">
-                        <div class="item-info" onclick="viewRecord('${fav.record_id}')">
-                            <div class="item-title">${escapeHtml(fav.audio_filename)}</div>
-                            <div class="item-meta">${formatDate(fav.created_at)}</div>
+            if (recordContainer) {
+                if (recordFavs.length === 0) {
+                    recordContainer.innerHTML = '<div class="empty-state">暂无面试记录收藏</div>';
+                } else {
+                    recordContainer.innerHTML = recordFavs.map(fav => `
+                        <div class="list-item">
+                            <div class="item-info" onclick="viewRecord('${fav.record_id}')">
+                                <div class="item-title">${escapeHtml(fav.audio_filename)}</div>
+                                <div class="item-meta">${formatDate(fav.created_at)}</div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
+                                <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', -1)">🗑️</button>
+                            </div>
                         </div>
-                        <div class="item-actions">
-                            <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
-                            <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', -1)">🗑️</button>
-                        </div>
-                    </div>
-                `).join('');
+                    `).join('');
+                }
             }
             const qaContainer = document.getElementById('qaFavoritesList');
-            if (qaFavs.length === 0) {
-                qaContainer.innerHTML = '<div class="empty-state">暂无问答对收藏</div>';
-            } else {
-                qaContainer.innerHTML = qaFavs.map(fav => `
-                    <div class="list-item">
-                        <div class="item-info" onclick="viewRecord('${fav.record_id}')">
-                            <div class="item-title">${escapeHtml(fav.question_text || '问题 ' + (fav.qa_index+1))}</div>
-                            <div class="item-meta">${escapeHtml(fav.audio_filename)} · ${formatDate(fav.created_at)}</div>
+            if (qaContainer) {
+                if (qaFavs.length === 0) {
+                    qaContainer.innerHTML = '<div class="empty-state">暂无问答对收藏</div>';
+                } else {
+                    qaContainer.innerHTML = qaFavs.map(fav => `
+                        <div class="list-item">
+                            <div class="item-info" onclick="viewRecord('${fav.record_id}')">
+                                <div class="item-title">${escapeHtml(fav.question_text || '问题 ' + (fav.qa_index+1))}</div>
+                                <div class="item-meta">${escapeHtml(fav.audio_filename)} · ${formatDate(fav.created_at)}</div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
+                                <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', ${fav.qa_index})">🗑️</button>
+                            </div>
                         </div>
-                        <div class="item-actions">
-                            <button class="btn-icon" onclick="event.stopPropagation(); viewRecord('${fav.record_id}')">👁️</button>
-                            <button class="btn-icon" onclick="event.stopPropagation(); removeFavorite('${fav.record_id}', ${fav.qa_index})">🗑️</button>
-                        </div>
-                    </div>
-                `).join('');
+                    `).join('');
+                }
             }
         }
 
@@ -1175,21 +1160,23 @@
 
         function renderHistory(history) {
             const container = document.getElementById('historyList');
-            if (history.length === 0) {
-                container.innerHTML = '<div class="empty-state">暂无浏览记录</div>';
-                return;
+            if (container) {
+                if (history.length === 0) {
+                    container.innerHTML = '<div class="empty-state">暂无浏览记录</div>';
+                    return;
+                }
+                container.innerHTML = history.map(item => `
+                    <div class="list-item">
+                        <div class="item-info" onclick="viewRecord('${item.record_id}')">
+                            <div class="item-title">${escapeHtml(item.audio_filename)}</div>
+                            <div class="item-meta">${formatDate(item.viewed_at)}</div>
+                        </div>
+                        <div class="item-actions">
+                            <button class="btn-icon" onclick="viewRecord('${item.record_id}')">👁️</button>
+                        </div>
+                    </div>
+                `).join('');
             }
-            container.innerHTML = history.map(item => `
-                <div class="list-item">
-                    <div class="item-info" onclick="viewRecord('${item.record_id}')">
-                        <div class="item-title">${escapeHtml(item.audio_filename)}</div>
-                        <div class="item-meta">${formatDate(item.viewed_at)}</div>
-                    </div>
-                    <div class="item-actions">
-                        <button class="btn-icon" onclick="viewRecord('${item.record_id}')">👁️</button>
-                    </div>
-                </div>
-            `).join('');
         }
 
         function viewRecord(recordId) {
@@ -1303,34 +1290,78 @@
             }
         }
 
-        // 折叠/展开次数包明细
-        document.getElementById('toggleQuotasBtn').addEventListener('click', () => {
-            const list = document.getElementById('quotasList');
-            const icon = document.getElementById('toggleIcon');
-            list.classList.toggle('open');
-            icon.textContent = list.classList.contains('open') ? '▲' : '▼';
-        });
-
-        // 初始化
+        // 初始化函数
         async function init() {
-            if (checkAuth()) {
-                await updateDropdownUser();
-                await loadUserInfo();
-                await loadInviteInfo();
-                await loadMembershipQuotas();
-                await loadQuotaItems();
-                // 默认显示收藏选项卡，但需要等待DOM加载完成
-                switchTab('favorites');
-                document.querySelectorAll('.tab').forEach(tab => {
-                    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            if (!checkAuth()) return;
+
+            await updateDropdownUser();
+            await loadUserInfo();
+            await loadInviteInfo();
+            await loadMembershipQuotas();
+            await loadQuotaItems();
+            switchTab('favorites');
+
+            // 选项卡绑定
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // 编辑资料按钮
+            const editBtn = document.getElementById('editProfileBtn');
+            if (editBtn) editBtn.addEventListener('click', showEditProfile);
+
+            // 设置密码按钮
+            const setPwdBtn = document.getElementById('setPasswordBtn');
+            if (setPwdBtn) setPwdBtn.addEventListener('click', showSetPassword);
+
+            // 退出登录
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) logoutBtn.addEventListener('click', logout);
+
+            // 折叠次数包明细
+            const toggleBtn = document.getElementById('toggleQuotasBtn');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const list = document.getElementById('quotasList');
+                    const icon = document.getElementById('toggleIcon');
+                    if (list && icon) {
+                        list.classList.toggle('open');
+                        icon.textContent = list.classList.contains('open') ? '▲' : '▼';
+                    }
                 });
-                document.getElementById('editProfileBtn').addEventListener('click', showEditProfile);
-                document.getElementById('setPasswordBtn').addEventListener('click', showSetPassword);
-                document.getElementById('logoutBtn').addEventListener('click', logout);
+            }
+
+            // 头像上传
+            const avatarInput = document.getElementById('avatarInput');
+            if (avatarInput) {
+                avatarInput.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    try {
+                        const token = localStorage.getItem('token');
+                        const res = await fetch('/api/user/avatar', {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` },
+                            body: formData
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            currentUser.avatar = data.avatar_url;
+                            updateUI();
+                        } else {
+                            console.error('上传失败:', data.message);
+                        }
+                    } catch (error) {
+                        console.error('上传头像失败:', error);
+                    }
+                });
             }
         }
 
-        init();
+        // 启动
+        document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>

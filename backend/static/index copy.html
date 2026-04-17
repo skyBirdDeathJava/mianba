@@ -17,7 +17,7 @@
             min-height: 100vh;
         }
 
-        /* 顶部导航 */
+        /* 顶部导航 (保持不变) */
         .navbar {
             background: white;
             border-bottom: 1px solid #e8ecf0;
@@ -231,6 +231,23 @@
             background: #f0f7ff;
         }
 
+        .quota-info {
+            background: #fff5f5;
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .quota-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff6b6b;
+        }
+        .quota-label {
+            font-size: 12px;
+            color: #5f6368;
+        }
+
         .history-item {
             padding: 12px;
             border-bottom: 1px solid #f0f0f0;
@@ -362,7 +379,10 @@
             border-color: #ff6b6b;
         }
 
-        /* 分析按钮 */
+        /* 分析按钮区域 */
+        .analyze-section {
+            margin-top: 24px;
+        }
         .analyze-btn {
             background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             color: white;
@@ -373,12 +393,16 @@
             font-weight: 600;
             cursor: pointer;
             width: 100%;
-            margin-top: 24px;
         }
-
         .analyze-btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+        }
+        .info-note {
+            font-size: 12px;
+            color: #9aa0a6;
+            text-align: center;
+            margin-top: 12px;
         }
 
         /* 问答对样式 */
@@ -521,10 +545,25 @@
             align-items: center;
             gap: 8px;
         }
+        /* 新增提示框样式 */
+        .tip-box {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+        .tip-box .icon {
+            font-size: 20px;
+        }
     </style>
 </head>
 <body>
-    <!-- 顶部导航 -->
+    <!-- 顶部导航 (保持不变) -->
     <div class="navbar">
         <div class="logo" onclick="location.href='/home.html'" style="cursor: pointer;">
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
@@ -568,8 +607,14 @@
                 <div class="quick-action" onclick="switchModule('review')">
                     <span>🎙️</span> 上传新面试
                 </div>
-                <div class="quick-action" onclick="switchModule('mock')">
+                <div class="quick-action" onclick="window.location.href='/mock_interview.html'">
                     <span>🤖</span> AI 模拟面试
+                </div>
+                <div class="quota-info">
+                    <div class="quota-label">剩余复盘次数</div>
+                    <div class="quota-number" id="sidebarReviewQuota">--</div>
+                    <div class="quota-label" style="margin-top: 8px;">剩余模拟次数</div>
+                    <div class="quota-number" id="sidebarMockQuota">--</div>
                 </div>
             </div>
 
@@ -595,6 +640,13 @@
                         </div>
                     </div>
                     <div class="module-body">
+                        <!-- 温馨提示卡片 -->
+                        <div class="tip-box">
+                            <span class="icon">💡</span>
+                            <div>分析成功会扣除1次复盘次数；<strong>分析失败不会扣减次数</strong>，请放心重试。<br>
+                            支持格式：MP3/MP4/M4A，录音时长请控制在您的权益范围内（超出将无法分析）。</div>
+                        </div>
+
                         <div class="upload-grid">
                             <!-- 面试录音 -->
                             <div>
@@ -632,7 +684,10 @@
 
                         <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
 
-                        <button class="analyze-btn" id="analyzeBtn" disabled>开始分析 →</button>
+                        <div class="analyze-section">
+                            <button class="analyze-btn" id="analyzeBtn" disabled>开始分析 →</button>
+                            <div class="info-note" id="analyzeNote">上传录音和简历后即可开始分析</div>
+                        </div>
                     </div>
                 </div>
 
@@ -668,7 +723,7 @@
                 </div>
             </div>
 
-            <!-- 模拟面试模块 -->
+            <!-- 模拟面试模块（占位） -->
             <div id="mockModule" style="display: none;">
                 <div class="module-card">
                     <div class="module-header">
@@ -708,9 +763,7 @@
         // 认证检查
         function checkAuth() {
             const token = localStorage.getItem('token');
-            console.log('[DEBUG] checkAuth token:', token ? token.substring(0, 20) + '...' : 'null');
             if (!token) {
-                console.log('[DEBUG] No token, redirecting to login');
                 showAuthRequired();
                 return false;
             }
@@ -730,12 +783,9 @@
             `;
         }
 
-        // 所有API请求携带token
         async function fetchWithAuth(url, options = {}) {
             const token = localStorage.getItem('token');
-            if (!options.headers) {
-                options.headers = {};
-            }
+            if (!options.headers) options.headers = {};
             options.headers['Authorization'] = `Bearer ${token}`;
             if (options.body && typeof options.body !== 'string') {
                 options.headers['Content-Type'] = 'application/json';
@@ -743,15 +793,6 @@
             }
             return fetch(url, options);
         }
-
-        console.log('[DEBUG] Page initialized, checking auth...');
-        
-        // 页面加载时检查登录状态
-        if (!checkAuth()) {
-            console.log('[DEBUG] Auth failed, throwing error');
-            throw new Error('未登录');
-        }
-        console.log('[DEBUG] Auth passed');
 
         // 动态填充用户信息
         async function updateDropdownUser() {
@@ -764,29 +805,18 @@
                     const user = data.user;
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
-
-                    // 获取面霸系列名称
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipTitle = '面神';
-                    }
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
 
-                    // 更新下拉菜单中的文字信息
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
 
-                    // 处理头像图片
                     const navAvatarDiv = document.getElementById('navAvatar');
                     const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-
                     if (user.avatar) {
-                        // 创建图片元素并设置加载失败回退
                         const createAvatarImg = (src, container, initial) => {
                             const img = document.createElement('img');
                             img.src = src;
@@ -794,42 +824,35 @@
                             img.style.height = '100%';
                             img.style.objectFit = 'cover';
                             img.style.borderRadius = '50%';
-                            img.onerror = () => {
-                                // 加载失败时显示文字首字母
-                                container.innerHTML = initial;
-                            };
+                            img.onerror = () => { container.innerHTML = initial; };
                             container.innerHTML = '';
                             container.appendChild(img);
                         };
                         createAvatarImg(user.avatar, navAvatarDiv, initial);
                         createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
                     } else {
-                        // 没有头像，显示首字母
                         navAvatarDiv.innerHTML = initial;
                         dropdownAvatarDiv.innerHTML = initial;
                     }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);
-                // 出错时显示默认文字
-                document.getElementById('navAvatar').innerHTML = '?';
-                document.getElementById('dropdownAvatar').innerHTML = '?';
             }
         }
 
-        // 初始化
-        async function init() {
-            // 先获取并设置用户信息（包括头像），但头像容器仍隐藏
-            await updateDropdownUser();   // 等待头像设置完成
-            // 显示头像容器
-            const navUser = document.getElementById('navUser');
-            if (navUser) {
-                navUser.style.display = 'block';
+        // 更新侧边栏剩余次数
+        async function updateQuotaDisplay() {
+            try {
+                const res = await fetchWithAuth('/api/user/info');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('sidebarReviewQuota').innerText = data.user.review_quota || 0;
+                    document.getElementById('sidebarMockQuota').innerText = data.user.mock_quota || 0;
+                }
+            } catch (e) {
+                console.error('获取次数失败', e);
             }
         }
-
-        // 执行初始化
-        init();
 
         // 退出登录
         function logout() {
@@ -837,23 +860,17 @@
             window.location.href = '/home.html';
         }
 
-        // 绑定退出登录按钮
-        const logoutBtn = document.getElementById('logoutBtn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', logout);
-        }
+        document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
         // 检查 URL 参数并加载历史记录
         function checkAndLoadRecordFromUrl() {
             const urlParams = new URLSearchParams(window.location.search);
             const recordId = urlParams.get('record_id');
             if (recordId) {
-                console.log('URL 中发现 record_id:', recordId);
                 loadHistoryDetail(recordId);
             }
         }
 
-        // 页面加载完成后检查 URL 参数
         window.addEventListener('DOMContentLoaded', function() {
             checkAndLoadRecordFromUrl();
         });
@@ -865,13 +882,11 @@
         let analysisResult = null;
         let currentRecordId = null;
         
-        // 分页相关
         let currentPage = 1;
         let itemsPerPage = 5;
         let allQaPairs = [];
         let totalQaCount = 0;
 
-        // DOM 元素
         const audioInput = document.getElementById('audioInput');
         const resumeInput = document.getElementById('resumeInput');
         const projectInput = document.getElementById('projectInput');
@@ -890,93 +905,63 @@
         const backToNewBtn = document.getElementById('backToNewBtn');
         const reportTitle = document.getElementById('reportTitle');
         const reportDesc = document.getElementById('reportDesc');
+        const analyzeNote = document.getElementById('analyzeNote');
 
         // 模块切换
         function switchModule(module) {
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.dataset.module === module) link.classList.add('active');
-            });
-
             document.getElementById('reviewModule').style.display = module === 'review' ? 'block' : 'none';
             document.getElementById('mockModule').style.display = module === 'mock' ? 'block' : 'none';
             document.getElementById('reportsModule').style.display = module === 'reports' ? 'block' : 'none';
         }
-
         window.switchModule = switchModule;
 
-        // 视图切换（上传表单 vs 结果）
         function switchView(view) {
             if (view === 'upload') {
-                // 显示上传表单，隐藏结果
                 uploadCard.style.display = 'block';
                 resultCard.style.display = 'none';
                 backToNewBtn.style.display = 'none';
                 reportTitle.textContent = '📋 分析报告';
                 reportDesc.textContent = '面试问答对 + 专家优化建议';
-                
-                // 清空分析结果数据
                 analysisResult = null;
                 currentRecordId = null;
                 allQaPairs = [];
                 totalQaCount = 0;
                 currentPage = 1;
-                
-                // 清空 DOM 元素
                 qaList.innerHTML = '';
-                
-                // 移除统计信息和分页控件
                 const statsDiv = document.getElementById('qaStats');
                 if (statsDiv) statsDiv.remove();
-                
                 const paginationDiv = document.getElementById('pagination');
                 if (paginationDiv) paginationDiv.remove();
-                
-                // 隐藏操作按钮
                 document.getElementById('downloadReportBtn').style.display = 'none';
                 document.getElementById('copyReportBtn').style.display = 'none';
                 document.getElementById('recordFavoriteBtn').style.display = 'none';
-                
-                // 移除页面大小选择器
                 const pageSizeSelector = document.getElementById('pageSizeSelector');
                 if (pageSizeSelector) pageSizeSelector.remove();
-                
-                // 清空上传文件
                 audioFile = null;
                 resumeFile = null;
                 projectFiles = [];
                 audioFileList.innerHTML = '';
                 resumeFileList.innerHTML = '';
                 renderProjectFiles();
-                
-                // 清空补充说明
                 extraContext.value = '';
-                
-                // 禁用分析按钮
                 checkAnalyzeReady();
-                
             } else if (view === 'result') {
-                // 隐藏上传表单，显示结果
                 uploadCard.style.display = 'none';
                 resultCard.style.display = 'block';
             } else if (view === 'history') {
-                // 历史记录视图：隐藏上传表单，显示结果，显示返回按钮
                 uploadCard.style.display = 'none';
                 resultCard.style.display = 'block';
                 backToNewBtn.style.display = 'inline-flex';
             }
         }
 
-        // 回到新建分析
         backToNewBtn.addEventListener('click', () => {
             switchView('upload');
-            // 移除 URL 中的 record_id 参数，防止刷新页面时再次跳转到历史报告页面
             const url = new URL(window.location.href);
             url.searchParams.delete('record_id');
             window.history.replaceState({}, '', url.toString());
         });
 
-        // 音频上传
         audioUploadBox.addEventListener('click', () => audioInput.click());
         audioInput.addEventListener('change', (e) => {
             if (e.target.files[0]) {
@@ -986,13 +971,11 @@
             }
         });
 
-        // 简历资料上传（必传）
         resumeUploadBox.addEventListener('click', () => resumeInput.click());
         resumeInput.addEventListener('change', async (e) => {
             if (e.target.files[0]) {
                 resumeFile = e.target.files[0];
                 resumeFileList.innerHTML = `<div class="file-tag">📄 ${resumeFile.name} (上传中...)</div>`;
-                
                 try {
                     const token = localStorage.getItem('token');
                     const formData = new FormData();
@@ -1003,41 +986,33 @@
                         body: formData
                     });
                     if (!res.ok) throw new Error('上传失败');
-                    const data = await res.json();
+                    await res.json();
                     resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${resumeFile.name} (上传成功)</div>`;
-                    console.log('[OK] Resume uploaded:', data);
                 } catch (error) {
                     resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${resumeFile.name} (上传失败)</div>`;
-                    console.error('[ERROR] Resume upload failed:', error);
                 }
                 checkAnalyzeReady();
             }
         });
 
-        // 项目资料上传（选传）
         projectUploadBox.addEventListener('click', () => projectInput.click());
         projectInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             for (const file of files) {
                 projectFiles.push(file);
-                const idx = projectFiles.length - 1;
                 renderProjectFiles();
-                
                 try {
                     const token = localStorage.getItem('token');
                     const formData = new FormData();
                     formData.append('file', file);
-                    const res = await fetch('/api/upload_background?doc_type=project', {
+                    await fetch('/api/upload_background?doc_type=project', {
                         method: 'POST',
                         headers: { 'Authorization': `Bearer ${token}` },
                         body: formData
                     });
-                    if (!res.ok) throw new Error('上传失败');
-                    const data = await res.json();
                     renderProjectFiles();
-                    console.log('[OK] Project uploaded:', data);
                 } catch (error) {
-                    console.error('[ERROR] Project upload failed:', error);
+                    console.error('项目上传失败:', error);
                 }
             }
             checkAnalyzeReady();
@@ -1050,7 +1025,7 @@
             }
             projectFileList.innerHTML = projectFiles.map((file, idx) => `
                 <div class="file-tag">
-                    � ${file.name}
+                    💼 ${file.name}
                     <span style="cursor: pointer; color: #f44336;" onclick="removeProjectFile(${idx})">✕</span>
                 </div>
             `).join('');
@@ -1062,7 +1037,6 @@
             checkAnalyzeReady();
         };
         
-        // 暴露分页相关函数到全局
         window.goToPage = goToPage;
         window.changePageSize = changePageSize;
 
@@ -1070,31 +1044,26 @@
             const hasAudio = audioFile !== null;
             const hasResume = resumeFile !== null;
             analyzeBtn.disabled = !(hasAudio && hasResume);
-            
-            if (!hasResume) {
-                analyzeBtn.title = "请先上传简历";
-            } else if (!hasAudio) {
-                analyzeBtn.title = "请先上传面试录音";
+            if (analyzeBtn.disabled) {
+                if (!hasResume) analyzeNote.innerText = "请先上传简历";
+                else if (!hasAudio) analyzeNote.innerText = "请先上传面试录音";
+                else analyzeNote.innerText = "上传录音和简历后即可开始分析";
             } else {
-                analyzeBtn.title = "";
+                analyzeNote.innerText = "点击开始分析，将消耗1次复盘次数（分析失败不扣减）";
             }
         }
 
-        // 更新进度
         function updateProgress(percent, message) {
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
             const loadingMessage = document.getElementById('loadingMessage');
-            
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
             if (loadingMessage) loadingMessage.textContent = message;
         }
 
-        // 获取友好的错误提示
         function getFriendlyError(error) {
             const errorMsg = error.message || String(error);
-            
             if (errorMsg.includes('大模型返回格式错误') || errorMsg.includes('JSON')) {
                 return 'AI分析暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。';
             }
@@ -1110,43 +1079,36 @@
             if (errorMsg.includes('timeout') || errorMsg.includes('超时')) {
                 return '请求超时，请检查网络后重试。';
             }
-            
+            if (errorMsg.includes('次数不足')) {
+                return '复盘次数不足，请购买套餐或使用面豆兑换。';
+            }
             return errorMsg;
         }
 
-        // 格式化日期
         function formatDate(isoString) {
             if (!isoString) return '未知时间';
             const date = new Date(isoString);
             return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         }
 
-        // 加载历史记录列表
         async function loadHistoryList() {
             try {
                 const res = await fetchWithAuth('/api/interview/list?limit=10');
                 const data = await res.json();
-                
                 if (!data.success) return;
-                
                 const historyList = document.getElementById('historyList');
                 if (!historyList) return;
-                
                 if (data.records.length === 0) {
                     historyList.innerHTML = '<div class="empty-state" style="padding: 20px; text-align: center; color: #9aa0a6; font-size: 13px;">暂无历史记录</div>';
                     return;
                 }
-                
                 historyList.innerHTML = '';
                 for (const record of data.records) {
                     const item = document.createElement('div');
                     item.className = 'history-item';
-                    
-                    // 先检查是否已收藏（qa_index = -1 表示收藏整个面试）
                     const favRes = await fetchWithAuth(`/api/favorite/check?record_id=${record.record_id}&qa_index=-1`);
                     const favData = await favRes.json();
                     const isFavorited = favData.is_favorited;
-                    
                     item.innerHTML = `
                         <div style="flex: 1; cursor: pointer;" onclick="loadHistoryDetail('${record.record_id}')">
                             <div class="history-title">${escapeHtml(record.audio_filename)}</div>
@@ -1166,18 +1128,14 @@
             }
         }
 
-        // 切换收藏
         async function toggleFavorite(recordId, qaIndex, btn) {
             try {
                 const isFavorited = btn.classList.contains('favorited');
-                
                 if (isFavorited) {
-                    // 取消收藏
                     await fetchWithAuth(`/api/favorite/remove?record_id=${recordId}&qa_index=${qaIndex}`, { method: 'DELETE' });
                     btn.classList.remove('favorited');
                     btn.innerHTML = '🤍';
                 } else {
-                    // 添加收藏
                     await fetchWithAuth('/api/favorite/add', {
                         method: 'POST',
                         body: { record_id: recordId, qa_index: qaIndex }
@@ -1190,78 +1148,47 @@
             }
         }
 
-        // 添加浏览历史记录
         async function addBrowseHistory(recordId) {
             try {
-                // 注意：正确的 API 路径是 /api/history/add
                 await fetchWithAuth('/api/history/add', {
                     method: 'POST',
                     body: { record_id: recordId }
                 });
             } catch (error) {
                 console.error('添加浏览历史失败:', error);
-                // 不阻止页面正常显示
             }
         }
 
-        // 加载历史记录详情
         window.loadHistoryDetail = async (recordId) => {
             try {
-                // 设置当前记录ID
                 currentRecordId = recordId;
-                
-                // 添加浏览历史记录
                 addBrowseHistory(recordId);
-                
-                // 将 record_id 参数添加到 URL 中，以便刷新页面时仍然显示该历史记录
                 const url = new URL(window.location.href);
                 url.searchParams.set('record_id', recordId);
                 window.history.replaceState({}, '', url.toString());
-                
                 const res = await fetchWithAuth(`/api/history/${recordId}`);
                 const data = await res.json();
-                
                 if (!data.success) return;
-                
-                // 切换到面试复盘模块
                 switchModule('review');
-                
-                // 更新标题
                 reportTitle.textContent = '📋 历史面试报告';
                 reportDesc.textContent = `${data.audio_filename || '未命名面试'} - ${formatDate(data.created_at)}`;
-                
-                // 切换到历史记录视图
                 switchView('history');
-                
-                // 清空之前的统计数据和控件
                 analysisResult = null;
                 allQaPairs = [];
                 totalQaCount = 0;
                 currentPage = 1;
-                
-                // 移除之前的统计信息
                 const statsDiv = document.getElementById('qaStats');
                 if (statsDiv) statsDiv.remove();
-                
-                // 移除之前的分页控件
                 const paginationDiv = document.getElementById('pagination');
                 if (paginationDiv) paginationDiv.remove();
-                
-                // 移除页面大小选择器
                 const pageSizeSelector = document.getElementById('pageSizeSelector');
                 if (pageSizeSelector) pageSizeSelector.remove();
-                
-                // 清空问答列表
                 qaList.innerHTML = '';
-                
-                // 渲染历史记录的分析结果
                 if (data.qa_pairs && data.qa_pairs.length > 0) {
                     analysisResult = data;
                     renderResult(data);
                 } else {
-                    // 显示空状态
                     qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
-                    // 确保操作按钮隐藏
                     document.getElementById('downloadReportBtn').style.display = 'none';
                     document.getElementById('copyReportBtn').style.display = 'none';
                     document.getElementById('recordFavoriteBtn').style.display = 'none';
@@ -1272,7 +1199,6 @@
             }
         };
 
-        // 分析
         analyzeBtn.addEventListener('click', async () => {
             if (!audioFile || !resumeFile) return;
 
@@ -1283,14 +1209,11 @@
             currentRecordId = null;
 
             try {
-                // 阶段1: 上传录音
                 updateProgress(10, '正在上传录音文件...');
-                
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
                 
-                // 模拟上传进度
                 let uploadProgress = 10;
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
@@ -1314,12 +1237,8 @@
                 currentRecordId = uploadData.record_id;
                 
                 updateProgress(45, '正在识别语音内容...');
-                
-                // 阶段2: 等待识别完成（模拟）
                 await new Promise(resolve => setTimeout(resolve, 500));
                 updateProgress(60, '语音识别完成，正在分析...');
-                
-                // 阶段3: AI分析
                 updateProgress(70, '专家正在深度分析中...');
                 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
@@ -1338,30 +1257,23 @@
                 
                 updateProgress(90, '正在生成分析报告...');
                 analysisResult = await analyzeRes.json();
-                
                 updateProgress(100, '分析完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
-                
-                // 切换到结果视图
                 switchView('result');
-                
                 renderResult(analysisResult);
-                
-                // 刷新历史记录列表
                 loadHistoryList();
-
+                updateQuotaDisplay(); // 刷新剩余次数显示
             } catch (error) {
                 console.error(error);
                 const friendlyError = getFriendlyError(error);
-                
-                // 切换到结果视图显示错误
+                // 显示失败提示，明确告知不会扣减次数
                 switchView('result');
-                
                 qaList.innerHTML = `
                     <div class="empty-state" style="color: #f44336;">
                         <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
                         <div style="font-weight: 500; margin-bottom: 8px;">分析遇到问题</div>
                         <div style="font-size: 14px;">${friendlyError}</div>
+                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次分析未扣除您的复盘次数，请放心重试。</div>
                         <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
                             重新开始
                         </button>
@@ -1375,53 +1287,31 @@
 
         function formatSuggestions(text) {
             if (!text) return '';
-            
-            // 调试：打印类型
-            console.log('[DEBUG] suggestions type:', typeof text, 'value:', text);
-            
-            // 如果是数组
             if (Array.isArray(text)) {
                 let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
                 for (const item of text) {
-                    if (item) {
-                        html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
-                    }
+                    if (item) html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
                 }
                 html += '</ul>';
                 return html;
             }
-            
-            // 如果是字符串
             const textStr = String(text);
             const lines = textStr.split('\n');
             let html = '';
             let inList = false;
-            
             for (let line of lines) {
                 line = line.trim();
                 if (!line) continue;
-                
-                // 匹配 1. 1、1) 等格式
                 const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
                 if (listMatch) {
-                    if (!inList) {
-                        html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
-                        inList = true;
-                    }
+                    if (!inList) { html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">'; inList = true; }
                     html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
                 } else {
-                    if (inList) {
-                        html += '</ul>';
-                        inList = false;
-                    }
+                    if (inList) { html += '</ul>'; inList = false; }
                     html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
                 }
             }
-            
-            if (inList) {
-                html += '</ul>';
-            }
-            
+            if (inList) html += '</ul>';
             return html;
         }
 
@@ -1430,94 +1320,29 @@
                 qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
                 return;
             }
-            
-            // 保存全部数据
             allQaPairs = data.qa_pairs;
             totalQaCount = data.qa_pairs.length;
             currentPage = 1;
-            
-            console.log(`[INFO] Total Q&A pairs: ${totalQaCount}`);
-            
-            // 显示操作按钮
             document.getElementById('downloadReportBtn').style.display = 'inline-flex';
             document.getElementById('copyReportBtn').style.display = 'inline-flex';
-            
-            // 历史记录视图不显示收藏按钮
             document.getElementById('recordFavoriteBtn').style.display = 'none';
-            
-            // 渲染分页控件
             renderPagination();
-            
-            // 渲染当前页的问答对
             renderCurrentPage();
-            
-            // 显示页面大小选择器
             createPageSizeSelector();
         }
 
-        // 检查整个面试记录的收藏状态
-        async function checkRecordFavoriteStatus() {
-            if (!currentRecordId) return;
-            try {
-                const res = await fetchWithAuth(`/api/favorite/check?record_id=${currentRecordId}&qa_index=-1`);
-                const data = await res.json();
-                const btn = document.getElementById('recordFavoriteBtn');
-                if (btn) {
-                    if (data.is_favorited) {
-                        btn.classList.add('favorited');
-                        btn.innerHTML = '❤️';
-                    } else {
-                        btn.classList.remove('favorited');
-                        btn.innerHTML = '🤍';
-                    }
-                }
-            } catch (error) {
-                console.error('检查面试记录收藏状态失败:', error);
-            }
-        }
-
-        // 切换整个面试记录的收藏
-        async function toggleRecordFavorite() {
-            if (!currentRecordId) return;
-            try {
-                const btn = document.getElementById('recordFavoriteBtn');
-                const isFavorited = btn.classList.contains('favorited');
-                
-                if (isFavorited) {
-                    // 取消收藏（qa_index = -1 表示收藏整个面试）
-                    await fetchWithAuth(`/api/favorite/remove?record_id=${currentRecordId}&qa_index=-1`, { method: 'DELETE' });
-                    btn.classList.remove('favorited');
-                    btn.innerHTML = '🤍';
-                } else {
-                    // 添加收藏（qa_index = -1 表示收藏整个面试）
-                    await fetchWithAuth('/api/favorite/add', {
-                        method: 'POST',
-                        body: { record_id: currentRecordId, qa_index: -1 }
-                    });
-                    btn.classList.add('favorited');
-                    btn.innerHTML = '❤️';
-                }
-            } catch (error) {
-                console.error('收藏面试记录失败:', error);
-            }
-        }
-        
         function renderCurrentPage() {
             const start = (currentPage - 1) * itemsPerPage;
             const end = Math.min(start + itemsPerPage, totalQaCount);
             const pageItems = allQaPairs.slice(start, end);
-            
             if (pageItems.length === 0) {
                 qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
                 return;
             }
-            
             let html = '';
-            
             for (let i = 0; i < pageItems.length; i++) {
                 const pair = pageItems[i];
                 const globalIndex = start + i + 1;
-                
                 if (pair.optimized_answer) {
                     html += `
                         <div class="qa-item" id="qa-${globalIndex}">
@@ -1538,17 +1363,13 @@
                     `;
                 }
             }
-            
             qaList.innerHTML = html;
-            
-            // 渲染完成后，检查每个问答对的收藏状态
             pageItems.forEach((_, i) => {
                 const globalIndex = start + i + 1;
                 checkFavoriteStatus(currentRecordId, globalIndex - 1, globalIndex);
             });
         }
 
-        // 检查收藏状态
         async function checkFavoriteStatus(recordId, qaIndex, globalIndex) {
             try {
                 const res = await fetchWithAuth(`/api/favorite/check?record_id=${recordId}&qa_index=${qaIndex}`);
@@ -1568,30 +1389,6 @@
             }
         }
 
-        // 检查并切换收藏
-        async function checkAndToggleFavorite(recordId, qaIndex, btn) {
-            try {
-                const isFavorited = btn.classList.contains('favorited');
-                
-                if (isFavorited) {
-                    // 取消收藏
-                    await fetchWithAuth(`/api/favorite/remove?record_id=${recordId}&qa_index=${qaIndex}`, { method: 'DELETE' });
-                    btn.classList.remove('favorited');
-                    btn.innerHTML = '🤍';
-                } else {
-                    // 添加收藏
-                    await fetchWithAuth('/api/favorite/add', {
-                        method: 'POST',
-                        body: { record_id: recordId, qa_index: qaIndex }
-                    });
-                    btn.classList.add('favorited');
-                    btn.innerHTML = '❤️';
-                }
-            } catch (error) {
-                console.error('收藏操作失败:', error);
-            }
-        }
-        
         function renderPagination() {
             const totalPages = Math.ceil(totalQaCount / itemsPerPage);
             if (totalPages <= 1) {
@@ -1599,7 +1396,6 @@
                 if (existingPagination) existingPagination.style.display = 'none';
                 return;
             }
-            
             let paginationHtml = `
                 <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0;">
                     <button onclick="goToPage(${currentPage - 1})" 
@@ -1620,7 +1416,6 @@
                     </button>
                 </div>
             `;
-            
             const existingPagination = document.getElementById('pagination');
             if (existingPagination) {
                 existingPagination.innerHTML = paginationHtml;
@@ -1636,12 +1431,9 @@
         function goToPage(page) {
             const totalPages = Math.ceil(totalQaCount / itemsPerPage);
             if (page < 1 || page > totalPages) return;
-            
             currentPage = page;
             renderCurrentPage();
             renderPagination();
-            
-            // 滚动到报告区域顶部
             document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         
@@ -1650,15 +1442,11 @@
             currentPage = 1;
             renderCurrentPage();
             renderPagination();
-            
-            // 更新统计信息
             const statsDiv = document.getElementById('qaStats');
             if (statsDiv) {
-                statsDiv.innerHTML = `
-                    <div style="margin-bottom: 16px; padding: 12px; background: #f8f9fa; border-radius: 12px; text-align: center;">
-                        📊 共提取 <strong>${totalQaCount}</strong> 个问答对，每页显示 ${itemsPerPage} 个
-                    </div>
-                `;
+                statsDiv.innerHTML = `<div style="margin-bottom: 16px; padding: 12px; background: #f8f9fa; border-radius: 12px; text-align: center;">
+                                        📊 共提取 <strong>${totalQaCount}</strong> 个问答对，每页显示 ${itemsPerPage} 个
+                                    </div>`;
             }
         }
 
@@ -1671,7 +1459,6 @@
                     <option value="20">每页20条</option>
                 </select>
             `;
-            
             const resultHeaderRight = document.querySelector('#resultCard .module-header > div:last-child');
             if (resultHeaderRight && !document.getElementById('pageSizeSelect')) {
                 const selectorDiv = document.createElement('div');
@@ -1679,154 +1466,89 @@
                 selectorDiv.innerHTML = selectorHtml;
                 resultHeaderRight.appendChild(selectorDiv);
             }
-            // 确保选择器可见
             const pageSizeSelect = document.getElementById('pageSizeSelect');
-            if (pageSizeSelect) {
-                pageSizeSelect.parentElement.style.display = 'flex';
-            }
+            if (pageSizeSelect) pageSizeSelect.parentElement.style.display = 'flex';
         }
 
         function escapeHtml(text) {
             if (!text) return '';
-            // 如果是数组，用换行连接
-            if (Array.isArray(text)) {
-                text = text.join('\n');
-            }
+            if (Array.isArray(text)) text = text.join('\n');
             const div = document.createElement('div');
             div.textContent = String(text);
             return div.innerHTML;
         }
 
-        // 下载 PDF 报告
         document.getElementById('downloadReportBtn')?.addEventListener('click', async () => {
             if (!analysisResult) return;
-            
             try {
-                // 使用 HTML2Canvas 和 jsPDF 生成 PDF
-                // 先创建一个临时的 HTML 元素
                 const tempDiv = document.createElement('div');
-                tempDiv.style.cssText = `
-                    position: fixed;
-                    top: -9999px;
-                    left: -9999px;
-                    width: 800px;
-                    padding: 40px;
-                    background: white;
-                    font-family: Arial, sans-serif;
-                    line-height: 1.6;
-                `;
-                
-                // 生成报告内容
-                let reportHTML = `
-                    <h1 style="text-align: center; color: #333; margin-bottom: 30px;">🍜 面吧面试复盘报告</h1>
-                    <div style="text-align: center; color: #666; margin-bottom: 30px;">
-                        <p>生成时间：${new Date().toLocaleString()}</p>
-                        <p>文件名：${analysisResult.audio_filename || '未命名面试'}</p>
-                    </div>
-                    <hr style="margin: 20px 0; border: 1px solid #eee;">
-                `;
-                
+                tempDiv.style.cssText = `position: fixed; top: -9999px; left: -9999px; width: 800px; padding: 40px; background: white; font-family: Arial, sans-serif; line-height: 1.6;`;
+                let reportHTML = `<h1 style="text-align: center; color: #333; margin-bottom: 30px;">🍜 面吧面试复盘报告</h1>
+                    <div style="text-align: center; color: #666; margin-bottom: 30px;"><p>生成时间：${new Date().toLocaleString()}</p>
+                    <p>文件名：${analysisResult.audio_filename || '未命名面试'}</p></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                 let idx = 1;
                 for (const pair of analysisResult.qa_pairs || []) {
                     if (pair.optimized_answer) {
-                        reportHTML += `
-                            <div style="margin-bottom: 30px;">
-                                <h3 style="color: #555; margin-top: 30px;">问题 ${idx}</h3>
-                                <p><strong>面试官问：</strong> ${pair.question.text}</p>
-                                <p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p>
-                                <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
-                                    <strong>✨ 专家优化建议</strong>
-                                    <p>${pair.optimized_answer}</p>
-                                    ${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}
-                                </div>
-                            </div>
-                            <hr style="margin: 20px 0; border: 1px solid #eee;">
-                        `;
+                        reportHTML += `<div style="margin-bottom: 30px;"><h3 style="color: #555; margin-top: 30px;">问题 ${idx}</h3>
+                            <p><strong>面试官问：</strong> ${pair.question.text}</p>
+                            <p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p>
+                            <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
+                                <strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>
+                                ${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}
+                            </div></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                         idx++;
                     }
                 }
-                
                 tempDiv.innerHTML = reportHTML;
                 document.body.appendChild(tempDiv);
-                
-                // 动态加载 HTML2Canvas 和 jsPDF
                 if (typeof html2canvas === 'undefined') {
-                    const html2canvasScript = document.createElement('script');
-                    html2canvasScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-                    html2canvasScript.onload = () => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    script.onload = () => {
                         if (typeof jsPDF === 'undefined') {
                             const jspdfScript = document.createElement('script');
                             jspdfScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-                            jspdfScript.onload = generatePDF;
+                            jspdfScript.onload = () => generatePDF(tempDiv);
                             document.head.appendChild(jspdfScript);
-                        } else {
-                            generatePDF();
-                        }
+                        } else generatePDF(tempDiv);
                     };
-                    document.head.appendChild(html2canvasScript);
-                } else {
-                    generatePDF();
-                }
-                
-                function generatePDF() {
-                    try {
-                        const { jsPDF } = window.jspdf;
-                        
-                        // 使用 HTML2Canvas 将 HTML 转换为图片
-                        html2canvas(tempDiv, {
-                            scale: 2,
-                            useCORS: true,
-                            logging: false
-                        }).then(canvas => {
-                            // 创建 PDF
-                            const pdf = new jsPDF({
-                                orientation: 'portrait',
-                                unit: 'mm',
-                                format: 'a4'
-                            });
-                            
-                            const imgData = canvas.toDataURL('image/png');
-                            const imgWidth = 210;
-                            const pageHeight = 297;
-                            const imgHeight = canvas.height * imgWidth / canvas.width;
-                            let heightLeft = imgHeight;
-                            let position = 0;
-                            
-                            // 添加图片到 PDF
-                            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-                            heightLeft -= pageHeight;
-                            
-                            // 处理分页
-                            while (heightLeft > 0) {
-                                position = heightLeft - imgHeight;
-                                pdf.addPage();
-                                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-                                heightLeft -= pageHeight;
-                            }
-                            
-                            // 保存 PDF
-                            const filename = `面吧报告_${new Date().toISOString().slice(0, 19)}.pdf`;
-                            pdf.save(filename);
-                            
-                            // 清理临时元素
-                            document.body.removeChild(tempDiv);
-                        });
-                    } catch (error) {
-                        console.error('生成 PDF 失败:', error);
-                        alert('生成 PDF 失败，请重试');
-                        // 清理临时元素
-                        if (tempDiv && tempDiv.parentNode) {
-                            document.body.removeChild(tempDiv);
-                        }
-                    }
-                }
+                    document.head.appendChild(script);
+                } else generatePDF(tempDiv);
             } catch (error) {
                 console.error('准备生成 PDF 失败:', error);
                 alert('准备生成 PDF 失败，请重试');
             }
         });
 
-        // 复制全文
+        function generatePDF(tempDiv) {
+            try {
+                const { jsPDF } = window.jspdf;
+                html2canvas(tempDiv, { scale: 2, useCORS: true, logging: false }).then(canvas => {
+                    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 210;
+                    const pageHeight = 297;
+                    const imgHeight = canvas.height * imgWidth / canvas.width;
+                    let heightLeft = imgHeight;
+                    let position = 0;
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+                    pdf.save(`面吧报告_${new Date().toISOString().slice(0, 19)}.pdf`);
+                    document.body.removeChild(tempDiv);
+                });
+            } catch (error) {
+                console.error('生成 PDF 失败:', error);
+                alert('生成 PDF 失败，请重试');
+                if (tempDiv && tempDiv.parentNode) document.body.removeChild(tempDiv);
+            }
+        }
+
         document.getElementById('copyReportBtn')?.addEventListener('click', () => {
             let text = '🍜 面吧面试复盘报告\n\n';
             let idx = 1;
@@ -1840,11 +1562,12 @@
             alert('已复制到剪贴板');
         });
 
-        // 页面加载时初始化
-        document.addEventListener('DOMContentLoaded', () => {
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!checkAuth()) return;
+            await updateDropdownUser();
+            await updateQuotaDisplay();
             loadHistoryList();
-            
-            // 绑定导航链接点击事件 - 跳转到模拟面试页面
             const mockLink = document.getElementById('mockLink');
             if (mockLink) {
                 mockLink.addEventListener('click', (e) => {

@@ -1583,7 +1583,7 @@
                     // 更新分享链接
                     const shareLink = document.getElementById('shareLink');
                     if (shareLink) {
-                        const link = `http://hddc63c4.natappfree.cc?invite=${data.invite_code}`;
+                        const link = `http://s2628e49.natappfree.cc?invite=${data.invite_code}`;
                         shareLink.textContent = link;
                     }
                     // 生成二维码
@@ -1632,7 +1632,7 @@
             
             // 使用 QRCode.js 生成二维码（需要确保已引入该库）
             // 这里使用一个简单的替代方案，实际项目中应该使用专业的二维码生成库
-            const link = `http://hddc63c4.natappfree.cc?invite=${inviteCode}`;
+            const link = `http://s2628e49.natappfree.cc?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
@@ -1698,7 +1698,7 @@
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `http://hddc63c4.natappfree.cc?invite=${code}`;
+            const url = `http://s2628e49.natappfree.cc?invite=${code}`;
             const text = `推荐你使用面吧，专业的面试复盘工具！首次注册登录即享免费专业复盘，快来体验吧！\n\n我的邀请码：${code}\n\n注册时填写邀请码，双方各得1次免费分析次数，邀请无上限！`;
 
             if (navigator.share) {

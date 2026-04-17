@@ -126,6 +126,6 @@ def process_payment_callback(params: dict):
         return {"success": True}
     
     update_order_status(order_id, "paid")
-    grant_user_benefits(order["user_id"], order["product_id"])
+    grant_user_benefits(order["user_id"], order["product_id"], order_id=order_id)
     print(f"[INFO] Payment processed successfully for order: {order_id}")
     return {"success": True}

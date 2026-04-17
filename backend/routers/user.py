@@ -190,3 +190,50 @@ async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
             "mock_used_week": membership["mock_used_week"]
         }
     }
+
+@router.get("/api/user/quotas_detail")
+async def get_quotas_detail(user: dict = Depends(get_current_user)):
+    from services.quota_service import get_user_quotas_summary, get_user_membership
+    from services.product_service import get_membership_plan
+
+    summary = get_user_quotas_summary(user["user_id"])
+    membership = get_user_membership(user["user_id"])
+
+    review_weekly_left = 0
+    mock_weekly_left = 0
+    if membership["plan_id"]:
+        plan = get_membership_plan(membership["plan_id"])
+        if plan:
+            review_weekly_left = max(0, plan["review_weekly"] - membership.get("review_used_week", 0))
+            mock_weekly_left = max(0, plan["mock_weekly"] - membership.get("mock_used_week", 0))
+
+    return {
+        "success": True,
+        "review_premium": summary["review_premium"],
+        "review_basic": summary["review_basic"],
+        "mock_premium": summary["mock_premium"],
+        "mock_basic": summary["mock_basic"],
+        "membership": {
+            "plan_id": membership["plan_id"],
+            "expire_at": membership["expire_at"],
+            "review_weekly_left": review_weekly_left,
+            "mock_weekly_left": mock_weekly_left
+        }
+    }
+
+@router.get("/api/user/permissions")
+async def get_user_permissions(user: dict = Depends(get_current_user)):
+    from services.quota_service import has_export_permission, has_copy_permission
+
+    return {
+        "success": True,
+        "can_export": has_export_permission(user["user_id"]),
+        "can_copy": has_copy_permission(user["user_id"])
+    }
+
+@router.get("/api/user/quota_items")
+async def get_user_quota_items(user: dict = Depends(get_current_user)):
+    """获取用户的所有次数包明细（包括复盘和模拟面试）"""
+    from services.quota_service import get_user_quota_items
+    items = get_user_quota_items(user["user_id"])
+    return {"success": True, "items": items}
