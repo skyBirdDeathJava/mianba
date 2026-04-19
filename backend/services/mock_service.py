@@ -73,15 +73,15 @@ def get_session_responses(session_id: str):
         return sorted(responses.search(Resp.session_id == session_id), key=lambda x: x["question_index"])
 
 def evaluate_answer(question: str, user_answer: str, optimized_answer: str) -> tuple:
-    prompt = f"""
+    prompt = '''
 你是一位严格的面试官。请根据优化参考答案对用户的回答进行评分（0-10分）并给出简短评语。
 
 面试问题：{question}
 优化参考答案：{optimized_answer}
 用户实际回答：{user_answer}
 
-请返回 JSON 格式：{"score": 整数, "feedback": "评语（50字以内）"}
-"""
+请返回 JSON 格式：{{"score": 整数, "feedback": "评语（50字以内）"}}
+'''.format(question=question, optimized_answer=optimized_answer, user_answer=user_answer)
     result = call_doubao_llm(prompt)
     try:
         data = json.loads(result)

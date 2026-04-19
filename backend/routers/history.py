@@ -22,9 +22,15 @@ async def clear_history(user: dict = Depends(get_current_user)):
 
 @router.get("/api/history/{record_id}")
 async def get_history_detail(record_id: str, user: dict = Depends(get_current_user)):
+    from services.quota_service import has_export_permission, has_copy_permission
+
     record = get_interview_record(record_id, user["user_id"])
     if not record:
         raise HTTPException(404, "记录不存在")
+
+    can_export = has_export_permission(user["user_id"])
+    can_copy = has_copy_permission(user["user_id"])
+
     return {
         "success": True,
         "record_id": record.get("record_id"),
@@ -36,5 +42,9 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
         "raw_text": record.get("raw_text"),
         "full_text": record.get("full_text"),
         "speaker_roles": record.get("speaker_roles"),
-        "qa_pairs": record.get("qa_pairs")
+        "qa_pairs": record.get("qa_pairs"),
+        "permissions": {
+            "can_export": can_export,
+            "can_copy": can_copy
+        }
     }
