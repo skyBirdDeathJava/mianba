@@ -554,11 +554,21 @@ def has_export_permission(user_id: str) -> bool:
                 return True
         else:
             return True  # 终身会员
-    
-    # 检查用户是否有 PDF 配额
-    from services.user_service import get_user_field
-    pdf_quota = get_user_field(user_id, "pdf_quota", 0)
-    return pdf_quota > 0
+
+    # 检查用户是否有带导出权益的次数包
+    _clean_expired_items(user_id)
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+
+        records = items.search(
+            (Item.user_id == user_id) &
+            (Item.remaining > 0) &
+            (Item.can_export == True) &
+            ((Item.expires_at == None) | (Item.expires_at > now))
+        )
+        return len(records) > 0
 
 def has_copy_permission(user_id: str) -> bool:
     """检查用户是否有复制权限"""
@@ -571,11 +581,21 @@ def has_copy_permission(user_id: str) -> bool:
                 return True
         else:
             return True  # 终身会员
-    
-    # 检查用户是否有复制配额
-    from services.user_service import get_user_field
-    copy_quota = get_user_field(user_id, "copy_quota", 0)
-    return copy_quota > 0
+
+    # 检查用户是否有带复制权益的次数包
+    _clean_expired_items(user_id)
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+
+        records = items.search(
+            (Item.user_id == user_id) &
+            (Item.remaining > 0) &
+            (Item.copy_allowed == True) &
+            ((Item.expires_at == None) | (Item.expires_at > now))
+        )
+        return len(records) > 0
 
 def get_user_quota_items(user_id: str):
     """获取用户所有未过期的次数包明细，按优惠包聚合显示"""

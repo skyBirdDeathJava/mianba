@@ -560,6 +560,14 @@
         .tip-box .icon {
             font-size: 20px;
         }
+
+        /* 禁止选择文本（防止手动复制） */
+        #qaList, .qa-item, .qa-question, .qa-answer, .optimized {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
     </style>
 </head>
 <body>
@@ -781,6 +789,57 @@
                     </button>
                 </div>
             `;
+        }
+
+        let userPermissions = { can_export: false, can_copy: false };
+
+        async function loadPermissions() {
+            try {
+                const res = await fetchWithAuth('/api/user/permissions');
+                const data = await res.json();
+                if (data.success) {
+                    userPermissions = { can_export: data.can_export, can_copy: data.can_copy };
+                    updateButtonsByPermission();
+                }
+            } catch (e) {
+                console.error('加载权限失败', e);
+            }
+        }
+
+        function updateButtonsByPermission() {
+            const exportBtn = document.getElementById('downloadReportBtn');
+            const copyBtn = document.getElementById('copyReportBtn');
+            if (exportBtn) {
+                exportBtn.onclick = downloadReport;
+            }
+            if (copyBtn) {
+                copyBtn.onclick = copyReport;
+            }
+        }
+
+        function showPermissionDialog(action) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 9999;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                font-size: 14px;
+                animation: slideDown 0.3s ease;
+            `;
+            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后重试`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         }
 
         async function fetchWithAuth(url, options = {}) {
@@ -1169,6 +1228,12 @@
                 const res = await fetchWithAuth(`/api/history/${recordId}`);
                 const data = await res.json();
                 if (!data.success) return;
+                if (data.permissions) {
+                    userPermissions = {
+                        can_export: data.permissions.can_export,
+                        can_copy: data.permissions.can_copy
+                    };
+                }
                 switchModule('review');
                 reportTitle.textContent = '📋 历史面试报告';
                 reportDesc.textContent = `${data.audio_filename || '未命名面试'} - ${formatDate(data.created_at)}`;
@@ -1329,6 +1394,7 @@
             renderPagination();
             renderCurrentPage();
             createPageSizeSelector();
+            updateButtonsByPermission();
         }
 
         function renderCurrentPage() {
@@ -1478,7 +1544,11 @@
             return div.innerHTML;
         }
 
-        document.getElementById('downloadReportBtn')?.addEventListener('click', async () => {
+        async function downloadReport() {
+            if (!userPermissions.can_export) {
+                showPermissionDialog('导出报告');
+                return;
+            }
             if (!analysisResult) return;
             try {
                 const tempDiv = document.createElement('div');
@@ -1518,7 +1588,7 @@
                 console.error('准备生成 PDF 失败:', error);
                 alert('准备生成 PDF 失败，请重试');
             }
-        });
+        }
 
         function generatePDF(tempDiv) {
             try {
@@ -1549,7 +1619,11 @@
             }
         }
 
-        document.getElementById('copyReportBtn')?.addEventListener('click', () => {
+        function copyReport() {
+            if (!userPermissions.can_copy) {
+                showPermissionDialog('全文复制');
+                return;
+            }
             let text = '🍜 面吧面试复盘报告\n\n';
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
@@ -1559,14 +1633,43 @@
                 }
             }
             navigator.clipboard.writeText(text);
-            alert('已复制到剪贴板');
-        });
+            showToast('已复制到剪贴板');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(135deg, #4caf50, #45a049);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 9999;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                font-size: 14px;
+            `;
+            toast.innerHTML = `✅ ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        document.getElementById('downloadReportBtn')?.addEventListener('click', downloadReport);
+
+        document.getElementById('copyReportBtn')?.addEventListener('click', copyReport);
 
         // 页面初始化
         document.addEventListener('DOMContentLoaded', async () => {
             if (!checkAuth()) return;
             await updateDropdownUser();
             await updateQuotaDisplay();
+            await loadPermissions();
             loadHistoryList();
             const mockLink = document.getElementById('mockLink');
             if (mockLink) {
