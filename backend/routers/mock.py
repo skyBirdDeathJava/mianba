@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, File, Form, UploadFile
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 from auth import get_current_user
 from services.mock_service import (
     create_mock_session, get_mock_session, update_session_progress,
@@ -9,9 +9,15 @@ from services.mock_service import (
 )
 from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock
+from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers
+from services.llm_service import recognize_audio_file
 from database import get_db
 from tinydb import Query
 import json
+import os
+import uuid
+import aiofiles
+from datetime import datetime
 
 router = APIRouter()
 
@@ -96,6 +102,13 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
     if current >= len(questions):
         raise HTTPException(400, "所有问题已回答完毕")
     
+    if req.answer == "__PROGRESS_ONLY__":
+        update_session_progress(req.session_id, current + 1)
+        finished = (current + 1 >= len(questions))
+        if finished:
+            complete_session(req.session_id, session.get("total_score", 0))
+        return {"success": True, "finished": finished}
+    
     question = questions[current]
     optimized_answer = optimized[current] if current < len(optimized) else ""
     
@@ -110,7 +123,8 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
         Session = Query()
         sessions.update({"total_score": new_total}, Session.session_id == req.session_id)
     
-    if current + 1 >= len(questions):
+    finished = (current + 1 >= len(questions))
+    if finished:
         complete_session(req.session_id, new_total)
         return {"success": True, "finished": True, "total_score": new_total, "score": score, "feedback": feedback}
     else:
@@ -129,3 +143,102 @@ async def get_mock_result(session_id: str, user: dict = Depends(get_current_user
         "responses": responses,
         "previous": previous
     }
+
+@router.post("/api/mock/finish_with_audios")
+async def finish_mock_with_audios(
+    session_id: str = Form(...),
+    audio_files: List[UploadFile] = File(...),
+    user: dict = Depends(get_current_user)
+):
+    session = get_mock_session(session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+
+    record = get_interview_record(session["record_id"])
+    if not record:
+        raise HTTPException(404, "原复盘报告不存在")
+
+    questions = session["questions"]
+    optimized_answers = session.get("optimized_answers", [])
+    if len(audio_files) != len(questions):
+        raise HTTPException(400, "音频文件数量与问题数量不匹配")
+
+    recognized_answers = []
+    temp_dir = "e:/trae_project/mianba/backend/temp_audio"
+    os.makedirs(temp_dir, exist_ok=True)
+    for idx, audio in enumerate(audio_files):
+        ext = os.path.splitext(audio.filename)[1] if audio.filename else ".webm"
+        temp_path = os.path.join(temp_dir, f"{uuid.uuid4()}{ext}")
+        async with aiofiles.open(temp_path, 'wb') as f:
+            content = await audio.read()
+            await f.write(content)
+        try:
+            text = recognize_audio_file(temp_path)
+        except Exception as e:
+            text = "[语音识别失败]"
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+        recognized_answers.append(text)
+
+    q_items = [{"question": q, "optimized": opt} for q, opt in zip(questions, optimized_answers)]
+    scores_feedback = batch_evaluate_answers(q_items, recognized_answers)
+
+    qa_pairs = []
+    total_score = 0
+    for i, (q, user_ans, opt, sf) in enumerate(zip(questions, recognized_answers, optimized_answers, scores_feedback)):
+        score = sf.get("score", 5)
+        feedback = sf.get("feedback", "继续努力")
+        total_score += score
+        qa_pairs.append({
+            "question": {"text": q},
+            "answer": {"text": user_ans},
+            "optimized_answer": opt,
+            "score": score,
+            "feedback": feedback,
+            "suggestions": None
+        })
+
+    max_score = len(questions) * 10
+
+    original_title = record.get("audio_filename", "面试复盘")
+    with get_db() as db:
+        reports = db.table("mock_interview_reports")
+        Report = Query()
+        existing = reports.search((Report.user_id == user["user_id"]) & (Report.record_id == session["record_id"]))
+        count = len(existing) + 1
+        report_title = f"模拟_{original_title}_{count}"
+
+    report_id = create_mock_report(
+        user_id=user["user_id"],
+        record_id=session["record_id"],
+        audio_filename=original_title,
+        title=report_title,
+        qa_pairs=qa_pairs,
+        total_score=total_score,
+        max_score=max_score
+    )
+
+    return {
+        "success": True,
+        "report_id": report_id,
+        "report": {
+            "qa_pairs": qa_pairs,
+            "total_score": total_score,
+            "max_score": max_score,
+            "title": report_title,
+            "created_at": datetime.now().isoformat()
+        }
+    }
+
+@router.get("/api/mock/reports")
+async def list_mock_reports(user: dict = Depends(get_current_user)):
+    reports = get_user_mock_reports(user["user_id"])
+    return {"success": True, "reports": reports}
+
+@router.get("/api/mock/report/{report_id}")
+async def get_mock_report_detail(report_id: str, user: dict = Depends(get_current_user)):
+    report = get_mock_report(report_id, user["user_id"])
+    if not report:
+        raise HTTPException(404, "报告不存在")
+    return {"success": True, "report": report}

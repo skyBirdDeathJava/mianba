@@ -1,6 +1,7 @@
 import json
 import time
 import re
+import os
 from config import ARK_API_KEY, ARK_BASE_URL, ARK_MODEL, DASHSCOPE_API_KEY, DASHSCOPE_BASE_URL, QWEN_MODEL
 from utils.helpers import extract_json_from_text
 from fastapi import HTTPException
@@ -33,7 +34,7 @@ def call_doubao_llm(prompt: str) -> str:
         extra_body={"thinking": {"type": "enabled"}}
     )
     result_text = response.choices[0].message.content
-    return extract_json_from_text(result_text)
+    return result_text
 
 def call_qwen_long(prompt: str) -> str:
     if not qwen_client:
@@ -48,7 +49,7 @@ def call_qwen_long(prompt: str) -> str:
         max_tokens=8000
     )
     result_text = response.choices[0].message.content
-    return extract_json_from_text(result_text)
+    return result_text
 
 def build_analysis_prompt(
     dialogue_text: str,
@@ -208,3 +209,12 @@ def build_analysis_prompt(
 """
 
     return prompt
+
+def recognize_audio_file(file_path: str) -> str:
+    from services.tos_service import upload_to_tos
+    from services.interview_service import recognize_audio_with_url
+    tos_url = upload_to_tos(file_path, os.path.basename(file_path))
+    if not tos_url:
+        raise Exception("上传失败")
+    result = recognize_audio_with_url(tos_url)
+    return result.get("full_text", "")

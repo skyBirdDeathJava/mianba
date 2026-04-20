@@ -54,6 +54,7 @@ def init_db():
         db.table("user_quota_items")  # 新：配额明细记录表
         db.table("mock_sessions")   # 模拟面试会话
         db.table("mock_responses")  # 每道题的问答记录
+        db.table("mock_interview_reports")  # 模拟面试报告
     # 初始化商品和套餐
     from services.product_service import init_products_and_plans
     init_products_and_plans()
