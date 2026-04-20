@@ -56,8 +56,6 @@
         .submit-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 14px 28px; border-radius: 40px; font-size: 18px; font-weight: 600; cursor: pointer; width: 80%; margin-top: 16px; transition: 0.2s; }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .submit-btn.recording { background: #f44336; transform: scale(0.98); }
-        .feedback { background: #e8f5e9; padding: 16px; border-radius: 20px; margin-top: 20px; text-align: left; }
-        .score { font-size: 24px; font-weight: 700; color: #ff6b6b; }
         .progress { text-align: center; margin-bottom: 20px; color: #666; font-size: 16px; }
         select, .btn-start { width: 100%; padding: 14px; border-radius: 40px; border: 1px solid #ddd; font-size: 16px; margin-bottom: 12px; }
         .btn-start { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; cursor: pointer; }
@@ -65,8 +63,39 @@
         .compare-badge { background: #fff3e0; padding: 12px; border-radius: 16px; margin-bottom: 20px; text-align: center; }
         .improve { color: #4caf50; }
         .decline { color: #f44336; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .fade-in { animation: fadeIn 0.5s ease; }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            z-index: 2000;
+            white-space: nowrap;
+            animation: fadeOut 2s forwards;
+        }
+        .volume-indicator {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .volume-level {
+            width: 0%;
+            height: 100%;
+            background: #ff6b6b;
+            transition: width 0.05s;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            70% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); visibility: hidden; }
+        }
         @media (max-width: 768px) { .navbar { padding: 15px 20px; } .submit-btn { width: 100%; } }
     </style>
 </head>
@@ -102,7 +131,6 @@
     </div>
 
     <div class="container" id="app">
-        <!-- 步骤1：选择面试报告 -->
         <div id="stepSelect" class="card">
             <div class="title">🎯 AI 模拟面试</div>
             <p style="margin-bottom: 20px; text-align: center;">选择一份已分析的面试报告，AI将模拟面试官进行一对一对练</p>
@@ -110,7 +138,6 @@
             <button id="startMockBtn" class="btn-start">开始模拟面试</button>
         </div>
 
-        <!-- 步骤2：开场白 + 准备好了按钮 -->
         <div id="stepIntro" style="display: none;">
             <div class="card">
                 <div class="interviewer-box">
@@ -124,7 +151,6 @@
             </div>
         </div>
 
-        <!-- 步骤3：面试进行中（只显示问题、倒计时、开始/提交按钮） -->
         <div id="stepInterview" style="display: none;">
             <div class="card">
                 <div class="progress" id="progressText">准备中...</div>
@@ -141,15 +167,13 @@
                         <span class="timer" id="timer">05:00</span>
                     </div>
                     <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
-                </div>
-                <div id="feedbackArea" style="display: none;" class="feedback">
-                    <div><span class="score" id="scoreDisplay"></span> 分</div>
-                    <div id="feedbackText"></div>
+                    <div class="volume-indicator" id="volumeIndicator" style="display: none;">
+                        <div class="volume-level" id="volumeLevel"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 步骤4：结果展示 -->
         <div id="stepResult" style="display: none;" class="result-card">
             <div class="title">📊 模拟面试结果</div>
             <div id="resultContent"></div>
@@ -158,19 +182,80 @@
     </div>
 
     <script>
+        // ========== 全局变量 ==========
         let currentSessionId = null;
         let currentIndex = 0;
         let totalQuestions = 0;
-        let recognition = null;
         let timerInterval = null;
-        let timeLeft = 300; // 5分钟
+        let timeLeft = 300;
         let isWaitingForNext = false;
-        let isAnswering = false;      // 是否正在回答问题（可录音）
-        let isRecording = false;      // 是否正在录音
+        let isAnswering = false;
+        let isRecording = false;
         let synth = window.speechSynthesis;
-        let isOpeningSpoken = false;   // 开场白是否已朗读完毕
+        let isOpeningSpoken = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioRecordings = [];
+        let mediaStream = null;
+        let volumeInterval = null;
+        let audioContext = null;
+        let sourceNode = null;
+        let isVolumeMeterActive = false;
+        let audioUnlocked = false;
 
-        // 认证
+        // DOM 元素
+        const actionBtn = document.getElementById('actionBtn');
+        const readyBtn = document.getElementById('readyBtn');
+        const startMockBtn = document.getElementById('startMockBtn');
+        const recordSelect = document.getElementById('recordSelect');
+        const progressText = document.getElementById('progressText');
+        const questionText = document.getElementById('questionText');
+        const timerDisplay = document.getElementById('timer');
+        const introText = document.getElementById('introText');
+        const resultContent = document.getElementById('resultContent');
+        const newMockBtn = document.getElementById('newMockBtn');
+        const volumeIndicator = document.getElementById('volumeIndicator');
+        const volumeLevel = document.getElementById('volumeLevel');
+
+        // ========== 解锁音频 ==========
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const emptyBuffer = ac.createBuffer(1, 1, 22050);
+            const source = ac.createBufferSource();
+            source.buffer = emptyBuffer;
+            source.connect(ac.destination);
+            source.start();
+            ac.close().catch(e => console.warn);
+            const utterance = new SpeechSynthesisUtterance('');
+            utterance.volume = 0;
+            utterance.lang = 'zh-CN';
+            synth.speak(utterance);
+            audioUnlocked = true;
+            console.log("音频已解锁");
+        }
+
+        // ========== 语音合成（返回 Promise） ==========
+        function speakText(text) {
+            return new Promise((resolve) => {
+                if (!synth) {
+                    console.warn('浏览器不支持语音合成');
+                    resolve();
+                    return;
+                }
+                if (!audioUnlocked) unlockAudio();
+                setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1.0;
+                    utterance.onend = () => resolve();
+                    synth.speak(utterance);
+                }, 100);
+            });
+        }
+
+        // ========== 认证与辅助函数 ==========
         function checkAuth() {
             const token = localStorage.getItem('token');
             if (!token) { showAuthRequired(); return false; }
@@ -190,41 +275,39 @@
             `;
         }
 
-        // 更新用户信息到下拉菜单
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            if (!options.headers) options.headers = {};
+            options.headers['Authorization'] = `Bearer ${token}`;
+            if (options.body && options.body instanceof FormData) {
+                delete options.headers['Content-Type'];
+                options.method = options.method || 'POST';
+            } else if (options.body && typeof options.body !== 'string') {
+                options.headers['Content-Type'] = 'application/json';
+                options.body = JSON.stringify(options.body);
+            }
+            return fetch(url, options);
+        }
+
         async function updateUserDropdown() {
             const token = localStorage.getItem('token');
             if (!token) return;
-
             try {
-                const res = await fetch('/api/user/info', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+                const res = await fetch('/api/user/info', { headers: { 'Authorization': `Bearer ${token}` } });
                 const data = await res.json();
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
                     const initial = nickname.charAt(0);
-
-                    // 获取面霸系列名称
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipTitle = '面神';
-                    }
-
-                    // 更新下拉菜单中的文字信息
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-
-                    // 处理头像
                     const navUserDiv = document.getElementById('navUser');
                     const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-
                     if (user.avatar) {
                         const createAvatarImg = (src, container, initial) => {
                             const img = document.createElement('img');
@@ -233,9 +316,7 @@
                             img.style.height = '100%';
                             img.style.objectFit = 'cover';
                             img.style.borderRadius = '50%';
-                            img.onerror = () => {
-                                container.innerHTML = initial;
-                            };
+                            img.onerror = () => { container.innerHTML = initial; };
                             container.innerHTML = '';
                             container.appendChild(img);
                         };
@@ -252,367 +333,284 @@
                 document.getElementById('dropdownAvatar').innerHTML = '?';
             }
         }
-        async function fetchWithAuth(url, options = {}) {
-            const token = localStorage.getItem('token');
-            if (!options.headers) options.headers = {};
-            options.headers['Authorization'] = `Bearer ${token}`;
-            if (options.body && typeof options.body !== 'string') {
-                options.headers['Content-Type'] = 'application/json';
-                options.body = JSON.stringify(options.body);
-            }
-            return fetch(url, options);
-        }
 
-        // 加载历史面试记录
         async function loadRecords() {
             try {
                 const res = await fetchWithAuth('/api/interview/list?limit=20');
                 const data = await res.json();
                 if (data.success && data.records.length) {
-                    const select = document.getElementById('recordSelect');
-                    select.innerHTML = '<option value="">请选择...</option>';
+                    recordSelect.innerHTML = '<option value="">请选择...</option>';
                     for (const record of data.records) {
                         const option = document.createElement('option');
                         option.value = record.record_id;
                         option.textContent = `${record.audio_filename} (${record.qa_count}个问答)`;
-                        select.appendChild(option);
+                        recordSelect.appendChild(option);
                     }
                 } else {
-                    document.getElementById('recordSelect').innerHTML = '<option>暂无可用报告，请先完成一次面试复盘</option>';
+                    recordSelect.innerHTML = '<option>暂无可用报告，请先完成一次面试复盘</option>';
                 }
             } catch (e) { console.error(e); }
         }
 
-        // 语音合成 - AI说话
-        function speakText(text, onEnd = null) {
-            if (!synth) {
-                console.warn('浏览器不支持语音合成');
-                if (onEnd) onEnd();
-                return;
-            }
-            synth.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'zh-CN';
-            utterance.rate = 0.9;
-            utterance.pitch = 1.0;
-            utterance.onend = () => {
-                if (onEnd) onEnd();
-            };
-            synth.speak(utterance);
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerText = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
         }
 
-        // 开始模拟面试（创建会话）
-        document.getElementById('startMockBtn')?.addEventListener('click', async () => {
-            const recordId = document.getElementById('recordSelect').value;
-            if (!recordId) { alert('请选择一份面试报告'); return; }
+        // ========== 音量指示器 ==========
+        function startVolumeMeter(stream) {
+            stopVolumeMeter();
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                sourceNode = audioContext.createMediaStreamSource(stream);
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                sourceNode.connect(analyser);
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                volumeIndicator.style.display = 'block';
+                isVolumeMeterActive = true;
+                volumeInterval = setInterval(() => {
+                    if (!isVolumeMeterActive) return;
+                    analyser.getByteFrequencyData(dataArray);
+                    let average = 0;
+                    for (let i = 0; i < dataArray.length; i++) average += dataArray[i];
+                    average = average / dataArray.length;
+                    let percent = Math.min(100, (average / 255) * 100);
+                    volumeLevel.style.width = percent + '%';
+                }, 100);
+            } catch (err) {
+                console.warn("启动音量指示器失败", err);
+            }
+        }
+
+        function stopVolumeMeter() {
+            if (volumeInterval) clearInterval(volumeInterval);
+            isVolumeMeterActive = false;
+            if (audioContext) {
+                audioContext.close().catch(e => console.warn("关闭 AudioContext 失败", e));
+                audioContext = null;
+            }
+            volumeIndicator.style.display = 'none';
+            volumeLevel.style.width = '0%';
+        }
+
+        // ========== 录音相关 ==========
+        async function startRecording() {
+            if (isRecording) return;
+            try {
+                console.log("请求麦克风权限...");
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                console.log("获得麦克风流，音频轨道数:", stream.getAudioTracks().length);
+                if (stream.getAudioTracks().length === 0) throw new Error("未检测到音频输入设备");
+                mediaStream = stream;
+                startVolumeMeter(stream);
+                audioChunks = [];
+                let mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+                mediaRecorder = new MediaRecorder(stream, { mimeType });
+                console.log("使用 MIME 类型:", mediaRecorder.mimeType);
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                        console.log("收到音频数据块，大小:", event.data.size);
+                    }
+                };
+                mediaRecorder.onerror = (err) => { console.error("MediaRecorder错误:", err); showToast("录音器错误，请重试"); stopRecordingAndSave(); };
+                mediaRecorder.start(1000);
+                isRecording = true;
+                actionBtn.textContent = '⏸️ 提交回答';
+                actionBtn.classList.add('recording');
+                console.log("录音已开始");
+                setTimeout(() => {
+                    if (isRecording && audioChunks.length === 0) {
+                        console.warn("警告：录音开始5秒后仍未收到数据块");
+                        showToast("未检测到声音，请检查麦克风是否正常工作");
+                    }
+                }, 5000);
+            } catch (err) {
+                console.error("获取麦克风失败:", err);
+                let msg = "无法获取麦克风权限，请检查浏览器设置";
+                if (err.name === 'NotAllowedError') msg = "您拒绝了麦克风权限，请允许后重试";
+                else if (err.name === 'NotFoundError') msg = "未检测到麦克风设备";
+                showToast(msg);
+                updateProgressAndNext();
+            }
+        }
+
+        async function updateProgressAndNext() {
+            try {
+                await fetchWithAuth('/api/mock/answer', {
+                    method: 'POST',
+                    body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" }
+                });
+            } catch (e) { console.error("更新进度失败", e); }
+            if (currentIndex + 1 >= totalQuestions) finishInterviewAndUpload();
+            else loadNextQuestion();
+        }
+
+        async function stopRecordingAndSave() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                console.log("停止录音，当前数据块数:", audioChunks.length);
+                mediaRecorder.stop();
+                mediaRecorder.onstop = async () => {
+                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    console.log("保存录音，大小:", blob.size);
+                    audioRecordings[currentIndex] = blob;
+                    if (mediaStream) {
+                        mediaStream.getTracks().forEach(track => track.stop());
+                        mediaStream = null;
+                    }
+                    stopVolumeMeter();
+                    mediaRecorder = null;
+                    isRecording = false;
+                    actionBtn.textContent = '🎤 开始回答';
+                    actionBtn.classList.remove('recording');
+
+                    try {
+                        await fetchWithAuth('/api/mock/answer', {
+                            method: 'POST',
+                            body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" }
+                        });
+                    } catch (e) { console.error("更新进度失败", e); }
+
+                    if (currentIndex + 1 >= totalQuestions) finishInterviewAndUpload();
+                    else loadNextQuestion();
+                };
+            } else {
+                updateProgressAndNext();
+            }
+        }
+
+        // ========== 面试流程 ==========
+        async function finishInterviewAndUpload() {
+            if (timerInterval) clearInterval(timerInterval);
+            showToast('面试结束，正在生成报告...');
+            const formData = new FormData();
+            formData.append('session_id', currentSessionId);
+            for (let i = 0; i < audioRecordings.length; i++) {
+                if (audioRecordings[i]) formData.append('audio_files', audioRecordings[i], `question_${i}.webm`);
+                else formData.append('audio_files', new Blob(), `empty_${i}.webm`);
+            }
+            console.log("准备上传，session_id:", currentSessionId, "音频数量:", audioRecordings.length);
+            try {
+                const res = await fetchWithAuth('/api/mock/finish_with_audios', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) displayReport(data.report);
+                else { console.error("后端返回错误:", data); showToast('生成报告失败，请重试'); }
+            } catch (e) { console.error("上传失败:", e); showToast('网络错误'); }
+        }
+
+        function displayReport(report) {
+            document.getElementById('stepSelect').style.display = 'none';
+            document.getElementById('stepIntro').style.display = 'none';
+            document.getElementById('stepInterview').style.display = 'none';
+            document.getElementById('stepResult').style.display = 'block';
+            let html = `<p>总分：${report.total_score} / ${report.max_score}</p>`;
+            html += `<h3 style="margin: 20px 0 10px;">详细记录</h3>`;
+            for (let i = 0; i < report.qa_pairs.length; i++) {
+                const qa = report.qa_pairs[i];
+                html += `<div style="border-top:1px solid #eee; padding:12px 0;">
+                            <strong>问题 ${i+1}:</strong> ${qa.question.text}<br>
+                            <strong>你的回答:</strong> ${qa.answer.text}<br>
+                            <strong>评分:</strong> ${qa.score}/10<br>
+                            <strong>反馈:</strong> ${qa.feedback}<br>
+                            <strong>优化建议:</strong> ${qa.optimized_answer}
+                        </div>`;
+            }
+            resultContent.innerHTML = html;
+            speakText(`面试结束，你的总分是 ${report.total_score} 分，满分 ${report.max_score} 分`);
+        }
+
+        async function loadNextQuestion() {
+            if (isWaitingForNext) return;
+            isWaitingForNext = true;
+            isAnswering = false;
+            if (!currentSessionId) return;
+            if (mediaRecorder) { try { mediaRecorder.stream?.getTracks().forEach(track => track.stop()); } catch(e) {} mediaRecorder = null; }
+            if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
+            stopVolumeMeter();
+            isRecording = false;
+            audioChunks = [];
+            try {
+                const res = await fetchWithAuth(`/api/mock/next_question/${currentSessionId}`);
+                const data = await res.json();
+                if (data.finished) { finishInterviewAndUpload(); return; }
+                currentIndex = data.index;
+                progressText.innerHTML = `问题 ${currentIndex + 1} / ${totalQuestions}`;
+                questionText.innerHTML = data.question;
+                actionBtn.disabled = true;
+                actionBtn.textContent = '🎤 开始回答';
+                actionBtn.classList.remove('recording');
+                if (timerInterval) clearInterval(timerInterval);
+                timerDisplay.innerHTML = '05:00';
+                await speakText(data.question);
+                isAnswering = true;
+                actionBtn.disabled = false;
+                isWaitingForNext = false;
+            } catch (e) { console.error(e); isWaitingForNext = false; showToast('加载题目失败，请重试'); }
+        }
+
+        function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 300; updateTimerDisplay(); }
+        function startTimer() { timerInterval = setInterval(() => { if (timeLeft <= 0) { clearInterval(timerInterval); if (isAnswering) autoSubmit(); } else { timeLeft--; updateTimerDisplay(); } }, 1000); }
+        function updateTimerDisplay() { const mins = Math.floor(timeLeft / 60); const secs = timeLeft % 60; timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`; }
+
+        async function autoSubmit() {
+            if (!isAnswering) return;
+            if (isRecording) stopRecordingAndSave();
+            else updateProgressAndNext();
+        }
+
+        function onActionButtonClick() {
+            if (!isAnswering) { showToast('请等待面试官提问后再回答'); return; }
+            if (!isRecording) {
+                resetTimer();
+                startTimer();
+                startRecording();
+            } else {
+                if (audioChunks.length === 0) { showToast('未检测到录音数据，请确保麦克风正常工作并说话'); return; }
+                stopRecordingAndSave();
+            }
+        }
+
+        // ========== 创建会话 ==========
+        startMockBtn.addEventListener('click', async () => {
+            const recordId = recordSelect.value;
+            if (!recordId) { showToast('请选择一份面试报告'); return; }
             try {
                 const res = await fetchWithAuth('/api/mock/create', { method: 'POST', body: { record_id: recordId } });
                 const data = await res.json();
                 if (data.success) {
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
-                    
+                    audioRecordings = new Array(totalQuestions);
                     const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官，接下来将还原你的真实面试场景，我将作为当时面试的面试官向你提问。本次面试一共包含 ${totalQuestions} 道题目，每道题你有5分钟的回答时间。请仔细听题，思考后作答，你可以使用语音输入。现在我们开始，你准备好了吗？`;
-                    
-                    // 切换到开场白界面
                     document.getElementById('stepSelect').style.display = 'none';
                     document.getElementById('stepIntro').style.display = 'block';
-                    document.getElementById('introText').innerHTML = openingText;
-                    
-                    // 禁用“准备好了”按钮直到开场白说完
-                    const readyBtn = document.getElementById('readyBtn');
+                    introText.innerHTML = openingText;
                     readyBtn.disabled = true;
-                    readyBtn.style.opacity = '0.6';
-                    
-                    // 播放开场白语音，播放完毕后启用按钮
-                    speakText(openingText, () => {
-                        isOpeningSpoken = true;
-                        readyBtn.disabled = false;
-                        readyBtn.style.opacity = '1';
-                    });
-                } else {
-                    alert('创建模拟面试失败');
-                }
-            } catch (e) { 
-                console.error(e); 
-                alert('创建面试会话失败：' + e.message);
-            }
+                    unlockAudio();
+                    await speakText(openingText);
+                    isOpeningSpoken = true;
+                    readyBtn.disabled = false;
+                } else { showToast('创建模拟面试失败'); }
+            } catch (e) { console.error(e); showToast('创建面试会话失败'); }
         });
 
-        // 用户点击“准备好了”开始正式面试
         async function startInterview() {
-            if (!isOpeningSpoken) {
-                alert('请等待面试官说完开场白');
-                return;
-            }
+            if (!isOpeningSpoken) { showToast('请等待面试官说完开场白'); return; }
             document.getElementById('stepIntro').style.display = 'none';
             document.getElementById('stepInterview').style.display = 'block';
             await loadNextQuestion();
         }
 
-        // 加载下一道题
-        async function loadNextQuestion() {
-            if (isWaitingForNext) return;
-            isWaitingForNext = true;
-            isAnswering = false;
-            if (!currentSessionId) return;
-            try {
-                const res = await fetchWithAuth(`/api/mock/next_question/${currentSessionId}`);
-                const data = await res.json();
-                if (data.finished) {
-                    await showResult();
-                    return;
-                }
-                currentIndex = data.index;
-                document.getElementById('progressText').innerHTML = `问题 ${currentIndex + 1} / ${totalQuestions}`;
-                document.getElementById('questionText').innerHTML = data.question;
-                
-                // 重置按钮和状态
-                const actionBtn = document.getElementById('actionBtn');
-                actionBtn.disabled = true;
-                actionBtn.textContent = '🎤 开始回答';
-                actionBtn.classList.remove('recording');
-                document.getElementById('feedbackArea').style.display = 'none';
-                
-                // AI 语音读题，读完后才允许回答
-                speakText(data.question, () => {
-                    isAnswering = true;
-                    actionBtn.disabled = false;
-                    resetTimer();
-                    startTimer();
-                    isWaitingForNext = false;
-                });
-            } catch (e) { 
-                console.error(e); 
-                isWaitingForNext = false;
-                alert('加载题目失败，请重试');
-            }
-        }
+        readyBtn.addEventListener('click', startInterview);
+        actionBtn.addEventListener('click', onActionButtonClick);
+        newMockBtn.addEventListener('click', () => location.reload());
 
-        function resetTimer() {
-            if (timerInterval) clearInterval(timerInterval);
-            timeLeft = 300;
-            updateTimerDisplay();
-        }
+        function logout() { localStorage.removeItem('token'); window.location.href = '/home.html'; }
 
-        function startTimer() {
-            timerInterval = setInterval(() => {
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    if (isAnswering) autoSubmit();
-                } else {
-                    timeLeft--;
-                    updateTimerDisplay();
-                }
-            }, 1000);
-        }
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60);
-            const secs = timeLeft % 60;
-            document.getElementById('timer').innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        async function autoSubmit() {
-            if (!isAnswering) return;
-            // 如果正在录音，先停止录音再提交
-            if (isRecording) {
-                stopRecordingAndSubmit();
-            } else {
-                // 没有录音内容，直接提交空字符串
-                await submitAnswer('');
-            }
-        }
-
-        // 提交答案（核心）
-        async function submitAnswer(answerText) {
-            if (!isAnswering) return;
-            isAnswering = false;
-            if (timerInterval) clearInterval(timerInterval);
-            const actionBtn = document.getElementById('actionBtn');
-            actionBtn.disabled = true;
-            
-            try {
-                const res = await fetchWithAuth('/api/mock/answer', {
-                    method: 'POST',
-                    body: { session_id: currentSessionId, answer: answerText }
-                });
-                const data = await res.json();
-                if (data.success) {
-                    document.getElementById('scoreDisplay').innerHTML = data.score;
-                    document.getElementById('feedbackText').innerHTML = data.feedback;
-                    document.getElementById('feedbackArea').style.display = 'block';
-                    
-                    if (data.finished) {
-                        await showResult();
-                    } else {
-                        // 3秒后自动下一题
-                        setTimeout(() => { loadNextQuestion(); }, 3000);
-                    }
-                } else {
-                    alert('提交失败');
-                    isAnswering = true;
-                    actionBtn.disabled = false;
-                    startTimer();
-                }
-            } catch (e) {
-                console.error(e);
-                alert('网络错误，请重试');
-                isAnswering = true;
-                actionBtn.disabled = false;
-                startTimer();
-            }
-        }
-
-        async function showResult() {
-            if (timerInterval) clearInterval(timerInterval);
-            try {
-                const res = await fetchWithAuth(`/api/mock/result/${currentSessionId}`);
-                const data = await res.json();
-                if (data.success) {
-                    const session = data.session;
-                    const responses = data.responses;
-                    const previous = data.previous;
-                    let totalScore = session.total_score;
-                    let maxScore = session.questions.length * 10;
-                    let percentage = (totalScore / maxScore * 100).toFixed(1);
-                    let evaluation = '';
-                    if (percentage >= 80) evaluation = '优秀！你已经完全掌握了优化答案。';
-                    else if (percentage >= 60) evaluation = '良好，还有提升空间，继续练习。';
-                    else evaluation = '需要加强练习，请参考优化建议。';
-                    
-                    let html = `<p>总分：${totalScore} / ${maxScore} (${percentage}%)</p>`;
-                    html += `<p>评价：${evaluation}</p>`;
-                    if (previous) {
-                        let prevTotal = previous.total_score || 0;
-                        let prevMax = (previous.questions || []).length * 10;
-                        let prevPercent = (prevTotal / prevMax * 100).toFixed(1);
-                        let diff = (percentage - prevPercent).toFixed(1);
-                        let diffText = diff >= 0 ? `进步了 ${diff}%` : `退步了 ${Math.abs(diff)}%`;
-                        html += `<div class="compare-badge">📈 与上次模拟相比：${diffText}</div>`;
-                    }
-                    html += `<h3 style="margin: 20px 0 10px;">详细记录</h3>`;
-                    for (let i = 0; i < responses.length; i++) {
-                        const r = responses[i];
-                        html += `<div style="border-top:1px solid #eee; padding:12px 0;">
-                                    <strong>问题 ${i+1}:</strong> ${session.questions[i]}<br>
-                                    <strong>你的回答:</strong> ${r.user_answer}<br>
-                                    <strong>评分:</strong> ${r.ai_score}/10<br>
-                                    <strong>反馈:</strong> ${r.ai_feedback}
-                                </div>`;
-                    }
-                    document.getElementById('resultContent').innerHTML = html;
-                    document.getElementById('stepSelect').style.display = 'none';
-                    document.getElementById('stepIntro').style.display = 'none';
-                    document.getElementById('stepInterview').style.display = 'none';
-                    document.getElementById('stepResult').style.display = 'block';
-                    speakText(`面试结束，你的总分是 ${totalScore} 分，满分 ${maxScore} 分，${evaluation}`);
-                }
-            } catch (e) { console.error(e); }
-        }
-
-        // ========== 语音识别（用户录音） ==========
-        function initVoiceRecognition() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                alert('您的浏览器不支持语音输入，请使用Chrome或Edge');
-                return null;
-            }
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const recog = new SpeechRecognition();
-            recog.lang = 'zh-CN';
-            recog.continuous = true;
-            recog.interimResults = false;
-            return recog;
-        }
-
-        // 开始录音
-        function startRecording() {
-            if (recognition) {
-                try { recognition.abort(); } catch(e) {}
-            }
-            recognition = initVoiceRecognition();
-            if (!recognition) return;
-            
-            // 清空上一轮的录音临时存储（我们直接用一个全局变量收集）
-            window.currentTranscript = '';
-            recognition.onstart = () => {
-                isRecording = true;
-                const btn = document.getElementById('actionBtn');
-                btn.textContent = '⏸️ 提交回答';
-                btn.classList.add('recording');
-            };
-            recognition.onresult = (event) => {
-                let transcript = '';
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    if (event.results[i].isFinal) {
-                        transcript += event.results[i][0].transcript;
-                    }
-                }
-                if (transcript) {
-                    window.currentTranscript += transcript;
-                }
-            };
-            recognition.onerror = (event) => {
-                console.error('语音识别错误', event.error);
-                let msg = '语音识别失败';
-                if (event.error === 'not-allowed') msg = '请允许麦克风权限后重试';
-                else if (event.error === 'no-speech') msg = '未检测到语音，请重试';
-                alert(msg);
-                stopRecordingAndSubmit();
-            };
-            recognition.onend = () => {
-                isRecording = false;
-                const btn = document.getElementById('actionBtn');
-                btn.textContent = '🎤 开始回答';
-                btn.classList.remove('recording');
-                // 录音结束后自动提交
-                const answer = window.currentTranscript || '';
-                if (answer.trim()) {
-                    submitAnswer(answer);
-                } else {
-                    alert('您没有输入任何回答，请重新录音');
-                    // 重新启用按钮
-                    btn.disabled = false;
-                    isAnswering = true;
-                    startTimer();
-                }
-            };
-            recognition.start();
-        }
-        
-        function stopRecordingAndSubmit() {
-            if (recognition && isRecording) {
-                recognition.stop(); // 触发 onend 自动提交
-            } else if (!isRecording) {
-                // 如果没有录音但点了提交（理论上不会发生，因为按钮文本变了），直接提交空
-                submitAnswer('');
-            }
-        }
-
-        // 主按钮点击处理（开始回答 / 提交回答）
-        function onActionButtonClick() {
-            if (!isAnswering) {
-                alert('请等待面试官提问后再回答');
-                return;
-            }
-            if (!isRecording) {
-                // 开始录音
-                startRecording();
-            } else {
-                // 提交回答
-                stopRecordingAndSubmit();
-            }
-        }
-
-        document.getElementById('newMockBtn')?.addEventListener('click', () => {
-            location.reload();
-        });
-
-        // 绑定按钮事件
-        document.getElementById('readyBtn')?.addEventListener('click', startInterview);
-        document.getElementById('actionBtn')?.addEventListener('click', onActionButtonClick);
-
-        // 页面初始化
         if (checkAuth()) {
             loadRecords();
             updateUserDropdown();
