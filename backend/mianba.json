@@ -309,12 +309,12 @@
       "usage_audio_seconds": 0,
       "usage_count": 0,
       "created_at": "2026-04-16T17:07:58.526351",
-      "updated_at": "2026-04-20T08:56:45.669343",
+      "updated_at": "2026-04-20T19:40:24.320968",
       "invite_code": "OTVV3B",
       "invited_by": "",
       "invite_count": 0,
       "invite_bonus": 0,
-      "cocoa_beans": 875,
+      "cocoa_beans": 685,
       "signed_days": [
         "2026-04-17"
       ],
@@ -1121,7 +1121,7 @@
       "user_id": "user_18114721865",
       "quota_type": "mock",
       "source": "exchange",
-      "remaining": 1,
+      "remaining": 0,
       "expires_at": null,
       "created_at": "2026-04-20T08:56:44.527360",
       "order_id": null,
@@ -1138,9 +1138,655 @@
       "user_id": "user_18114721865",
       "quota_type": "mock",
       "source": "exchange",
-      "remaining": 1,
+      "remaining": 0,
       "expires_at": null,
       "created_at": "2026-04-20T08:56:45.681715",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "48": {
+      "id": "dd425d98-851b-48ba-830b-e21538bbc29a",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:24.562195",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "49": {
+      "id": "05d09052-e0ca-4b5a-bf36-4c87be5ffb0c",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:25.831633",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "50": {
+      "id": "6ff54786-a618-48d9-8443-e6c872dc8c6e",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:27.401366",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "51": {
+      "id": "90bb79f3-7959-438a-a7c3-02f453e0efed",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:28.914581",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "52": {
+      "id": "68bc71f9-9735-43b6-9883-3b195b5f5155",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:30.358920",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "53": {
+      "id": "b4297d1b-0963-4b79-8850-974450c8b1bc",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:32.727782",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "54": {
+      "id": "99d3d92b-4a9c-4b4e-ad9f-8237aa712f17",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:34.109302",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "55": {
+      "id": "170091a1-cc10-45fd-bbea-d8b3a1f46c9b",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:35.388397",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "56": {
+      "id": "f5b09a97-ca29-4645-bb6d-3b5fdb5f51cc",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:36.563406",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "57": {
+      "id": "2b6c45e6-f43b-461b-b986-acdb31984bcd",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:37.623624",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "58": {
+      "id": "9739b383-7977-4754-83fa-4332b60376a4",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:38.670895",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "59": {
+      "id": "2f80dbe8-0b07-420d-9a2b-5c5c67316ccb",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:40.188057",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "60": {
+      "id": "d14997e4-9a19-4b03-a6f4-a8cb5e91a548",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:41.273788",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "61": {
+      "id": "18039400-8629-48d1-8686-05bf53cf5eb7",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:42.341852",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "62": {
+      "id": "c4127a9b-dc33-46f0-b5d7-2fae7ea6b014",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T11:38:44.225898",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "63": {
+      "id": "deeb6693-5caa-4130-9c68-513597d6fea7",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:36.318058",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "64": {
+      "id": "75e4edf8-c51f-4b9b-a2d6-0c8278348639",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:39.253181",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "65": {
+      "id": "a6f7f5a1-0fc6-41ac-ba7e-5030a39b0581",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:41.848682",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "66": {
+      "id": "41b83891-4e28-4e72-b42c-f63f7578d230",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:43.921432",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "67": {
+      "id": "57d535c6-3e7f-47b9-a9b2-f4941fced2ff",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:45.934902",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "68": {
+      "id": "af2cbc12-3581-4bba-837d-15a179997d2a",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:49.330720",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "69": {
+      "id": "fcbac5e5-79fb-48ca-9640-3ae628620531",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:51.078745",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "70": {
+      "id": "abd9c873-f11f-435a-ba26-a70ddf9cb325",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:54.489919",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "71": {
+      "id": "20af3dd6-4e16-43c1-a7b9-f3a8dbf3bad6",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:57.267862",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "72": {
+      "id": "5b5648e2-52d8-4196-aaa1-a0f8eff60523",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T16:47:59.256605",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "73": {
+      "id": "69d0829e-31df-4732-9636-6ecf7e8eedaf",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:39:54.895500",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "74": {
+      "id": "43cb2d30-efae-4ed3-acf0-82c8a6d2bda9",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:39:57.020082",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "75": {
+      "id": "f4a1ac02-65c9-46e8-870b-aee98b21711d",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:39:59.272646",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "76": {
+      "id": "3d1d6c09-ee4a-44e9-8927-a6894d1cff09",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:01.131404",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "77": {
+      "id": "b2c223cf-ff4f-427e-bd23-868f9923401e",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:02.997810",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "78": {
+      "id": "44c7ed43-5fa2-418b-ae0c-dd6fec3a98b6",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:04.920026",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "79": {
+      "id": "fbb12bbc-4e5c-42ea-9904-ba21dbc67227",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:07.173433",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "80": {
+      "id": "8d3573b2-6aec-4cd1-9067-327731ef0201",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:09.318585",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "81": {
+      "id": "cc84dc02-2a52-4c0a-9711-b6c4cc0fb172",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:11.346113",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "82": {
+      "id": "22aea926-fb82-4388-bf90-3cd9d8f53701",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:16.238946",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "83": {
+      "id": "bed0b839-8a68-4c3c-b6a5-a2584f1fbc0f",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:19.152473",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "84": {
+      "id": "e19468ed-96ac-4b01-a01c-ab05f952727a",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 0,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:22.255590",
+      "order_id": null,
+      "level": "basic",
+      "priority": false,
+      "max_duration": 45,
+      "can_export": false,
+      "no_watermark": false,
+      "copy_allowed": false,
+      "history_keep_months": 1
+    },
+    "85": {
+      "id": "d36983be-fc83-4acc-8cb5-a1b27d6952aa",
+      "user_id": "user_18114721865",
+      "quota_type": "mock",
+      "source": "exchange",
+      "remaining": 1,
+      "expires_at": null,
+      "created_at": "2026-04-20T19:40:24.446329",
       "order_id": null,
       "level": "basic",
       "priority": false,
@@ -1468,10 +2114,10 @@
       "viewed_at": "2026-04-17T11:00:35.761523"
     },
     "2": {
-      "history_id": "5c5a4b85-2a05-4782-9d4f-18a5e67f0cb6",
+      "history_id": "12029279-ffb4-4375-9b30-d14555097a1d",
       "user_id": "user_18114721865",
       "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
-      "viewed_at": "2026-04-19T13:34:42.315911"
+      "viewed_at": "2026-04-20T16:12:38.330211"
     }
   },
   "user_backgrounds": {
@@ -2404,6 +3050,844 @@
       "created_at": "2026-04-20T09:09:58.547907",
       "completed_at": "2026-04-20T09:11:53.024214",
       "updated_at": "2026-04-20T09:11:53.009154"
+    },
+    "35": {
+      "session_id": "664032df-0063-4101-a76c-74c10039e9b7",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T10:52:22.658624",
+      "completed_at": "2026-04-20T10:55:59.662626",
+      "updated_at": "2026-04-20T10:55:59.647208"
+    },
+    "36": {
+      "session_id": "5c3467e1-8f36-403a-8a26-50b4da2cd9e5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T10:58:00.269005",
+      "completed_at": "2026-04-20T10:59:36.397552",
+      "updated_at": "2026-04-20T10:59:36.382507"
+    },
+    "37": {
+      "session_id": "799362f3-a316-44f8-88d3-e0e8f1126d7f",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T11:38:57.330073",
+      "completed_at": "2026-04-20T11:40:57.822881",
+      "updated_at": "2026-04-20T11:40:57.799824"
+    },
+    "38": {
+      "session_id": "f5f32f68-f72a-4557-b26b-21b3d668f845",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T12:20:44.648244",
+      "completed_at": null
+    },
+    "39": {
+      "session_id": "1cd55b15-5ee8-4f1e-abab-3ca08ba644e3",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T12:21:18.026950",
+      "completed_at": "2026-04-20T12:23:13.298018",
+      "updated_at": "2026-04-20T12:23:13.276339"
+    },
+    "40": {
+      "session_id": "fd2f39fe-ea3d-45ac-8289-0fb0fb53ca94",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T14:56:13.857058",
+      "completed_at": null
+    },
+    "41": {
+      "session_id": "ed674299-fc1d-48d6-b462-a17f569ab674",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T15:02:47.930939",
+      "completed_at": null
+    },
+    "42": {
+      "session_id": "90d09b6b-06b0-4167-9eeb-f3699a2b6167",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T15:15:24.373814",
+      "completed_at": null
+    },
+    "43": {
+      "session_id": "42dcdf76-74ec-4c36-b08a-32adec1d8e5e",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T15:18:29.139270",
+      "completed_at": null
+    },
+    "44": {
+      "session_id": "fbe012d8-22de-4c10-a134-1de5af13f3b7",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T15:35:23.932592",
+      "completed_at": "2026-04-20T15:37:52.346103",
+      "updated_at": "2026-04-20T15:37:52.253061"
+    },
+    "45": {
+      "session_id": "510db6c3-6f68-4d31-a782-94c0439f570a",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T15:41:48.214832",
+      "completed_at": null
+    },
+    "46": {
+      "session_id": "a750c439-3446-4a13-bc1f-6b857ff00d26",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:13:49.461288",
+      "completed_at": null
+    },
+    "47": {
+      "session_id": "4c258272-91f6-4a3f-ba50-35d0f467ad47",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "in_progress",
+      "current_index": 1,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:15:15.201745",
+      "completed_at": null,
+      "updated_at": "2026-04-20T16:16:05.434933"
+    },
+    "48": {
+      "session_id": "840a49c2-0b90-45de-b116-7cf3516eeec9",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:35:06.291902",
+      "completed_at": "2026-04-20T16:37:15.493404",
+      "updated_at": "2026-04-20T16:37:15.372407"
+    },
+    "49": {
+      "session_id": "8edb3a8c-78a0-4ab8-9593-0800de7d4cce",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:38:26.872604",
+      "completed_at": null
+    },
+    "50": {
+      "session_id": "75c7a4a8-5731-4253-a745-b048ddec4188",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:39:47.641163",
+      "completed_at": null
+    },
+    "51": {
+      "session_id": "8b2c52c9-2e71-4e24-a6b8-ec045bf842e7",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:40:07.348676",
+      "completed_at": null
+    },
+    "52": {
+      "session_id": "f306ebbb-12c5-4da0-81a6-06d2509019f5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:48:12.543423",
+      "completed_at": null
+    },
+    "53": {
+      "session_id": "170eb4e1-52fa-4d2e-8e1f-8f1448968597",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:52:20.925594",
+      "completed_at": null
+    },
+    "54": {
+      "session_id": "ce7a17ea-8ed1-4443-8351-dafbd5ea5a37",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T16:58:33.702080",
+      "completed_at": null
+    },
+    "55": {
+      "session_id": "aad8e482-9c7b-45ac-8ef4-176c5521a808",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T17:00:11.704936",
+      "completed_at": null
+    },
+    "56": {
+      "session_id": "4fb23be1-e487-44fb-808e-ebe127bfffdc",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T18:03:31.140282",
+      "completed_at": "2026-04-20T18:06:51.761501",
+      "updated_at": "2026-04-20T18:06:51.629943"
+    },
+    "57": {
+      "session_id": "9324bf65-1a82-4e47-8d27-1bbd7c4043ec",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T18:08:32.325619",
+      "completed_at": null
+    },
+    "58": {
+      "session_id": "41bbf58a-2de1-4819-bacb-998821f0f7ae",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T18:33:02.266516",
+      "completed_at": "2026-04-20T18:35:04.478813",
+      "updated_at": "2026-04-20T18:35:04.353641"
+    },
+    "59": {
+      "session_id": "41a40d81-79b2-486e-a010-e7d8790f7b9b",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T18:50:35.522522",
+      "completed_at": "2026-04-20T18:52:32.177612",
+      "updated_at": "2026-04-20T18:52:32.036298"
+    },
+    "60": {
+      "session_id": "8ff94cf5-ccdf-4e1b-a505-97d6e05b10e5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T19:09:39.466861",
+      "completed_at": "2026-04-20T19:14:01.304731",
+      "updated_at": "2026-04-20T19:14:01.172077"
+    },
+    "61": {
+      "session_id": "0124e270-0990-4dac-a1fa-ea50be9819cd",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T19:22:33.242088",
+      "completed_at": "2026-04-20T19:37:22.546595",
+      "updated_at": "2026-04-20T19:37:22.411519"
+    },
+    "62": {
+      "session_id": "96d6a858-c2ec-433e-918e-4c5026c9b643",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T19:40:46.546352",
+      "completed_at": "2026-04-20T19:43:27.493205",
+      "updated_at": "2026-04-20T19:43:27.358933"
+    },
+    "63": {
+      "session_id": "a2f3ce57-8137-4a47-9e15-a28f8196db79",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T19:48:16.043240",
+      "completed_at": "2026-04-20T19:49:54.537440",
+      "updated_at": "2026-04-20T19:49:54.396187"
+    },
+    "64": {
+      "session_id": "1414ddff-b638-4bd4-89db-2e6cffd4c4c1",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T20:15:33.710451",
+      "completed_at": null
+    },
+    "65": {
+      "session_id": "6deb77e6-5764-4fd7-a8a4-a705baec10e8",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T20:32:01.438265",
+      "completed_at": "2026-04-20T20:36:16.489601",
+      "updated_at": "2026-04-20T20:36:16.326577"
+    },
+    "66": {
+      "session_id": "7403ad87-b304-4db0-ae92-262335e834d5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T20:50:11.892797",
+      "completed_at": null
+    },
+    "67": {
+      "session_id": "5e7072e7-8925-40da-a6b6-c1db61a4cecb",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T20:53:37.604866",
+      "completed_at": "2026-04-20T20:55:36.031166",
+      "updated_at": "2026-04-20T20:55:35.842243"
+    },
+    "68": {
+      "session_id": "f1f5411b-d753-46fc-b15c-caa67466169f",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:00:15.553114",
+      "completed_at": null
+    },
+    "69": {
+      "session_id": "def08c4a-f5cc-4ac8-a0e0-3863cdd00761",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:01:32.249203",
+      "completed_at": null
+    },
+    "70": {
+      "session_id": "c2704cfa-0a4e-4c6b-9485-9dce9c7c7415",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:14:35.432927",
+      "completed_at": "2026-04-20T21:16:16.769673",
+      "updated_at": "2026-04-20T21:16:16.634230"
+    },
+    "71": {
+      "session_id": "2762ecfe-32b7-43a2-97e7-57eb4ac7d5fd",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "pending",
+      "current_index": 0,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:24:25.649033",
+      "completed_at": null
+    },
+    "72": {
+      "session_id": "aef63357-e1f7-4e58-96b5-2e6d03df4a42",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:26:32.758677",
+      "completed_at": "2026-04-20T21:28:54.957300",
+      "updated_at": "2026-04-20T21:28:54.793604"
+    },
+    "73": {
+      "session_id": "a526fc1c-821c-4827-a780-985a67e95fb4",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟面试",
+      "questions": [
+        "介绍一下你的个人经历吧。",
+        "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？",
+        "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+      ],
+      "optimized_answers": [
+        "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+        "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+        "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。"
+      ],
+      "status": "completed",
+      "current_index": 3,
+      "total_score": 0,
+      "created_at": "2026-04-20T21:39:13.216905",
+      "completed_at": "2026-04-20T21:41:07.375573",
+      "updated_at": "2026-04-20T21:41:07.177620"
     }
   },
   "mock_responses": {
@@ -2628,6 +4112,1160 @@
       "status": "completed",
       "created_at": "2026-04-20T09:12:14.116005",
       "updated_at": "2026-04-20T09:12:14.116005"
+    },
+    "2": {
+      "report_id": "ee9c7dee-f902-417d-ba51-deeadc773f27",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟_4月1日 下午4点58分Part001.mp3_2",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "面试官你好，我叫王文，我是来自南京邮电大学计算机学院的学生。在研究生期间，我有两段后端实习经历，第一段是在美团，作为 Java 后端实习生。主要实现了运营充值。和商家商品提报流程的一个优化。第二段实习经历是在好未来的话，是主要是实现了使用 AI 赋能业务来提高我们教研生产效率。主要工作有两点，第一点的话。第一点的话就是那个，第二点的话就是这个。第一点的话，首先第一点的话就是使用应用框架来实现一定的工作流。主要包括工那个工具绑定呀，工作，那个绑定呀，还有什么？艺术路由啊。第二就是基于阿里云的 ig 设备室和相当数据库来实现我们的一个教研的知识库。"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 4,
+          "feedback": "遗漏论文、实习成果、自研项目等核心要点，表述卡顿逻辑不清",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "好的，面试官你好。我叫，负，主要负责工作的话，主要是比如说使用那个 rag service 和向量数据库来搭建我们教研的知识库。那主要遇到困难的话，就比如说怎么去，第一个就是说怎么去设计它的一个分片的一个策略。第二个就是说怎么去设计一个检索召回的一个策略，达到最佳的一个优惠，最最佳的一个检索效果。第三个就是如何去只会去调单，达到最佳效果，经过一轮的测试。"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 3,
+          "feedback": "无结构化表述，未说明具体解决方案、落地成果，内容严重缺失",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "我设计的话主要是，比如说那个基于 rag 设备室和，小的水果主要就是我主导和设计的，当然也有同事进行辅助。来帮我完成一些，检索策检索策略方面的设计啊，或者说，和第三方进行沟通等等。"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 2,
+          "feedback": "表述模糊有口误，未明确主导工作的具体内容与实际产出",
+          "suggestions": null
+        }
+      ],
+      "total_score": 9,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T10:56:47.194923",
+      "updated_at": "2026-04-20T10:56:47.194923"
+    },
+    "3": {
+      "report_id": "867e3575-4e96-421b-becb-e5a62ef21cac",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "模拟_4月1日 下午4点58分Part001.mp3_3",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "我的个人经历的话，主要是在美团作为 Java 后台实习生，和在后台作为那个实习生来进行回答。"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 1,
+          "feedback": "仅零散提及美团Java实习，学历、其他经历、项目等核心信息均缺失",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "遇到困难的话，主要是第一个，是在于我们的一个"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "回答未完成，未提及任何项目相关的工作、困难及解决方案",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "参与的话，主要是那个。"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "回答未完成，未说明任何主导或参与的具体工作内容",
+          "suggestions": null
+        }
+      ],
+      "total_score": 1,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T11:00:19.243565",
+      "updated_at": "2026-04-20T11:00:19.243565"
+    },
+    "4": {
+      "report_id": "978136f0-eaf4-403b-876c-1bf437f09039",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_4",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "语音识别失败，未提供相关个人经历内容，无法评估",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "爱他。现在这样看来，"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "回答完全偏离问题，未对项目相关内容作出有效说明",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "语音识别失败，未说明主导及参与的工作，无法评估",
+          "suggestions": null
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/114057_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T034058Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=85233154cabd62d120469a3790b7fb0b08eb71bafd81b295a617e794f016705c",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/114103_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T034104Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=c7d876959f7c547b53ab41d284da0d9855d4c579f97d206a40faad6c99c795af",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/114109_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T034109Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=1e8e3174d41a9aa2b9a53b06be127f3a9b1af513de49b274348730c65ca7eec2"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T11:41:23.275926",
+      "updated_at": "2026-04-20T11:41:23.275926"
+    },
+    "5": {
+      "report_id": "167e66de-616e-4dbb-b991-4eeb5eb2d501",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_5",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "最近的4场比赛，球队输掉了3场，包括联赛杯的决赛屈居亚军。那么在足总杯也被英冠联赛球队南安普敦淘汰出局，而这个周末又在联赛的主场输给了短毛。"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "回答完全偏离问题，与个人经历介绍无任何关联。",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "请配合搜查。"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "回答完全偏离要求，未提及任何项目相关内容。",
+          "suggestions": null
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未提供有效回答，无法判断相关参与工作内容。",
+          "suggestions": null
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/122313_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T042314Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=6001b560915083df89e9e565e1086fe5b531ac248fea9e497ccf7b9c8543c3a7",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/122319_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T042321Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=5c02834f3fa93778be196bd93cd11543c8495f54d40c6b5645614395cf2634b4",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/122327_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T042328Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=dc43d020f93c3946b63e1c52e752a5f6e56b756892d0864c3ba3d867292f1dab"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T12:23:41.667452",
+      "updated_at": "2026-04-20T12:23:41.667452"
+    },
+    "6": {
+      "report_id": "ccf7ee6d-f8f4-47ec-9cad-fdd6e8e1a82c",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_6",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效作答内容，无法评估答题质量。",
+          "suggestions": [
+            "1. 提前梳理学历、科研、实习、项目的核心亮点内容",
+            "2. 介绍个人经历按从基础到实践的顺序，突出岗位匹配点",
+            "3. 确保答题环境安静、发音清晰，避免语音识别失败"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效作答内容，无法评估答题质量。",
+          "suggestions": [
+            "1. 优先选取与岗位匹配度高的项目进行详细阐述",
+            "2. 采用STAR法则梳理内容，重点突出遇到的困难及解决思路",
+            "3. 作答时语速适中，保证语音识别的准确率"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效作答内容，无法评估答题质量。",
+          "suggestions": [
+            "1. 作答时明确区分主导和协作的工作，边界表述清晰",
+            "2. 每个工作模块补充量化落地成果，增强内容说服力",
+            "3. 理清答题逻辑后再开口，避免无效语音被识别失败"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/153752_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T073754Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=200b42756a1bbea6862eea73eda99e11e13f57d9153a123a44a644e84a5e18b5",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/153759_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T073801Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=4fb514969f484b30c353a217348e5870fc6d5a5b328ee26ef7a7021051caa873",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/153806_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T073807Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=fcfca83c95e83e58898e86c397bd796edf64a97392daffe2f700ad370f519c21"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T15:38:39.002200",
+      "updated_at": "2026-04-20T15:38:39.002200"
+    },
+    "7": {
+      "report_id": "895d1af1-0574-4ad2-9923-7bb583af1be1",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_7",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 提前检查语音输入设备，确保收音正常无故障。",
+            "2. 作答时保持环境安静，避免噪音干扰识别结果。",
+            "3. 控制作答语速，吐字清晰，提升语音识别准确率。",
+            "4. 若语音识别持续失效，可切换为文字输入作答。"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 提前检查语音输入设备，确保收音正常无故障。",
+            "2. 作答时保持环境安静，避免噪音干扰识别结果。",
+            "3. 控制作答语速，吐字清晰，提升语音识别准确率。",
+            "4. 若语音识别持续失效，可切换为文字输入作答。"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 提前检查语音输入设备，确保收音正常无故障。",
+            "2. 作答时保持环境安静，避免噪音干扰识别结果。",
+            "3. 控制作答语速，吐字清晰，提升语音识别准确率。",
+            "4. 若语音识别持续失效，可切换为文字输入作答。"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/163716_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T083717Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=1d86cc8a9fd5db2f93cb4b470db0f6a8f89c2f688b14425dde0054689e3093f1",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/163722_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T083724Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=d4e78f93dc2a3206b2a22457a48abefc82c627d5ec9da06b136792e5c2a2262e",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/163728_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T083729Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=2a1c15428cbfbc3c84b69b26bc1b58b08ef9de47b7158744d07b2cfb9104d426"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T16:37:59.057362",
+      "updated_at": "2026-04-20T16:37:59.057879"
+    },
+    "8": {
+      "report_id": "63880221-cc3b-47db-8a61-3e6a2533ea20",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_8",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未检测到有效回答，无法评估内容质量。",
+          "suggestions": [
+            "1. 提前梳理学历、实习、项目经历的结构化表述框架",
+            "2. 面试前检查收音设备状态，表述清晰避免识别失效",
+            "3. 介绍经历时重点突出量化成果，增强说服力"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未检测到有效回答，无法评估内容质量。",
+          "suggestions": [
+            "1. 提前准备1-2个核心项目的STAR法则版完整介绍",
+            "2. 面试时控制语速、吐字清晰，保证语音可准确识别",
+            "3. 介绍项目时重点突出困难点、解决思路及落地成果"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未检测到有效回答，无法评估内容质量。",
+          "suggestions": [
+            "1. 提前梳理各项目中自身权责划分，明确主导协作边界",
+            "2. 确保面试设备正常，避免语音识别失效的情况出现",
+            "3. 说明主导工作时搭配对应量化成果，增强内容可信度"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/180652_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T100652Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=a35de7fa262c10efc8c5b073368b709978a4842689475213836a0a0a3c7c1c29",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/180658_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T100658Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=6ed6643e115613b4430ed84f1ba064745488dbb6b355412b0cb319f9720656c3",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/180703_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T100703Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=fccdfa22e95b3c72f7996c509800711b7eb5e67593e886974a3add62f9e9326f"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T18:07:34.569432",
+      "updated_at": "2026-04-20T18:07:34.569432"
+    },
+    "9": {
+      "report_id": "c9586a7c-4d76-4dbe-ab89-1016f250343e",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_9",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你对个人经历的梳理能力。",
+          "suggestions": [
+            "1. 提前按「基本信息+实习经历+项目经历+求职意向」逻辑梳理个人介绍",
+            "2. 实习和项目部分突出核心贡献和量化成果，增强说服力",
+            "3. 控制自我介绍时长在2-3分钟，重点突出和岗位匹配的经历"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你对项目的掌握程度。",
+          "suggestions": [
+            "1. 优先选和岗位匹配度高的项目，用STAR法则结构化表述",
+            "2. 重点讲核心困难，突出个人的解决思路和落地动作",
+            "3. 项目成果尽量用量化数据呈现，避免空泛表述"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你在项目中的贡献度。",
+          "suggestions": [
+            "1. 明确区分主导、参与、协作的工作内容，不要混淆权责",
+            "2. 讲主导工作时结合具体产出和价值，体现核心竞争力",
+            "3. 可补充协作时输出的核心观点，证明自身参与深度"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/183505_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T103506Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=d4e644a8239224005f083418b8def618b2f3c666d36142f2bedd4b7c4f766709",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/183511_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T103512Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=c2c500cd7e81c76e64795bc965d0a4a3c4f1c5c2d1a0487d1d5d16139c88137b",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/183514_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T103514Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=127bcde2fb49092b9db7038c1e636e71bbcb532fd8045f0271d607b7707e024c"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T18:35:50.175814",
+      "updated_at": "2026-04-20T18:35:50.175814"
+    },
+    "10": {
+      "report_id": "673537b2-f63b-4119-871c-50e2a7bc576a",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_10",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你的作答情况。",
+          "suggestions": [
+            "1. 提前梳理个人背景、实习、项目三类核心经历的表述框架",
+            "2. 表述时优先突出匹配岗位的相关经历，搭配量化成果",
+            "3. 确保录音环境安静，表述清晰，避免识别失效"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你的作答情况。",
+          "suggestions": [
+            "1. 优先选用STAR法则梳理项目，逻辑层次更清晰",
+            "2. 重点突出自身行动、遇到的困难及解决方案，搭配量化数据",
+            "3. 保证作答语音清晰，避免环境杂音导致识别失败"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你的作答情况。",
+          "suggestions": [
+            "1. 明确区分主导和协作的工作内容，边界表述清晰",
+            "2. 表述时对应量化成果，增强内容说服力",
+            "3. 确保作答环境安静，语音清晰可被准确识别"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/185232_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T105233Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=40bbf57a9cbc70a95a59f4a1ac55442d83a49375d35e69f214a827759bc848d7",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/185240_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T105245Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=1d166c28bfff67c7c7e14a34ba767a88295de1b77dcab2020971c91a690a39ca",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/185256_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T105312Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=84ea8c4da94015e4a9f7efebb819b16cdd300565fadf843773cfdd5d748b2b96"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T18:53:40.385026",
+      "updated_at": "2026-04-20T18:53:40.385026"
+    },
+    "11": {
+      "report_id": "1bc77313-5ce6-4c49-9902-0798b9fe47e7",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_11",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答情况。",
+          "suggestions": [
+            "1. 提前梳理学历、研究方向、实习、项目等核心个人经历，形成结构化应答框架",
+            "2. 回答时按重要优先级排序，优先讲匹配岗位的相关经历",
+            "3. 每个经历搭配量化成果，增强说服力"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答情况。",
+          "suggestions": [
+            "1. 优先选择自己深度参与、成果突出的项目进行展开",
+            "2. 采用STAR法则梳理背景、任务、行动、结果，逻辑更清晰",
+            "3. 重点突出困难的解决思路和落地成果，体现个人核心能力"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答情况。",
+          "suggestions": [
+            "1. 明确区分个人主导和协作参与的工作内容，不要混淆权责边界",
+            "2. 介绍主导工作时搭配具体量化成果，提升可信度",
+            "3. 讲协作工作时明确说明个人的具体贡献，避免笼统表述"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/191402_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T111415Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=15e415a9171c0572d8efbd0dac27275b83c83f2dc11e1c1393db19ac52157e33",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/191439_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T111449Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=bd66ff674d157bc916d56cdfb0c2c00c0da5b1ef3c9da06d8eb91274b97af2d0",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/191506_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T111517Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=8eb31f5c994755885a4701a14685a86f888df4e605a23df691db10179ab088ae"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T19:15:49.713717",
+      "updated_at": "2026-04-20T19:15:49.713717"
+    },
+    "12": {
+      "report_id": "e60da820-1cf6-49c7-a0d4-a7e2db9b2567",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_12",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 检查语音输入设备，确保采集环境安静，提升识别准确率",
+            "2. 回答时语速适中、咬字清晰，避免出现识别失效的情况",
+            "3. 提前梳理个人学历、实习、项目经历的结构化表达框架"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 检查语音输入设备，确保采集环境安静，提升识别准确率",
+            "2. 回答时语速适中、咬字清晰，避免出现识别失效的情况",
+            "3. 提前用STAR法则梳理核心项目全链路细节，准备好难点解法内容"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估作答质量。",
+          "suggestions": [
+            "1. 检查语音输入设备，确保采集环境安静，提升识别准确率",
+            "2. 回答时语速适中、咬字清晰，避免出现识别失效的情况",
+            "3. 提前梳理各项目权责边界，明确区分主导与协作的工作内容"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/193723_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T113725Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=e683f375ac4164383a43b39da42f9f624884550891e5437386af3cc563ad8523",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/193730_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T113730Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=5a1315aa30bc81d5c645567af9c8830131f6af9eb086accc3f4acd6cce543e23",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/193732_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T113733Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=e26fb52457c28b30d8fae034299d696a328b022629eb5969f88e262aec1f34ec"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T19:37:57.881889",
+      "updated_at": "2026-04-20T19:37:57.881889"
+    },
+    "13": {
+      "report_id": "a54e3a18-3d19-453a-b648-bf7e7d85ba07",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_13",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 提前梳理学历、研究成果、实习、项目的核心信息",
+            "2. 自我介绍按基本情况、实习经历、项目经历的逻辑表述",
+            "3. 重点突出经历中的成果和数据，体现个人优势"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 优先选择成果突出、个人参与度高的项目介绍",
+            "2. 采用STAR法则结构化回答，覆盖背景、任务、行动、结果",
+            "3. 重点讲个人遇到的具体困难和对应的解决思路、落地效果"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 明确区分个人主导和协作参与的工作，不要混为一谈",
+            "2. 阐述主导工作时补充产出和成果数据，增强说服力",
+            "3. 协作部分要说明个人在其中的具体贡献，避免泛泛而谈"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/194328_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T114329Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=d0ae8c98aa141b34c604655f3b5d03e94bdcacb429b5d752dbada3e5be57e700",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/194334_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T114335Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=0a6c4389feaefc95d4f6df86263bb0cd1d529041411385548058aa7826ab395b",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/194340_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T114341Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=8e390b042ba2712a1ef3b1503ace06159d8e3fa481197b9c896464239b583d7a"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T19:44:08.562773",
+      "updated_at": "2026-04-20T19:44:08.562773"
+    },
+    "14": {
+      "report_id": "6522cf58-6086-4f84-a18a-b3217658a8a5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_14",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未提交自我介绍的有效回答，无法进行评估。",
+          "suggestions": [
+            "1. 提前按「基本信息+实习+项目+求职匹配点」梳理自我介绍框架",
+            "2. 面试前检查收音设备，避免语音识别失败的情况",
+            "3. 自我介绍要突出匹配岗位的核心优势与量化成果"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未提交项目相关的有效回答，无法进行评估。",
+          "suggestions": [
+            "1. 提前用STAR法则梳理核心项目的结构化回答内容",
+            "2. 回答时重点突出自身职责、困难、解决方案和量化成果",
+            "3. 确保面试设备正常，避免语音识别失效无法传递信息"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未提交项目权责相关的有效回答，无法进行评估。",
+          "suggestions": [
+            "1. 提前梳理各项目中自己独立负责、主导、协作的内容边界",
+            "2. 描述主导工作时要配对应量化成果，增强说服力",
+            "3. 面试前确认设备状态，避免语音识别失败导致作答无效"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/194955_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T114955Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=f307d5f4af217e8aadc5e7b0bbabf2e12e90e633d97f0a9fff2b71620990bdf1",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/195000_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T115001Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=c087e39edf2366afcf63fdf424b75f26dccff3014b86dab16999ff403c2d3cb5",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/195003_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T115003Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=7245481d5163a6211c096bf6ac711c7c1ae83b7809de376ed5c7278e2d8b7daf"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T19:50:31.566356",
+      "updated_at": "2026-04-20T19:50:31.566356"
+    },
+    "15": {
+      "report_id": "3a37b427-5913-4f3c-a5c1-b44399641771",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_15",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法评估作答质量。",
+          "suggestions": [
+            "1. 检查语音采集设备，确保输入清晰可识别",
+            "2. 个人经历按教育背景、实习、自研项目顺序梳理",
+            "3. 表述时突出各经历的产出成果与技术沉淀"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法评估作答质量。",
+          "suggestions": [
+            "1. 保障语音输入环境安静，避免识别失效",
+            "2. 优先选择最熟悉的项目，用STAR法则结构化作答",
+            "3. 重点讲清自身动作、遇到的困难及落地成果"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法评估作答质量。",
+          "suggestions": [
+            "1. 调试语音识别工具，确保回答可被正确收录",
+            "2. 回答时明确区分主导和协作的工作边界",
+            "3. 用具体数据和落地成果佐证工作的价值"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/203617_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T123618Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=3407d39788af1fccbb5bd137d5069224096dffab6b442d1cf8e89668c3bdd174",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/203624_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T123625Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=759fd3059913fc9023f1644b11b1bbe68c5f37a1720473d52198a5b4770a67fb",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/203631_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T123632Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=385b0e5df9449c25100cf63eaa06ba954c8fe8d8c980a2032569ee2332895a69"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T20:37:00.053241",
+      "updated_at": "2026-04-20T20:37:00.053241"
+    },
+    "16": {
+      "report_id": "c329af07-75ee-40f7-9ea2-d9ef01024a42",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_16",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估你的经历匹配度",
+          "suggestions": [
+            "1. 提前按学历、研究、实习、项目的顺序梳理个人经历",
+            "2. 经历描述补充量化成果，突出个人贡献",
+            "3. 结尾可结合求职岗位提及匹配的能力优势"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估项目相关能力",
+          "suggestions": [
+            "1. 优先选复杂度高、个人贡献大的项目做介绍",
+            "2. 推荐用STAR法则梳理背景、任务、行动、结果，逻辑更清晰",
+            "3. 描述困难和解决方案时突出自身思考和落地成果"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估工作参与贡献度",
+          "suggestions": [
+            "1. 回答时明确区分主导和协作的工作边界",
+            "2. 主导工作要补充具体产出和带来的业务价值",
+            "3. 协作工作要说明自身具体角色和输出内容"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/205537_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T125537Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=fea1710986141655ee5e92f4e87888ddfe662933bb99c585a5f518d9f279a4c6",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/205543_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T125543Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=dbc149508f50094ce096834ef268caac2f734714ed353fbd8b1dd6800c98caa7",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/205549_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T125549Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=bf9dc07a59f103103dac5d4599c173afb4c271ac9e9282b348fc1d7ff8f71deb"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T20:56:14.188026",
+      "updated_at": "2026-04-20T20:56:14.188026"
+    },
+    "17": {
+      "report_id": "0b0aed3a-ee26-4a59-a1e5-0996a116aaf5",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_17",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估个人经历表述内容。",
+          "suggestions": [
+            "1. 提前梳理个人经历，按学历、实习、项目的逻辑顺序准备表述",
+            "2. 表述时突出经历中的技术贡献和量化成果，体现个人优势",
+            "3. 注意表述清晰流畅，避免出现语音无法识别的情况"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估项目相关表述内容。",
+          "suggestions": [
+            "1. 提前用STAR法则准备核心项目的完整介绍框架",
+            "2. 介绍项目时重点突出遇到的困难、具体解决思路和落地效果",
+            "3. 补充相关技术细节和量化数据，增强回答可信度"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答，无法评估工作权责相关内容。",
+          "suggestions": [
+            "1. 回答时明确区分个人主导和协作参与的工作内容",
+            "2. 主导工作可搭配量化成果佐证价值，突出个人贡献",
+            "3. 表述时分点罗列，逻辑更清晰，易于面试官捕捉重点"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/211617_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T131617Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=8231bab2cdac7d8db5709d0271d584bbaff303d81b94f788c147ad240591a258",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/211622_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T131623Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=4bde504822fc83ac1f338534b9a779e382ac2ce5e71d1109374815f171d39330",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/211624_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T131625Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=2cbceb970d3774c2b7799c3108d6eec68e64260adb5333671494bd0fbb8d8bf0"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T21:16:53.431181",
+      "updated_at": "2026-04-20T21:16:53.431181"
+    },
+    "18": {
+      "report_id": "2bdff571-f12d-485e-abc5-cbd951eb5195",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_18",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 检查语音输入设备和环境，减少杂音干扰",
+            "2. 表述时控制语速、咬字清晰，提升识别准确率",
+            "3. 提前梳理个人学历、实习、项目的核心介绍要点",
+            "4. 识别不稳定时可改用文字提交回答"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 检查语音输入设备和环境，减少杂音干扰",
+            "2. 表述时控制语速、咬字清晰，提升识别准确率",
+            "3. 可以用STAR框架梳理项目经历，逻辑更清晰",
+            "4. 识别不稳定时可改用文字提交回答"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未识别到有效回答内容，无法进行评估。",
+          "suggestions": [
+            "1. 检查语音输入设备和环境，减少杂音干扰",
+            "2. 表述时控制语速、咬字清晰，提升识别准确率",
+            "3. 回答时明确区分主导和协作的工作，凸显价值",
+            "4. 识别不稳定时可改用文字提交回答"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/212855_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T132856Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=56e366b2cb28e049ffc14d9f793a251d2197f5c176c40eb40fde3100e9ee8953",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/212901_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T132901Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=79e77e74f4a4936a6204726def6b910a17a461b9255e38d40f97dd158e7e0978",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/212906_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T132906Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=a156dceb2574e2f657da6b9c72594e7660ae858ceccf3ad60278f0f1b5063cc1"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T21:29:28.616972",
+      "updated_at": "2026-04-20T21:29:28.616972"
+    },
+    "19": {
+      "report_id": "f552f07f-3860-4a5b-b57b-03ae4583c25f",
+      "user_id": "user_18114721865",
+      "record_id": "465109e9-bf37-471a-8871-f040cbaccd3b",
+      "title": "4月1日 下午4点58分Part001.mp3_19",
+      "audio_filename": "4月1日 下午4点58分Part001.mp3",
+      "qa_pairs": [
+        {
+          "question": {
+            "text": "介绍一下你的个人经历吧。"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "面试官您好，我叫王文，目前是南京邮电大学计算机技术专业硕士在读，研究方向是联邦学习客户端选择算法，相关论文已经被中文核心录用。\n我有两段正式的后端实习经历：第一段是2024年底在美团做Java后端实习生，主要负责充值风控、金额校验组件开发、重试组件重构等工作，上线后有效避免了超额充值风险，减少了30%的业务重复代码。第二段是AI方向的实习，主要负责用AI赋能教研业务提效，一是基于阿里云向量数据库搭建教研知识库，覆盖多模态文档处理、分片、检索全链路设计；二是搭建AI工作流实现智能问答助手，支持意图路由和工具绑定，上线后教研生产效率提升了60%。\n此外我还有一个自研的职学MOOC在线教育平台项目，用到了SpringCloud、Redis、RabbitMQ等技术栈，核心实现了积分排行榜、视频续播、优惠券防超卖等高并发场景的功能，对分布式系统开发、缓存优化、并发控制都有实战经验。我本人对国际化业务的分布式架构设计也很感兴趣，之前做过的多链路保障、缓存一致性方案也可以适配海外多节点的业务场景。",
+          "score": 0,
+          "feedback": "未提交有效回答，无对应内容要点输出",
+          "suggestions": [
+            "1. 提前梳理个人经历的表述框架，按教育、实习、项目顺序组织内容",
+            "2. 表述时重点突出核心成果和量化数据，增强说服力",
+            "3. 提前熟悉内容，确保表达流畅避免识别失误"
+          ]
+        },
+        {
+          "question": {
+            "text": "OK，这样子吧，你在你的实习经历和项目经理中挑一个，然后详细的来说一说，就是这个项目当中你负责的工作。以及遇到的困难以及解决的办法，好吧？"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "我就详细讲下我主导搭建教研知识库的这个项目，我用STAR法则来介绍：\n首先是S（背景）：当时我们阅读学科的教研老师制作课程PPT，平均要花3天时间收集整理资料，单门课程的研发周期长达7天，效率很低，团队希望通过搭建知识库把教研效率提升50%以上。\n然后是T（任务）：我作为核心开发，负责知识库从选型到上线的全链路设计开发，核心要解决检索准确率低、语义断裂的问题。\n接下来是A（行动），我主要做了4块核心工作，过程中也遇到了几个困难：\n1. 向量数据库选型：一开始团队考虑自建Milvus，但是我们研发周期只有1个月，自建还要投入部署、运维、监控的人力，成本很高。我对比了3款商用向量数据库，最终选型阿里云向量数据库，内置RAG服务，和我们的技术栈匹配，直接节省了2周的基础开发成本。\n2. 分片策略设计：一开始用通用的ADV Loader按500token分片，但是教材、作文这类特殊文档会出现语义断裂的问题，导致检索准确率只有78%。我针对性设计了自定义分片规则：书籍按段落分片、作文按整篇分片、名言按单条分片，完美解决了语义连贯性的问题。\n3. 嵌入模型选型：对比了BGE和通义千问的向量模型，最终选通义千问，和阿里云生态打通，调用延迟降低了30%，向量维度设置为1024维，平衡了准确率和存储成本。\n4. 检索召回优化：设计了混合召回策略，书籍类复杂内容用三路检索，通用文档用双路召回，加入重排因子扩大召回范围，用RRF算法做多路结果融合，同时设置上下文窗口避免断章取义。我自己搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率提升到了92%。\n最后是R（结果）：知识库上线后，教研老师找资料的时间减少了60%，单门课程的研发周期从7天缩短到2.8天，超额完成了业务目标。",
+          "score": 0,
+          "feedback": "未提交有效回答，无对应内容要点输出",
+          "suggestions": [
+            "1. 优先选用STAR法则介绍项目，逻辑清晰层次分明",
+            "2. 重点突出遇到的核心困难及对应解决思路，体现能力",
+            "3. 项目成果尽量用量化数据呈现，增强可信度"
+          ]
+        },
+        {
+          "question": {
+            "text": "在这个当中，在这个四个月当中，就是你你提到的这些点当中，有哪些是你主导设计或者说主要参与的"
+          },
+          "answer": {
+            "text": "[语音识别失败]"
+          },
+          "optimized_answer": "这个项目中我主导的内容主要有3块，协作的内容有1块：\n主导的工作：1. 向量数据库和嵌入模型的选型调研，我输出了完整的选型对比报告，最终说服团队采用阿里云向量数据库+通义千问向量模型的方案，节省了2周的运维开发成本；2. 全量文档的分片策略设计，包括通用500token分片规则和特殊文档的自定义分片规则，解决了语义断裂导致的检索准确率低的问题；3. 检索召回全链路的参数调优，我独立搭建了500条标注的测试集，前后调整了17组参数，最终把检索准确率从78%提升到92%。\n协作的工作：检索策略的整体框架设计，我和资深算法同事一起讨论确定了「混合召回+RRF融合+上下文窗口」的核心架构。",
+          "score": 0,
+          "feedback": "未提交有效回答，无对应内容要点输出",
+          "suggestions": [
+            "1. 回答时明确区分主导和协作工作，边界清晰",
+            "2. 主导工作重点突出个人贡献和带来的业务价值",
+            "3. 表述简洁有条理，避免冗余内容"
+          ]
+        }
+      ],
+      "audio_urls": [
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/214108_user_18114721865_question_0.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T134108Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=dcb5995cd57b96a28b467700a1b660195db8909c42b02d982f21a9edd1a750a3",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/214113_user_18114721865_question_1.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T134114Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=963c07252f534428f040bebccd405f56a27f2d755a3b1029658316e855a7687e",
+        "https://interview-audio-2026.tos-cn-beijing.volces.com/audio/mock/20260420/214119_user_18114721865_question_2.webm?X-Tos-Algorithm=TOS4-HMAC-SHA256&X-Tos-Credential=AKLTYjUyNGJhMWZiNGUwNGRjNmFmNGM4YTAyODg3ZGViZWY%2F20260420%2Fcn-beijing%2Ftos%2Frequest&X-Tos-Date=20260420T134119Z&X-Tos-Expires=3600&X-Tos-SignedHeaders=host&X-Tos-Signature=c8e4a067aef38a0fcddd949218e24c4c809fa35c36e6f553428d0ef9216594f6"
+      ],
+      "total_score": 0,
+      "max_score": 30,
+      "status": "completed",
+      "created_at": "2026-04-20T21:41:38.501905",
+      "updated_at": "2026-04-20T21:41:38.501905"
     }
   }
 }

@@ -62,7 +62,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
     
     # 5. 通过检查后，再上传到 TOS
-    tos_url = upload_to_tos(file_path, file.filename, user_id=user["user_id"])
+    tos_url = upload_to_tos(file_path, file.filename, user_id=user["user_id"], directory="audio/review")
     if not tos_url:
         if os.path.exists(file_path):
             os.remove(file_path)
