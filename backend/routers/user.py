@@ -16,19 +16,7 @@ async def user_info(user: dict = Depends(get_current_user)):
     info = get_user_info(user["user_id"])
     if not info:
         raise HTTPException(404, "用户不存在")
-    # 动态生成头像的预签名URL
-    if info.get("avatar"):
-        avatar_path = info["avatar"]
-        # 检查是否是完整的URL，如果是，则提取对象路径
-        if "?" in avatar_path:
-            # 从完整URL中提取对象路径
-            avatar_path = avatar_path.split("?")[0].split("/")[-1]
-            # 重新构建对象路径
-            avatar_path = f"avatar/{avatar_path}"
-        # 生成新的预签名URL
-        avatar_url = generate_presigned_url(avatar_path)
-        if avatar_url:
-            info["avatar"] = avatar_url
+    info["avatar"] = ""
     return {"success": True, "user": info}
 
 @router.put("/api/user/profile")
@@ -36,24 +24,24 @@ async def update_profile(nickname: str = None, avatar: str = None, user: dict = 
     update_user_profile(user["user_id"], nickname, avatar)
     return {"success": True, "message": "资料更新成功"}
 
-@router.post("/api/user/avatar")
-async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    ext = os.path.splitext(file.filename)[1].lower()
-    if ext not in [".jpg", ".jpeg", ".png", ".gif"]:
-        raise HTTPException(400, "只支持图片格式")
-    avatar_filename = f"avatar_{user['user_id']}{ext}"
-    avatar_path = os.path.join(TEMP_DIR, avatar_filename)
-    with open(avatar_path, "wb") as buffer:
-        buffer.write(await file.read())
-    avatar_object_key = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
-    if avatar_object_key:
-        # 存储对象路径，而不是完整的URL
-        update_user_profile(user["user_id"], avatar=avatar_object_key)
-        # 生成预签名URL返回给前端
-        avatar_url = generate_presigned_url(avatar_object_key)
-        if avatar_url:
-            return {"success": True, "avatar_url": avatar_url}
-    raise HTTPException(500, "头像上传失败")
+# @router.post("/api/user/avatar")
+# async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+#     ext = os.path.splitext(file.filename)[1].lower()
+#     if ext not in [".jpg", ".jpeg", ".png", ".gif"]:
+#         raise HTTPException(400, "只支持图片格式")
+#     avatar_filename = f"avatar_{user['user_id']}{ext}"
+#     avatar_path = os.path.join(TEMP_DIR, avatar_filename)
+#     with open(avatar_path, "wb") as buffer:
+#         buffer.write(await file.read())
+#     avatar_object_key = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
+#     if avatar_object_key:
+#         # 存储对象路径，而不是完整的URL
+#         update_user_profile(user["user_id"], avatar=avatar_object_key)
+#         # 生成预签名URL返回给前端
+#         avatar_url = generate_presigned_url(avatar_object_key)
+#         if avatar_url:
+#             return {"success": True, "avatar_url": avatar_url}
+#     raise HTTPException(500, "头像上传失败")
 
 @router.get("/api/user/invite_info")
 async def invite_info(user: dict = Depends(get_current_user)):

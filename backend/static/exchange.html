@@ -343,14 +343,14 @@
         </div>
         <div class="user-menu-container">
             <div id="navUser" style="cursor: pointer;">
-                <div class="avatar" id="navAvatar">王</div>
+                <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
             </div>
             <div id="userDropdown" class="user-dropdown">
                 <div class="dropdown-header">
-                    <div class="dropdown-avatar" id="dropdownAvatar">王</div>
+                    <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
                     <div class="dropdown-info">
-                        <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
-                        <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                        <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                        <div class="dropdown-membership" id="dropdownMembership">面友</div>
                     </div>
                 </div>
                 <div class="dropdown-divider"></div>
@@ -483,13 +483,6 @@
 
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-                    if (user.avatar) {
-                        document.getElementById('navAvatar').innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-                        document.getElementById('dropdownAvatar').innerHTML = `<img src="${user.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
-                    } else {
-                        document.getElementById('navAvatar').innerText = initial;
-                        document.getElementById('dropdownAvatar').innerText = initial;
-                    }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);

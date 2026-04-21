@@ -585,14 +585,14 @@
         <div class="user-info">
             <div class="user-menu-container">
                 <div id="navUser" style="cursor: pointer; display: block;">
-                    <div class="avatar" id="navAvatar">王</div>
+                    <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
                 </div>
                 <div id="userDropdown" class="user-dropdown">
                     <div class="dropdown-header">
-                        <div class="dropdown-avatar" id="dropdownAvatar">王</div>
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
                         <div class="dropdown-info">
-                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
-                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
                         </div>
                     </div>
                     <div class="dropdown-divider"></div>
@@ -870,27 +870,6 @@
 
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-
-                    const navAvatarDiv = document.getElementById('navAvatar');
-                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-                    if (user.avatar) {
-                        const createAvatarImg = (src, container, initial) => {
-                            const img = document.createElement('img');
-                            img.src = src;
-                            img.style.width = '100%';
-                            img.style.height = '100%';
-                            img.style.objectFit = 'cover';
-                            img.style.borderRadius = '50%';
-                            img.onerror = () => { container.innerHTML = initial; };
-                            container.innerHTML = '';
-                            container.appendChild(img);
-                        };
-                        createAvatarImg(user.avatar, navAvatarDiv, initial);
-                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
-                    } else {
-                        navAvatarDiv.innerHTML = initial;
-                        dropdownAvatarDiv.innerHTML = initial;
-                    }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);

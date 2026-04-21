@@ -606,14 +606,14 @@
         <div class="user-info">
             <div class="user-menu-container">
                 <div id="navUser" style="cursor: pointer; display: block;">
-                    <div class="avatar-sm" id="navAvatar">王</div>
+                    <img class="avatar-sm" id="navAvatar" src="/static/default_avatar.png" alt="头像">
                 </div>
                 <div id="userDropdown" class="user-dropdown">
                     <div class="dropdown-header">
-                        <div class="dropdown-avatar" id="dropdownAvatar">王</div>
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
                         <div class="dropdown-info">
-                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
-                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
                         </div>
                     </div>
                     <div class="dropdown-divider"></div>
@@ -630,10 +630,9 @@
     <div class="container">
         <!-- 个人信息卡片 -->
         <div class="profile-card">
-            <div class="avatar-large" id="profileAvatar" onclick="document.getElementById('avatarInput').click()">
-                <span>👤</span>
+            <div class="avatar-large" id="profileAvatar">
+                <img src="/static/default_avatar.png" alt="头像">
             </div>
-            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif" style="display: none;">
             <div class="profile-info">
                 <h2 id="profileNickname">加载中...</h2>
                 <div class="phone" id="profilePhone"></div>
@@ -847,34 +846,8 @@
                 setPasswordBtn.style.display = !currentUser.has_password ? 'inline-block' : 'none';
             }
 
-            const avatarEl = document.getElementById('profileAvatar');
-            if (avatarEl) {
-                if (currentUser.avatar) {
-                    avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar">`;
-                } else {
-                    avatarEl.innerHTML = `<span>${(currentUser.nickname || currentUser.username).charAt(0)}</span>`;
-                }
-            }
-
-            const navAvatar = document.getElementById('navAvatar');
-            if (navAvatar) {
-                if (currentUser.avatar) {
-                    navAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
-                } else {
-                    navAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
-                }
-            }
-
             document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
             document.getElementById('dropdownMembership').innerText = membershipTitle;
-            const dropdownAvatar = document.getElementById('dropdownAvatar');
-            if (dropdownAvatar) {
-                if (currentUser.avatar) {
-                    dropdownAvatar.innerHTML = `<img src="${currentUser.avatar}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">`;
-                } else {
-                    dropdownAvatar.textContent = (currentUser.nickname || currentUser.username).charAt(0);
-                }
-            }
         }
 
         // ========== 会员周进度 ==========
@@ -1264,26 +1237,6 @@
                     else if (user.membership_type === 'lifetime') membershipTitle = '面神';
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-                    const navAvatarDiv = document.getElementById('navAvatar');
-                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-                    if (user.avatar) {
-                        const createAvatarImg = (src, container, initial) => {
-                            const img = document.createElement('img');
-                            img.src = src;
-                            img.style.width = '100%';
-                            img.style.height = '100%';
-                            img.style.objectFit = 'cover';
-                            img.style.borderRadius = '50%';
-                            img.onerror = () => { container.innerHTML = initial; };
-                            container.innerHTML = '';
-                            container.appendChild(img);
-                        };
-                        createAvatarImg(user.avatar, navAvatarDiv, initial);
-                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
-                    } else {
-                        navAvatarDiv.innerHTML = initial;
-                        dropdownAvatarDiv.innerHTML = initial;
-                    }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);
@@ -1331,33 +1284,33 @@
                 });
             }
 
-            // 头像上传
-            const avatarInput = document.getElementById('avatarInput');
-            if (avatarInput) {
-                avatarInput.addEventListener('change', async (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    try {
-                        const token = localStorage.getItem('token');
-                        const res = await fetch('/api/user/avatar', {
-                            method: 'POST',
-                            headers: { 'Authorization': `Bearer ${token}` },
-                            body: formData
-                        });
-                        const data = await res.json();
-                        if (data.success) {
-                            currentUser.avatar = data.avatar_url;
-                            updateUI();
-                        } else {
-                            console.error('上传失败:', data.message);
-                        }
-                    } catch (error) {
-                        console.error('上传头像失败:', error);
-                    }
-                });
-            }
+            // 头像上传功能已禁用
+            // const avatarInput = document.getElementById('avatarInput');
+            // if (avatarInput) {
+            //     avatarInput.addEventListener('change', async (e) => {
+            //         const file = e.target.files[0];
+            //         if (!file) return;
+            //         const formData = new FormData();
+            //         formData.append('file', file);
+            //         try {
+            //             const token = localStorage.getItem('token');
+            //             const res = await fetch('/api/user/avatar', {
+            //                 method: 'POST',
+            //                 headers: { 'Authorization': `Bearer ${token}` },
+            //                 body: formData
+            //             });
+            //             const data = await res.json();
+            //             if (data.success) {
+            //                 currentUser.avatar = data.avatar_url;
+            //                 updateUI();
+            //             } else {
+            //                 console.error('上传失败:', data.message);
+            //             }
+            //         } catch (error) {
+            //             console.error('上传头像失败:', error);
+            //         }
+            //     });
+            // }
         }
 
         // 启动
