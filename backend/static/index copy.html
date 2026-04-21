@@ -612,7 +612,7 @@
         <div class="sidebar">
             <div class="sidebar-card">
                 <div class="sidebar-title">⚡ 快速开始</div>
-                <div class="quick-action" onclick="switchModule('review')">
+                <div class="quick-action" onclick="switchView('upload')">
                     <span>🎙️</span> 上传新面试
                 </div>
                 <div class="quick-action" onclick="window.location.href='/mock_interview.html'">
@@ -621,8 +621,6 @@
                 <div class="quota-info">
                     <div class="quota-label">剩余复盘次数</div>
                     <div class="quota-number" id="sidebarReviewQuota">--</div>
-                    <div class="quota-label" style="margin-top: 8px;">剩余模拟次数</div>
-                    <div class="quota-number" id="sidebarMockQuota">--</div>
                 </div>
             </div>
 
@@ -906,7 +904,6 @@
                 const data = await res.json();
                 if (data.success) {
                     document.getElementById('sidebarReviewQuota').innerText = data.user.review_quota || 0;
-                    document.getElementById('sidebarMockQuota').innerText = data.user.mock_quota || 0;
                 }
             } catch (e) {
                 console.error('获取次数失败', e);
@@ -1013,6 +1010,7 @@
                 backToNewBtn.style.display = 'inline-flex';
             }
         }
+        window.switchView = switchView;
 
         backToNewBtn.addEventListener('click', () => {
             switchView('upload');

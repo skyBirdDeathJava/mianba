@@ -77,9 +77,10 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
         hashed_pwd = hash_password(password)
         code = generate_unique_invite_code(db)
         
-        random_nicknames = ["面友", "求职者", "面试者", "职场新人", "追梦人", "奋斗者"]
-        nickname = f"{random.choice(random_nicknames)}{phone[-4:]}"
-        
+        random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠"]
+        symbols = ["✦", "✨", "·", "の", "☆", "❤️", "💕", "💖", "💗", "💓", "💝", "♥", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
+        nickname = f"{random.choice(random_nicknames)}{random.choice(symbols)}{phone[-4:]}"
+            
         new_user = {
             "user_id": user_id,
             "username": phone,
@@ -280,7 +281,10 @@ def phone_login_user(phone: str, invite_code: str = ""):
             # 用户不存在，自动注册
             user_id = f"user_{phone}"
             username = phone
-            nickname = f"用户{phone[-4:]}"
+
+            random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠"]
+            symbols = ["✦", "✨", "·", "の", "☆", "❤️", "💕", "💖", "💗", "💓", "💝", "♥", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
+            nickname = f"{random.choice(random_nicknames)}{random.choice(symbols)}{phone[-4:]}"
             
             # 生成唯一邀请码
             code = generate_unique_invite_code(db)

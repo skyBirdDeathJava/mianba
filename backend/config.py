@@ -26,7 +26,7 @@ REGION = os.getenv("VOLCENGINE_TOS_REGION", "cn-beijing")
 # 豆包大模型
 ARK_API_KEY = os.getenv("ARK_API_KEY")
 ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
-ARK_MODEL = "doubao-seed-2-0-pro-260215"
+ARK_MODEL = "doubao-seed-2-0-lite-260215"
 
 # 通义千问
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
@@ -42,8 +42,8 @@ ZPAY_PID = os.getenv("ZPAY_PID", "")
 ZPAY_KEY = os.getenv("ZPAY_KEY", "")
 ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
 ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
-ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://s2628e49.natappfree.cc/api/payment/callback")
-ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://s2628e49.natappfree.cc/buy.html")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://gef3663e.natappfree.cc/api/payment/callback")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://gef3663e.natappfree.cc/buy.html")
 
 # 会员配置
 MEMBERSHIP_LIMITS = {
