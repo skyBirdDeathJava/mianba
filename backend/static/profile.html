@@ -1271,6 +1271,18 @@
             const logoutBtn = document.getElementById('logoutBtn');
             if (logoutBtn) logoutBtn.addEventListener('click', logout);
 
+            // 保存编辑（昵称/密码）
+            const saveEditBtn = document.getElementById('saveEditBtn');
+            if (saveEditBtn) saveEditBtn.addEventListener('click', () => {
+                const nicknameInput = document.getElementById('editNicknameInput');
+                const passwordInput = document.getElementById('editPasswordInput');
+                if (nicknameInput && nicknameInput.value.trim()) {
+                    saveNickname();
+                } else if (passwordInput && passwordInput.value) {
+                    savePassword();
+                }
+            });
+
             // 折叠次数包明细
             const toggleBtn = document.getElementById('toggleQuotasBtn');
             if (toggleBtn) {
