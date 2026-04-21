@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from database import get_db
 from tinydb import Query
-from services.product_service import get_membership_plan
+from services.product_service import get_membership_plan, get_product
 from services.constants import PREMIUM_ATTR, BASIC_ATTR
 import uuid
 
@@ -74,7 +74,7 @@ def update_total_quotas(user_id: str):
             "mock_quota": summary["mock_total"]
         }, Quota.user_id == user_id)
 
-def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, level: str = "basic", priority: bool = False, max_duration: int = None, can_export: bool = False, no_watermark: bool = False, copy_allowed: bool = False, history_keep_months: int = 1):
+def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, level: str = "basic", priority: bool = False, max_duration: int = None, can_export: bool = False, no_watermark: bool = False, copy_allowed: bool = False, history_keep_months: int = 1, product_id: str = None):
     """增加配额（每次购买、邀请、兑换等调用）"""
     with get_db() as db:
         items = db.table("user_quota_items")
@@ -96,7 +96,8 @@ def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = No
             "can_export": can_export,
             "no_watermark": no_watermark,
             "copy_allowed": copy_allowed,
-            "history_keep_months": history_keep_months
+            "history_keep_months": history_keep_months,
+            "product_id": product_id
         })
         update_total_quotas(user_id)
 
@@ -448,6 +449,35 @@ def fix_basic_quota_max_duration():
             items.update({"max_duration": 45}, Item.id == rec["id"])
         print(f"已修复 {len(basic_review)} 条 basic 复盘次数包和 {len(basic_mock)} 条 basic 模拟次数包")
 
+def fix_premium_quota_product_id():
+    """修复现有 premium 次数包的 product_id 字段（根据 max_duration 推断）"""
+    from services.product_service import get_product
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+        # 查找所有 premium 级别且 product_id 为空的记录
+        records = items.search(
+            (Item.level == "premium") &
+            ((Item.product_id == None) | (Item.product_id == ""))
+        )
+        fixed = 0
+        for rec in records:
+            # 根据 max_duration 推断 product_id
+            max_dur = rec.get("max_duration")
+            product_id = None
+            if max_dur == 60:
+                product_id = "single_short"  # 高级复盘
+            elif max_dur == 120:
+                product_id = "single_long"   # 深度复盘
+            elif max_dur == 90:
+                product_id = "single_mid"   # 中级复盘
+            if product_id:
+                items.update({"product_id": product_id}, Item.id == rec["id"])
+                fixed += 1
+        print(f"已修复 {fixed} 条 premium 次数包的 product_id")
+        return fixed
+
 def migrate_user_quota_items():
     """完整的数据迁移：为所有缺失字段的记录补充默认值"""
     with get_db() as db:
@@ -504,13 +534,13 @@ def grant_basic_mock_quota(user_id: str, amount: int, source: str = "exchange"):
     """发放 basic 级别的模拟次数（45分钟）"""
     add_quota(user_id, "mock", amount, source=source, level="basic", priority=False, max_duration=45, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
-def grant_premium_review_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None):
+def grant_premium_review_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None, product_id: str = None):
     """发放 premium 级别的复盘次数"""
-    add_quota(user_id, "review", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12)
+    add_quota(user_id, "review", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12, product_id=product_id)
 
-def grant_premium_mock_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None):
+def grant_premium_mock_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None, product_id: str = None):
     """发放 premium 级别的模拟次数"""
-    add_quota(user_id, "mock", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12)
+    add_quota(user_id, "mock", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12, product_id=product_id)
 
 def grant_user_benefits(user_id: str, product_id: str, order_id: str = None):
     """根据商品发放权益（使用新逻辑）"""
@@ -523,19 +553,19 @@ def grant_user_benefits(user_id: str, product_id: str, order_id: str = None):
         times = product["times"]
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
-        grant_premium_review_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration)
+        grant_premium_review_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "mock_times":
         times = product["times"]
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
-        grant_premium_mock_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration)
+        grant_premium_mock_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "bundle":
         review_times = product["review_times"]
         mock_times = product["mock_times"]
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
-        grant_premium_review_quota(user_id, review_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration)
-        grant_premium_mock_quota(user_id, mock_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration)
+        grant_premium_review_quota(user_id, review_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
+        grant_premium_mock_quota(user_id, mock_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "membership":
         plan_id = product["plan_id"]
         plan = get_membership_plan(plan_id)

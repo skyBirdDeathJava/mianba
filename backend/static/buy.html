@@ -411,14 +411,14 @@
         <div class="user-info">
             <div class="user-menu-container">
                 <div id="navUser" style="cursor: pointer; display: block;">
-                    <div class="avatar" id="navAvatar">👤</div>
+                    <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
                 </div>
                 <div id="userDropdown" class="user-dropdown">
                     <div class="dropdown-header">
-                        <div class="dropdown-avatar" id="dropdownAvatar">👤</div>
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
                         <div class="dropdown-info">
-                            <div class="dropdown-nickname" id="dropdownNickname">加载中</div>
-                            <div class="dropdown-membership" id="dropdownMembership">普通会员</div>
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
                         </div>
                     </div>
                     <div class="dropdown-divider"></div>
@@ -798,12 +798,7 @@
                 const data = await res.json();
                 if (data.success) {
                     const user = data.user;
-                    const avatarEl = document.getElementById('navAvatar');
-                    if (user.avatar) {
-                        avatarEl.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-                    } else {
-                        avatarEl.innerText = (user.nickname || user.username).charAt(0);
-                    }
+                    // 头像已使用默认图片，无需动态设置
                 }
             } catch (error) {
                 console.error('加载用户信息失败:', error);
@@ -816,7 +811,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `http://s2628e49.natappfree.cc?invite=${data.invite_code}`;
+                    const shareLink = `http://gef3663e.natappfree.cc?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -859,7 +854,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `http://s2628e49.natappfree.cc?invite=${inviteCode}`;
+            const link = `http://gef3663e.natappfree.cc?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -1149,31 +1144,9 @@
                     document.getElementById('dropdownNickname').innerText = nickname;
                     // 在悬浮窗口里展示面霸系列名称
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
-                    const navAvatarDiv = document.getElementById('navAvatar');
-                    const dropdownAvatarDiv = document.getElementById('dropdownAvatar');
-                    if (user.avatar) {
-                        const createAvatarImg = (src, container, initial) => {
-                            const img = document.createElement('img');
-                            img.src = src;
-                            img.style.width = '100%';
-                            img.style.height = '100%';
-                            img.style.objectFit = 'cover';
-                            img.style.borderRadius = '50%';
-                            img.onerror = () => { container.innerHTML = initial; };
-                            container.innerHTML = '';
-                            container.appendChild(img);
-                        };
-                        createAvatarImg(user.avatar, navAvatarDiv, initial);
-                        createAvatarImg(user.avatar, dropdownAvatarDiv, initial);
-                    } else {
-                        navAvatarDiv.innerHTML = initial;
-                        dropdownAvatarDiv.innerHTML = initial;
-                    }
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);
-                document.getElementById('navAvatar').innerHTML = '?';
-                document.getElementById('dropdownAvatar').innerHTML = '?';
             }
         }
 
