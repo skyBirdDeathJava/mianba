@@ -11,6 +11,7 @@ from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers
 from services.llm_service import recognize_audio_file
+from services.tos_service import upload_to_tos
 from database import get_db
 from tinydb import Query
 import json
@@ -23,6 +24,7 @@ router = APIRouter()
 
 class CreateMockRequest(BaseModel):
     record_id: str
+    record_type: str = "interview"
 
 class AnswerRequest(BaseModel):
     session_id: str
@@ -30,20 +32,28 @@ class AnswerRequest(BaseModel):
 
 @router.post("/api/mock/create")
 async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depends(get_current_user)):
-    # 检查并扣减模拟面试次数
     if not check_and_deduct_mock(user["user_id"]):
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
     
-    record = get_interview_record(req.record_id)
-    if not record or record.get("user_id") != user["user_id"]:
-        raise HTTPException(404, "面试记录不存在")
-    
-    qa_pairs = record.get("qa_pairs", [])
-    if isinstance(qa_pairs, str):
-        qa_pairs = json.loads(qa_pairs)
+    if req.record_type == "interview":
+        record = get_interview_record(req.record_id, user["user_id"])
+        if not record:
+            raise HTTPException(404, "面试记录不存在")
+        qa_pairs = record.get("qa_pairs", [])
+        if isinstance(qa_pairs, str):
+            qa_pairs = json.loads(qa_pairs)
+        audio_filename = record.get("audio_filename", "面试复盘")
+    elif req.record_type == "mock_report":
+        report = get_mock_report(req.record_id, user["user_id"])
+        if not report:
+            raise HTTPException(404, "模拟面试报告不存在")
+        qa_pairs = report.get("qa_pairs", [])
+        audio_filename = report.get("title", "模拟面试")
+    else:
+        raise HTTPException(400, "无效的报告类型")
     
     if not qa_pairs:
-        raise HTTPException(400, "该面试记录没有问答对")
+        raise HTTPException(400, "该报告没有问答对")
     
     questions = []
     optimized_answers = []
@@ -51,9 +61,10 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
         questions.append(qa.get("question", {}).get("text", ""))
         optimized_answers.append(qa.get("optimized_answer", ""))
     
-    session_id = create_mock_session(user["user_id"], req.record_id, questions, optimized_answers)
-    # 获取上一次模拟结果用于对比
-    previous = get_previous_session(user["user_id"], req.record_id)
+    original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
+    
+    session_id = create_mock_session(user["user_id"], original_record_id, questions, optimized_answers)
+    previous = get_previous_session(user["user_id"], original_record_id)
     return {
         "success": True,
         "session_id": session_id,
@@ -164,6 +175,7 @@ async def finish_mock_with_audios(
         raise HTTPException(400, "音频文件数量与问题数量不匹配")
 
     recognized_answers = []
+    audio_urls = []
     temp_dir = "e:/trae_project/mianba/backend/temp_audio"
     os.makedirs(temp_dir, exist_ok=True)
     for idx, audio in enumerate(audio_files):
@@ -172,6 +184,8 @@ async def finish_mock_with_audios(
         async with aiofiles.open(temp_path, 'wb') as f:
             content = await audio.read()
             await f.write(content)
+        tos_url = upload_to_tos(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
+        audio_urls.append(tos_url)
         try:
             text = recognize_audio_file(temp_path)
         except Exception as e:
@@ -189,6 +203,9 @@ async def finish_mock_with_audios(
     for i, (q, user_ans, opt, sf) in enumerate(zip(questions, recognized_answers, optimized_answers, scores_feedback)):
         score = sf.get("score", 5)
         feedback = sf.get("feedback", "继续努力")
+        suggestions = sf.get("suggestions", [])
+        if not isinstance(suggestions, list):
+            suggestions = [str(suggestions)]
         total_score += score
         qa_pairs.append({
             "question": {"text": q},
@@ -196,7 +213,7 @@ async def finish_mock_with_audios(
             "optimized_answer": opt,
             "score": score,
             "feedback": feedback,
-            "suggestions": None
+            "suggestions": suggestions
         })
 
     max_score = len(questions) * 10
@@ -207,7 +224,7 @@ async def finish_mock_with_audios(
         Report = Query()
         existing = reports.search((Report.user_id == user["user_id"]) & (Report.record_id == session["record_id"]))
         count = len(existing) + 1
-        report_title = f"模拟_{original_title}_{count}"
+        report_title = f"{original_title}_{count}"
 
     report_id = create_mock_report(
         user_id=user["user_id"],
@@ -216,7 +233,8 @@ async def finish_mock_with_audios(
         title=report_title,
         qa_pairs=qa_pairs,
         total_score=total_score,
-        max_score=max_score
+        max_score=max_score,
+        audio_urls=audio_urls
     )
 
     return {
@@ -224,6 +242,7 @@ async def finish_mock_with_audios(
         "report_id": report_id,
         "report": {
             "qa_pairs": qa_pairs,
+            "audio_urls": audio_urls,
             "total_score": total_score,
             "max_score": max_score,
             "title": report_title,

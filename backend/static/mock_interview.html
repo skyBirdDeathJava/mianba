@@ -44,12 +44,180 @@
         .dropdown-item:hover { background: #f0f2f5; }
         .logout-btn { color: #f44336; }
         .container { max-width: 800px; margin: 40px auto; padding: 0 24px; }
-        .card { background: white; border-radius: 32px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); margin-bottom: 24px; }
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .card-status-icons {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            display: flex;
+            gap: 12px;
+            z-index: 20;
+        }
+        .card-status-icon {
+            width: 28px;
+            height: 28px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+            cursor: pointer;
+        }
+        .red-dot {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            width: 8px;
+            height: 8px;
+            background-color: #f44336;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
         .title { font-size: 28px; font-weight: 700; margin-bottom: 20px; text-align: center; }
-        .interviewer-box { background: #fff5f5; border-radius: 24px; padding: 24px; margin-bottom: 24px; border-left: 4px solid #ff6b6b; }
-        .interviewer-name { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-        .interviewer-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; }
-        .question-text { font-size: 20px; font-weight: 600; line-height: 1.4; white-space: pre-wrap; }
+        .interviewer-box {
+            background: #fff5f5;
+            border-radius: 32px;
+            padding: 32px 24px;
+            margin-bottom: 24px;
+            border-left: 4px solid #ff6b6b;
+            text-align: center;
+            position: relative;
+            margin-top: 20px;
+        }
+        .camera-preview {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            width: 120px;
+            height: 90px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1a1a2e;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border: 2px solid #fff;
+            z-index: 15;
+        }
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        .camera-preview .placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            background: #333;
+        }
+        .interviewer-avatar {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            animation: breathe 3s ease-in-out infinite;
+        }
+        .interviewer-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+            50% { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
+        }
+        /* 说话动画 - 缩放脉冲 */
+        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite; }
+        @keyframes speakPulse {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.08); filter: brightness(1.05); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        /* 倾听动画 - 更明显的缩放脉冲（无左右摇晃） */
+        .interviewer-avatar.listening { animation: listenPulse 0.6s ease-in-out infinite; }
+        @keyframes listenPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .interviewer-avatar.thinking { animation: think 0.8s ease-in-out infinite; }
+        @keyframes think {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(3deg) scale(0.98); }
+            100% { transform: rotate(0deg); }
+        }
+        .interviewer-name { font-weight: 600; font-size: 18px; margin: 8px 0 4px; color: #ff6b6b; }
+        .interviewer-title { font-size: 12px; color: #999; margin-bottom: 12px; }
+        .speech-bubble {
+            background: #fff;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            position: relative;
+            max-width: 90%;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 16px;
+            color: #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: none;
+            animation: bubbleAppear 0.2s ease-out;
+        }
+        @keyframes bubbleAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #fff;
+        }
+        .listening-hint {
+            background: #ffe0e7;
+            color: #d45a7a;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 8px;
+            animation: fadeIn 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question-text { display: none; }
         .answer-area { margin-top: 24px; text-align: center; }
         .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
         .timer { font-size: 24px; font-weight: 700; color: #ff6b6b; }
@@ -59,10 +227,7 @@
         .progress { text-align: center; margin-bottom: 20px; color: #666; font-size: 16px; }
         select, .btn-start { width: 100%; padding: 14px; border-radius: 40px; border: 1px solid #ddd; font-size: 16px; margin-bottom: 12px; }
         .btn-start { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; cursor: pointer; }
-        .result-card { background: #f8f9fa; border-radius: 24px; padding: 24px; margin-top: 24px; }
-        .compare-badge { background: #fff3e0; padding: 12px; border-radius: 16px; margin-bottom: 20px; text-align: center; }
-        .improve { color: #4caf50; }
-        .decline { color: #f44336; }
+        .result-card { background: #ffe0b3; border-radius: 24px; padding: 24px; margin-top: 24px; }
         .toast-msg {
             position: fixed;
             bottom: 30px;
@@ -77,26 +242,91 @@
             white-space: nowrap;
             animation: fadeOut 2s forwards;
         }
-        .volume-indicator {
-            width: 100%;
-            height: 4px;
-            background: #e0e0e0;
-            border-radius: 2px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-        .volume-level {
-            width: 0%;
-            height: 100%;
-            background: #ff6b6b;
-            transition: width 0.05s;
-        }
+        .volume-indicator { width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+        .volume-level { width: 0%; height: 100%; background: #ff6b6b; transition: width 0.05s; }
         @keyframes fadeOut {
             0% { opacity: 1; transform: translateX(-50%) translateY(0); }
             70% { opacity: 1; }
             100% { opacity: 0; transform: translateX(-50%) translateY(-20px); visibility: hidden; }
         }
-        @media (max-width: 768px) { .navbar { padding: 15px 20px; } .submit-btn { width: 100%; } }
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .submit-btn { width: 100%; }
+            .camera-preview { width: 90px; height: 68px; }
+            .card-status-icons { top: 12px; right: 16px; gap: 8px; }
+            .card-status-icon { width: 24px; height: 24px; font-size: 14px; }
+        }
+        .loading-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 10000; }
+        .loading-content { background: white; border-radius: 24px; padding: 32px; text-align: center; min-width: 300px; }
+        .spinner { width: 48px; height: 48px; border: 3px solid #ffe0e0; border-top-color: #ff6b6b; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+        .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ff6b6b, #ee5a24); width: 0%; transition: width 0.3s; }
+        .progress-text { margin-top: 8px; font-size: 14px; color: #ff6b6b; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+        }
+        .modal-title { font-size: 24px; font-weight: 600; margin-bottom: 20px; text-align: center; }
+        .device-item { display: flex; align-items: center; gap: 16px; padding: 12px; border-bottom: 1px solid #eee; }
+        .device-icon { font-size: 28px; width: 48px; text-align: center; }
+        .device-info { flex: 1; }
+        .device-name { font-weight: 500; }
+        .device-status { font-size: 12px; color: #999; }
+        .device-status.success { color: #4caf50; }
+        .device-status.error { color: #f44336; }
+        .modal-buttons { display: flex; gap: 16px; margin-top: 24px; }
+        .modal-buttons button { flex: 1; padding: 12px; border-radius: 40px; border: none; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; }
+        .btn-secondary { background: #f0f2f5; color: #333; }
+        .result-header { text-align: center; margin-bottom: 30px; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8f9fa; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .score-circle.excellent { background: linear-gradient(135deg, #4caf50, #2e7d32); color: white; }
+        .score-circle.good { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; }
+        .score-circle.need-improve { background: linear-gradient(135deg, #ffb3b3, #ff9999); color: white; }
+        .score-number { font-size: 36px; font-weight: 700; line-height: 1; }
+        .score-max { font-size: 16px; }
+        .score-percent { font-size: 14px; margin-top: 4px; }
+        .score-evaluation { font-size: 24px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+        .score-evaluation.excellent { color: #2e7d32; }
+        .score-evaluation.good { color: #f57c00; }
+        .score-evaluation.need-improve { color: #cc6666; }
+        .report-title { font-size: 18px; color: #333; margin-top: 8px; text-align: center; font-weight: 500; }
+        .report-date { font-size: 13px; color: #999; margin-top: 4px; text-align: center; }
+        .qa-list { display: flex; flex-direction: column; gap: 20px; }
+        .qa-card { background: white; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; }
+        .qa-question { background: #fff5f5; padding: 16px 20px; border-left: 4px solid #ff6b6b; }
+        .qa-num { font-size: 12px; color: #ff6b6b; font-weight: 600; margin-bottom: 6px; }
+        .question-text-small { font-size: 16px; font-weight: 500; line-height: 1.4; }
+        .qa-answer { padding: 20px; }
+        .answer-label, .score-label, .feedback-label, .optimized-label { font-size: 12px; color: #666; font-weight: 600; margin-bottom: 6px; display: block; }
+        .answer-text { background: #f5f5f5; padding: 12px; border-radius: 12px; font-size: 14px; margin-bottom: 16px; }
+        .score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+        .score-value { font-size: 18px; font-weight: 700; color: #ff6b6b; }
+        .star-rating { font-size: 16px; letter-spacing: 2px; color: #ffc107; }
+        .feedback-text { background: #e8f5e9; padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+        .optimized-text { background: #fff3e0; padding: 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .suggestions-list { background: #f0f7ff; padding: 12px; border-radius: 12px; font-size: 14px; }
+        .suggestions-list ul { margin: 0; padding-left: 20px; }
+        .suggestions-list li { margin-bottom: 6px; line-height: 1.5; }
+        .score-high { background: #e8f5e9; color: #2e7d32; }
+        .score-mid { background: #fff3e0; color: #e65100; }
+        .score-low { background: #ffebee; color: #c62828; }
     </style>
 </head>
 <body>
@@ -140,10 +370,19 @@
 
         <div id="stepIntro" style="display: none;">
             <div class="card">
+                <div class="card-status-icons">
+                    <div class="card-status-icon" id="cameraIconIntro">🎥<span class="red-dot" id="cameraRedDotIntro" style="display: none;"></span></div>
+                    <div class="card-status-icon" id="micIconIntro">🎙️<span class="red-dot" id="micRedDotIntro" style="display: none;"></span></div>
+                    <div class="card-status-icon" id="networkIconIntro">📶<span class="red-dot" id="networkRedDotIntro" style="display: none;"></span></div>
+                </div>
                 <div class="interviewer-box">
-                    <div class="interviewer-name">
-                        <div class="interviewer-avatar">🤖</div>
-                        <div style="font-weight: 600;">AI 面试官</div>
+                    <div class="camera-preview" id="cameraPreviewIntro"><div class="placeholder">摄像头预览</div></div>
+                    <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
+                    <div class="interviewer-name">文文</div>
+                    <div class="interviewer-title">AI 面试官</div>
+                    <div class="speech-bubble" id="introSpeechBubble">
+                        <span id="introBubbleText"></span>
+                        <div class="typing-dots" style="display: none;">...</div>
                     </div>
                     <div class="question-text" id="introText">正在连接...</div>
                 </div>
@@ -153,23 +392,32 @@
 
         <div id="stepInterview" style="display: none;">
             <div class="card">
+                <div class="card-status-icons">
+                    <div class="card-status-icon" id="cameraIconInterview">🎥<span class="red-dot" id="cameraRedDotInterview" style="display: none;"></span></div>
+                    <div class="card-status-icon" id="micIconInterview">🎙️<span class="red-dot" id="micRedDotInterview" style="display: none;"></span></div>
+                    <div class="card-status-icon" id="networkIconInterview">📶<span class="red-dot" id="networkRedDotInterview" style="display: none;"></span></div>
+                </div>
                 <div class="progress" id="progressText">准备中...</div>
                 <div class="interviewer-box">
-                    <div class="interviewer-name">
-                        <div class="interviewer-avatar">🤖</div>
-                        <div style="font-weight: 600;">AI 面试官</div>
+                    <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
+                    <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
+                    <div class="interviewer-name">文文</div>
+                    <div class="interviewer-title">AI 面试官</div>
+                    <div class="speech-bubble" id="interviewSpeechBubble">
+                        <span id="interviewBubbleText"></span>
+                        <div class="typing-dots" style="display: none;">...</div>
                     </div>
                     <div class="question-text" id="questionText">正在加载...</div>
+                    <div id="listeningHint" class="listening-hint" style="display: none;">🐣 文文正在认真听你说话~</div>
                 </div>
                 <div class="answer-area">
                     <div class="answer-status">
                         <span>🎙️ 你的回答</span>
                         <span class="timer" id="timer">05:00</span>
                     </div>
+                    <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">思考时间: <span id="thinkTime">01:00</span></div>
                     <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
-                    <div class="volume-indicator" id="volumeIndicator" style="display: none;">
-                        <div class="volume-level" id="volumeLevel"></div>
-                    </div>
+                    <div class="volume-indicator" id="volumeIndicator" style="display: none;"><div class="volume-level" id="volumeLevel"></div></div>
                 </div>
             </div>
         </div>
@@ -181,6 +429,22 @@
         </div>
     </div>
 
+    <div id="deviceModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-title">设备与网络检测</div>
+            <div id="deviceList">
+                <div class="device-item"><div class="device-icon">🎥</div><div class="device-info"><div class="device-name">摄像头</div><div class="device-status" id="cameraStatusText">检测中...</div></div></div>
+                <div class="device-item"><div class="device-icon">🎙️</div><div class="device-info"><div class="device-name">麦克风</div><div class="device-status" id="micStatusText">检测中...</div></div></div>
+                <div class="device-item"><div class="device-icon">📶</div><div class="device-info"><div class="device-name">网络连接</div><div class="device-status" id="networkStatusText">检测中...</div></div></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-secondary" id="retryDeviceBtn">重新检测</button>
+                <button class="btn-primary" id="enterInterviewBtn" disabled>进入面试间</button>
+            </div>
+            <p style="font-size: 12px; color: #999; margin-top: 16px; text-align: center;">遇到设备问题？请检查浏览器权限设置</p>
+        </div>
+    </div>
+
     <script>
         // ========== 全局变量 ==========
         let currentSessionId = null;
@@ -188,8 +452,11 @@
         let totalQuestions = 0;
         let timerInterval = null;
         let timeLeft = 300;
+        let thinkTimerInterval = null;
+        let thinkTimeLeft = 60;
         let isWaitingForNext = false;
         let isAnswering = false;
+        let isThinking = false;
         let isRecording = false;
         let synth = window.speechSynthesis;
         let isOpeningSpoken = false;
@@ -202,6 +469,10 @@
         let sourceNode = null;
         let isVolumeMeterActive = false;
         let audioUnlocked = false;
+        let videoStream = null;
+        let deviceCheckPassed = false;
+        let selectedRecordId = null;
+        let selectedRecordType = null;
 
         // DOM 元素
         const actionBtn = document.getElementById('actionBtn');
@@ -209,72 +480,227 @@
         const startMockBtn = document.getElementById('startMockBtn');
         const recordSelect = document.getElementById('recordSelect');
         const progressText = document.getElementById('progressText');
-        const questionText = document.getElementById('questionText');
         const timerDisplay = document.getElementById('timer');
-        const introText = document.getElementById('introText');
         const resultContent = document.getElementById('resultContent');
         const newMockBtn = document.getElementById('newMockBtn');
         const volumeIndicator = document.getElementById('volumeIndicator');
         const volumeLevel = document.getElementById('volumeLevel');
+        const introSpeechBubble = document.getElementById('introSpeechBubble');
+        const introBubbleText = document.getElementById('introBubbleText');
+        const introTypingDots = introSpeechBubble?.querySelector('.typing-dots');
+        const interviewSpeechBubble = document.getElementById('interviewSpeechBubble');
+        const interviewBubbleText = document.getElementById('interviewBubbleText');
+        const interviewTypingDots = interviewSpeechBubble?.querySelector('.typing-dots');
+        const interviewerAvatar = document.querySelector('#stepInterview .interviewer-avatar');
+        const introAvatar = document.querySelector('#stepIntro .interviewer-avatar');
+        const listeningHint = document.getElementById('listeningHint');
+        const thinkTimerContainer = document.getElementById('thinkTimerContainer');
+        const thinkTimeSpan = document.getElementById('thinkTime');
+        const cameraRedDotIntro = document.getElementById('cameraRedDotIntro');
+        const micRedDotIntro = document.getElementById('micRedDotIntro');
+        const networkRedDotIntro = document.getElementById('networkRedDotIntro');
+        const cameraRedDotInterview = document.getElementById('cameraRedDotInterview');
+        const micRedDotInterview = document.getElementById('micRedDotInterview');
+        const networkRedDotInterview = document.getElementById('networkRedDotInterview');
+        const deviceModal = document.getElementById('deviceModal');
+        const cameraStatusText = document.getElementById('cameraStatusText');
+        const micStatusText = document.getElementById('micStatusText');
+        const networkStatusText = document.getElementById('networkStatusText');
+        const enterInterviewBtn = document.getElementById('enterInterviewBtn');
+        const retryDeviceBtn = document.getElementById('retryDeviceBtn');
 
-        // ========== 解锁音频 ==========
-        function unlockAudio() {
-            if (audioUnlocked) return;
-            const ac = new (window.AudioContext || window.webkitAudioContext)();
-            const emptyBuffer = ac.createBuffer(1, 1, 22050);
-            const source = ac.createBufferSource();
-            source.buffer = emptyBuffer;
-            source.connect(ac.destination);
-            source.start();
-            ac.close().catch(e => console.warn);
-            const utterance = new SpeechSynthesisUtterance('');
-            utterance.volume = 0;
-            utterance.lang = 'zh-CN';
-            synth.speak(utterance);
-            audioUnlocked = true;
-            console.log("音频已解锁");
+        function getActiveSpeechBubble() {
+            if (document.getElementById('stepInterview').style.display !== 'none') {
+                return { bubble: interviewSpeechBubble, textSpan: interviewBubbleText, typingDots: interviewTypingDots, avatar: interviewerAvatar };
+            } else {
+                return { bubble: introSpeechBubble, textSpan: introBubbleText, typingDots: introTypingDots, avatar: introAvatar };
+            }
         }
 
-        // ========== 语音合成（返回 Promise） ==========
-        function speakText(text) {
+        function updateNetworkUI(online) {
+            if (networkStatusText) {
+                networkStatusText.innerHTML = online ? '已连接' : '网络断开';
+                networkStatusText.className = online ? 'device-status success' : 'device-status error';
+            }
+            if (networkRedDotIntro) networkRedDotIntro.style.display = online ? 'none' : 'block';
+            if (networkRedDotInterview) networkRedDotInterview.style.display = online ? 'none' : 'block';
+        }
+
+        function setMicUI(hasPermission) {
+            if (micStatusText) {
+                micStatusText.innerHTML = hasPermission ? '可用' : '未授权';
+                micStatusText.className = hasPermission ? 'device-status success' : 'device-status error';
+            }
+            if (micRedDotIntro) micRedDotIntro.style.display = hasPermission ? 'none' : 'block';
+            if (micRedDotInterview) micRedDotInterview.style.display = hasPermission ? 'none' : 'block';
+        }
+
+        function setCameraUI(hasPermission) {
+            if (cameraStatusText) {
+                cameraStatusText.innerHTML = hasPermission ? '可用' : '未授权';
+                cameraStatusText.className = hasPermission ? 'device-status success' : 'device-status error';
+            }
+            if (cameraRedDotIntro) cameraRedDotIntro.style.display = hasPermission ? 'block' : 'none';
+            if (cameraRedDotInterview) cameraRedDotInterview.style.display = hasPermission ? 'block' : 'none';
+        }
+
+        async function checkCamera() {
+            try {
+                if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                videoStream = stream;
+                setCameraUI(true);
+                ['cameraPreviewIntro', 'cameraPreviewInterview'].forEach(id => {
+                    const container = document.getElementById(id);
+                    if (container) {
+                        container.innerHTML = `<video autoplay muted playsinline></video>`;
+                        container.querySelector('video').srcObject = stream;
+                    }
+                });
+                return true;
+            } catch (err) {
+                setCameraUI(false);
+                return false;
+            }
+        }
+
+        async function checkMicrophone() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach(track => track.stop());
+                setMicUI(true);
+                return true;
+            } catch (err) {
+                setMicUI(false);
+                return false;
+            }
+        }
+
+        function checkNetwork() {
+            const online = navigator.onLine;
+            updateNetworkUI(online);
+            return online;
+        }
+
+        async function performDeviceCheck() {
+            cameraStatusText.innerHTML = '检测中...';
+            micStatusText.innerHTML = '检测中...';
+            networkStatusText.innerHTML = '检测中...';
+            cameraStatusText.className = 'device-status';
+            micStatusText.className = 'device-status';
+            networkStatusText.className = 'device-status';
+            const cameraOk = await checkCamera();
+            const micOk = await checkMicrophone();
+            const networkOk = checkNetwork();
+            if (cameraOk && micOk && networkOk) {
+                enterInterviewBtn.disabled = false;
+                deviceCheckPassed = true;
+            } else {
+                enterInterviewBtn.disabled = true;
+                deviceCheckPassed = false;
+            }
+        }
+
+        async function enterInterview() {
+            if (!deviceCheckPassed) return;
+            deviceModal.style.display = 'none';
+            if (!videoStream) await checkCamera();
+            try {
+                const res = await fetchWithAuth('/api/mock/create', { method: 'POST', body: { record_id: selectedRecordId, record_type: selectedRecordType } });
+                const data = await res.json();
+                if (data.success) {
+                    currentSessionId = data.session_id;
+                    totalQuestions = data.total_questions;
+                    audioRecordings = new Array(totalQuestions);
+                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，接下来我会尽量还原你的真实面试场景。本次面试一共包含 ${totalQuestions} 道题目，每道题你有1分钟的思考时间和5分钟的回答时间。请仔细听题，思考后作答。如果你准备好了，请点击开始面试。`;
+                    document.getElementById('stepSelect').style.display = 'none';
+                    document.getElementById('stepIntro').style.display = 'block';
+                    readyBtn.disabled = true;
+                    unlockAudio();
+                    await speakText(openingText, true);
+                    isOpeningSpoken = true;
+                    readyBtn.disabled = false;
+                } else { showToast(data.detail || '创建模拟面试失败'); }
+            } catch (e) { console.error(e); showToast('创建面试会话失败'); }
+        }
+
+        function getFemaleVoice() {
             return new Promise((resolve) => {
-                if (!synth) {
-                    console.warn('浏览器不支持语音合成');
-                    resolve();
-                    return;
+                let voices = synth.getVoices();
+                if (voices.length === 0) {
+                    synth.onvoiceschanged = () => {
+                        voices = synth.getVoices();
+                        resolve(findVoice(voices));
+                    };
+                } else {
+                    resolve(findVoice(voices));
                 }
+            });
+        }
+        function findVoice(voices) {
+            let preferred = voices.find(v => v.lang === 'zh-CN' && (v.name.includes('Tingting') || v.name.includes('Ting') || v.name.includes('女')));
+            if (!preferred) preferred = voices.find(v => v.lang === 'zh-CN');
+            if (!preferred) preferred = voices.find(v => v.lang.startsWith('zh'));
+            return preferred || null;
+        }
+
+        // 核心：先播放语音，同时逐字显示文字（逐字显示不影响语音播放）
+        async function speakText(text, isIntro = false) {
+            const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
+            return new Promise(async (resolve) => {
+                if (!synth) { resolve(); return; }
                 if (!audioUnlocked) unlockAudio();
-                setTimeout(() => {
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'zh-CN';
-                    utterance.rate = 0.9;
-                    utterance.pitch = 1.0;
-                    utterance.onend = () => resolve();
-                    synth.speak(utterance);
-                }, 100);
+                bubble.style.display = 'block';
+                typingDots.style.display = 'none';
+                textSpan.innerText = '';      // 清空
+                if (avatar) avatar.classList.add('speaking');
+
+                // 获取女声并开始播放语音
+                const femaleVoice = await getFemaleVoice();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.2;
+                utterance.volume = 1;
+                if (femaleVoice) utterance.voice = femaleVoice;
+                utterance.onend = () => {
+                    if (avatar) avatar.classList.remove('speaking');
+                    setTimeout(() => { bubble.style.display = 'none'; }, 500);
+                    resolve();
+                };
+                synth.speak(utterance);
+
+                // 同时开始逐字显示文字（280ms/字）
+                let index = 0;
+                const typeInterval = setInterval(() => {
+                    if (index < text.length) {
+                        textSpan.innerText += text[index];
+                        index++;
+                    } else {
+                        clearInterval(typeInterval);
+                    }
+                }, 280);
+                // 如果语音结束但文字还没显示完，不清除，继续显示直到完毕
+                utterance.onend = () => {
+                    if (avatar) avatar.classList.remove('speaking');
+                    // 等待文字显示完毕再隐藏气泡
+                    const checkComplete = setInterval(() => {
+                        if (index >= text.length) {
+                            clearInterval(checkComplete);
+                            setTimeout(() => { bubble.style.display = 'none'; }, 500);
+                            resolve();
+                        }
+                    }, 50);
+                };
             });
         }
 
-        // ========== 认证与辅助函数 ==========
         function checkAuth() {
             const token = localStorage.getItem('token');
             if (!token) { showAuthRequired(); return false; }
             return true;
         }
-
-        function showAuthRequired() {
-            document.body.innerHTML = `
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 20px;">
-                    <div style="font-size: 64px; margin-bottom: 20px;">🔒</div>
-                    <h2 style="color: #333; margin-bottom: 12px;">请先登录</h2>
-                    <p style="color: #666; margin-bottom: 24px;">您需要登录才能访问此页面</p>
-                    <button onclick="window.location.href='/home.html'" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 12px 32px; border-radius: 40px; font-size: 16px; cursor: pointer;">
-                        去登录
-                    </button>
-                </div>
-            `;
-        }
-
+        function showAuthRequired() { document.body.innerHTML = `<div style="text-align:center;padding:50px;">请先登录</div>`; }
         async function fetchWithAuth(url, options = {}) {
             const token = localStorage.getItem('token');
             if (!options.headers) options.headers = {};
@@ -289,6 +715,7 @@
             return fetch(url, options);
         }
 
+        // 恢复完整的用户下拉菜单更新函数
         async function updateUserDropdown() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -336,22 +763,32 @@
 
         async function loadRecords() {
             try {
-                const res = await fetchWithAuth('/api/interview/list?limit=20');
-                const data = await res.json();
-                if (data.success && data.records.length) {
-                    recordSelect.innerHTML = '<option value="">请选择...</option>';
-                    for (const record of data.records) {
+                const interviewRes = await fetchWithAuth('/api/interview/list?limit=20');
+                const interviewData = await interviewRes.json();
+                const mockRes = await fetchWithAuth('/api/mock/reports');
+                const mockData = await mockRes.json();
+                const select = document.getElementById('recordSelect');
+                select.innerHTML = '<option value="">请选择...</option>';
+                if (interviewData.success && interviewData.records.length) {
+                    for (const record of interviewData.records) {
                         const option = document.createElement('option');
-                        option.value = record.record_id;
-                        option.textContent = `${record.audio_filename} (${record.qa_count}个问答)`;
-                        recordSelect.appendChild(option);
+                        option.value = JSON.stringify({ id: record.record_id, type: 'interview' });
+                        option.textContent = `📋 复盘：${record.audio_filename} (${record.qa_count}个问答)`;
+                        select.appendChild(option);
                     }
-                } else {
-                    recordSelect.innerHTML = '<option>暂无可用报告，请先完成一次面试复盘</option>';
                 }
+                if (mockData.success && mockData.reports && mockData.reports.length) {
+                    for (const report of mockData.reports) {
+                        const option = document.createElement('option');
+                        option.value = JSON.stringify({ id: report.report_id, type: 'mock_report' });
+                        const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
+                        option.textContent = `🎭 模拟：${report.title} (${qaCount}个问答)`;
+                        select.appendChild(option);
+                    }
+                }
+                if (select.options.length === 1) select.innerHTML = '<option>暂无可用报告，请先完成一次面试复盘或模拟面试</option>';
             } catch (e) { console.error(e); }
         }
-
         function showToast(message) {
             const toast = document.createElement('div');
             toast.className = 'toast-msg';
@@ -359,8 +796,22 @@
             document.body.appendChild(toast);
             setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
         }
+        function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const emptyBuffer = ac.createBuffer(1, 1, 22050);
+            const source = ac.createBufferSource();
+            source.buffer = emptyBuffer;
+            source.connect(ac.destination);
+            source.start();
+            ac.close().catch(e => console.warn);
+            const utterance = new SpeechSynthesisUtterance('');
+            utterance.volume = 0;
+            synth.speak(utterance);
+            audioUnlocked = true;
+        }
 
-        // ========== 音量指示器 ==========
         function startVolumeMeter(stream) {
             stopVolumeMeter();
             try {
@@ -381,100 +832,131 @@
                     let percent = Math.min(100, (average / 255) * 100);
                     volumeLevel.style.width = percent + '%';
                 }, 100);
-            } catch (err) {
-                console.warn("启动音量指示器失败", err);
-            }
+            } catch (err) { console.warn(err); }
         }
-
         function stopVolumeMeter() {
             if (volumeInterval) clearInterval(volumeInterval);
             isVolumeMeterActive = false;
-            if (audioContext) {
-                audioContext.close().catch(e => console.warn("关闭 AudioContext 失败", e));
-                audioContext = null;
-            }
+            if (audioContext) { audioContext.close().catch(e=>{}); audioContext = null; }
             volumeIndicator.style.display = 'none';
             volumeLevel.style.width = '0%';
         }
 
-        // ========== 录音相关 ==========
+        function startThinkTimer() {
+            if (thinkTimerInterval) clearInterval(thinkTimerInterval);
+            thinkTimeLeft = 60;
+            const updateThinkDisplay = () => {
+                const mins = Math.floor(thinkTimeLeft / 60);
+                const secs = thinkTimeLeft % 60;
+                thinkTimeSpan.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+            updateThinkDisplay();
+            thinkTimerContainer.style.display = 'block';
+            isThinking = true;
+            isAnswering = false;
+            thinkTimerInterval = setInterval(() => {
+                if (thinkTimeLeft <= 1) {
+                    clearInterval(thinkTimerInterval);
+                    thinkTimerInterval = null;
+                    if (isThinking) {
+                        isThinking = false;
+                        thinkTimerContainer.style.display = 'none';
+                        startRecording();  // 自动开始回答
+                    }
+                } else {
+                    thinkTimeLeft--;
+                    updateThinkDisplay();
+                }
+            }, 1000);
+        }
+        function stopThinkTimer() {
+            if (thinkTimerInterval) clearInterval(thinkTimerInterval);
+            thinkTimerContainer.style.display = 'none';
+            isThinking = false;
+        }
+
         async function startRecording() {
             if (isRecording) return;
+            if (isThinking) stopThinkTimer();
+            resetTimer();
+            startTimer();
             try {
-                console.log("请求麦克风权限...");
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                console.log("获得麦克风流，音频轨道数:", stream.getAudioTracks().length);
-                if (stream.getAudioTracks().length === 0) throw new Error("未检测到音频输入设备");
                 mediaStream = stream;
                 startVolumeMeter(stream);
                 audioChunks = [];
                 let mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
                 mediaRecorder = new MediaRecorder(stream, { mimeType });
-                console.log("使用 MIME 类型:", mediaRecorder.mimeType);
-                mediaRecorder.ondataavailable = (event) => {
-                    if (event.data.size > 0) {
-                        audioChunks.push(event.data);
-                        console.log("收到音频数据块，大小:", event.data.size);
-                    }
-                };
-                mediaRecorder.onerror = (err) => { console.error("MediaRecorder错误:", err); showToast("录音器错误，请重试"); stopRecordingAndSave(); };
+                mediaRecorder.ondataavailable = (event) => { if (event.data.size > 0) audioChunks.push(event.data); };
+                mediaRecorder.onerror = (err) => { showToast("录音器错误，请重试"); stopRecordingAndSave(); };
                 mediaRecorder.start(1000);
                 isRecording = true;
+                isAnswering = true;   // 关键：进入回答阶段
                 actionBtn.textContent = '⏸️ 提交回答';
                 actionBtn.classList.add('recording');
-                console.log("录音已开始");
-                setTimeout(() => {
-                    if (isRecording && audioChunks.length === 0) {
-                        console.warn("警告：录音开始5秒后仍未收到数据块");
-                        showToast("未检测到声音，请检查麦克风是否正常工作");
-                    }
-                }, 5000);
+                if (interviewerAvatar) interviewerAvatar.classList.add('listening');
+                if (micRedDotInterview) micRedDotInterview.style.display = 'block';
+                if (listeningHint) {
+                    listeningHint.style.display = 'inline-block';
+                    const hints = [
+                        "🐣 文文正在认真听你说话~",
+                        "💖 嗯嗯，我记下来了",
+                        "🌸 慢慢说，我在听呢",
+                        "🌟 你的回答很有想法呢",
+                        "🍬 继续说吧，文文很喜欢听",
+                        "🎀 说得真好，文文都记住了",
+                        "💕 嗯~ 这个观点很有趣",
+                        "✨ 文文觉得你很棒哦",
+                        "🍭 我在认真记录，请继续",
+                        "🌸 文文竖起耳朵听你说"
+                    ];
+                    let idx = 0;
+                    const hintInterval = setInterval(() => {
+                        if (!isRecording) {
+                            clearInterval(hintInterval);
+                            return;
+                        }
+                        listeningHint.textContent = hints[idx % hints.length];
+                        idx++;
+                    }, 2500);
+                    window._hintInterval = hintInterval;
+                }
             } catch (err) {
-                console.error("获取麦克风失败:", err);
-                let msg = "无法获取麦克风权限，请检查浏览器设置";
-                if (err.name === 'NotAllowedError') msg = "您拒绝了麦克风权限，请允许后重试";
-                else if (err.name === 'NotFoundError') msg = "未检测到麦克风设备";
-                showToast(msg);
+                showToast("无法获取麦克风权限，请检查浏览器设置");
                 updateProgressAndNext();
             }
         }
 
         async function updateProgressAndNext() {
             try {
-                await fetchWithAuth('/api/mock/answer', {
-                    method: 'POST',
-                    body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" }
-                });
-            } catch (e) { console.error("更新进度失败", e); }
+                await fetchWithAuth('/api/mock/answer', { method: 'POST', body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" } });
+            } catch (e) { console.error(e); }
             if (currentIndex + 1 >= totalQuestions) finishInterviewAndUpload();
             else loadNextQuestion();
         }
 
         async function stopRecordingAndSave() {
             if (mediaRecorder && mediaRecorder.state === 'recording') {
-                console.log("停止录音，当前数据块数:", audioChunks.length);
                 mediaRecorder.stop();
                 mediaRecorder.onstop = async () => {
                     const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-                    console.log("保存录音，大小:", blob.size);
                     audioRecordings[currentIndex] = blob;
-                    if (mediaStream) {
-                        mediaStream.getTracks().forEach(track => track.stop());
-                        mediaStream = null;
-                    }
+                    if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
                     stopVolumeMeter();
                     mediaRecorder = null;
                     isRecording = false;
+                    isAnswering = false;   // 结束回答阶段
                     actionBtn.textContent = '🎤 开始回答';
                     actionBtn.classList.remove('recording');
-
+                    if (interviewerAvatar) interviewerAvatar.classList.remove('listening');
+                    if (micRedDotInterview) micRedDotInterview.style.display = 'none';
+                    if (listeningHint) {
+                        listeningHint.style.display = 'none';
+                        if (window._hintInterval) clearInterval(window._hintInterval);
+                    }
                     try {
-                        await fetchWithAuth('/api/mock/answer', {
-                            method: 'POST',
-                            body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" }
-                        });
-                    } catch (e) { console.error("更新进度失败", e); }
-
+                        await fetchWithAuth('/api/mock/answer', { method: 'POST', body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" } });
+                    } catch (e) { console.error(e); }
                     if (currentIndex + 1 >= totalQuestions) finishInterviewAndUpload();
                     else loadNextQuestion();
                 };
@@ -483,23 +965,52 @@
             }
         }
 
-        // ========== 面试流程 ==========
         async function finishInterviewAndUpload() {
             if (timerInterval) clearInterval(timerInterval);
-            showToast('面试结束，正在生成报告...');
+            if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
+            const stepInterviewCard = document.querySelector('#stepInterview .card');
+            let progressContainer = document.getElementById('reportProgressContainer');
+            if (!progressContainer) {
+                progressContainer = document.createElement('div');
+                progressContainer.id = 'reportProgressContainer';
+                progressContainer.style.cssText = `margin-top:24px;padding:16px;background:#f8f9fa;border-radius:16px;text-align:center;`;
+                progressContainer.innerHTML = `
+                    <div><span>📊 正在整理您的面试回答</span> <span id="reportProgressPercent">0%</span></div>
+                    <div class="progress-bar" style="background:#e0e0e0;border-radius:20px;height:8px;margin-top:8px;"><div id="reportProgressFill" style="width:0%;height:100%;background:linear-gradient(90deg,#ff6b6b,#ee5a24);border-radius:20px;"></div></div>
+                    <p id="reportProgressMsg" style="font-size:13px;color:#666;margin-top:8px;">正在分析您的回答，请稍候...</p>
+                `;
+                stepInterviewCard.appendChild(progressContainer);
+            } else {
+                document.getElementById('reportProgressFill').style.width = '0%';
+                document.getElementById('reportProgressPercent').innerText = '0%';
+                progressContainer.style.display = 'block';
+                document.getElementById('reportProgressMsg').innerText = '正在分析您的回答，请稍候...';
+            }
             const formData = new FormData();
             formData.append('session_id', currentSessionId);
-            for (let i = 0; i < audioRecordings.length; i++) {
+            const totalAudio = audioRecordings.length;
+            for (let i = 0; i < totalAudio; i++) {
                 if (audioRecordings[i]) formData.append('audio_files', audioRecordings[i], `question_${i}.webm`);
                 else formData.append('audio_files', new Blob(), `empty_${i}.webm`);
+                const percent = Math.round(((i + 1) / totalAudio) * 100);
+                document.getElementById('reportProgressFill').style.width = `${percent}%`;
+                document.getElementById('reportProgressPercent').innerText = `${percent}%`;
+                document.getElementById('reportProgressMsg').innerText = `正在生成报告 (${percent}%)...`;
+                await new Promise(r => setTimeout(r, 50));
             }
-            console.log("准备上传，session_id:", currentSessionId, "音频数量:", audioRecordings.length);
             try {
                 const res = await fetchWithAuth('/api/mock/finish_with_audios', { method: 'POST', body: formData });
                 const data = await res.json();
-                if (data.success) displayReport(data.report);
-                else { console.error("后端返回错误:", data); showToast('生成报告失败，请重试'); }
-            } catch (e) { console.error("上传失败:", e); showToast('网络错误'); }
+                if (data.success) {
+                    progressContainer.style.display = 'none';
+                    if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
+                    displayReport(data.report);
+                } else {
+                    progressContainer.innerHTML = `<p style="color:#f44336;">生成报告失败，请重试</p><button onclick="location.reload()">重新开始</button>`;
+                }
+            } catch (e) {
+                progressContainer.innerHTML = `<p style="color:#f44336;">网络错误，请重试</p><button onclick="location.reload()">重新开始</button>`;
+            }
         }
 
         function displayReport(report) {
@@ -507,113 +1018,151 @@
             document.getElementById('stepIntro').style.display = 'none';
             document.getElementById('stepInterview').style.display = 'none';
             document.getElementById('stepResult').style.display = 'block';
-            let html = `<p>总分：${report.total_score} / ${report.max_score}</p>`;
-            html += `<h3 style="margin: 20px 0 10px;">详细记录</h3>`;
+            const percentage = (report.total_score / report.max_score * 100).toFixed(1);
+            let evaluationClass = '', evaluationText = '';
+            if (percentage >= 80) { evaluationClass = 'excellent'; evaluationText = '优秀'; }
+            else if (percentage >= 60) { evaluationClass = 'good'; evaluationText = '良好'; }
+            else { evaluationClass = 'need-improve'; evaluationText = '有待提升'; }
+            let html = `
+                <div class="result-header">
+                    <div class="score-circle ${evaluationClass}">
+                        <span class="score-number">${report.total_score}</span>
+                        <span class="score-max">/${report.max_score}</span>
+                        <div class="score-percent">${percentage}%</div>
+                    </div>
+                    <div class="score-evaluation ${evaluationClass}">${evaluationText}</div>
+                    <div class="report-title">📄 ${escapeHtml(report.title)}</div>
+                    <div class="report-date">${new Date(report.created_at).toLocaleString()}</div>
+                </div>
+                <div class="qa-list">
+            `;
             for (let i = 0; i < report.qa_pairs.length; i++) {
                 const qa = report.qa_pairs[i];
-                html += `<div style="border-top:1px solid #eee; padding:12px 0;">
-                            <strong>问题 ${i+1}:</strong> ${qa.question.text}<br>
-                            <strong>你的回答:</strong> ${qa.answer.text}<br>
-                            <strong>评分:</strong> ${qa.score}/10<br>
-                            <strong>反馈:</strong> ${qa.feedback}<br>
-                            <strong>优化建议:</strong> ${qa.optimized_answer}
-                        </div>`;
+                const score = qa.score;
+                let scoreClass = 'score-low';
+                if (score >= 7) scoreClass = 'score-high';
+                else if (score >= 4) scoreClass = 'score-mid';
+                let starRating = '';
+                for (let s = 1; s <= 10; s++) starRating += s <= score ? '★' : '☆';
+                let suggestionsHtml = '';
+                if (qa.suggestions && qa.suggestions.length) {
+                    suggestionsHtml = `<div class="suggestions-list"><ul>${qa.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`;
+                }
+                html += `
+                    <div class="qa-card">
+                        <div class="qa-question"><div class="qa-num">问题 ${i+1}</div><div class="question-text-small">${escapeHtml(qa.question.text)}</div></div>
+                        <div class="qa-answer">
+                            <span class="answer-label">你的回答</span><div class="answer-text">${escapeHtml(qa.answer.text)}</div>
+                            <div class="score-row"><span class="score-label">评分</span><span class="${scoreClass}" style="padding:4px 12px;border-radius:20px;">${score}/10</span><span class="star-rating">${starRating}</span></div>
+                            <div><span class="feedback-label">反馈</span><div class="feedback-text">${escapeHtml(qa.feedback)}</div></div>
+                            <div><span class="optimized-label">✨ 优化建议</span><div class="optimized-text">${escapeHtml(qa.optimized_answer)}</div></div>
+                            ${suggestionsHtml}
+                        </div>
+                    </div>
+                `;
             }
+            html += `</div>`;
             resultContent.innerHTML = html;
-            speakText(`面试结束，你的总分是 ${report.total_score} 分，满分 ${report.max_score} 分`);
+            speakText(`面试结束，你的总分是 ${report.total_score} 分，满分 ${report.max_score} 分，${evaluationText}`);
         }
 
         async function loadNextQuestion() {
             if (isWaitingForNext) return;
             isWaitingForNext = true;
             isAnswering = false;
+            isRecording = false;
+            if (thinkTimerInterval) clearInterval(thinkTimerInterval);
+            if (timerInterval) clearInterval(timerInterval);
             if (!currentSessionId) return;
             if (mediaRecorder) { try { mediaRecorder.stream?.getTracks().forEach(track => track.stop()); } catch(e) {} mediaRecorder = null; }
             if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
             stopVolumeMeter();
-            isRecording = false;
             audioChunks = [];
+            if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
             try {
                 const res = await fetchWithAuth(`/api/mock/next_question/${currentSessionId}`);
                 const data = await res.json();
                 if (data.finished) { finishInterviewAndUpload(); return; }
                 currentIndex = data.index;
                 progressText.innerHTML = `问题 ${currentIndex + 1} / ${totalQuestions}`;
-                questionText.innerHTML = data.question;
+                document.getElementById('questionText').innerHTML = '';
                 actionBtn.disabled = true;
                 actionBtn.textContent = '🎤 开始回答';
                 actionBtn.classList.remove('recording');
-                if (timerInterval) clearInterval(timerInterval);
                 timerDisplay.innerHTML = '05:00';
-                await speakText(data.question);
-                isAnswering = true;
+                if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
+                await speakText(data.question, false);
+                // 语音结束后，进入思考阶段
+                isAnswering = false;
+                isThinking = true;
                 actionBtn.disabled = false;
+                startThinkTimer();
                 isWaitingForNext = false;
-            } catch (e) { console.error(e); isWaitingForNext = false; showToast('加载题目失败，请重试'); }
+            } catch (e) { console.error(e); isWaitingForNext = false; showToast('加载题目失败，请重试'); if (interviewerAvatar) interviewerAvatar.classList.remove('thinking'); }
         }
 
         function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 300; updateTimerDisplay(); }
         function startTimer() { timerInterval = setInterval(() => { if (timeLeft <= 0) { clearInterval(timerInterval); if (isAnswering) autoSubmit(); } else { timeLeft--; updateTimerDisplay(); } }, 1000); }
         function updateTimerDisplay() { const mins = Math.floor(timeLeft / 60); const secs = timeLeft % 60; timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`; }
-
-        async function autoSubmit() {
-            if (!isAnswering) return;
-            if (isRecording) stopRecordingAndSave();
-            else updateProgressAndNext();
-        }
+        async function autoSubmit() { if (!isAnswering) return; if (isRecording) stopRecordingAndSave(); else updateProgressAndNext(); }
 
         function onActionButtonClick() {
-            if (!isAnswering) { showToast('请等待面试官提问后再回答'); return; }
-            if (!isRecording) {
-                resetTimer();
-                startTimer();
+            if (!isAnswering && !isThinking) {
+                showToast('请等待面试官提问后再回答');
+                return;
+            }
+            if (isThinking && !isRecording) {
+                stopThinkTimer();
                 startRecording();
-            } else {
+                return;
+            }
+            if (isRecording) {
                 if (audioChunks.length === 0) { showToast('未检测到录音数据，请确保麦克风正常工作并说话'); return; }
                 stopRecordingAndSave();
             }
         }
 
-        // ========== 创建会话 ==========
-        startMockBtn.addEventListener('click', async () => {
-            const recordId = recordSelect.value;
-            if (!recordId) { showToast('请选择一份面试报告'); return; }
-            try {
-                const res = await fetchWithAuth('/api/mock/create', { method: 'POST', body: { record_id: recordId } });
-                const data = await res.json();
-                if (data.success) {
-                    currentSessionId = data.session_id;
-                    totalQuestions = data.total_questions;
-                    audioRecordings = new Array(totalQuestions);
-                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官，接下来将还原你的真实面试场景，我将作为当时面试的面试官向你提问。本次面试一共包含 ${totalQuestions} 道题目，每道题你有5分钟的回答时间。请仔细听题，思考后作答，你可以使用语音输入。现在我们开始，你准备好了吗？`;
-                    document.getElementById('stepSelect').style.display = 'none';
-                    document.getElementById('stepIntro').style.display = 'block';
-                    introText.innerHTML = openingText;
-                    readyBtn.disabled = true;
-                    unlockAudio();
-                    await speakText(openingText);
-                    isOpeningSpoken = true;
-                    readyBtn.disabled = false;
-                } else { showToast('创建模拟面试失败'); }
-            } catch (e) { console.error(e); showToast('创建面试会话失败'); }
-        });
-
         async function startInterview() {
             if (!isOpeningSpoken) { showToast('请等待面试官说完开场白'); return; }
             document.getElementById('stepIntro').style.display = 'none';
             document.getElementById('stepInterview').style.display = 'block';
+            if (videoStream) {
+                const container = document.getElementById('cameraPreviewInterview');
+                if (container) {
+                    container.innerHTML = `<video autoplay muted playsinline></video>`;
+                    container.querySelector('video').srcObject = videoStream;
+                }
+            }
             await loadNextQuestion();
         }
 
+        startMockBtn.addEventListener('click', async () => {
+            const selectedValue = recordSelect.value;
+            if (!selectedValue || selectedValue === '') { showToast('请选择一份面试报告'); return; }
+            try {
+                const parsed = JSON.parse(selectedValue);
+                selectedRecordId = parsed.id;
+                selectedRecordType = parsed.type;
+            } catch (e) {
+                selectedRecordId = selectedValue;
+                selectedRecordType = 'interview';
+            }
+            deviceModal.style.display = 'flex';
+            await performDeviceCheck();
+        });
+        retryDeviceBtn.addEventListener('click', async () => { await performDeviceCheck(); });
+        enterInterviewBtn.addEventListener('click', enterInterview);
         readyBtn.addEventListener('click', startInterview);
         actionBtn.addEventListener('click', onActionButtonClick);
         newMockBtn.addEventListener('click', () => location.reload());
+        window.addEventListener('online', () => checkNetwork());
+        window.addEventListener('offline', () => checkNetwork());
 
         function logout() { localStorage.removeItem('token'); window.location.href = '/home.html'; }
 
         if (checkAuth()) {
             loadRecords();
-            updateUserDropdown();
+            updateUserDropdown(); // 加载用户信息到下拉菜单
         }
     </script>
 </body>
