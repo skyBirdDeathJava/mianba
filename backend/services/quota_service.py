@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from database import get_db
 from tinydb import Query
-from services.product_service import get_membership_plan
+from services.product_service import get_membership_plan, get_product
 from services.constants import PREMIUM_ATTR, BASIC_ATTR
 import uuid
 
