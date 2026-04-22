@@ -280,11 +280,16 @@
 
         /* 模块卡片 */
         .module-card {
-            background: white;
-            border-radius: 24px;
+            background: linear-gradient(135deg, #ffffff, #fff8f8);
+            border-radius: 28px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             margin-bottom: 24px;
             overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .module-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
         }
 
         .module-header {
@@ -817,6 +822,88 @@
             color: #ff6b6b;
             font-weight: 600;
         }
+
+        .upload-box.drag-over {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+            box-shadow: 0 0 0 2px rgba(255,107,107,0.2);
+        }
+
+        .feedback-btn {
+            background: #f0f2f5;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .feedback-btn:hover {
+            background: #e4e6e9;
+        }
+        .feedback-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .btn-icon:hover {
+            background: #f0f2f5;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+                padding: 16px;
+                gap: 16px;
+            }
+
+            .sidebar {
+                width: 100%;
+                order: 2;
+            }
+
+            .content-area {
+                width: 100%;
+                order: 1;
+            }
+
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .module-card {
+                border-radius: 16px;
+            }
+
+            .module-body {
+                padding: 16px;
+            }
+
+            .navbar {
+                padding: 0 16px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 14px;
+            }
+
+            .mode-tabs {
+                flex-wrap: wrap;
+            }
+        }
     </style>
 </head>
 <body>
@@ -875,9 +962,12 @@
 
             <div class="sidebar-card">
                 <div class="sidebar-title">📋 最近分析</div>
+                <input type="text" id="historySearch" placeholder="🔍 按文件名搜索" style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:20px; margin-bottom:12px;">
                 <div id="historyList">
-                    <div class="empty-state" style="padding: 20px; text-align: center; color: #9aa0a6; font-size: 13px;">
-                        暂无分析记录
+                    <div class="empty-state" style="padding: 40px; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
+                        <div style="color: #9aa0a6;">还没有复盘记录？</div>
+                        <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次分析吧！</div>
                     </div>
                 </div>
             </div>
@@ -1125,28 +1215,34 @@
         }
 
         function showPermissionDialog(action) {
-            const toast = document.createElement('div');
-            toast.style.cssText = `
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
                 position: fixed;
-                top: 80px;
+                top: 50%;
                 left: 50%;
-                transform: translateX(-50%);
-                background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-                color: white;
-                padding: 12px 24px;
-                border-radius: 8px;
-                z-index: 9999;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                font-size: 14px;
-                animation: slideDown 0.3s ease;
+                transform: translate(-50%, -50%);
+                background: white;
+                border-radius: 24px;
+                padding: 24px;
+                width: 280px;
+                text-align: center;
+                z-index: 10000;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
             `;
-            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后解锁`;
-            document.body.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            dialog.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 12px;">🔒</div>
+                <h3>暂无${action}权限</h3>
+                <p style="margin: 12px 0; color: #666;">升级会员或购买高级复盘即可解锁此功能。</p>
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button id="upgradeBtn" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer;">立即升级</button>
+                    <button id="closeDialogBtn" style="background: #f0f2f5; border: none; padding: 8px 20px; border-radius: 40px; cursor: pointer;">关闭</button>
+                </div>
+            `;
+            document.body.appendChild(dialog);
+            dialog.querySelector('#upgradeBtn').onclick = () => {
+                window.location.href = '/buy.html';
+            };
+            dialog.querySelector('#closeDialogBtn').onclick = () => dialog.remove();
         }
 
         async function fetchWithAuth(url, options = {}) {
@@ -1351,22 +1447,7 @@
         resumeInput.addEventListener('change', async (e) => {
             if (e.target.files[0]) {
                 resumeFile = e.target.files[0];
-                resumeFileList.innerHTML = `<div class="file-tag">📄 ${resumeFile.name} (上传中...)</div>`;
-                try {
-                    const token = localStorage.getItem('token');
-                    const formData = new FormData();
-                    formData.append('file', resumeFile);
-                    const res = await fetch('/api/upload_background?doc_type=resume', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: formData
-                    });
-                    if (!res.ok) throw new Error('上传失败');
-                    await res.json();
-                    resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${resumeFile.name} (上传成功)</div>`;
-                } catch (error) {
-                    resumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${resumeFile.name} (上传失败)</div>`;
-                }
+                await uploadResumeFile(resumeFile, resumeFileList);
                 checkAnalyzeReady();
             }
         });
@@ -1377,21 +1458,9 @@
             for (const file of files) {
                 projectFiles.push(file);
                 renderProjectFiles();
-                try {
-                    const token = localStorage.getItem('token');
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    await fetch('/api/upload_background?doc_type=project', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: formData
-                    });
-                    renderProjectFiles();
-                } catch (error) {
-                    console.error('项目上传失败:', error);
-                }
+                await uploadProjectFile(file);
+                checkAnalyzeReady();
             }
-            checkAnalyzeReady();
         });
 
         const textResumeInput = document.getElementById('textResumeInput');
@@ -1406,22 +1475,7 @@
         textResumeInput.addEventListener('change', async (e) => {
             if (e.target.files[0]) {
                 textResumeFile = e.target.files[0];
-                textResumeFileList.innerHTML = `<div class="file-tag">📄 ${textResumeFile.name} (上传中...)</div>`;
-                try {
-                    const token = localStorage.getItem('token');
-                    const formData = new FormData();
-                    formData.append('file', textResumeFile);
-                    const res = await fetch('/api/upload_background?doc_type=resume', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: formData
-                    });
-                    if (!res.ok) throw new Error('上传失败');
-                    await res.json();
-                    textResumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${textResumeFile.name} (上传成功)</div>`;
-                } catch (error) {
-                    textResumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${textResumeFile.name} (上传失败)</div>`;
-                }
+                await uploadResumeFile(textResumeFile, textResumeFileList);
                 checkTextAnalyzeReady();
             }
         });
@@ -1432,21 +1486,9 @@
             for (const file of files) {
                 textProjectFiles.push(file);
                 renderTextProjectFiles();
-                try {
-                    const token = localStorage.getItem('token');
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    await fetch('/api/upload_background?doc_type=project', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}` },
-                        body: formData
-                    });
-                    renderTextProjectFiles();
-                } catch (error) {
-                    console.error('项目上传失败:', error);
-                }
+                await uploadProjectFile(file);
+                checkTextAnalyzeReady();
             }
-            checkTextAnalyzeReady();
         });
 
         function renderTextProjectFiles() {
@@ -1493,6 +1535,88 @@
             checkAnalyzeReady();
         };
 
+        async function uploadResumeFile(file, fileListElement) {
+            fileListElement.innerHTML = `<div class="file-tag">📄 ${file.name} (上传中...)</div>`;
+            try {
+                const token = localStorage.getItem('token');
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch('/api/upload_background?doc_type=resume', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                if (!res.ok) throw new Error('上传失败');
+                await res.json();
+                fileListElement.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${file.name} (上传成功)</div>`;
+            } catch (error) {
+                fileListElement.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${file.name} (上传失败)</div>`;
+            }
+        }
+
+        async function uploadProjectFile(file) {
+            try {
+                const token = localStorage.getItem('token');
+                const formData = new FormData();
+                formData.append('file', file);
+                await fetch('/api/upload_background?doc_type=project', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+            } catch (error) {
+                console.error('项目上传失败:', error);
+            }
+        }
+
+        function setupDragAndDrop() {
+            const dropZones = document.querySelectorAll('.upload-box');
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragenter', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                });
+                zone.addEventListener('drop', async (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const files = e.dataTransfer.files;
+                    if (files.length === 0) return;
+                    const file = files[0];
+                    if (zone.id === 'audioUploadBox') {
+                        audioFile = file;
+                        audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name}</div>`;
+                        checkAnalyzeReady();
+                    } else if (zone.id === 'resumeUploadBox') {
+                        resumeFile = file;
+                        await uploadResumeFile(resumeFile, resumeFileList);
+                        checkAnalyzeReady();
+                    } else if (zone.id === 'projectUploadBox') {
+                        projectFiles.push(file);
+                        renderProjectFiles();
+                        await uploadProjectFile(file);
+                        checkAnalyzeReady();
+                    } else if (zone.id === 'textResumeUploadBox') {
+                        textResumeFile = file;
+                        await uploadResumeFile(textResumeFile, textResumeFileList);
+                        checkTextAnalyzeReady();
+                    } else if (zone.id === 'textProjectUploadBox') {
+                        textProjectFiles.push(file);
+                        renderTextProjectFiles();
+                        await uploadProjectFile(file);
+                        checkTextAnalyzeReady();
+                    }
+                });
+            });
+        }
+
         window.goToPage = goToPage;
         window.changePageSize = changePageSize;
 
@@ -1525,8 +1649,11 @@
         function initTextMode() {
             const qaEditorList = document.getElementById('qaEditorList');
             qaEditorList.innerHTML = '';
-            for (let i = 0; i < 3; i++) {
-                addQaItem();
+            loadTextModeDraft();
+            if (qaEditorList.children.length === 0) {
+                for (let i = 0; i < 3; i++) {
+                    addQaItem();
+                }
             }
             updateQaCounter();
             checkTextAnalyzeReady();
@@ -1537,6 +1664,46 @@
                 const defaultTitle = `手动面经 ${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
                 titleInput.value = defaultTitle;
             }
+
+            textExtraContext.addEventListener('input', () => saveTextModeData());
+            document.getElementById('textTitle').addEventListener('input', () => saveTextModeData());
+        }
+
+        function saveTextModeData() {
+            const qaPairs = getQaPairs();
+            const title = document.getElementById('textTitle')?.value || '';
+            const extra = textExtraContext?.value || '';
+            const data = { qaPairs, title, extra };
+            localStorage.setItem('textModeDraft', JSON.stringify(data));
+        }
+
+        function loadTextModeDraft() {
+            const saved = localStorage.getItem('textModeDraft');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.qaPairs && Array.isArray(data.qaPairs)) {
+                        const container = document.getElementById('qaEditorList');
+                        container.innerHTML = '';
+                        data.qaPairs.forEach(qa => {
+                            addQaItemWithData(qa.question || '', qa.answer || '');
+                        });
+                        if (data.title) {
+                            const titleInput = document.getElementById('textTitle');
+                            if (titleInput) titleInput.value = data.title;
+                        }
+                        if (data.extra) {
+                            textExtraContext.value = data.extra;
+                        }
+                    }
+                } catch (e) {
+                    console.error('加载草稿失败', e);
+                }
+            }
+        }
+
+        function clearTextModeDraft() {
+            localStorage.removeItem('textModeDraft');
         }
 
         function addQaItem() {
@@ -1551,7 +1718,7 @@
             item.dataset.index = index;
             item.innerHTML = `
                 <span class="qa-index">Q${index}</span>
-                <input type="text" placeholder="面试问题（必填）" class="question-input">
+                <input type="text" placeholder="例如：在你的工作/实习/项目中，哪个部分实现起来最困难？你是如何解决的？" class="question-input">
                 <textarea placeholder="你的回答（选填）" rows="2" class="answer-input"></textarea>
                 <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
             `;
@@ -1559,6 +1726,60 @@
             item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             updateQaCounter();
             checkTextAnalyzeReady();
+
+            const questionInput = item.querySelector('.question-input');
+            questionInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (questionInput.value.trim()) {
+                        addQaItem();
+                        const newItems = document.querySelectorAll('.qa-editor-item');
+                        const lastItem = newItems[newItems.length - 1];
+                        lastItem.querySelector('.question-input').focus();
+                    }
+                }
+            });
+
+            const answerInput = item.querySelector('.answer-input');
+            answerInput.addEventListener('input', () => saveTextModeData());
+            questionInput.addEventListener('input', () => saveTextModeData());
+        }
+
+        function addQaItemWithData(question, answer) {
+            const qaEditorList = document.getElementById('qaEditorList');
+            if (qaEditorList.children.length >= 20) {
+                showToast('最多只能添加20个问答对');
+                return;
+            }
+            const index = qaEditorList.children.length + 1;
+            const item = document.createElement('div');
+            item.className = 'qa-editor-item';
+            item.dataset.index = index;
+            item.innerHTML = `
+                <span class="qa-index">Q${index}</span>
+                <input type="text" placeholder="例如：请介绍一下你的项目经验" class="question-input" value="${escapeHtml(question)}">
+                <textarea placeholder="你的回答（选填）" rows="2" class="answer-input">${escapeHtml(answer)}</textarea>
+                <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
+            `;
+            qaEditorList.appendChild(item);
+            updateQaCounter();
+
+            const questionInput = item.querySelector('.question-input');
+            questionInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (questionInput.value.trim()) {
+                        addQaItem();
+                        const newItems = document.querySelectorAll('.qa-editor-item');
+                        const lastItem = newItems[newItems.length - 1];
+                        lastItem.querySelector('.question-input').focus();
+                    }
+                }
+            });
+
+            const answerInput = item.querySelector('.answer-input');
+            answerInput.addEventListener('input', () => saveTextModeData());
+            questionInput.addEventListener('input', () => saveTextModeData());
         }
 
         window.addQaItem = addQaItem;
@@ -1580,6 +1801,7 @@
                 updateQaIndices();
                 updateQaCounter();
                 checkTextAnalyzeReady();
+                saveTextModeData();
             }
         }
 
@@ -1646,21 +1868,35 @@
             const hasResume = resumeFile !== null;
             analyzeBtn.disabled = !(hasAudio && hasResume);
             if (analyzeBtn.disabled) {
-                if (!hasResume) analyzeNote.innerText = "请先上传简历";
-                else if (!hasAudio) analyzeNote.innerText = "请先上传面试录音";
-                else analyzeNote.innerText = "上传录音和简历后即可开始分析";
+                if (!hasResume) {
+                    analyzeNote.innerText = "⚠️ 请先上传简历（必填）";
+                    analyzeBtn.style.border = "2px solid #ff6b6b";
+                } else if (!hasAudio) {
+                    analyzeNote.innerText = "请先上传面试录音";
+                    analyzeBtn.style.border = "none";
+                } else {
+                    analyzeNote.innerText = "上传录音和简历后即可开始分析";
+                    analyzeBtn.style.border = "none";
+                }
             } else {
                 analyzeNote.innerText = "点击开始分析，将消耗1次复盘次数（分析失败不扣减）";
+                analyzeBtn.style.border = "none";
             }
         }
 
-        function updateProgress(percent, message) {
+        function updateProgress(percent, message, estimatedSeconds = null) {
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
             const loadingMessage = document.getElementById('loadingMessage');
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
-            if (loadingMessage) loadingMessage.textContent = message;
+            if (loadingMessage) {
+                let text = message;
+                if (estimatedSeconds !== null) {
+                    text += ` (预计还需 ${estimatedSeconds} 秒)`;
+                }
+                loadingMessage.textContent = text;
+            }
         }
 
         function getFriendlyError(error) {
@@ -1692,41 +1928,79 @@
             return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         }
 
+        let allHistoryRecords = [];
+
         async function loadHistoryList() {
             try {
                 const res = await fetchWithAuth('/api/interview/list?limit=10');
                 const data = await res.json();
                 if (!data.success) return;
-                const historyList = document.getElementById('historyList');
-                if (!historyList) return;
-                if (data.records.length === 0) {
-                    historyList.innerHTML = '<div class="empty-state" style="padding: 20px; text-align: center; color: #9aa0a6; font-size: 13px;">暂无历史记录</div>';
-                    return;
-                }
-                historyList.innerHTML = '';
-                for (const record of data.records) {
-                    const item = document.createElement('div');
-                    item.className = 'history-item';
-                    const favRes = await fetchWithAuth(`/api/favorite/check?record_id=${record.record_id}&qa_index=-1`);
-                    const favData = await favRes.json();
-                    const isFavorited = favData.is_favorited;
-                    item.innerHTML = `
-                        <div style="flex: 1; cursor: pointer;" onclick="loadHistoryDetail('${record.record_id}')">
-                            <div class="history-title">${escapeHtml(record.audio_filename)}</div>
-                            <div class="history-date">${formatDate(record.created_at)} · ${record.qa_count || 0}个问答对</div>
-                        </div>
-                        <div class="history-item-actions">
-                            <button class="favorite-btn ${isFavorited ? 'favorited' : ''}" 
-                                    onclick="event.stopPropagation(); toggleFavorite('${record.record_id}', -1, this)">
-                                ${isFavorited ? '❤️' : '🤍'}
-                            </button>
-                        </div>
-                    `;
-                    historyList.appendChild(item);
-                }
+                allHistoryRecords = data.records || [];
+                renderHistoryList(allHistoryRecords);
             } catch (error) {
                 console.error('加载历史记录失败:', error);
             }
+        }
+
+        function renderHistoryList(records) {
+            const historyList = document.getElementById('historyList');
+            if (!historyList) return;
+            if (!records || records.length === 0) {
+                historyList.innerHTML = `<div class="empty-state" style="padding: 40px; text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
+                    <div style="color: #9aa0a6;">还没有复盘记录？</div>
+                    <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次分析吧！</div>
+                </div>`;
+                return;
+            }
+            historyList.innerHTML = '';
+            for (const record of records) {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div style="flex: 1; cursor: pointer;" onclick="loadHistoryDetail('${record.record_id}')">
+                        <div class="history-title">${escapeHtml(record.audio_filename)}</div>
+                        <div class="history-date">${formatDate(record.created_at)} · ${record.qa_count || 0}个问答对</div>
+                    </div>
+                    <div class="history-item-actions">
+                        <button class="favorite-btn"
+                                onclick="event.stopPropagation(); toggleFavorite('${record.record_id}', -1, this)">
+                            🤍
+                        </button>
+                        ${record.can_export ? `<button class="btn-icon" onclick="event.stopPropagation(); downloadReportById('${record.record_id}')">📥</button>` : ''}
+                        ${record.can_copy ? `<button class="btn-icon" onclick="event.stopPropagation(); copyReportById('${record.record_id}')">📋</button>` : ''}
+                        <button class="btn-icon" onclick="event.stopPropagation(); deleteHistoryRecord('${record.record_id}')">🗑️</button>
+                    </div>
+                `;
+                historyList.appendChild(item);
+            }
+        }
+
+        document.getElementById('historySearch')?.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase();
+            const filtered = allHistoryRecords.filter(record =>
+                record.audio_filename.toLowerCase().includes(keyword)
+            );
+            renderHistoryList(filtered);
+        });
+
+        async function deleteHistoryRecord(recordId) {
+            if (confirm('确定删除这条记录吗？')) {
+                try {
+                    await fetchWithAuth(`/api/interview/record/${recordId}`, { method: 'DELETE' });
+                    loadHistoryList();
+                } catch (error) {
+                    console.error('删除记录失败', error);
+                }
+            }
+        }
+
+        async function downloadReportById(recordId) {
+            showToast('正在生成报告...');
+        }
+
+        async function copyReportById(recordId) {
+            showToast('正在复制...');
         }
 
         async function toggleFavorite(recordId, qaIndex, btn) {
@@ -1816,7 +2090,7 @@
             currentRecordId = null;
 
             try {
-                updateProgress(10, '正在上传录音文件...');
+                updateProgress(10, '正在上传录音文件...', 5);
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
@@ -1825,7 +2099,7 @@
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
                     if (uploadProgress < 40) {
-                        updateProgress(uploadProgress, '正在上传录音文件...');
+                        updateProgress(uploadProgress, '正在上传录音文件...', Math.ceil((40 - uploadProgress) / 5));
                     }
                 }, 200);
 
@@ -1843,10 +2117,10 @@
                 const uploadData = await uploadRes.json();
                 currentRecordId = uploadData.record_id;
 
-                updateProgress(45, '正在识别语音内容...');
+                updateProgress(45, '正在识别语音内容...', 10);
                 await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '语音识别完成，正在分析...');
-                updateProgress(70, '专家正在深度分析中...');
+                updateProgress(60, '语音识别完成，正在分析...', 15);
+                updateProgress(70, '专家正在深度分析中...', 20);
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -1862,7 +2136,7 @@
                     throw new Error(errorData.detail || '分析失败');
                 }
 
-                updateProgress(90, '正在生成分析报告...');
+                updateProgress(90, '正在生成分析报告...', 5);
                 analysisResult = await analyzeRes.json();
                 updateProgress(100, '分析完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
@@ -1939,6 +2213,7 @@
                 await loadHistoryDetail(currentRecordId);
                 loadHistoryList();
                 updateQuotaDisplay();
+                clearTextModeDraft();
             } catch (error) {
                 console.error(error);
                 const friendlyError = getFriendlyError(error);
@@ -2059,6 +2334,10 @@
                                     <div class="badge" style="color: #2e7d32;">✨ 专家优化建议</div>
                                     <div>${escapeHtml(pair.optimized_answer)}</div>
                                     ${pair.suggestions ? `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span>${formatSuggestions(pair.suggestions)}</div>` : ''}
+                                    <div class="feedback-buttons" style="margin-top: 12px; display: flex; gap: 12px;">
+                                        <button class="feedback-btn useful" data-qa-index="${globalIndex-1}" data-useful="1">👍 有用</button>
+                                        <button class="feedback-btn useless" data-qa-index="${globalIndex-1}" data-useful="0">👎 没用</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2066,6 +2345,22 @@
                 }
             }
             qaList.innerHTML = html;
+            document.querySelectorAll('.feedback-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const qaIndex = parseInt(btn.dataset.qaIndex);
+                    const useful = parseInt(btn.dataset.useful);
+                    try {
+                        await fetchWithAuth('/api/feedback', {
+                            method: 'POST',
+                            body: { record_id: currentRecordId, qa_index: qaIndex, useful }
+                        });
+                        showToast('感谢反馈！');
+                        btn.disabled = true;
+                    } catch (error) {
+                        console.error('反馈失败', error);
+                    }
+                });
+            });
             pageItems.forEach((_, i) => {
                 const globalIndex = start + i + 1;
                 checkFavoriteStatus(currentRecordId, globalIndex - 1, globalIndex);
@@ -2309,6 +2604,7 @@
             await updateQuotaDisplay();
             await loadPermissions();
             loadHistoryList();
+            setupDragAndDrop();
             const mockLink = document.getElementById('mockLink');
             if (mockLink) {
                 mockLink.addEventListener('click', (e) => {

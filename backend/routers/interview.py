@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Body
+from pydantic import BaseModel
+from typing import Optional
 from auth import get_current_user
-from services.tos_service import upload_to_tos
-from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue
+from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
@@ -17,6 +18,11 @@ import re
 import traceback
 
 router = APIRouter()
+
+class FeedbackRequest(BaseModel):
+    record_id: str
+    qa_index: int
+    useful: bool
 
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
@@ -257,3 +263,18 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
         )
 
     return {"success": True, "record_id": record_id, **result}
+
+@router.delete("/api/interview/record/{record_id}")
+async def delete_record(record_id: str, user: dict = Depends(get_current_user)):
+    success = delete_interview_record(record_id, user["user_id"])
+    if not success:
+        raise HTTPException(404, "记录不存在或无权删除")
+    return {"success": True, "message": "删除成功"}
+
+@router.post("/api/feedback")
+async def submit_feedback(req: FeedbackRequest, user: dict = Depends(get_current_user)):
+    record = get_interview_record(req.record_id, user["user_id"])
+    if not record:
+        raise HTTPException(404, "记录不存在")
+    add_feedback(req.record_id, req.qa_index, req.useful, user["user_id"])
+    return {"success": True, "message": "反馈已收到"}
