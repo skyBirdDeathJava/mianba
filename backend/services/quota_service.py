@@ -595,11 +595,11 @@ def migrate_user_quota_items():
 
 def grant_basic_review_quota(user_id: str, amount: int, source: str = "register"):
     """发放 basic 级别的复盘次数（标准复盘：30分钟）"""
-    add_quota(user_id, "review", amount, source=source, level="basic", priority=False, max_duration=30, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
+    add_quota(user_id, "review", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=30, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
 def grant_basic_mock_quota(user_id: str, amount: int, source: str = "exchange"):
     """发放 basic 级别的模拟次数（45分钟）"""
-    add_quota(user_id, "mock", amount, source=source, level="basic", priority=False, max_duration=45, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
+    add_quota(user_id, "mock", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=45, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
 def grant_premium_review_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None, product_id: str = None):
     """发放 premium 级别的复盘次数"""

@@ -46,12 +46,44 @@ async def update_profile(nickname: str = None, avatar: str = None, user: dict = 
 @router.get("/api/user/invite_info")
 async def invite_info(user: dict = Depends(get_current_user)):
     info = get_user_info(user["user_id"])
+    invite_count = info.get("invite_count", 0)
+    invite_bonus = info.get("invite_bonus", 0)
+
+    tiers = [
+        {"target": 5, "reward": 1},
+        {"target": 10, "reward": 2},
+        {"target": 15, "reward": 3},
+    ]
+    next_tier = None
+    for tier in tiers:
+        if invite_count < tier["target"]:
+            next_tier = tier
+            break
+
+    progress_percent = 0
+    if next_tier:
+        remaining = next_tier["target"] - invite_count
+        progress_percent = min(100, int((invite_count / next_tier["target"]) * 100))
+    else:
+        remaining = 0
+        progress_percent = 100
+
+    price_per_review = 9.9
+    saved_money = round(invite_bonus * price_per_review, 2)
+
     return {
         "success": True,
         "invite_code": info.get("invite_code", ""),
-        "invite_count": info.get("invite_count", 0),
-        "invite_bonus": info.get("invite_bonus", 0),
-        "review_quota": info.get("review_quota", 0)   # 改为 review_quota
+        "invite_count": invite_count,
+        "invite_bonus": invite_bonus,
+        "review_quota": info.get("review_quota", 0),
+        "next_tier": {
+            "target": next_tier["target"] if next_tier else None,
+            "reward": next_tier["reward"] if next_tier else None,
+            "remaining": remaining,
+            "progress_percent": progress_percent
+        } if next_tier else None,
+        "saved_money": saved_money
     }
 
 def add_usage_log(
@@ -225,3 +257,9 @@ async def get_user_quota_items(user: dict = Depends(get_current_user)):
     from services.quota_service import get_user_quota_items
     items = get_user_quota_items(user["user_id"])
     return {"success": True, "items": items}
+
+@router.get("/api/user/stats")
+async def get_user_stats(user: dict = Depends(get_current_user)):
+    from services.user_service import get_user_stats
+    stats = get_user_stats(user["user_id"])
+    return {"success": True, **stats}
