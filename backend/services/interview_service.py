@@ -86,11 +86,13 @@ def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
 
 def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, tos_url: str, asr_task_id: str,
                            raw_text: str = "", full_text: str = "", speaker_roles: Dict = None,
-                           qa_pairs: List = None, status: str = "pending") -> str:
+                           qa_pairs: List = None, status: str = "pending",
+                           can_export: bool = False, can_copy: bool = False,
+                           summary: Dict = None) -> str:
     record_id = str(uuid.uuid4())
     with get_db() as db:
         records = db.table("interview_records")
-        records.insert({
+        insert_data = {
             "record_id": record_id,
             "user_id": user_id,
             "audio_filename": audio_filename,
@@ -103,23 +105,33 @@ def save_interview_record(user_id: str, audio_filename: str, audio_duration: int
             "qa_pairs": qa_pairs,
             "status": status,
             "error_message": None,
+            "can_export": can_export,
+            "can_copy": can_copy,
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat()
-        })
+        }
+        if summary:
+            insert_data["summary"] = summary
+        records.insert(insert_data)
     return record_id
 
-def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed"):
+def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed", can_export: bool = False, can_copy: bool = False, summary: Dict = None):
     with get_db() as db:
         records = db.table("interview_records")
         Record = Query()
-        records.update({
+        update_data = {
             "raw_text": raw_text,
             "full_text": full_text,
             "speaker_roles": speaker_roles,
             "qa_pairs": qa_pairs,
             "status": status,
-            "updated_at": datetime.now().isoformat()
-        }, Record.record_id == record_id)
+            "updated_at": datetime.now().isoformat(),
+            "can_export": can_export,
+            "can_copy": can_copy
+        }
+        if summary:
+            update_data["summary"] = summary
+        records.update(update_data, Record.record_id == record_id)
 
 def get_interview_record(record_id: str, user_id: str = None):
     """获取面试记录详情"""
@@ -130,6 +142,9 @@ def get_interview_record(record_id: str, user_id: str = None):
             record = records.get((Record.record_id == record_id) & (Record.user_id == user_id))
         else:
             record = records.get(Record.record_id == record_id)
+        if record:
+            record["can_export"] = record.get("can_export", False)
+            record["can_copy"] = record.get("can_copy", False)
         return record
 
 def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
@@ -178,3 +193,50 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
         import traceback
         print(traceback.format_exc())
         return []
+
+def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
+                                speaker_roles: Dict, qa_pairs: List,
+                                extra_context: str = "",
+                                can_export: bool = False, can_copy: bool = False,
+                                title: str = "",
+                                summary: Dict = None) -> str:
+    record_id = str(uuid.uuid4())
+    if title and title.strip():
+        audio_filename = title.strip()
+    else:
+        audio_filename = f"手动面经 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+    with get_db() as db:
+        records = db.table("interview_records")
+        insert_data = {
+            "record_id": record_id,
+            "user_id": user_id,
+            "input_type": "text",
+            "audio_filename": audio_filename,
+            "audio_duration": 0,
+            "tos_url": "",
+            "asr_task_id": "",
+            "raw_text": raw_text,
+            "full_text": full_text,
+            "speaker_roles": speaker_roles,
+            "qa_pairs": qa_pairs,
+            "extra_context": extra_context,
+            "status": "completed",
+            "can_export": can_export,
+            "can_copy": can_copy,
+            "created_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().isoformat()
+        }
+        if summary:
+            insert_data["summary"] = summary
+        records.insert(insert_data)
+    return record_id
+
+def format_qa_pairs_to_dialogue(qa_pairs: List[dict]) -> str:
+    lines = []
+    for qa in qa_pairs:
+        q = qa.get("question", "").strip()
+        a = qa.get("answer", "").strip()
+        if q:
+            lines.append(f"面试官：{q}")
+            lines.append(f"候选人：{a if a else '[未回答]'}")
+    return "\n".join(lines)

@@ -568,6 +568,255 @@
             -moz-user-select: none;
             -ms-user-select: none;
         }
+
+        /* 模式切换 Tab */
+        .mode-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e8ecf0;
+            padding-bottom: 12px;
+        }
+
+        .mode-tab {
+            padding: 8px 20px;
+            background: none;
+            border: none;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #5f6368;
+            transition: all 0.2s;
+        }
+
+        .mode-tab.active {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .mode-tab:hover:not(.active) {
+            background: #f0f2f5;
+        }
+
+        /* 问答编辑器 */
+        .qa-editor-item {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .qa-editor-item input,
+        .qa-editor-item textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 8px;
+            resize: vertical;
+        }
+
+        .qa-editor-item input:focus,
+        .qa-editor-item textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .remove-qa-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #f44336;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .remove-qa-btn:hover {
+            background: #ffebee;
+        }
+
+        .add-qa-btn {
+            margin: 12px 0;
+            padding: 10px 20px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #5f6368;
+            transition: all 0.2s;
+        }
+
+        .add-qa-btn:hover {
+            background: #e4e6e9;
+            color: #333;
+        }
+
+        .text-mode-tip {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        .text-mode-tip .icon {
+            font-size: 20px;
+        }
+
+        .text-mode-note {
+            font-size: 12px;
+            color: #9aa0a6;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .qa-editor-container {
+            max-height: 320px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            padding: 8px;
+        }
+
+        .qa-editor-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .qa-editor-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .qa-editor-container::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .qa-editor-container::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        .qa-editor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .qa-editor-item {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            position: relative;
+            border: 1px solid #e8ecf0;
+            transition: border-color 0.2s;
+        }
+
+        .qa-editor-item:hover {
+            border-color: #ff6b6b;
+        }
+
+        .qa-editor-item .qa-index {
+            position: absolute;
+            top: -8px;
+            left: 12px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .qa-editor-item input,
+        .qa-editor-item textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 8px;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .qa-editor-item input:focus,
+        .qa-editor-item textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .qa-editor-item textarea {
+            min-height: 60px;
+        }
+
+        .remove-qa-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #9aa0a6;
+            cursor: pointer;
+            font-size: 16px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .remove-qa-btn:hover {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .add-qa-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #5f6368;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+
+        .add-qa-btn:hover {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .qa-counter {
+            font-size: 12px;
+            color: #9aa0a6;
+            text-align: right;
+            margin-bottom: 8px;
+        }
+
+        .qa-counter span {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -646,17 +895,23 @@
                         </div>
                     </div>
                     <div class="module-body">
-                        <!-- 温馨提示卡片 -->
-                        <div class="tip-box">
-                            <span class="icon">💡</span>
-                            <div>分析成功会扣除1次复盘次数；<strong>分析失败不会扣减次数</strong>，请放心重试。<br>
-                            支持格式：MP3/MP4/M4A，录音时长请控制在您的权益范围内（超出将无法分析）。</div>
+                        <!-- 模式切换 Tab -->
+                        <div class="mode-tabs">
+                            <button class="mode-tab active" data-mode="audio" onclick="switchMode('audio')">🎙️ 上传录音</button>
+                            <button class="mode-tab" data-mode="text" onclick="switchMode('text')">✍️ 手动填写面经</button>
                         </div>
 
-                        <div class="upload-grid">
-                            <!-- 面试录音 -->
-                            <div>
-                                <div class="upload-box" id="audioUploadBox">
+                        <!-- 录音模式面板 -->
+                        <div id="audioModePanel">
+                            <div class="tip-box">
+                                <span class="icon">💡</span>
+                                <div>分析成功会扣除1次复盘次数；<strong>分析失败不会扣减次数</strong>，请放心重试。<br>
+                                支持格式：MP3/MP4/M4A，录音时长请控制在您的权益范围内（超出将无法分析）。</div>
+                            </div>
+
+                            <div class="upload-grid">
+                                <div>
+                                    <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
                                     <div class="upload-box-title">上传面试录音</div>
                                     <div class="upload-box-desc">MP3 / MP4 / M4A，支持2小时以内</div>
@@ -691,8 +946,57 @@
                         <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
 
                         <div class="analyze-section">
-                            <button class="analyze-btn" id="analyzeBtn" disabled>开始分析 →</button>
+                            <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
+                            <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始分析 →</button>
                             <div class="info-note" id="analyzeNote">上传录音和简历后即可开始分析</div>
+                        </div>
+                        </div>
+
+                        <!-- 文字模式面板 -->
+                        <div id="textModePanel" style="display: none;">
+                            <div class="text-mode-tip">
+                                <span class="icon">💡</span>
+                                <div>回忆面试中的问题，逐条填写。AI将针对每个问题给出优化建议。<br>
+                                <strong>注意：</strong>分析成功会扣除1次复盘次数，分析失败不会扣减。</div>
+                            </div>
+
+                            <div style="margin-bottom: 16px;">
+                                <input type="text" id="textTitle" placeholder="面经标题（可选）" style="width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 14px;">
+                            </div>
+
+                            <div id="qaEditorContainer" class="qa-editor-container">
+                                <div id="qaEditorList" class="qa-editor-list"></div>
+                            </div>
+                            <button class="add-qa-btn" id="addQaBtn" onclick="addQaItem()">+ 添加问答对</button>
+                            <div class="qa-counter" id="qaCounter">已添加 <span>0</span> 个问答</div>
+
+                            <div style="margin-top: 20px;">
+                                <div class="upload-box" id="textResumeUploadBox" style="border: 2px dashed #ff6b6b;">
+                                    <div class="upload-box-icon">📄</div>
+                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span></div>
+                                    <div class="upload-box-desc">支持：PDF / 图片，用于个性化优化</div>
+                                    <input type="file" id="textResumeInput" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                                </div>
+                                <div id="textResumeFileList" class="file-list"></div>
+                            </div>
+
+                            <div style="margin-top: 16px;">
+                                <div class="upload-box" id="textProjectUploadBox" style="border: 2px dashed #d9d9d9;">
+                                    <div class="upload-box-icon">💼</div>
+                                    <div class="upload-box-title">工作/实习/项目经历（选填）</div>
+                                    <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升分析精准度</div>
+                                    <input type="file" id="textProjectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
+                                </div>
+                                <div id="textProjectFileList" class="file-list"></div>
+                            </div>
+
+                            <textarea id="textExtraContext" rows="2" placeholder="补充说明（可选）：例如"这个项目是我独立完成的"、"当时遇到的最大困难是...""></textarea>
+
+                            <div class="analyze-section">
+                                <div id="quotaWarningText" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
+                                <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始分析 →</button>
+                                <div class="text-mode-note" id="textAnalyzeNote">填写至少一个问题后即可开始分析</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -724,7 +1028,12 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="summaryArea"></div>
                         <div id="qaList"></div>
+                        <div id="resultActions" style="margin-top: 24px; text-align: center; display: none;">
+                            <button class="action-btn" onclick="switchView('upload')">➕ 继续复盘</button>
+                            <button class="action-btn" onclick="location.href='/buy.html'">🛒 购买套餐</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -831,7 +1140,7 @@
                 font-size: 14px;
                 animation: slideDown 0.3s ease;
             `;
-            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后重试`;
+            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后解锁`;
             document.body.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -882,7 +1191,30 @@
                 const res = await fetchWithAuth('/api/user/info');
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('sidebarReviewQuota').innerText = data.user.review_quota || 0;
+                    const reviewQuota = data.user.review_quota || 0;
+                    document.getElementById('sidebarReviewQuota').innerText = reviewQuota;
+
+                    const quotaWarning = document.getElementById('quotaWarning');
+                    if (quotaWarning) {
+                        if (reviewQuota <= 3 && reviewQuota > 0) {
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                        } else if (reviewQuota === 0) {
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                        } else {
+                            quotaWarning.innerHTML = '';
+                        }
+                    }
+
+                    const quotaWarningText = document.getElementById('quotaWarningText');
+                    if (quotaWarningText) {
+                        if (reviewQuota <= 3 && reviewQuota > 0) {
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                        } else if (reviewQuota === 0) {
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                        } else {
+                            quotaWarningText.innerHTML = '';
+                        }
+                    }
                 }
             } catch (e) {
                 console.error('获取次数失败', e);
@@ -916,11 +1248,15 @@
         let projectFiles = [];
         let analysisResult = null;
         let currentRecordId = null;
-        
+        let currentMode = 'audio';
+
         let currentPage = 1;
         let itemsPerPage = 5;
         let allQaPairs = [];
         let totalQaCount = 0;
+
+        let textResumeFile = null;
+        let textProjectFiles = [];
 
         const audioInput = document.getElementById('audioInput');
         const resumeInput = document.getElementById('resumeInput');
@@ -963,6 +1299,10 @@
                 totalQaCount = 0;
                 currentPage = 1;
                 qaList.innerHTML = '';
+                const summaryArea = document.getElementById('summaryArea');
+                if (summaryArea) summaryArea.innerHTML = '';
+                const resultActions = document.getElementById('resultActions');
+                if (resultActions) resultActions.style.display = 'none';
                 const statsDiv = document.getElementById('qaStats');
                 if (statsDiv) statsDiv.remove();
                 const paginationDiv = document.getElementById('pagination');
@@ -1054,6 +1394,86 @@
             checkAnalyzeReady();
         });
 
+        const textResumeInput = document.getElementById('textResumeInput');
+        const textResumeUploadBox = document.getElementById('textResumeUploadBox');
+        const textResumeFileList = document.getElementById('textResumeFileList');
+        const textProjectInput = document.getElementById('textProjectInput');
+        const textProjectUploadBox = document.getElementById('textProjectUploadBox');
+        const textProjectFileList = document.getElementById('textProjectFileList');
+        const textExtraContext = document.getElementById('textExtraContext');
+
+        textResumeUploadBox.addEventListener('click', () => textResumeInput.click());
+        textResumeInput.addEventListener('change', async (e) => {
+            if (e.target.files[0]) {
+                textResumeFile = e.target.files[0];
+                textResumeFileList.innerHTML = `<div class="file-tag">📄 ${textResumeFile.name} (上传中...)</div>`;
+                try {
+                    const token = localStorage.getItem('token');
+                    const formData = new FormData();
+                    formData.append('file', textResumeFile);
+                    const res = await fetch('/api/upload_background?doc_type=resume', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    if (!res.ok) throw new Error('上传失败');
+                    await res.json();
+                    textResumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${textResumeFile.name} (上传成功)</div>`;
+                } catch (error) {
+                    textResumeFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${textResumeFile.name} (上传失败)</div>`;
+                }
+                checkTextAnalyzeReady();
+            }
+        });
+
+        textProjectUploadBox.addEventListener('click', () => textProjectInput.click());
+        textProjectInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            for (const file of files) {
+                textProjectFiles.push(file);
+                renderTextProjectFiles();
+                try {
+                    const token = localStorage.getItem('token');
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    await fetch('/api/upload_background?doc_type=project', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        body: formData
+                    });
+                    renderTextProjectFiles();
+                } catch (error) {
+                    console.error('项目上传失败:', error);
+                }
+            }
+            checkTextAnalyzeReady();
+        });
+
+        function renderTextProjectFiles() {
+            if (textProjectFiles.length === 0) {
+                textProjectFileList.innerHTML = '';
+                return;
+            }
+            textProjectFileList.innerHTML = textProjectFiles.map((file, idx) => `
+                <div class="file-tag">
+                    💼 ${file.name}
+                    <span style="cursor: pointer; color: #f44336;" onclick="removeTextProjectFile(${idx})">✕</span>
+                </div>
+            `).join('');
+        }
+
+        window.removeTextProjectFile = (idx) => {
+            textProjectFiles.splice(idx, 1);
+            renderTextProjectFiles();
+            checkTextAnalyzeReady();
+        };
+
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('question-input') || e.target.classList.contains('answer-input')) {
+                checkTextAnalyzeReady();
+            }
+        });
+
         function renderProjectFiles() {
             if (projectFiles.length === 0) {
                 projectFileList.innerHTML = '';
@@ -1072,9 +1492,154 @@
             renderProjectFiles();
             checkAnalyzeReady();
         };
-        
+
         window.goToPage = goToPage;
         window.changePageSize = changePageSize;
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const audioModePanel = document.getElementById('audioModePanel');
+            const textModePanel = document.getElementById('textModePanel');
+            const modeTabs = document.querySelectorAll('.mode-tab');
+
+            modeTabs.forEach(tab => {
+                if (tab.dataset.mode === mode) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            if (mode === 'audio') {
+                audioModePanel.style.display = 'block';
+                textModePanel.style.display = 'none';
+            } else {
+                audioModePanel.style.display = 'none';
+                textModePanel.style.display = 'block';
+                initTextMode();
+            }
+        }
+
+        window.switchMode = switchMode;
+
+        function initTextMode() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            qaEditorList.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                addQaItem();
+            }
+            updateQaCounter();
+            checkTextAnalyzeReady();
+
+            const titleInput = document.getElementById('textTitle');
+            if (titleInput && !titleInput.value) {
+                const now = new Date();
+                const defaultTitle = `手动面经 ${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+                titleInput.value = defaultTitle;
+            }
+        }
+
+        function addQaItem() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            if (qaEditorList.children.length >= 20) {
+                showToast('最多只能添加20个问答对');
+                return;
+            }
+            const index = qaEditorList.children.length + 1;
+            const item = document.createElement('div');
+            item.className = 'qa-editor-item';
+            item.dataset.index = index;
+            item.innerHTML = `
+                <span class="qa-index">Q${index}</span>
+                <input type="text" placeholder="面试问题（必填）" class="question-input">
+                <textarea placeholder="你的回答（选填）" rows="2" class="answer-input"></textarea>
+                <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
+            `;
+            qaEditorList.appendChild(item);
+            item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            updateQaCounter();
+            checkTextAnalyzeReady();
+        }
+
+        window.addQaItem = addQaItem;
+
+        function updateQaCounter() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            const count = qaEditorList.children.length;
+            const counter = document.getElementById('qaCounter');
+            if (counter) {
+                counter.innerHTML = `已添加 <span>${count}</span> 个问答`;
+            }
+        }
+
+        function removeQaItem(btn) {
+            const item = btn.closest('.qa-editor-item');
+            const qaEditorList = document.getElementById('qaEditorList');
+            if (qaEditorList.children.length > 1) {
+                item.remove();
+                updateQaIndices();
+                updateQaCounter();
+                checkTextAnalyzeReady();
+            }
+        }
+
+        window.removeQaItem = removeQaItem;
+
+        function updateQaIndices() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            const items = qaEditorList.querySelectorAll('.qa-editor-item');
+            items.forEach((item, idx) => {
+                item.dataset.index = idx + 1;
+                const indexBadge = item.querySelector('.qa-index');
+                if (indexBadge) {
+                    indexBadge.textContent = `Q${idx + 1}`;
+                }
+            });
+        }
+
+        function checkTextAnalyzeReady() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            const items = qaEditorList.querySelectorAll('.qa-editor-item');
+            let hasValidQuestion = false;
+
+            items.forEach(item => {
+                const questionInput = item.querySelector('.question-input');
+                if (questionInput && questionInput.value.trim()) {
+                    hasValidQuestion = true;
+                }
+            });
+
+            const hasResume = textResumeFile !== null;
+            const textAnalyzeBtn = document.getElementById('textAnalyzeBtn');
+            const textAnalyzeNote = document.getElementById('textAnalyzeNote');
+
+            textAnalyzeBtn.disabled = !(hasResume && hasValidQuestion);
+            if (textAnalyzeBtn.disabled) {
+                if (!hasResume) textAnalyzeNote.innerText = "请先上传简历";
+                else if (!hasValidQuestion) textAnalyzeNote.innerText = "请至少填写一个面试问题";
+            } else {
+                textAnalyzeNote.innerText = "点击开始分析，将消耗1次复盘次数（分析失败不扣减）";
+            }
+        }
+
+        function getQaPairs() {
+            const qaEditorList = document.getElementById('qaEditorList');
+            const items = qaEditorList.querySelectorAll('.qa-editor-item');
+            const qaPairs = [];
+
+            items.forEach(item => {
+                const questionInput = item.querySelector('.question-input');
+                const answerInput = item.querySelector('.answer-input');
+                const question = questionInput ? questionInput.value.trim() : '';
+                const answer = answerInput ? answerInput.value.trim() : '';
+
+                if (question) {
+                    qaPairs.push({ question, answer });
+                }
+            });
+
+            return qaPairs;
+        }
 
         function checkAnalyzeReady() {
             const hasAudio = audioFile !== null;
@@ -1205,12 +1770,12 @@
                 const res = await fetchWithAuth(`/api/history/${recordId}`);
                 const data = await res.json();
                 if (!data.success) return;
-                if (data.permissions) {
-                    userPermissions = {
-                        can_export: data.permissions.can_export,
-                        can_copy: data.permissions.can_copy
-                    };
-                }
+
+                window.currentReportPermissions = {
+                    can_export: data.can_export === true,
+                    can_copy: data.can_copy === true
+                };
+
                 switchModule('review');
                 reportTitle.textContent = '📋 历史面试报告';
                 reportDesc.textContent = `${data.audio_filename || '未命名面试'} - ${formatDate(data.created_at)}`;
@@ -1241,7 +1806,7 @@
             }
         };
 
-        analyzeBtn.addEventListener('click', async () => {
+        async function submitAudioMode() {
             if (!audioFile || !resumeFile) return;
 
             resultCard.style.display = 'block';
@@ -1255,7 +1820,7 @@
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
-                
+
                 let uploadProgress = 10;
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
@@ -1270,19 +1835,19 @@
                     body: audioFormData
                 });
                 clearInterval(uploadInterval);
-                
+
                 if (!uploadRes.ok) {
                     const errorData = await uploadRes.json().catch(() => ({ detail: '上传失败' }));
                     throw new Error(errorData.detail || '上传失败');
                 }
                 const uploadData = await uploadRes.json();
                 currentRecordId = uploadData.record_id;
-                
+
                 updateProgress(45, '正在识别语音内容...');
                 await new Promise(resolve => setTimeout(resolve, 500));
                 updateProgress(60, '语音识别完成，正在分析...');
                 updateProgress(70, '专家正在深度分析中...');
-                
+
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
                     body: {
@@ -1296,19 +1861,19 @@
                     const errorData = await analyzeRes.json().catch(() => ({ detail: '分析失败' }));
                     throw new Error(errorData.detail || '分析失败');
                 }
-                
+
                 updateProgress(90, '正在生成分析报告...');
                 analysisResult = await analyzeRes.json();
                 updateProgress(100, '分析完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
+                currentRecordId = analysisResult.record_id;
                 switchView('result');
-                renderResult(analysisResult);
+                await loadHistoryDetail(currentRecordId);
                 loadHistoryList();
-                updateQuotaDisplay(); // 刷新剩余次数显示
+                updateQuotaDisplay();
             } catch (error) {
                 console.error(error);
                 const friendlyError = getFriendlyError(error);
-                // 显示失败提示，明确告知不会扣减次数
                 switchView('result');
                 qaList.innerHTML = `
                     <div class="empty-state" style="color: #f44336;">
@@ -1325,7 +1890,75 @@
                 loadingPanel.style.display = 'none';
                 analyzeBtn.disabled = false;
             }
-        });
+        }
+
+        async function submitTextMode() {
+            if (!textResumeFile) {
+                showToast('请先上传简历');
+                return;
+            }
+
+            const qaPairs = getQaPairs();
+            if (qaPairs.length === 0) return;
+
+            resultCard.style.display = 'block';
+            loadingPanel.style.display = 'block';
+            qaList.innerHTML = '';
+            const textAnalyzeBtn = document.getElementById('textAnalyzeBtn');
+            if (textAnalyzeBtn) textAnalyzeBtn.disabled = true;
+            currentRecordId = null;
+
+            try {
+                updateProgress(10, '正在准备分析...');
+                const token = localStorage.getItem('token');
+
+                updateProgress(30, '专家正在深度分析中...');
+
+                const title = document.getElementById('textTitle')?.value.trim() || '';
+
+                const analyzeRes = await fetchWithAuth('/api/analyze_text', {
+                    method: 'POST',
+                    body: {
+                        qa_pairs: qaPairs,
+                        extra_context: textExtraContext ? textExtraContext.value : '',
+                        title: title
+                    }
+                });
+
+                if (!analyzeRes.ok) {
+                    const errorData = await analyzeRes.json().catch(() => ({ detail: '分析失败' }));
+                    throw new Error(errorData.detail || '分析失败');
+                }
+
+                updateProgress(90, '正在生成分析报告...');
+                analysisResult = await analyzeRes.json();
+                currentRecordId = analysisResult.record_id;
+                updateProgress(100, '分析完成！');
+                await new Promise(resolve => setTimeout(resolve, 300));
+                switchView('result');
+                await loadHistoryDetail(currentRecordId);
+                loadHistoryList();
+                updateQuotaDisplay();
+            } catch (error) {
+                console.error(error);
+                const friendlyError = getFriendlyError(error);
+                switchView('result');
+                qaList.innerHTML = `
+                    <div class="empty-state" style="color: #f44336;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
+                        <div style="font-weight: 500; margin-bottom: 8px;">分析遇到问题</div>
+                        <div style="font-size: 14px;">${friendlyError}</div>
+                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次分析未扣除您的复盘次数，请放心重试。</div>
+                        <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
+                            重新开始
+                        </button>
+                    </div>
+                `;
+            } finally {
+                loadingPanel.style.display = 'none';
+                if (textAnalyzeBtn) textAnalyzeBtn.disabled = false;
+            }
+        }
 
         function formatSuggestions(text) {
             if (!text) return '';
@@ -1365,13 +1998,39 @@
             allQaPairs = data.qa_pairs;
             totalQaCount = data.qa_pairs.length;
             currentPage = 1;
-            document.getElementById('downloadReportBtn').style.display = 'inline-flex';
-            document.getElementById('copyReportBtn').style.display = 'inline-flex';
+            const exportBtn = document.getElementById('downloadReportBtn');
+            const copyBtn = document.getElementById('copyReportBtn');
+            if (exportBtn) exportBtn.style.display = 'inline-flex';
+            if (copyBtn) copyBtn.style.display = 'inline-flex';
             document.getElementById('recordFavoriteBtn').style.display = 'none';
+
+            const summaryArea = document.getElementById('summaryArea');
+            if (summaryArea) {
+                if (data.summary && (data.summary.strengths?.length || data.summary.improvements?.length)) {
+                    let html = '<div style="background: #f8f9fa; border-radius: 16px; padding: 16px; margin-bottom: 24px;">';
+                    if (data.summary.strengths && data.summary.strengths.length) {
+                        html += `<div style="margin-bottom: 12px;"><strong style="color: #2e7d32;">✅ 优势亮点</strong><ul style="margin: 8px 0 0 20px;">`;
+                        data.summary.strengths.forEach(s => { html += `<li>${escapeHtml(s)}</li>`; });
+                        html += `</ul></div>`;
+                    }
+                    if (data.summary.improvements && data.summary.improvements.length) {
+                        html += `<div><strong style="color: #c62828;">📌 待改进点</strong><ul style="margin: 8px 0 0 20px;">`;
+                        data.summary.improvements.forEach(i => { html += `<li>${escapeHtml(i)}</li>`; });
+                        html += `</ul></div>`;
+                    }
+                    html += `</div>`;
+                    summaryArea.innerHTML = html;
+                } else {
+                    summaryArea.innerHTML = '';
+                }
+            }
+
+            const resultActions = document.getElementById('resultActions');
+            if (resultActions) resultActions.style.display = 'flex';
+
             renderPagination();
             renderCurrentPage();
             createPageSizeSelector();
-            updateButtonsByPermission();
         }
 
         function renderCurrentPage() {
@@ -1522,7 +2181,8 @@
         }
 
         async function downloadReport() {
-            if (!userPermissions.can_export) {
+            const canExport = window.currentReportPermissions ? window.currentReportPermissions.can_export : userPermissions.can_export;
+            if (!canExport) {
                 showPermissionDialog('导出报告');
                 return;
             }
@@ -1530,7 +2190,7 @@
             try {
                 const tempDiv = document.createElement('div');
                 tempDiv.style.cssText = `position: fixed; top: -9999px; left: -9999px; width: 800px; padding: 40px; background: white; font-family: Arial, sans-serif; line-height: 1.6;`;
-                let reportHTML = `<h1 style="text-align: center; color: #333; margin-bottom: 30px;">🍜 面吧面试复盘报告</h1>
+                let reportHTML = `<h1 style="text-align: center; color: #333; margin-bottom: 30px;"><img src="/static/mianbar.png" alt="面吧" style="height: 40px; vertical-align: middle; margin-right: 10px;">面吧面试复盘报告</h1>
                     <div style="text-align: center; color: #666; margin-bottom: 30px;"><p>生成时间：${new Date().toLocaleString()}</p>
                     <p>文件名：${analysisResult.audio_filename || '未命名面试'}</p></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                 let idx = 1;
@@ -1597,11 +2257,12 @@
         }
 
         function copyReport() {
-            if (!userPermissions.can_copy) {
+            const canCopy = window.currentReportPermissions ? window.currentReportPermissions.can_copy : userPermissions.can_copy;
+            if (!canCopy) {
                 showPermissionDialog('全文复制');
                 return;
             }
-            let text = '🍜 面吧面试复盘报告\n\n';
+            let text = '📋 面吧面试复盘报告\n\n';
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {

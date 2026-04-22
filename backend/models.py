@@ -35,3 +35,9 @@ class AnalyzeRequest(BaseModel):
 class CreateOrderRequest(BaseModel):
     product_type: str  # "minutes", "times", "membership"
     product_id: int
+
+class AnalyzeTextRequest(BaseModel):
+    qa_pairs: List[dict]
+    extra_context: str = ""
+    record_id: Optional[str] = None
+    title: str = ""
