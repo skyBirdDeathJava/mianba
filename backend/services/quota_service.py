@@ -147,12 +147,71 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
                 new_remaining = rec["remaining"] - deduct
                 items.update({"remaining": new_remaining}, Item.id == rec["id"])
                 remaining -= deduct
-        
+
         if remaining > 0:
             return False  # 次数不足
-        
+
         update_total_quotas(user_id)
         return True
+
+def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1) -> tuple:
+    """
+    扣减配额，返回 (success, level)
+    success: bool
+    level: 'premium' 或 'basic' 或 None
+    """
+    _clean_expired_items(user_id)
+    with get_db() as db:
+        items = db.table("user_quota_items")
+        Item = Query()
+        now = datetime.now().isoformat()
+
+        remaining = amount
+        used_level = None
+
+        premium_records = items.search(
+            (Item.user_id == user_id) &
+            (Item.quota_type == quota_type) &
+            (Item.remaining > 0) &
+            (Item.level == "premium") &
+            ((Item.expires_at == None) | (Item.expires_at > now))
+        )
+        premium_records.sort(key=lambda x: (x.get("expires_at") is not None, x.get("expires_at", "")))
+
+        for rec in premium_records:
+            if remaining <= 0:
+                break
+            deduct = min(rec["remaining"], remaining)
+            new_remaining = rec["remaining"] - deduct
+            items.update({"remaining": new_remaining}, Item.id == rec["id"])
+            remaining -= deduct
+            used_level = "premium"
+
+        if remaining > 0:
+            basic_records = items.search(
+                (Item.user_id == user_id) &
+                (Item.quota_type == quota_type) &
+                (Item.remaining > 0) &
+                (Item.level == "basic") &
+                ((Item.expires_at == None) | (Item.expires_at > now))
+            )
+            basic_records.sort(key=lambda x: (x.get("expires_at") is not None, x.get("expires_at", "")))
+
+            for rec in basic_records:
+                if remaining <= 0:
+                    break
+                deduct = min(rec["remaining"], remaining)
+                new_remaining = rec["remaining"] - deduct
+                items.update({"remaining": new_remaining}, Item.id == rec["id"])
+                remaining -= deduct
+                if used_level is None:
+                    used_level = "basic"
+
+        if remaining > 0:
+            return False, None
+
+        update_total_quotas(user_id)
+        return True, used_level
 
 def has_quota(user_id: str, quota_type: str) -> bool:
     """检查是否有可用配额（不扣减）"""
@@ -276,6 +335,14 @@ def check_and_deduct_review(user_id: str) -> bool:
         return True
     # 2. 次数包配额+邀请+兑换配额
     return deduct_quota(user_id, "review", 1)
+
+def check_and_deduct_review_with_level(user_id: str) -> tuple:
+    """返回 (success, level)"""
+    # 1. 会员额度
+    if consume_membership_quota(user_id, "review"):
+        return True, "premium"
+    # 2. 次数包
+    return deduct_quota_with_level(user_id, "review", 1)
 
 def check_and_deduct_mock(user_id: str) -> bool:
     if consume_membership_quota(user_id, "mock"):

@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from auth import get_current_user
 from services.tos_service import upload_to_tos
-from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records
+from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue
 from services.llm_service import call_doubao_llm, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
-from services.quota_service import check_and_deduct_review, has_review_quota
-from models import AnalyzeRequest
+from services.quota_service import check_and_deduct_review_with_level, has_review_quota
+from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text
 import os
@@ -172,8 +172,12 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     except Exception as e:
         raise HTTPException(500, f"复盘分析失败: {str(e)}")
 
-    if not check_and_deduct_review(user["user_id"]):
+    success, level = check_and_deduct_review_with_level(user["user_id"])
+    if not success:
         raise HTTPException(402, detail="扣减次数失败，请稍后重试")
+
+    can_export = (level == "premium")
+    can_copy = (level == "premium")
 
     if req.record_id:
         try:
@@ -182,7 +186,9 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                 req.dialogue_text,
                 req.dialogue_text,
                 result.get("speaker_roles", {}),
-                result.get("qa_pairs", [])
+                result.get("qa_pairs", []),
+                can_export=can_export,
+                can_copy=can_copy
             )
         except Exception as e:
             print(f"[ERROR] 保存复盘记录失败: {e}, record_id={req.record_id}")
@@ -193,3 +199,55 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
 async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user)):
     records = get_interview_records(user["user_id"], limit)
     return {"success": True, "records": records}
+
+@router.post("/api/analyze_text")
+async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current_user)):
+    if not has_review_quota(user["user_id"]):
+        raise HTTPException(402, detail="无可用复盘包，请购买")
+
+    backgrounds = get_active_backgrounds(user["user_id"])
+    resume_text = backgrounds.get("resume", "")
+    project_text = "\n".join(backgrounds.get("projects", []))
+
+    dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
+
+    prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, req.extra_context)
+    try:
+        result_str = call_doubao_llm(prompt)
+        json_str = extract_json_from_text(result_str)
+        result = json.loads(json_str)
+    except Exception as e:
+        raise HTTPException(500, f"分析失败: {str(e)}")
+
+    success, level = check_and_deduct_review_with_level(user["user_id"])
+    if not success:
+        raise HTTPException(402, detail="扣减次数失败，请重试")
+
+    can_export = (level == "premium")
+    can_copy = (level == "premium")
+
+    if req.record_id:
+        update_interview_result(
+            req.record_id,
+            dialogue_text,
+            dialogue_text,
+            result.get("speaker_roles", {}),
+            result.get("qa_pairs", []),
+            can_export=can_export,
+            can_copy=can_copy
+        )
+        record_id = req.record_id
+    else:
+        record_id = save_text_interview_record(
+            user_id=user["user_id"],
+            raw_text=dialogue_text,
+            full_text=dialogue_text,
+            speaker_roles=result.get("speaker_roles", {}),
+            qa_pairs=result.get("qa_pairs", []),
+            extra_context=req.extra_context,
+            can_export=can_export,
+            can_copy=can_copy,
+            title=req.title
+        )
+
+    return {"success": True, "record_id": record_id, **result}
