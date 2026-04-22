@@ -181,6 +181,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
 
     if req.record_id:
         try:
+            summary = result.get("summary", {})
             update_interview_result(
                 req.record_id,
                 req.dialogue_text,
@@ -188,7 +189,8 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                 result.get("speaker_roles", {}),
                 result.get("qa_pairs", []),
                 can_export=can_export,
-                can_copy=can_copy
+                can_copy=can_copy,
+                summary=summary if summary else None
             )
         except Exception as e:
             print(f"[ERROR] 保存复盘记录失败: {e}, record_id={req.record_id}")
@@ -227,6 +229,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     can_copy = (level == "premium")
 
     if req.record_id:
+        summary = result.get("summary", {})
         update_interview_result(
             req.record_id,
             dialogue_text,
@@ -234,10 +237,12 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             result.get("speaker_roles", {}),
             result.get("qa_pairs", []),
             can_export=can_export,
-            can_copy=can_copy
+            can_copy=can_copy,
+            summary=summary if summary else None
         )
         record_id = req.record_id
     else:
+        summary = result.get("summary", {})
         record_id = save_text_interview_record(
             user_id=user["user_id"],
             raw_text=dialogue_text,
@@ -247,7 +252,8 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             extra_context=req.extra_context,
             can_export=can_export,
             can_copy=can_copy,
-            title=req.title
+            title=req.title,
+            summary=summary if summary else None
         )
 
     return {"success": True, "record_id": record_id, **result}

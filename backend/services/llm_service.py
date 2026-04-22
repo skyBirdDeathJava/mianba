@@ -144,7 +144,11 @@ def build_analysis_prompt(
             "suggestions": "回答思路和建议，用序号列出3-5条（仅当 answer_type = candidate 时填写）",
             "problems": "原始回答存在的问题分析（仅当 answer_type = candidate 时填写）"
         }
-    ]
+    ],
+    "summary": {
+        "strengths": ["优势1", "优势2", ...],
+        "improvements": ["待改进1", "待改进2", ...]
+    }
 }
 
 字段说明：
@@ -152,6 +156,7 @@ def build_analysis_prompt(
 - qa_pairs: 必填，问答对数组
 - answer_type: 可选值 "candidate"（候选人回答）或 "interviewer"（面试官回答）
 - 当 answer_type = "interviewer" 时，不输出 optimized_answer/suggestions/problems
+- summary: 必填，包含本次面试的整体优势和待改进点
 """
 
     context_section = """

@@ -28,6 +28,7 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
 
     can_export = record.get("can_export", False)
     can_copy = record.get("can_copy", False)
+    summary = record.get("summary", {})
 
     return {
         "success": True,
@@ -41,6 +42,7 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
         "full_text": record.get("full_text"),
         "speaker_roles": record.get("speaker_roles"),
         "qa_pairs": record.get("qa_pairs"),
+        "summary": summary,
         "can_export": can_export,
         "can_copy": can_copy
     }

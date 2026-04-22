@@ -946,6 +946,7 @@
                         <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
 
                         <div class="analyze-section">
+                            <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
                             <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始分析 →</button>
                             <div class="info-note" id="analyzeNote">上传录音和简历后即可开始分析</div>
                         </div>
@@ -992,6 +993,7 @@
                             <textarea id="textExtraContext" rows="2" placeholder="补充说明（可选）：例如"这个项目是我独立完成的"、"当时遇到的最大困难是...""></textarea>
 
                             <div class="analyze-section">
+                                <div id="quotaWarningText" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
                                 <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始分析 →</button>
                                 <div class="text-mode-note" id="textAnalyzeNote">填写至少一个问题后即可开始分析</div>
                             </div>
@@ -1026,7 +1028,12 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="summaryArea"></div>
                         <div id="qaList"></div>
+                        <div id="resultActions" style="margin-top: 24px; text-align: center; display: none;">
+                            <button class="action-btn" onclick="switchView('upload')">➕ 继续复盘</button>
+                            <button class="action-btn" onclick="location.href='/buy.html'">🛒 购买套餐</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1133,7 +1140,7 @@
                 font-size: 14px;
                 animation: slideDown 0.3s ease;
             `;
-            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后重试`;
+            toast.innerHTML = `⚠️ 您暂无${action}权限，请购买套餐或升级会员后解锁`;
             document.body.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -1184,7 +1191,30 @@
                 const res = await fetchWithAuth('/api/user/info');
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('sidebarReviewQuota').innerText = data.user.review_quota || 0;
+                    const reviewQuota = data.user.review_quota || 0;
+                    document.getElementById('sidebarReviewQuota').innerText = reviewQuota;
+
+                    const quotaWarning = document.getElementById('quotaWarning');
+                    if (quotaWarning) {
+                        if (reviewQuota <= 3 && reviewQuota > 0) {
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                        } else if (reviewQuota === 0) {
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                        } else {
+                            quotaWarning.innerHTML = '';
+                        }
+                    }
+
+                    const quotaWarningText = document.getElementById('quotaWarningText');
+                    if (quotaWarningText) {
+                        if (reviewQuota <= 3 && reviewQuota > 0) {
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                        } else if (reviewQuota === 0) {
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                        } else {
+                            quotaWarningText.innerHTML = '';
+                        }
+                    }
                 }
             } catch (e) {
                 console.error('获取次数失败', e);
@@ -1269,6 +1299,10 @@
                 totalQaCount = 0;
                 currentPage = 1;
                 qaList.innerHTML = '';
+                const summaryArea = document.getElementById('summaryArea');
+                if (summaryArea) summaryArea.innerHTML = '';
+                const resultActions = document.getElementById('resultActions');
+                if (resultActions) resultActions.style.display = 'none';
                 const statsDiv = document.getElementById('qaStats');
                 if (statsDiv) statsDiv.remove();
                 const paginationDiv = document.getElementById('pagination');
@@ -1969,6 +2003,31 @@
             if (exportBtn) exportBtn.style.display = 'inline-flex';
             if (copyBtn) copyBtn.style.display = 'inline-flex';
             document.getElementById('recordFavoriteBtn').style.display = 'none';
+
+            const summaryArea = document.getElementById('summaryArea');
+            if (summaryArea) {
+                if (data.summary && (data.summary.strengths?.length || data.summary.improvements?.length)) {
+                    let html = '<div style="background: #f8f9fa; border-radius: 16px; padding: 16px; margin-bottom: 24px;">';
+                    if (data.summary.strengths && data.summary.strengths.length) {
+                        html += `<div style="margin-bottom: 12px;"><strong style="color: #2e7d32;">✅ 优势亮点</strong><ul style="margin: 8px 0 0 20px;">`;
+                        data.summary.strengths.forEach(s => { html += `<li>${escapeHtml(s)}</li>`; });
+                        html += `</ul></div>`;
+                    }
+                    if (data.summary.improvements && data.summary.improvements.length) {
+                        html += `<div><strong style="color: #c62828;">📌 待改进点</strong><ul style="margin: 8px 0 0 20px;">`;
+                        data.summary.improvements.forEach(i => { html += `<li>${escapeHtml(i)}</li>`; });
+                        html += `</ul></div>`;
+                    }
+                    html += `</div>`;
+                    summaryArea.innerHTML = html;
+                } else {
+                    summaryArea.innerHTML = '';
+                }
+            }
+
+            const resultActions = document.getElementById('resultActions');
+            if (resultActions) resultActions.style.display = 'flex';
+
             renderPagination();
             renderCurrentPage();
             createPageSizeSelector();
