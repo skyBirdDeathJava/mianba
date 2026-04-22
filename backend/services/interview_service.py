@@ -181,7 +181,9 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
                         "audio_duration": record.get("audio_duration", 0),
                         "status": record.get("status", "pending"),
                         "created_at": record.get("created_at"),
-                        "qa_count": qa_count
+                        "qa_count": qa_count,
+                        "can_export": record.get("can_export", False),
+                        "can_copy": record.get("can_copy", False)
                     })
             
             # 限制返回数量
@@ -240,3 +242,40 @@ def format_qa_pairs_to_dialogue(qa_pairs: List[dict]) -> str:
             lines.append(f"面试官：{q}")
             lines.append(f"候选人：{a if a else '[未回答]'}")
     return "\n".join(lines)
+
+def delete_interview_record(record_id: str, user_id: str) -> bool:
+    """删除用户自己的面试记录，同时删除关联的收藏、历史、反馈等"""
+    with get_db() as db:
+        records = db.table("interview_records")
+        Record = Query()
+        record = records.get((Record.record_id == record_id) & (Record.user_id == user_id))
+        if not record:
+            return False
+        records.remove(Record.record_id == record_id)
+
+        favorites = db.table("favorites")
+        Fav = Query()
+        favorites.remove(Fav.record_id == record_id)
+
+        browse_history = db.table("browse_history")
+        Hist = Query()
+        browse_history.remove(Hist.record_id == record_id)
+
+        feedback = db.table("feedback")
+        Feed = Query()
+        feedback.remove(Feed.record_id == record_id)
+
+        return True
+
+def add_feedback(record_id: str, qa_index: int, useful: bool, user_id: str) -> bool:
+    """存储用户对某个问答对的反馈"""
+    with get_db() as db:
+        feedback = db.table("feedback")
+        feedback.insert({
+            "record_id": record_id,
+            "qa_index": qa_index,
+            "useful": useful,
+            "user_id": user_id,
+            "created_at": datetime.now().isoformat()
+        })
+        return True
