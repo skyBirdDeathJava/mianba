@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>面吧 - 面试复盘专家</title>
+    <title>面吧 - 面试复盘专家 | 资深面试官一对一深度解析</title>
     <style>
         * {
             margin: 0;
@@ -18,7 +18,6 @@
             overflow-x: hidden;
         }
 
-        /* 自定义滚动条 */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -30,7 +29,6 @@
             border-radius: 4px;
         }
 
-        /* 导航栏 */
         .navbar {
             display: flex;
             justify-content: space-between;
@@ -86,7 +84,6 @@
             box-shadow: 0 6px 16px rgba(255,107,107,0.4);
         }
 
-        /* 头像悬浮菜单 */
         .user-menu-container {
             position: relative;
             display: inline-block;
@@ -182,7 +179,6 @@
             color: #f44336;
         }
 
-        /* Hero 区域 */
         .hero {
             position: relative;
             padding: 80px 48px;
@@ -250,7 +246,6 @@
             color: white;
         }
 
-        /* 促销信息 */
         .promo-section {
             background: linear-gradient(135deg, #fff5f5, #fff0f0);
             margin: 40px 48px;
@@ -273,7 +268,6 @@
             line-height: 1.5;
         }
 
-        /* 功能卡片区 */
         .features {
             padding: 60px 48px;
             display: flex;
@@ -310,7 +304,114 @@
             font-size: 14px;
         }
 
-        /* 产品介绍区（类似CodeCV） */
+        .expert-section {
+            background: #fff5f5;
+            border-radius: 48px;
+            margin: 40px 48px;
+            padding: 48px;
+            text-align: center;
+        }
+        .expert-section h2 {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+        .expert-section p {
+            max-width: 800px;
+            margin: 0 auto 32px;
+            color: #5f6368;
+        }
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 32px;
+        }
+        .stat-item {
+            min-width: 120px;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #FF6B6B;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .target-audience {
+            background: white;
+            border-radius: 48px;
+            margin: 40px 48px;
+            padding: 48px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .target-audience h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+        .audience-subtitle {
+            color: #666;
+            margin-bottom: 32px;
+        }
+        .audience-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 28px;
+        }
+        .audience-item {
+            flex: 1;
+            min-width: 140px;
+            max-width: 160px;
+            padding: 20px 16px;
+            background: linear-gradient(135deg, #fff5f5, #fff);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,107,107,0.1);
+        }
+        .audience-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(255,107,107,0.15);
+            border-color: #ff6b6b;
+        }
+        .audience-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        .audience-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        .audience-desc {
+            font-size: 13px;
+            color: #666;
+        }
+        .audience-note {
+            margin-top: 32px;
+            font-size: 14px;
+            color: #ff6b6b;
+            font-weight: 500;
+        }
+        .audience-cta {
+            display: inline-block;
+            margin-top: 24px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 12px 32px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+        .audience-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.4);
+        }
+
         .intro-section {
             background: #fef9f9;
             padding: 80px 48px;
@@ -348,7 +449,6 @@
             line-height: 1.5;
         }
 
-        /* 签到模块 */
         .signin-section {
             background: white;
             margin: 40px 48px;
@@ -518,7 +618,6 @@
             margin-top: 2px;
         }
 
-        /* 分享有礼弹窗 */
         .modal {
             position: fixed;
             top: 0;
@@ -606,7 +705,6 @@
             box-shadow: 0 8px 20px rgba(255,107,107,0.4);
         }
 
-        /* 底部 */
         .footer {
             text-align: center;
             padding: 40px;
@@ -614,7 +712,6 @@
             border-top: 1px solid #e8ecf0;
         }
 
-        /* 动画 */
         @keyframes float {
             0% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
@@ -632,9 +729,17 @@
             .hero { padding: 50px 20px; }
             .features { padding: 40px 20px; }
             .signin-section { margin: 20px; padding: 20px; }
+            .expert-section { margin: 20px; padding: 30px; }
+            .promo-section { margin: 20px; padding: 24px; }
+            .target-audience { margin: 20px; padding: 30px 20px; }
+            .target-audience h2 { font-size: 24px; }
+            .audience-grid { gap: 16px; }
+            .audience-item { min-width: 100px; padding: 16px 12px; }
+            .audience-icon { font-size: 32px; }
+            .audience-note { margin-top: 24px; font-size: 13px; }
+            .audience-cta { padding: 10px 24px; font-size: 14px; }
         }
 
-        /* 登录弹窗 - 两栏设计 */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -670,7 +775,6 @@
         .modal-overlay.active .login-modal {
             transform: scale(1);
         }
-        /* 左侧品牌区 */
         .modal-left {
             flex: 1;
             background: white;
@@ -706,25 +810,9 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            transition: all 0.3s ease;
-        }
-        .left-brand:hover .left-title {
-            transform: scale(1.1);
-        }
-        .left-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-        .left-logo:hover {
-            transform: scale(1.05) rotate(2deg);
         }
         .left-logo img {
             transition: all 0.3s ease;
-        }
-        .left-logo:hover img {
-            filter: brightness(1.1);
         }
         .left-quote {
             font-size: 24px;
@@ -741,19 +829,6 @@
             color: #5f6368;
             text-align: center;
         }
-        .left-features {
-            list-style: none;
-            margin-top: 20px;
-        }
-        .left-features li {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px;
-            color: #333;
-        }
-        /* 右侧表单区 */
         .modal-right {
             flex: 1;
             padding: 40px 32px;
@@ -868,79 +943,140 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="#" id="reviewLink">面试复盘</a>
+            <a href="#" id="reviewLink">专家复盘</a>
             <a href="#" id="mockLink">模拟面试</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
             <a href="#" id="buyLink">购买套餐</a>
         </div>
         <div class="user-info">
-                <div class="user-menu-container">
-                    <div id="navUser" style="cursor: pointer; display: none;">
-                        <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
-                    </div>
-                    <div id="userDropdown" class="user-dropdown">
-                        <div class="dropdown-header">
-                            <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
-                            <div class="dropdown-info">
-                                <div class="dropdown-nickname" id="dropdownNickname">可可</div>
-                                <div class="dropdown-membership" id="dropdownMembership">面友</div>
-                            </div>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
-                <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
-                <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
-                <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
-                <div class="dropdown-divider"></div>
-                <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
-                    </div>
-                    <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="openAuthModal()">登录</span>
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer; display: none;">
+                    <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
                 </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+                <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="openAuthModal()">登录</span>
             </div>
+        </div>
     </div>
 
     <div class="hero">
         <div class="hero-bg"></div>
-        <h1>面试复盘，让每次对话都有回响</h1>
-        <p>深度专业分析面试录音，生成优化建议，助你拿下理想 Offer</p>
+        <h1>面试复盘，<span style="background: linear-gradient(135deg, #FF6B6B, #EE5A24); -webkit-background-clip: text; background-clip: text; color: transparent;">资深面试官一对一深度解析</span></h1>
+        <p>上传面试录音或面经，资深专家深度解析；基于复盘报告的AI面试官真实场景模拟，一对一实战训练，让你面试能力快速提升。</p>
         <div class="hero-buttons">
-            <button class="btn-primary" id="startBtn">🎙️ 开始复盘</button>
-            <button class="btn-outline" id="learnMoreBtn">了解更多</button>
+            <button class="btn-primary" id="startBtn">🎙️ 免费专家复盘</button>
+            <button class="btn-outline" id="learnMoreBtn">👨‍🏫 了解专家服务</button>
         </div>
     </div>
 
-    <!-- 促销信息 -->
     <div class="promo-section">
-        <h2>🎁 首次注册登录即享免费面试专业复盘！</h2>
-        <p>体验专业的面试分析，让你的面试更加出色！分享、签到还能获得更多面豆，兑换专业复盘、AI模拟面试等各种权益</p>
+        <h2>🎁 新用户专享：<span style="color: #EE5A24;">0元</span>体验<span style="font-weight:800;">资深专家</span>深度复盘</h2>
+        <p>📌 上传录音/填写面经 → 专家级分析 → 个性化优化建议 → 模拟实战 → 斩获Offer！基于大厂面试标准，针对性提升。</p>
     </div>
 
     <div class="features">
         <div class="feature-card" id="reviewCard">
             <div class="feature-icon">🎙️</div>
-            <h3>面试复盘</h3>
-            <p>上传录音，智能提取问答对，专家级优化建议</p>
+            <h3>专家级复盘</h3>
+            <p>由资深面试专家团队打造的智能分析系统，深度解析你的面试回答，输出可执行的优化方案</p>
         </div>
         <div class="feature-card" id="mockCard">
             <div class="feature-icon">🤖</div>
-            <h3>AI 模拟面试</h3>
-            <p>与 AI 面试官实时对话，提前演练真实场景</p>
+            <h3>真实场景模拟</h3>
+            <p>基于你的复盘报告，AI面试官还原真实面试对话，一对一专项练习，让你提前适应面试节奏</p>
         </div>
         <div class="feature-card" id="exchangeCard">
             <div class="feature-icon">🥜</div>
             <h3>面豆兑换</h3>
-            <p>消耗面豆换取分析次数、报告下载等权益</p>
+            <p>签到、分享、邀请好友赚面豆，免费兑换专业复盘、AI模拟面试等权益</p>
         </div>
         <div class="feature-card" id="shareCard">
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
-            <p>邀请好友注册，双方各得1次免费分析</p>
+            <p>邀请好友注册，双方各得1次免费复盘，邀请无上限，免费无上限！</p>
         </div>
     </div>
 
+    <div class="expert-section">
+        <h2>👨‍💼 我们的专家团队</h2>
+        <p>团队成员来自阿里、腾讯、字节等一线互联网公司，拥有10年以上技术面试经验，累计辅导5000+求职者成功入职。</p>
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">10+</div>
+                <div class="stat-label">年面试官经验</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">5000+</div>
+                <div class="stat-label">学员成功案例</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">用户满意度</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">还原真实面试问题</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="target-audience">
+        <h2>🎯 谁在用面吧？</h2>
+        <p class="audience-subtitle">无论你是面试新手还是资深求职者，面吧都能帮你查漏补缺</p>
+        <div class="audience-grid">
+            <div class="audience-item">
+                <div class="audience-icon">👨‍💻</div>
+                <div class="audience-name">技术岗</div>
+                <div class="audience-desc">后端/前端/测开/算法</div>
+            </div>
+            <div class="audience-item">
+                <div class="audience-icon">📱</div>
+                <div class="audience-name">产品/运营</div>
+                <div class="audience-desc">产品经理、用户运营</div>
+            </div>
+            <div class="audience-item">
+                <div class="audience-icon">🎨</div>
+                <div class="audience-name">设计岗</div>
+                <div class="audience-desc">UI/UX、交互设计</div>
+            </div>
+            <div class="audience-item">
+                <div class="audience-icon">📈</div>
+                <div class="audience-name">数据/分析</div>
+                <div class="audience-desc">数据分析、商业分析</div>
+            </div>
+            <div class="audience-item">
+                <div class="audience-icon">🎓</div>
+                <div class="audience-name">应届生</div>
+                <div class="audience-desc">校招面试冲刺</div>
+            </div>
+            <div class="audience-item">
+                <div class="audience-icon">💼</div>
+                <div class="audience-name">跳槽/转行</div>
+                <div class="audience-desc">社招面试复盘</div>
+            </div>
+        </div>
+        <p class="audience-note">📌 不限岗位，不限行业 —— 只要有面试经历，面吧就能帮你深度复盘，提升面试表现。</p>
+        <a href="/index copy.html" class="audience-cta">🎙️ 立即开始你的第一次复盘</a>
+    </div>
+
     <div class="signin-section" id="signinSection">
-        <div class="signin-header" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
-            <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;"><span>📅</span> 每日签到</h2>
+        <div class="signin-header">
+            <h2><span>📅</span> 每日签到</h2>
             <span id="signedDaysDisplay" style="color: #ff6b6b; font-weight: 600; display: none;">已签到 <span id="signedDaysCount">0</span> 天</span>
             <button class="signin-btn" id="signinBtn">立即签到</button>
             <button class="calendar-toggle" id="calendarToggle" style="background: none; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 4px; display: none;">
@@ -962,7 +1098,45 @@
         <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗面豆，连续签到额外奖励！</p>
     </div>
 
-    <!-- 分享有礼弹窗 -->
+    <div class="intro-section">
+        <div class="intro-grid">
+            <div class="intro-item">
+                <div class="intro-icon">🎤</div>
+                <h3>专家级录音分析</h3>
+                <p>上传面试录音，资深面试官逻辑拆解，自动提取问答对，告别手动整理</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">✨</div>
+                <h3>专家级优化建议</h3>
+                <p>基于你的简历和项目经历，生成个性化回答优化，提升面试通过率</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">🤖</div>
+                <h3>真实面试场景还原</h3>
+                <p>AI面试官根据你的复盘报告，逐题追问，深度还原真实面试对话，提前演练，从容应对</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">🔒</div>
+                <h3>专家级隐私保障</h3>
+                <p>录音文件加密存储，仅你可见，放心使用</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">📋</div>
+                <h3>专业复盘报告</h3>
+                <p>生成详细的面试复盘报告，包含问答详情、优化建议和改进方向，支持PDF导出</p>
+            </div>
+            <div class="intro-item">
+                <div class="intro-icon">👥</div>
+                <h3>社区面经共享</h3>
+                <p>查看真实面试者的完整问答，学习他人的面试技巧和经验，互补成长，共同进步</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 面吧 · 让每一次面试都有回响</p>
+    </div>
+
     <div id="shareModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
@@ -993,7 +1167,7 @@
                             📋
                         </button>
                     </div>
-                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册并完成首次分析，双方各得 1 次免费分析次数，邀请无上限，免费无上限！</p>
+                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，双方各享 1 次免费专业复盘，邀请无上限，免费无上限！</p>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1002,58 +1176,104 @@
         </div>
     </div>
 
-    <div class="intro-section">
-        <div class="intro-grid">
-            <div class="intro-item">
-                <div class="intro-icon">🎤</div>
-                <h3>智能录音复盘</h3>
-                <p>上传面试录音，自动区分说话人，提取问答对，告别手动整理</p>
+    <div id="authModal" class="modal-overlay">
+        <div class="login-modal">
+            <div class="close-modal" onclick="closeAuthModal()">&times;</div>
+            <div class="modal-left">
+                <div class="left-brand">
+                    <div class="left-title">面吧</div>
+                    <div class="left-logo">
+                        <img src="/static/mianbar.png" alt="MianBar" style="height: 60px;"/>
+                    </div>
+                </div>
+                <div class="left-quote">让每一次面试<br>都有回响</div>
+                <div class="left-desc">资深面试官团队深度复盘，个性化优化建议，真实面试场景还原，助你拿下理想 Offer</div>
             </div>
-            <div class="intro-item">
-                <div class="intro-icon">✨</div>
-                <h3>专业优化建议</h3>
-                <p>基于你的简历和项目经历，生成个性化回答优化，提升面试通过率</p>
-            </div>
-            <div class="intro-item">
-                <div class="intro-icon">📊</div>
-                <h3>数据洞察</h3>
-                <p>面试问题分析、回答时长统计、进步曲线，量化你的面试表现</p>
-            </div>
-            <div class="intro-item">
-                <div class="intro-icon">🔒</div>
-                <h3>隐私安全</h3>
-                <p>录音文件加密存储，仅你可见，放心使用</p>
-            </div>
-            <div class="intro-item">
-                <div class="intro-icon">📋</div>
-                <h3>专业复盘报告</h3>
-                <p>生成详细的面试复盘报告，包含问答详情、优化建议和改进方向，支持PDF导出</p>
-            </div>
-            <div class="intro-item">
-                <div class="intro-icon">👥</div>
-                <h3>社区面经共享</h3>
-                <p>查看真实面试者的完整问答，学习他人的面试技巧和经验，互补成长，共同进步</p>
+            <div class="modal-right">
+                <div id="codeLoginForm">
+                    <div class="input-group">
+                        <label>手机号</label>
+                        <input type="tel" id="codePhone" placeholder="请输入手机号">
+                    </div>
+                    <div class="input-group">
+                        <label>验证码</label>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;">
+                            <button type="button" id="getCodeBtn" style="background: #ff6b6b; color: white; border: none; padding: 0 20px; border-radius: 40px; cursor: pointer; white-space: nowrap;">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>邀请码（可选）</label>
+                        <input type="text" id="codeInviteCode" placeholder="首次注册登录填写邀请码可获取免费复盘">
+                    </div>
+                    <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
+                    <div class="switch-text" style="font-size: 12px; color: #999; margin-top: 12px;">
+                        未注册手机号验证后自动注册
+                    </div>
+                    <div class="switch-text">
+                        使用 <a onclick="switchToPasswordLogin()">密码登录</a>
+                    </div>
+                </div>
+
+                <div id="passwordLoginForm" style="display: none;">
+                    <div class="input-group">
+                        <label>手机号</label>
+                        <input type="tel" id="passwordPhone" placeholder="请输入手机号">
+                    </div>
+                    <div class="input-group">
+                        <label>密码</label>
+                        <input type="password" id="password" placeholder="请输入密码">
+                    </div>
+                    <button class="submit-btn" id="passwordLoginBtn">登录</button>
+                    <div class="switch-text">
+                        使用 <a onclick="switchToCodeLogin()">验证码登录</a>
+                    </div>
+                    <div class="switch-text">
+                        没有账号？ <a onclick="showRegisterForm()">立即注册</a>
+                    </div>
+                </div>
+
+                <div id="registerForm" style="display: none;">
+                    <div class="input-group">
+                        <label>手机号</label>
+                        <input type="tel" id="regPhone" placeholder="请输入手机号">
+                    </div>
+                    <div class="input-group">
+                        <label>验证码</label>
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;">
+                            <button type="button" id="regGetCodeBtn" style="background: #ff6b6b; color: white; border: none; padding: 0 20px; border-radius: 40px; cursor: pointer; white-space: nowrap;">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>密码</label>
+                        <input type="password" id="regPassword" placeholder="请输入密码（至少6位）">
+                    </div>
+                    <div class="input-group">
+                        <label>邀请码（可选）</label>
+                        <input type="text" id="regInviteCode" placeholder="输入邀请码，双方各得1次免费分析">
+                    </div>
+                    <button class="submit-btn" id="registerBtn">注册</button>
+                    <div class="switch-text">
+                        已有账号？ <a onclick="switchToPasswordLogin()">去登录</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="footer">
-        <p>© 2026 面吧 · 让每一次面试都值得复盘</p>
-    </div>
-
     <script>
-        // 检查登录状态（仅本地存储）
+        // 认证检查
         function hasToken() {
             return !!localStorage.getItem('token');
         }
 
-        // 真正验证 token 是否有效（后端接口）
         async function verifyToken() {
             const token = localStorage.getItem('token');
             if (!token) return false;
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
                 const res = await fetch('/api/user/info', {
                     headers: { 'Authorization': `Bearer ${token}` },
                     signal: controller.signal
@@ -1068,12 +1288,10 @@
                 return false;
             } catch (error) {
                 console.error('验证 token 失败:', error);
-                // 网络错误时不自动清除 token，但返回 false 让 UI 显示未登录
                 return false;
             }
         }
 
-        // 动态填充用户信息
         async function updateDropdownUser() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -1085,21 +1303,12 @@
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
-                    const initial = nickname.charAt(0);
-
-                    // 获取面霸系列名称
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipTitle = '面神';
-                    }
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
 
-                    // 更新下拉菜单中的文字信息
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
@@ -1108,67 +1317,45 @@
             }
         }
 
-        // 更新导航栏登录状态显示（异步，等待验证结果）
         async function updateNav() {
             const loginText = document.getElementById('loginText');
             const navUser = document.getElementById('navUser');
-
-            // 如果没有token，直接显示登录文字，隐藏头像
             if (!hasToken()) {
                 loginText.style.display = 'inline';
                 navUser.style.display = 'none';
                 return;
             }
-
-            // 有token，直接显示头像容器，等待用户信息加载
             loginText.style.display = 'none';
             navUser.style.display = 'block';
-
             const isValid = await verifyToken();
             if (isValid) {
                 await updateDropdownUser();
             } else {
-                // token无效，显示登录文字
                 loginText.style.display = 'inline';
                 navUser.style.display = 'none';
             }
         }
 
-        // 处理用户头像点击
         function goToUserPage() {
             if (hasToken()) {
-                // 注意：这里最好也验证一次 token，但可简单跳转，后端会拦截
                 window.location.href = '/profile.html';
             } else {
                 openAuthModal();
             }
         }
 
-        // 退出登录
         function logout() {
             localStorage.removeItem('token');
             window.location.href = '/home.html';
         }
 
-        // 登录/注册弹窗相关
-        let currentTab = 'login';
-
         function openAuthModal() {
             const authModal = document.getElementById('authModal');
-            if (authModal) {
-                authModal.classList.add('active');
-                switchToCodeLogin();
-            } else {
-                console.error('authModal元素不存在');
-            }
+            if (authModal) authModal.classList.add('active');
         }
         function closeAuthModal() {
             const authModal = document.getElementById('authModal');
-            if (authModal) {
-                authModal.classList.remove('active');
-            } else {
-                console.error('authModal元素不存在');
-            }
+            if (authModal) authModal.classList.remove('active');
         }
 
         function switchToCodeLogin() {
@@ -1176,13 +1363,11 @@
             document.getElementById('passwordLoginForm').style.display = 'none';
             document.getElementById('registerForm').style.display = 'none';
         }
-
         function switchToPasswordLogin() {
             document.getElementById('codeLoginForm').style.display = 'none';
             document.getElementById('passwordLoginForm').style.display = 'block';
             document.getElementById('registerForm').style.display = 'none';
         }
-
         function showRegisterForm() {
             document.getElementById('codeLoginForm').style.display = 'none';
             document.getElementById('passwordLoginForm').style.display = 'none';
@@ -1333,28 +1518,23 @@
             }
         }
 
-        // 全局变量
         let currentYear = new Date().getFullYear();
-        let currentMonth = new Date().getMonth(); // 0-11
-        let signedDates = new Set();   // 存储已签到日期 "YYYY-MM-DD"
+        let currentMonth = new Date().getMonth();
+        let signedDates = new Set();
         let cocoaBeans = 0;
 
-        // 获取签到状态和面豆（加载全部签到记录）
         async function fetchSignStatusAndBeans() {
-            // 初始状态：隐藏已签到天数和日历
             document.getElementById('signedDaysDisplay').style.display = 'none';
             document.getElementById('calendarToggle').style.display = 'none';
             document.getElementById('calendarWrapper').style.display = 'none';
             
             if (!hasToken()) {
-                // 未登录时，按钮不置灰
                 document.getElementById('signinBtn').disabled = false;
                 document.getElementById('signinBtn').textContent = '立即签到';
                 return;
             }
             const isValid = await verifyToken();
             if (!isValid) {
-                // 登录过期时，按钮不置灰
                 document.getElementById('signinBtn').disabled = false;
                 document.getElementById('signinBtn').textContent = '立即签到';
                 return;
@@ -1366,36 +1546,28 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                        // 显示已签到天数和日历
-                        document.getElementById('signedDaysDisplay').style.display = 'inline';
-                        document.getElementById('calendarToggle').style.display = 'flex';
-                        
-                        // 假设后端返回所有签到日期列表 signed_days: ["2026-04-01", ...]
-                        signedDates = new Set(data.signed_days || []);
-                        // 更新已签到天数
-                        document.getElementById('signedDaysCount').innerText = signedDates.size;
-                        renderCalendar();  // 刷新当前月历
-                        // 检查今日是否已签到，控制按钮状态
-                        const todayStr = new Date().toISOString().slice(0,10);
-                        if (signedDates.has(todayStr)) {
-                            document.getElementById('signinBtn').disabled = true;
-                            document.getElementById('signinBtn').textContent = '今日已签到';
-                        } else {
-                            document.getElementById('signinBtn').disabled = false;
-                            document.getElementById('signinBtn').textContent = '立即签到';
-                        }
+                    document.getElementById('signedDaysDisplay').style.display = 'inline';
+                    document.getElementById('calendarToggle').style.display = 'flex';
+                    signedDates = new Set(data.signed_days || []);
+                    document.getElementById('signedDaysCount').innerText = signedDates.size;
+                    renderCalendar();
+                    const todayStr = new Date().toISOString().slice(0,10);
+                    if (signedDates.has(todayStr)) {
+                        document.getElementById('signinBtn').disabled = true;
+                        document.getElementById('signinBtn').textContent = '今日已签到';
                     } else {
-                    // 获取失败时不显示日历
+                        document.getElementById('signinBtn').disabled = false;
+                        document.getElementById('signinBtn').textContent = '立即签到';
+                    }
+                } else {
                     document.getElementById('calendarWrapper').style.display = 'none';
                 }
             } catch (error) {
                 console.error('获取签到状态失败:', error);
-                // 出错时不显示日历
                 document.getElementById('calendarWrapper').style.display = 'none';
             }
         }
 
-        // 执行签到
         async function doSign() {
             if (!hasToken()) {
                 showInfo('请先登录/注册');
@@ -1411,9 +1583,7 @@
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
                 });
-                
                 if (!res.ok) {
-                    // 处理HTTP错误
                     const errorData = await res.json();
                     if (errorData.detail && errorData.detail.includes('今日已签到')) {
                         showInfo('今日已签到，加油，未来有一天你会感谢今天的自己！');
@@ -1424,11 +1594,9 @@
                     btn.textContent = '立即签到';
                     return;
                 }
-                
                 const data = await res.json();
                 if (data.success) {
                     showInfo(`签到成功！获得 ${data.reward} 颗面豆！`);
-                    // 重新加载签到状态，确保已签到天数和日期更新
                     await fetchSignStatusAndBeans();
                 } else {
                     if (data.message && data.message.includes('今日已签到')) {
@@ -1447,36 +1615,26 @@
             }
         }
 
-        // 渲染当月日历
         function renderCalendar() {
             const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
-            const startWeekday = firstDayOfMonth.getDay(); // 0周日
+            const startWeekday = firstDayOfMonth.getDay();
             const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-            // 获取上月末尾几天用于填充
             const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
-            
             const calendarContainer = document.getElementById('calendarDays');
             calendarContainer.innerHTML = '';
-            
-            // 显示年月标题
             document.getElementById('currentMonthYear').innerText = `${currentYear}年${currentMonth+1}月`;
-            
-            let totalCells = 42; // 6行
+            let totalCells = 42;
             const today = new Date();
             const todayStr = today.toISOString().slice(0,10);
-            
             for (let i = 0; i < totalCells; i++) {
                 let dayNumber;
                 let isCurrentMonth = true;
                 let dateObj;
-                
                 if (i < startWeekday) {
-                    // 上月日期
                     dayNumber = prevMonthDays - (startWeekday - i) + 1;
                     isCurrentMonth = false;
                     dateObj = new Date(currentYear, currentMonth - 1, dayNumber);
                 } else if (i >= startWeekday + daysInMonth) {
-                    // 下月日期
                     dayNumber = i - (startWeekday + daysInMonth) + 1;
                     isCurrentMonth = false;
                     dateObj = new Date(currentYear, currentMonth + 1, dayNumber);
@@ -1484,7 +1642,6 @@
                     dayNumber = i - startWeekday + 1;
                     dateObj = new Date(currentYear, currentMonth, dayNumber);
                 }
-                
                 const year = dateObj.getFullYear();
                 const month = dateObj.getMonth();
                 const day = dateObj.getDate();
@@ -1493,7 +1650,6 @@
                 const isToday = (year === today.getFullYear() && month === today.getMonth() && day === today.getDate());
                 const isPast = dateStr < todayStr;
                 const isFuture = dateStr > todayStr;
-                
                 const cell = document.createElement('div');
                 cell.className = 'calendar-day-cell';
                 if (!isCurrentMonth) cell.classList.add('other-month');
@@ -1512,7 +1668,6 @@
             }
         }
 
-        // 月份切换
         function prevMonth() {
             if (currentMonth === 0) {
                 currentMonth = 11;
@@ -1532,12 +1687,6 @@
             renderCalendar();
         }
 
-        // 跳转兑换页面
-        function goToExchange() {
-            window.location.href = '/exchange.html';
-        }
-
-        // ========== 加载邀请信息 ==========
         async function loadInviteInfo() {
             const token = localStorage.getItem('token');
             if (!token) {
@@ -1546,76 +1695,42 @@
             }
             try {
                 const res = await fetch('/api/user/invite_info', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const data = await res.json();
                 if (data.success && data.invite_code) {
-                    // 更新弹窗中的邀请码
-                    const modalInviteCode = document.getElementById('modalInviteCode');
-                    if (modalInviteCode) {
-                        modalInviteCode.textContent = data.invite_code;
-                    }
-                    // 更新分享链接
-                    const shareLink = document.getElementById('shareLink');
-                    if (shareLink) {
-                        const link = `http://gef3663e.natappfree.cc?invite=${data.invite_code}`;
-                        shareLink.textContent = link;
-                    }
-                    // 生成二维码
+                    document.getElementById('modalInviteCode').textContent = data.invite_code;
+                    const link = `http://c9eb2ceb.natappfree.cc?invite=${data.invite_code}`;
+                    document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
                     console.error('邀请码获取失败:', data);
-                    const modalInviteCode = document.getElementById('modalInviteCode');
-                    if (modalInviteCode) {
-                        modalInviteCode.textContent = '获取失败';
-                    }
-                    const shareLink = document.getElementById('shareLink');
-                    if (shareLink) {
-                        shareLink.textContent = '获取失败';
-                    }
+                    document.getElementById('modalInviteCode').textContent = '获取失败';
+                    document.getElementById('shareLink').textContent = '获取失败';
                     const qrCode = document.getElementById('qrCode');
-                    if (qrCode) {
-                        qrCode.innerHTML = '<div style="color:#999;">邀请码获取失败</div>';
-                    }
+                    if (qrCode) qrCode.innerHTML = '<div style="color:#999;">邀请码获取失败</div>';
                 }
             } catch (error) {
                 console.error('加载邀请信息失败:', error);
-                const modalInviteCode = document.getElementById('modalInviteCode');
-                if (modalInviteCode) {
-                    modalInviteCode.textContent = '网络错误';
-                }
-                const shareLink = document.getElementById('shareLink');
-                if (shareLink) {
-                    shareLink.textContent = '网络错误';
-                }
+                document.getElementById('modalInviteCode').textContent = '网络错误';
+                document.getElementById('shareLink').textContent = '网络错误';
                 const qrCode = document.getElementById('qrCode');
-                if (qrCode) {
-                    qrCode.innerHTML = '<div style="color:#999;">网络错误</div>';
-                }
+                if (qrCode) qrCode.innerHTML = '<div style="color:#999;">网络错误</div>';
             }
         }
 
-        // 生成二维码
         function generateQRCode(inviteCode) {
             const qrCode = document.getElementById('qrCode');
             if (!qrCode) return;
-            
             if (!inviteCode) {
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            
-            // 使用 QRCode.js 生成二维码（需要确保已引入该库）
-            // 这里使用一个简单的替代方案，实际项目中应该使用专业的二维码生成库
-            const link = `http://gef3663e.natappfree.cc?invite=${inviteCode}`;
+            const link = `http://c9eb2ceb.natappfree.cc?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
-            
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
 
-        // 打开分享有礼弹窗
         function openShareModal() {
             const token = localStorage.getItem('token');
             if (!token) {
@@ -1623,64 +1738,91 @@
                 openAuthModal();
                 return;
             }
-            
-            // 加载邀请信息
             loadInviteInfo();
-            
-            // 显示弹窗
             const modal = document.getElementById('shareModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
+            if (modal) modal.style.display = 'flex';
         }
-
-        // 关闭分享有礼弹窗
         function closeShareModal() {
             const modal = document.getElementById('shareModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
+            if (modal) modal.style.display = 'none';
         }
-
-        // 复制邀请码
         function copyInviteCode() {
             const code = document.getElementById('modalInviteCode').textContent;
             if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
-                navigator.clipboard.writeText(code).then(() => {
-                    showInfo('邀请码已复制到剪贴板');
+                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+
+上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+
+🔥 新用户专享：0元体验专业复盘
+
+我的邀请码：${code}
+
+👇 点击链接领取福利
+
+http://c9eb2ceb.natappfree.cc?invite=${code}
+
+（注册时填写邀请码，双方各得1次免费专业复盘）
+
+✨让每一次面试都有回响，助你拿下心仪Offer！`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showInfo('邀请文案已复制，快去分享给好友吧！');
                 }).catch(err => {
                     console.error('复制失败:', err);
                     showInfo('复制失败，请手动复制');
                 });
             }
         }
-
-        // 复制分享链接
         function copyShareLink() {
-            const link = document.getElementById('shareLink').textContent;
-            if (link && link !== '加载中...') {
-                navigator.clipboard.writeText(link).then(() => {
-                    showInfo('分享链接已复制到剪贴板');
+            const code = document.getElementById('modalInviteCode').textContent;
+            if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
+                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+
+上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+
+🔥 新用户专享：0元体验专业复盘
+
+我的邀请码：${code}
+
+👇 点击链接领取福利
+
+http://c9eb2ceb.natappfree.cc?invite=${code}
+
+（注册时填写邀请码，双方各得1次免费专业复盘）
+
+✨让每一次面试都有回响，助你拿下心仪Offer！`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showInfo('邀请文案已复制，快去分享给好友吧！');
                 }).catch(err => {
                     console.error('复制失败:', err);
                     showInfo('复制失败，请手动复制');
                 });
             }
         }
-
-        // 分享邀请
         function shareInvite() {
             const code = document.getElementById('modalInviteCode').textContent;
-            if (!code || code === '加载中...') {
+            if (!code || code === '加载中...' || code === '获取失败') {
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `http://gef3663e.natappfree.cc?invite=${code}`;
-            const text = `推荐你使用面吧，专业的面试复盘工具！首次注册登录即享免费专业复盘，快来体验吧！\n\n我的邀请码：${code}\n\n注册时填写邀请码，双方各得1次免费分析次数，邀请无上限！`;
+            const url = `http://c9eb2ceb.natappfree.cc?invite=${code}`;
+            const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
+上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+
+🔥 新用户专享：0元体验专业复盘
+
+我的邀请码：${code}
+
+👇 点击链接领取福利
+
+${url}
+
+（注册时填写邀请码，双方各得1次免费专业复盘）
+
+✨让每一次面试都有回响，助你拿下心仪Offer！`;
             if (navigator.share) {
                 navigator.share({
-                    title: '面吧 - 专业面试复盘工具',
+                    title: '面吧 - 面试复盘专家',
                     text: text,
                     url: url
                 }).catch(err => {
@@ -1691,8 +1833,6 @@
                 fallbackShare(text, url);
             }
         }
-
-        // 分享备用方案
         function fallbackShare(text, url) {
             const shareText = `${text}\n\n${url}`;
             if (navigator.clipboard) {
@@ -1706,10 +1846,7 @@
                 alert('请手动复制分享内容:\n\n' + shareText);
             }
         }
-
-        // 显示信息提示
         function showInfo(message) {
-            // 创建信息提示元素
             const infoBox = document.createElement('div');
             infoBox.style.cssText = `
                 position: fixed;
@@ -1728,8 +1865,6 @@
                 animation: slideDown 0.3s ease-out;
                 border: 2px solid #ffcc00;
             `;
-            
-            // 添加动画
             const style = document.createElement('style');
             style.textContent = `
                 @keyframes slideDown {
@@ -1738,12 +1873,8 @@
                 }
             `;
             document.head.appendChild(style);
-            
-            // 添加内容
             infoBox.innerHTML = `<span style="font-size: 20px;">🎉</span><span style="font-weight: 500;">${message}</span>`;
             document.body.appendChild(infoBox);
-            
-            // 3秒后自动消失
             setTimeout(() => {
                 infoBox.style.animation = 'slideDown 0.3s ease-out reverse';
                 setTimeout(() => {
@@ -1753,7 +1884,6 @@
             }, 3000);
         }
 
-        // 跳转到面试复盘页面
         async function goToReview() {
             const isValid = await verifyToken();
             if (isValid) {
@@ -1762,9 +1892,7 @@
                 showInfo('还未登录，请先登录！');
             }
         }
-
         function goToMock() {
-            // 模拟面试页面，如果未创建可跳转占位
             const isValid = hasToken();
             if (isValid) {
                 window.location.href = '/mock_interview.html';
@@ -1773,13 +1901,11 @@
             }
         }
 
-        // 页面初始化
         window.addEventListener('DOMContentLoaded', async () => {
             await updateNav();
             await fetchSignStatusAndBeans();
             loadInviteInfo();
 
-            // 绑定事件
             document.getElementById('reviewCard').addEventListener('click', goToReview);
             document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
             document.getElementById('mockCard').addEventListener('click', goToMock);
@@ -1788,54 +1914,28 @@
             document.getElementById('exchangeLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
             document.getElementById('startBtn').addEventListener('click', goToReview);
             document.getElementById('learnMoreBtn').addEventListener('click', () => {
-                document.querySelector('.intro-section').scrollIntoView({ behavior: 'smooth' });
+                document.querySelector('.expert-section').scrollIntoView({ behavior: 'smooth' });
             });
             document.getElementById('signinBtn').addEventListener('click', doSign);
             document.getElementById('prevMonthBtn').addEventListener('click', prevMonth);
             document.getElementById('nextMonthBtn').addEventListener('click', nextMonth);
             document.getElementById('exchangeCard').addEventListener('click', async () => { const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
-            // 日历展开/收起功能
             document.getElementById('calendarToggle').addEventListener('click', () => {
-                const calendarWrapper = document.getElementById('calendarWrapper');
-                const calendarArrow = document.getElementById('calendarArrow');
-                if (calendarWrapper.style.display === 'none') {
-                    calendarWrapper.style.display = 'block';
-                    calendarArrow.textContent = '▲';
+                const wrapper = document.getElementById('calendarWrapper');
+                const arrow = document.getElementById('calendarArrow');
+                if (wrapper.style.display === 'none') {
+                    wrapper.style.display = 'block';
+                    arrow.textContent = '▲';
                 } else {
-                    calendarWrapper.style.display = 'none';
-                    calendarArrow.textContent = '▼';
+                    wrapper.style.display = 'none';
+                    arrow.textContent = '▼';
                 }
             });
-            // 分享有礼卡片点击事件
-            if (document.getElementById('shareCard')) {
-                document.getElementById('shareCard').addEventListener('click', openShareModal);
-            }
-            // 弹窗中的复制按钮事件
-            if (document.getElementById('modalCopyBtn')) {
-                document.getElementById('modalCopyBtn').addEventListener('click', copyInviteCode);
-            }
-            if (document.getElementById('copyLinkBtn')) {
-                document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
-            }
-            
-            // 绑定退出登录按钮
+            document.getElementById('shareCard').addEventListener('click', openShareModal);
+            document.getElementById('modalCopyBtn').addEventListener('click', copyInviteCode);
+            document.getElementById('copyLinkBtn').addEventListener('click', copyShareLink);
             const logoutBtn = document.getElementById('logoutBtn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', logout);
-            }
-            
-            // 验证authModal元素是否存在
-            const authModal = document.getElementById('authModal');
-            if (!authModal) {
-                console.error('authModal元素不存在');
-            }
-            
-            // 验证签到按钮是否存在
-            if (!document.getElementById('signinBtn')) {
-                console.error('signinBtn元素不存在');
-            }
-
-            // 绑定登录表单事件
+            if (logoutBtn) logoutBtn.addEventListener('click', logout);
             document.getElementById('getCodeBtn').addEventListener('click', () => getCode('codePhone', 'getCodeBtn'));
             document.getElementById('regGetCodeBtn').addEventListener('click', () => getCode('regPhone', 'regGetCodeBtn'));
             document.getElementById('codeLoginBtn').addEventListener('click', codeLogin);
@@ -1843,97 +1943,5 @@
             document.getElementById('registerBtn').addEventListener('click', register);
         });
     </script>
-
-    <!-- 登录/注册弹窗 -->
-    <div id="authModal" class="modal-overlay">
-        <div class="login-modal">
-            <div class="close-modal" onclick="closeAuthModal()">&times;</div>
-            <!-- 左侧品牌区 -->
-            <div class="modal-left">
-                <div class="left-brand">
-                    <div class="left-title">面吧</div>
-                    <div class="left-logo">
-                        <img src="/static/mianbar.png" alt="MianBar" style="height: 60px;"/>
-                    </div>
-                </div>
-                <div class="left-quote">让每一次面试<br>都有价值</div>
-                <div class="left-desc">深度专业复盘，个性化优化建议，社区面经共享，助你拿下理想 Offer</div>
-            </div>
-            <!-- 右侧表单区 -->
-            <div class="modal-right">
-                <!-- 手机号+验证码登录 -->
-                <div id="codeLoginForm">
-                    <div class="input-group">
-                        <label>手机号</label>
-                        <input type="tel" id="codePhone" placeholder="请输入手机号">
-                    </div>
-                    <div class="input-group">
-                        <label>验证码</label>
-                        <div style="display: flex; gap: 12px;">
-                            <input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;">
-                            <button type="button" id="getCodeBtn" style="background: #ff6b6b; color: white; border: none; padding: 0 20px; border-radius: 40px; cursor: pointer; white-space: nowrap;">获取验证码</button>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label>邀请码（可选）</label>
-                        <input type="text" id="codeInviteCode" placeholder="首次注册登录填写邀请码可获取免费复盘">
-                    </div>
-                    <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
-                    <div class="switch-text" style="font-size: 12px; color: #999; margin-top: 12px;">
-                        未注册手机号验证后自动注册
-                    </div>
-                    <div class="switch-text">
-                        使用 <a onclick="switchToPasswordLogin()">密码登录</a>
-                    </div>
-                </div>
-
-                <!-- 手机号+密码登录 -->
-                <div id="passwordLoginForm" style="display: none;">
-                    <div class="input-group">
-                        <label>手机号</label>
-                        <input type="tel" id="passwordPhone" placeholder="请输入手机号">
-                    </div>
-                    <div class="input-group">
-                        <label>密码</label>
-                        <input type="password" id="password" placeholder="请输入密码">
-                    </div>
-                    <button class="submit-btn" id="passwordLoginBtn">登录</button>
-                    <div class="switch-text">
-                        使用 <a onclick="switchToCodeLogin()">验证码登录</a>
-                    </div>
-                    <div class="switch-text">
-                        没有账号？ <a onclick="showRegisterForm()">立即注册</a>
-                    </div>
-                </div>
-
-                <!-- 注册表单 -->
-                <div id="registerForm" style="display: none;">
-                    <div class="input-group">
-                        <label>手机号</label>
-                        <input type="tel" id="regPhone" placeholder="请输入手机号">
-                    </div>
-                    <div class="input-group">
-                        <label>验证码</label>
-                        <div style="display: flex; gap: 12px;">
-                            <input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;">
-                            <button type="button" id="regGetCodeBtn" style="background: #ff6b6b; color: white; border: none; padding: 0 20px; border-radius: 40px; cursor: pointer; white-space: nowrap;">获取验证码</button>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label>密码</label>
-                        <input type="password" id="regPassword" placeholder="请输入密码（至少6位）">
-                    </div>
-                    <div class="input-group">
-                        <label>邀请码（可选）</label>
-                        <input type="text" id="regInviteCode" placeholder="输入邀请码，双方各得1次免费分析">
-                    </div>
-                    <button class="submit-btn" id="registerBtn">注册</button>
-                    <div class="switch-text">
-                        已有账号？ <a onclick="switchToPasswordLogin()">去登录</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </body>
 </html>

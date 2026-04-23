@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>AI 模拟面试 - 面吧</title>
+    <title>真实场景模拟面试 - 面吧</title>
     <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
     <script>
         var vConsole = new VConsole();
@@ -152,14 +152,12 @@
             0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
             50% { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
         }
-        /* 说话动画 - 缩放脉冲 */
         .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite; }
         @keyframes speakPulse {
             0% { transform: scale(1); filter: brightness(1); }
             50% { transform: scale(1.08); filter: brightness(1.05); }
             100% { transform: scale(1); filter: brightness(1); }
         }
-        /* 倾听动画 - 更明显的缩放脉冲（无左右摇晃） */
         .interviewer-avatar.listening { animation: listenPulse 0.6s ease-in-out infinite; }
         @keyframes listenPulse {
             0% { transform: scale(1); }
@@ -232,7 +230,7 @@
         .progress { text-align: center; margin-bottom: 20px; color: #666; font-size: 16px; }
         select, .btn-start { width: 100%; padding: 14px; border-radius: 40px; border: 1px solid #ddd; font-size: 16px; margin-bottom: 12px; }
         .btn-start { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; cursor: pointer; }
-        .result-card { background: #ffe0b3; border-radius: 24px; padding: 24px; margin-top: 24px; }
+        .result-card { background: #ffe0b3; border-radius: 24px; padding: 24px; margin-top: 24px; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; }
         .toast-msg {
             position: fixed;
             bottom: 30px;
@@ -311,6 +309,7 @@
         .score-evaluation.excellent { color: #2e7d32; }
         .score-evaluation.good { color: #f57c00; }
         .score-evaluation.need-improve { color: #cc6666; }
+        .badge { display: inline-block; background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
         .report-title { font-size: 18px; color: #333; margin-top: 8px; text-align: center; font-weight: 500; }
         .report-date { font-size: 13px; color: #999; margin-top: 4px; text-align: center; }
         .qa-list { display: flex; flex-direction: column; gap: 20px; }
@@ -339,7 +338,7 @@
         <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
         <div class="nav-links">
             <a href="/index copy.html">面试复盘</a>
-            <a href="/mock_interview.html" style="color:#EE5A24;">AI模拟面试</a>
+            <a href="/mock_interview.html" style="color:#EE5A24;">🤖 真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html">购买套餐</a>
             <a href="/profile.html">个人中心</a>
@@ -367,9 +366,21 @@
 
     <div class="container" id="app">
         <div id="stepSelect" class="card">
-            <div class="title">🎯 AI 模拟面试</div>
-            <p style="margin-bottom: 20px; text-align: center;">选择一份已分析的面试报告，AI将模拟面试官进行一对一对练</p>
-            <select id="recordSelect"></select>
+            <div class="title">🤖 真实场景模拟面试</div>
+            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 5分钟回答，结束后生成评分与优化建议。</p>
+            <div id="mockReportsList" style="max-height: 200px; overflow-y: auto; margin-bottom: 16px; border-radius: 12px; border: 1px solid #eee;"></div>
+            <div id="customSelect" class="custom-select" style="position: relative; margin-bottom: 12px;">
+                <div id="selectTrigger" style="width: 100%; padding: 14px 36px 14px 14px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; background: white; cursor: pointer; user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="toggleDropdown()">
+                    <span id="selectPlaceholder" style="color: #999;">请选择一份报告，可按文件名搜索</span>
+                </div>
+                <div id="selectDropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 280px; overflow-y: auto; background: white; border: 1px solid #ddd; border-radius: 16px; margin-top: 4px; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                    <div style="padding: 8px 12px; border-bottom: 1px solid #eee;">
+                        <input type="text" id="selectSearchInput" placeholder="搜索报告..." style="width: 100%; padding: 8px 10px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 13px; outline: none;" oninput="filterSelectOptions()">
+                    </div>
+                    <div id="selectOptions" style="padding: 8px 0;"></div>
+                </div>
+            </div>
+            <select id="recordSelect" style="display: none;"></select>
             <button id="startMockBtn" class="btn-start">开始模拟面试</button>
         </div>
 
@@ -384,7 +395,8 @@
                     <div class="camera-preview" id="cameraPreviewIntro"><div class="placeholder">摄像头预览</div></div>
                     <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
                     <div class="interviewer-name">文文</div>
-                    <div class="interviewer-title">AI 面试官</div>
+                    <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
+                    <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
                     <div class="speech-bubble" id="introSpeechBubble">
                         <span id="introBubbleText"></span>
                         <div class="typing-dots" style="display: none;">...</div>
@@ -403,11 +415,13 @@
                     <div class="card-status-icon" id="networkIconInterview">📶<span class="red-dot" id="networkRedDotInterview" style="display: none;"></span></div>
                 </div>
                 <div class="progress" id="progressText">准备中...</div>
+                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每道题有1分钟思考时间，思考结束后自动开始录音；回答限时5分钟，可提前提交</div>
                 <div class="interviewer-box">
                     <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
                     <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
                     <div class="interviewer-name">文文</div>
-                    <div class="interviewer-title">AI 面试官</div>
+                    <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
+                    <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
                     <div class="speech-bubble" id="interviewSpeechBubble">
                         <span id="interviewBubbleText"></span>
                         <div class="typing-dots" style="display: none;">...</div>
@@ -420,23 +434,29 @@
                         <span>🎙️ 你的回答</span>
                         <span class="timer" id="timer">05:00</span>
                     </div>
-                    <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">思考时间: <span id="thinkTime">01:00</span></div>
+                    <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">⏳ 思考时间: <span id="thinkTime">01:00</span>（结束后自动开始录音）</div>
                     <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
                     <div class="volume-indicator" id="volumeIndicator" style="display: none;"><div class="volume-level" id="volumeLevel"></div></div>
+                    <div style="font-size: 12px; color: #999; margin-top: 8px;">🎙️ 点击开始回答，请用中文完整表达，AI将根据你的回答评分并给出优化建议</div>
                 </div>
             </div>
         </div>
 
-        <div id="stepResult" style="display: none;" class="result-card">
-            <div class="title">📊 模拟面试结果</div>
+        <div id="stepResult" style="display: none;" class="result-card" onselectstart="return false" oncontextmenu="return false" ondragstart="return false">
+            <div class="title">📈 面试报告 & 优化指南</div>
+            <p style="text-align: center; color: #666; margin-top: -10px;">文文根据你的回答给出了评分和针对性建议</p>
             <div id="resultContent"></div>
-            <button id="newMockBtn" class="btn-start">再次模拟</button>
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="newMockBtn" class="btn-start" style="display: inline-block; width: auto; padding: 12px 28px;">再次模拟</button>
+                <a href="/index copy.html" style="color: #ff6b6b; margin-left: 16px;">📋 查看完整复盘报告 →</a>
+            </div>
         </div>
     </div>
 
     <div id="deviceModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-title">设备与网络检测</div>
+            <p style="font-size: 12px; color: #666; margin-bottom: 16px; text-align: center;">摄像头用于记录你的面试状态（仅本地预览），麦克风用于录制你的回答，请放心授权。</p>
             <div id="deviceList">
                 <div class="device-item"><div class="device-icon">🎥</div><div class="device-info"><div class="device-name">摄像头</div><div class="device-status" id="cameraStatusText">检测中...</div></div></div>
                 <div class="device-item"><div class="device-icon">🎙️</div><div class="device-info"><div class="device-name">麦克风</div><div class="device-status" id="micStatusText">检测中...</div></div></div>
@@ -617,7 +637,7 @@
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
                     audioRecordings = new Array(totalQuestions);
-                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，接下来我会尽量还原你的真实面试场景。本次面试一共包含 ${totalQuestions} 道题目，每道题你有1分钟的思考时间和5分钟的回答时间。请仔细听题，思考后作答。如果你准备好了，请点击开始面试。`;
+                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，我基于大厂真实面试标准训练，能为你还原真实面试场景。本次面试将完全基于你的真实面试问题进行，每道题你有1分钟思考时间，然后请用5分钟回答。请放松，像真实面试一样自然表达即可。本次面试一共包含 ${totalQuestions} 道题目。如果你准备好了，请点击开始面试。`;
                     document.getElementById('stepSelect').style.display = 'none';
                     document.getElementById('stepIntro').style.display = 'block';
                     readyBtn.disabled = true;
@@ -649,7 +669,6 @@
             return preferred || null;
         }
 
-        // 核心：先播放语音，同时逐字显示文字（逐字显示不影响语音播放）
         async function speakText(text, isIntro = false) {
             const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
             return new Promise(async (resolve) => {
@@ -657,10 +676,9 @@
                 if (!audioUnlocked) unlockAudio();
                 bubble.style.display = 'block';
                 typingDots.style.display = 'none';
-                textSpan.innerText = '';      // 清空
+                textSpan.innerText = '';
                 if (avatar) avatar.classList.add('speaking');
 
-                // 获取女声并开始播放语音
                 const femaleVoice = await getFemaleVoice();
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = 'zh-CN';
@@ -675,7 +693,6 @@
                 };
                 synth.speak(utterance);
 
-                // 同时开始逐字显示文字（280ms/字）
                 let index = 0;
                 const typeInterval = setInterval(() => {
                     if (index < text.length) {
@@ -685,10 +702,8 @@
                         clearInterval(typeInterval);
                     }
                 }, 280);
-                // 如果语音结束但文字还没显示完，不清除，继续显示直到完毕
                 utterance.onend = () => {
                     if (avatar) avatar.classList.remove('speaking');
-                    // 等待文字显示完毕再隐藏气泡
                     const checkComplete = setInterval(() => {
                         if (index >= text.length) {
                             clearInterval(checkComplete);
@@ -720,7 +735,6 @@
             return fetch(url, options);
         }
 
-        // 恢复完整的用户下拉菜单更新函数
         async function updateUserDropdown() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -730,7 +744,6 @@
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
-                    const initial = nickname.charAt(0);
                     let membershipTitle = '面友';
                     if (user.membership_type === 'monthly') membershipTitle = '面侠';
                     else if (user.membership_type === 'quarterly') membershipTitle = '面师';
@@ -751,13 +764,28 @@
                 const mockRes = await fetchWithAuth('/api/mock/reports');
                 const mockData = await mockRes.json();
                 const select = document.getElementById('recordSelect');
+                const mockListContainer = document.getElementById('mockReportsList');
                 select.innerHTML = '<option value="">请选择...</option>';
+                selectOptionsData = [];
+                if (mockData.success && mockData.reports && mockData.reports.length) {
+                    mockListContainer.innerHTML = '<div style="padding: 8px 12px; font-size: 13px; color: #666; border-bottom: 1px solid #eee;">历史模拟报告（点击查看详情）</div>' + 
+                        mockData.reports.map(report => {
+                            const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
+                            return `<div class="history-item" onclick="location.href='/mock_interview.html?report_id=${report.report_id}'" style="cursor: pointer; padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                                <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
+                                <div style="color: #ff6b6b; font-size: 20px;">›</div>
+                            </div>`;
+                        }).join('');
+                } else {
+                    mockListContainer.innerHTML = '';
+                }
                 if (interviewData.success && interviewData.records.length) {
                     for (const record of interviewData.records) {
                         const option = document.createElement('option');
                         option.value = JSON.stringify({ id: record.record_id, type: 'interview' });
                         option.textContent = `📋 复盘：${record.audio_filename} (${record.qa_count}个问答)`;
                         select.appendChild(option);
+                        selectOptionsData.push({ value: option.value, text: option.textContent });
                     }
                 }
                 if (mockData.success && mockData.reports && mockData.reports.length) {
@@ -765,13 +793,69 @@
                         const option = document.createElement('option');
                         option.value = JSON.stringify({ id: report.report_id, type: 'mock_report' });
                         const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
-                        option.textContent = `🎭 模拟：${report.title} (${qaCount}个问答)`;
+                        option.textContent = `🤖 模拟：${report.title} (${qaCount}个问答)`;
                         select.appendChild(option);
+                        selectOptionsData.push({ value: option.value, text: option.textContent });
                     }
                 }
                 if (select.options.length === 1) select.innerHTML = '<option>暂无可用报告，请先完成一次面试复盘或模拟面试</option>';
+                renderSelectOptions();
             } catch (e) { console.error(e); }
         }
+        let selectOptionsData = [];
+        function renderSelectOptions(filter = '') {
+            const optionsContainer = document.getElementById('selectOptions');
+            const select = document.getElementById('recordSelect');
+            const trigger = document.getElementById('selectTrigger');
+            const placeholder = document.getElementById('selectPlaceholder');
+            if (!optionsContainer || !select) return;
+            const keyword = filter.toLowerCase();
+            const filtered = selectOptionsData.filter(opt => opt.text.toLowerCase().includes(keyword));
+            if (filtered.length === 0) {
+                optionsContainer.innerHTML = '<div style="padding: 16px; text-align: center; color: #999; font-size: 13px;">未找到匹配的报告</div>';
+            } else {
+                optionsContainer.innerHTML = filtered.map(opt => `
+                    <div class="select-option" data-value="${escapeHtml(opt.value)}" data-text="${escapeHtml(opt.text)}" onclick="selectOption('${escapeHtml(opt.value.replace(/'/g, "\\'"))}', '${escapeHtml(opt.text.replace(/'/g, "\\'"))}')" style="padding: 10px 14px; cursor: pointer; font-size: 14px; transition: background 0.2s;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='transparent'">${escapeHtml(opt.text)}</div>
+                `).join('');
+            }
+        }
+        function toggleDropdown() {
+            const dropdown = document.getElementById('selectDropdown');
+            const searchInput = document.getElementById('selectSearchInput');
+            if (dropdown.style.display === 'none') {
+                dropdown.style.display = 'block';
+                searchInput.value = '';
+                renderSelectOptions();
+                searchInput.focus();
+            } else {
+                dropdown.style.display = 'none';
+            }
+        }
+        function filterSelectOptions() {
+            const searchInput = document.getElementById('selectSearchInput');
+            renderSelectOptions(searchInput.value);
+        }
+        function selectOption(value, text) {
+            const select = document.getElementById('recordSelect');
+            const trigger = document.getElementById('selectTrigger');
+            const placeholder = document.getElementById('selectPlaceholder');
+            const dropdown = document.getElementById('selectDropdown');
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === value) {
+                    select.options[i].selected = true;
+                    break;
+                }
+            }
+            trigger.innerHTML = '<span style="color: #333;">' + text + '</span>';
+            dropdown.style.display = 'none';
+        }
+        document.addEventListener('click', function(e) {
+            const customSelect = document.getElementById('customSelect');
+            const dropdown = document.getElementById('selectDropdown');
+            if (customSelect && !customSelect.contains(e.target)) {
+                if (dropdown) dropdown.style.display = 'none';
+            }
+        });
         function showToast(message) {
             const toast = document.createElement('div');
             toast.className = 'toast-msg';
@@ -780,6 +864,34 @@
             setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
         }
         function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        function formatDate(dateStr) { if (!dateStr) return ''; const d = new Date(dateStr); return d.toLocaleDateString('zh-CN') + ' ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); }
+        function checkAndLoadMockReport() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const reportId = urlParams.get('report_id');
+            if (reportId) {
+                document.getElementById('stepSelect').style.display = 'none';
+                document.getElementById('stepIntro').style.display = 'none';
+                document.getElementById('stepInterview').style.display = 'none';
+                document.getElementById('stepResult').style.display = 'block';
+                loadMockReportDetail(reportId);
+                return true;
+            }
+            return false;
+        }
+        async function loadMockReportDetail(reportId) {
+            try {
+                const res = await fetchWithAuth(`/api/mock/report/${reportId}`);
+                const data = await res.json();
+                if (data.success) {
+                    displayReport(data.report);
+                } else {
+                    alert('加载报告失败：' + (data.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('加载模拟报告失败:', error);
+                alert('网络错误，请重试');
+            }
+        }
         function unlockAudio() {
             if (audioUnlocked) return;
             const ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -844,7 +956,7 @@
                     if (isThinking) {
                         isThinking = false;
                         thinkTimerContainer.style.display = 'none';
-                        startRecording();  // 自动开始回答
+                        startRecording();
                     }
                 } else {
                     thinkTimeLeft--;
@@ -874,7 +986,7 @@
                 mediaRecorder.onerror = (err) => { showToast("录音器错误，请重试"); stopRecordingAndSave(); };
                 mediaRecorder.start(1000);
                 isRecording = true;
-                isAnswering = true;   // 关键：进入回答阶段
+                isAnswering = true;
                 actionBtn.textContent = '⏸️ 提交回答';
                 actionBtn.classList.add('recording');
                 if (interviewerAvatar) interviewerAvatar.classList.add('listening');
@@ -928,7 +1040,7 @@
                     stopVolumeMeter();
                     mediaRecorder = null;
                     isRecording = false;
-                    isAnswering = false;   // 结束回答阶段
+                    isAnswering = false;
                     actionBtn.textContent = '🎤 开始回答';
                     actionBtn.classList.remove('recording');
                     if (interviewerAvatar) interviewerAvatar.classList.remove('listening');
@@ -1028,8 +1140,29 @@
                 let starRating = '';
                 for (let s = 1; s <= 10; s++) starRating += s <= score ? '★' : '☆';
                 let suggestionsHtml = '';
-                if (qa.suggestions && qa.suggestions.length) {
-                    suggestionsHtml = `<div class="suggestions-list"><ul>${qa.suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>`;
+                if (qa.suggestions) {
+                    let suggestionsContent = '';
+                    if (Array.isArray(qa.suggestions)) {
+                        if (qa.suggestions.length > 0) {
+                            suggestionsContent = qa.suggestions.map(s => `<li>${escapeHtml(String(s))}</li>`).join('');
+                            suggestionsHtml = `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span><div class="suggestions-list"><ul>${suggestionsContent}</ul></div></div>`;
+                        }
+                    } else if (typeof qa.suggestions === 'string' && qa.suggestions.trim()) {
+                        const lines = qa.suggestions.split('\n');
+                        let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                        for (const line of lines) {
+                            const trimmed = line.trim();
+                            if (!trimmed) continue;
+                            const match = trimmed.match(/^(\d+)[\.、\)]\s*(.*)/);
+                            if (match) {
+                                html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(match[2])}</li>`;
+                            } else {
+                                html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(trimmed)}</li>`;
+                            }
+                        }
+                        html += '</ul>';
+                        suggestionsHtml = `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span>${html}</div>`;
+                    }
                 }
                 html += `
                     <div class="qa-card">
@@ -1075,7 +1208,6 @@
                 timerDisplay.innerHTML = '05:00';
                 if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
                 await speakText(data.question, false);
-                // 语音结束后，进入思考阶段
                 isAnswering = false;
                 isThinking = true;
                 actionBtn.disabled = false;
@@ -1137,15 +1269,17 @@
         enterInterviewBtn.addEventListener('click', enterInterview);
         readyBtn.addEventListener('click', startInterview);
         actionBtn.addEventListener('click', onActionButtonClick);
-        newMockBtn.addEventListener('click', () => location.reload());
+        newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
         window.addEventListener('online', () => checkNetwork());
         window.addEventListener('offline', () => checkNetwork());
 
         function logout() { localStorage.removeItem('token'); window.location.href = '/home.html'; }
 
         if (checkAuth()) {
-            loadRecords();
-            updateUserDropdown(); // 加载用户信息到下拉菜单
+            updateUserDropdown();
+            if (!checkAndLoadMockReport()) {
+                loadRecords();
+            }
         }
     </script>
 </body>

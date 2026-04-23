@@ -956,7 +956,7 @@
                     <span>🎙️</span> 上传新面试
                 </div>
                 <div class="quick-action" onclick="window.location.href='/mock_interview.html'">
-                    <span>🤖</span> AI 模拟面试
+                    <span>🤖</span> 真实场景模拟（基于复盘报告）
                 </div>
                 <div class="quota-info">
                     <div class="quota-label">剩余复盘次数</div>
@@ -971,7 +971,7 @@
                     <div class="empty-state" style="padding: 40px; text-align: center;">
                         <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
                         <div style="color: #9aa0a6;">还没有复盘记录？</div>
-                        <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次复盘吧！</div>
+                        <div style="color: #9aa0a6; font-size: 12px;">上传你的第一次面试录音或填写面经，让专家帮你优化回答。</div>
                     </div>
                 </div>
             </div>
@@ -985,7 +985,7 @@
                     <div class="module-header">
                         <div>
                             <div class="module-title">🎙️ 面试复盘</div>
-                            <div class="module-desc">上传录音或填写面经，获取复盘兔的专业优化建议</div>
+                            <div class="module-desc">上传录音或填写面经，资深面试官团队为你深度解析，输出可落地的优化方案</div>
                         </div>
                     </div>
                     <div class="module-body">
@@ -998,18 +998,19 @@
                         <!-- 录音模式面板 -->
                         <div id="audioModePanel">
                             <div class="tip-box">
-                                <span class="icon">🐰</span>
+                                <span class="icon">👨‍💼</span>
                                 <div>复盘成功会扣除1次复盘次数；<strong>复盘失败不会扣减次数</strong>，请放心重试。<br>
-                                支持格式：MP3/MP4/M4A，录音时长请控制在您的权益范围内（超出将无法复盘）。</div>
+                                支持格式：MP3/M4A/AAC，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
+                                <span style="font-size: 12px;">✨ 所有分析均由资深面试官团队完成。</span></div>
                             </div>
 
                             <div class="upload-grid">
                                 <div>
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
-                                    <div class="upload-box-title">上传面试录音</div>
-                                    <div class="upload-box-desc">MP3 / MP4 / M4A，支持2小时以内</div>
-                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a" style="display: none;">
+                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC)</span></div>
+                                    <div class="upload-box-desc">支持2小时以内</div>
+                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
                             </div>
@@ -1018,8 +1019,8 @@
                             <div>
                                 <div class="upload-box required" id="resumeUploadBox" style="border: 2px dashed #ff6b6b;">
                                     <div class="upload-box-icon">📄</div>
-                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span></div>
-                                    <div class="upload-box-desc">支持：PDF / 图片，用于个性化优化</div>
+                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span> <span style="font-size: 12px; color:#9aa0a6;">(PDF/图片)</span></div>
+                                    <div class="upload-box-desc">必填，用于个性化优化</div>
                                     <input type="file" id="resumeInput" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
                                 </div>
                                 <div id="resumeFileList" class="file-list"></div>
@@ -1041,7 +1042,7 @@
 
                         <div class="analyze-section">
                             <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
-                            <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始复盘 →</button>
+                            <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始专家复盘 →</button>
                             <div class="info-note" id="analyzeNote">上传录音和简历后即可开始复盘</div>
                         </div>
                         </div>
@@ -1049,8 +1050,8 @@
                         <!-- 文字模式面板 -->
                         <div id="textModePanel" style="display: none;">
                             <div class="text-mode-tip">
-                                <span class="icon">🐰</span>
-                                <div>回忆面试中的问题，逐条填写。复盘专家将针对每个问题给出优化建议。<br>
+                                <span class="icon">👨‍💼</span>
+                                <div>回忆面试中的问题，逐条填写。资深面试官团队将针对每个问题给出优化建议。<br>
                                 <strong>注意：</strong>复盘成功会扣除1次复盘次数，复盘失败不会扣减。</div>
                             </div>
 
@@ -1077,8 +1078,8 @@
                             <div style="margin-top: 16px;">
                                 <div class="upload-box" id="textProjectUploadBox" style="border: 2px dashed #d9d9d9;">
                                     <div class="upload-box-icon">💼</div>
-                                    <div class="upload-box-title">工作/实习/项目经历（选填）</div>
-                                    <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升复盘精准度</div>
+                                    <div class="upload-box-title">补充工作//实习/项目经历（选填）<span style="font-size: 12px; color:#9aa0a6;">（让建议更精准）</span></div>
+                                    <div class="upload-box-desc">支持 PDF/图片/TXT</div>
                                     <input type="file" id="textProjectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
                                 </div>
                                 <div id="textProjectFileList" class="file-list"></div>
@@ -1088,7 +1089,7 @@
 
                             <div class="analyze-section">
                                 <div id="quotaWarningText" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
-                                <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始复盘 →</button>
+                                <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始专家复盘 →</button>
                                 <div class="text-mode-note" id="textAnalyzeNote">填写至少一个问题后即可开始复盘</div>
                             </div>
                         </div>
@@ -1126,6 +1127,7 @@
                         <div id="qaList"></div>
                         <div id="resultActions" style="margin-top: 24px; text-align: center; display: none;">
                             <button class="action-btn" onclick="switchView('upload')">➕ 继续复盘</button>
+                            <button class="action-btn" onclick="location.href='/mock_interview.html'">🤖 去模拟面试</button>
                             <button class="action-btn" onclick="location.href='/buy.html'">🛒 购买套餐</button>
                         </div>
                     </div>
@@ -1137,8 +1139,8 @@
                 <div class="module-card">
                     <div class="module-header">
                         <div>
-                            <div class="module-title">🤖 AI 模拟面试</div>
-                            <div class="module-desc">与AI进行模拟面试，提前适应真实场景</div>
+                            <div class="module-title">🤖 真实场景模拟</div>
+                            <div class="module-desc">基于复盘报告，AI面试官一对一专项训练，深度还原真实面试对话</div>
                         </div>
                     </div>
                     <div class="module-body">
@@ -1953,7 +1955,7 @@
                 historyList.innerHTML = `<div class="empty-state" style="padding: 40px; text-align: center;">
                     <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
                     <div style="color: #9aa0a6;">还没有复盘记录？</div>
-                    <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次复盘吧！</div>
+                    <div style="color: #9aa0a6; font-size: 12px;">上传你的第一次面试录音或填写面经，让专家帮你优化回答。</div>
                 </div>`;
                 return;
             }

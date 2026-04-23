@@ -42,8 +42,8 @@ ZPAY_PID = os.getenv("ZPAY_PID", "")
 ZPAY_KEY = os.getenv("ZPAY_KEY", "")
 ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
 ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
-ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://gef3663e.natappfree.cc/api/payment/callback")
-ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://gef3663e.natappfree.cc/buy.html")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://c9eb2ceb.natappfree.cc/api/payment/callback")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://c9eb2ceb.natappfree.cc/buy.html")
 
 # 会员配置
 MEMBERSHIP_LIMITS = {

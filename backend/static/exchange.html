@@ -192,10 +192,17 @@
             margin-bottom: 20px;
             line-height: 1.2;
         }
+        .hero h1 span {
+            font-size: 20px;
+            color: #FF6B6B;
+        }
         .hero p {
             font-size: 20px;
             color: #666;
             margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .balance-section {
@@ -229,6 +236,19 @@
             font-size: 16px;
             color: #666;
         }
+        .get-beans-links {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+        .get-beans-links a {
+            color: #FF6B6B;
+            text-decoration: none;
+            margin: 0 4px;
+        }
+        .get-beans-links a:hover {
+            text-decoration: underline;
+        }
 
         .exchange-section {
             max-width: 800px;
@@ -247,40 +267,52 @@
         }
         .exchange-items {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
         }
         .exchange-item {
             padding: 24px;
             background: #f8f9fa;
-            border-radius: 16px;
+            border-radius: 20px;
             text-align: center;
             transition: all 0.3s ease;
+            border: 1px solid rgba(255,107,107,0.1);
         }
         .exchange-item:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            border-color: #ff6b6b;
         }
         .exchange-item-icon {
             font-size: 48px;
             margin-bottom: 16px;
         }
         .exchange-item-title {
-            font-size: 18px;
-            font-weight: 600;
+            font-size: 20px;
+            font-weight: 700;
             color: #1a1a2e;
             margin-bottom: 8px;
         }
         .exchange-item-desc {
             font-size: 14px;
             color: #666;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
+            line-height: 1.4;
         }
         .exchange-item-price {
-            font-size: 24px;
+            font-size: 28px;
             font-weight: 800;
             color: #FF6B6B;
+            margin-bottom: 12px;
+        }
+        .exchange-item-benefit {
+            font-size: 12px;
+            color: #2e7d32;
             margin-bottom: 16px;
+            background: #e8f5e9;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
         }
         .exchange-btn {
             background: linear-gradient(135deg, #FF6B6B, #EE5A24);
@@ -291,6 +323,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
+            font-size: 14px;
         }
         .exchange-btn:hover {
             transform: translateY(-2px);
@@ -301,6 +334,33 @@
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+        }
+
+        .explain-card {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 16px;
+            background: #f0f7ff;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+        .explain-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #1565c0;
+        }
+        .explain-content {
+            display: none;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            text-align: left;
+        }
+        .explain-content p {
+            margin-bottom: 8px;
         }
 
         .footer {
@@ -325,11 +385,36 @@
             font-size: 14px;
             z-index: 1000;
             display: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .hero p {
+                font-size: 16px;
+            }
+            .balance-section, .exchange-section {
+                margin-left: 16px;
+                margin-right: 16px;
+                padding: 20px;
+            }
+            .exchange-items {
+                grid-template-columns: 1fr;
+            }
+            .info-message {
+                white-space: normal;
+                text-align: center;
+                width: 90%;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- 导航栏 -->
     <div class="navbar">
         <div class="logo" onclick="window.location.href='/home.html'">
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;">
@@ -337,7 +422,7 @@
         <div class="nav-links">
             <a href="/home.html" id="homeLink">首页</a>
             <a href="/index copy.html" id="reviewLink">面试复盘</a>
-            <a href="javascript:void(0)" id="mockLink" onclick="window.location.href='/mock_interview.html'">AI 模拟面试</a>
+            <a href="javascript:void(0)" id="mockLink" onclick="window.location.href='/mock_interview.html'">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink" class="nav-btn">兑换中心</a>
             <a href="/buy.html" id="buyLink">购买套餐</a>
         </div>
@@ -364,66 +449,68 @@
         </div>
     </div>
 
-    <!-- 页面标题 -->
     <div class="hero">
-        <h1>🥜 面豆兑换</h1>
-        <p>消耗面豆换取各种权益，让你的面试准备更高效</p>
+        <h1>🥜 面豆兑换 · <span>免费换权益</span></h1>
+        <p>签到、邀请好友、分享均可获得面豆，轻松兑换专业服务。<br>已有 <strong id="heroBeans" style="color: #FF6B6B;">0</strong> 颗面豆，快去<span style="color: #FF6B6B; cursor: pointer;" onclick="location.href='/home.html'">赚取更多</span>！</p>
     </div>
 
-    <!-- 余额显示 -->
     <div class="balance-section">
         <div class="balance-header">
             <h2>我的面豆</h2>
         </div>
         <div class="balance-amount" id="cocoaBeans">0</div>
         <div class="balance-label">颗面豆</div>
+        <div class="get-beans-links">
+            <a href="/home.html#signin">📅 每日签到</a> +5颗 · 
+            <a href="/profile.html">👥 邀请好友注册</a> +10颗/人 · 
+            <a href="/buy.html">🛒 购买套餐</a>
+        </div>
     </div>
 
-    <!-- 兑换项目 -->
     <div class="exchange-section">
         <h2>兑换权益</h2>
         <div class="exchange-items">
             <div class="exchange-item">
                 <div class="exchange-item-icon">🎙️</div>
                 <div class="exchange-item-title">专业面试复盘</div>
-                <div class="exchange-item-desc">上传录音，获得专业面试复盘</div>
+                <div class="exchange-item-desc">
+                    上传面试录音或填写面经，资深面试官团队深度分析，输出优化建议 + 可执行方案
+                </div>
                 <div class="exchange-item-price">50 面豆</div>
-                <button class="exchange-btn" onclick="exchange('analysis')">立即兑换</button>
+                <div class="exchange-item-benefit">✔️ 已帮助3000+用户提升面试通过率</div>
+                <button class="exchange-btn" onclick="exchange('analysis')">立即兑换（消耗50面豆）</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">🤖</div>
                 <div class="exchange-item-title">AI 模拟面试</div>
-                <div class="exchange-item-desc">与 AI 面试官实时对话练习</div>
+                <div class="exchange-item-desc">
+                    基于你的复盘报告，AI面试官还原真实面试对话，逐题追问，结束后生成评分 + 优化建议
+                </div>
                 <div class="exchange-item-price">5 面豆</div>
-                <button class="exchange-btn" onclick="exchange('mock')">立即兑换</button>
-            </div>
-            <div class="exchange-item">
-                <div class="exchange-item-icon">📄</div>
-                <div class="exchange-item-title">复盘报告下载</div>
-                <div class="exchange-item-desc">将面试复盘导出为 PDF 格式</div>
-                <div class="exchange-item-price">25 面豆</div>
-                <button class="exchange-btn" onclick="exchange('pdf')">立即兑换</button>
-            </div>
-            <div class="exchange-item">
-                <div class="exchange-item-icon">📋</div>
-                <div class="exchange-item-title">复盘报告复制</div>
-                <div class="exchange-item-desc">复制面试复盘内容到剪贴板</div>
-                <div class="exchange-item-price">25 面豆</div>
-                <button class="exchange-btn" onclick="exchange('copy')">立即兑换</button>
+                <div class="exchange-item-benefit">✔️ 包含思考时间 + 回答录音 + 智能评分</div>
+                <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗5面豆）</button>
             </div>
         </div>
     </div>
 
-    <!-- 页脚 -->
+    <div class="explain-card" onclick="toggleExplain()">
+        <div class="explain-header">
+            <span>📌</span> <strong>兑换后如何使用？</strong>
+            <span id="explainArrow">▼</span>
+        </div>
+        <div id="explainContent" class="explain-content">
+            <p>• <strong>专业面试复盘：</strong> 兑换后，前往“面试复盘”页面，上传录音或填写面经即可使用，权益长期有效（不消耗次数包）。</p>
+            <p>• <strong>AI 模拟面试：</strong> 兑换后，在“模拟面试”页面选择复盘报告开始面试，可享受1次完整模拟训练。</p>
+        </div>
+    </div>
+
     <div class="footer">
         <p>© 2026 面吧 · 让每一次面试都值得复盘</p>
     </div>
 
-    <!-- 信息提示 -->
     <div class="info-message" id="infoMessage"></div>
 
     <script>
-        // 辅助函数
         function hasToken() {
             return !!localStorage.getItem('token');
         }
@@ -455,7 +542,6 @@
             window.location.href = '/home.html';
         }
 
-        // 更新导航栏用户信息
         async function updateDropdownUser() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -467,20 +553,11 @@
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
-                    const initial = nickname.charAt(0);
-
-                    // 获取面霸系列名称
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipTitle = '面神';
-                    }
-
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
                     document.getElementById('dropdownNickname').innerText = nickname;
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
@@ -489,7 +566,6 @@
             }
         }
 
-        // 加载用户面豆余额
         async function loadUserInfo() {
             if (!hasToken()) {
                 window.location.href = '/home.html';
@@ -507,30 +583,26 @@
                 }
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('cocoaBeans').innerText = data.user.cocoa_beans || 0;
+                    const beans = data.user.cocoa_beans || 0;
+                    document.getElementById('cocoaBeans').innerText = beans;
+                    document.getElementById('heroBeans').innerText = beans;
                 }
             } catch (error) {
                 console.error('加载用户信息失败:', error);
             }
         }
 
-        // 自定义确认弹窗
         function showConfirmDialog(message, callback) {
-            // 获取点击的按钮元素
             const activeBtn = document.activeElement;
             let dialogTop = '50%';
             let dialogLeft = '50%';
             let dialogTransform = 'translate(-50%, -50%)';
-            
-            // 如果有活动按钮，计算按钮位置
             if (activeBtn && activeBtn.tagName === 'BUTTON') {
                 const rect = activeBtn.getBoundingClientRect();
                 dialogTop = `${rect.bottom + 10}px`;
                 dialogLeft = `${rect.left}px`;
                 dialogTransform = 'none';
             }
-            
-            // 创建弹窗容器
             const dialog = document.createElement('div');
             dialog.style.cssText = `
                 position: fixed;
@@ -546,93 +618,61 @@
                 max-width: 400px;
                 text-align: center;
             `;
-            
-            // 弹窗内容
             dialog.innerHTML = `
                 <div style="margin-bottom: 20px; font-size: 16px; color: #333;">${message}</div>
                 <div style="display: flex; gap: 12px; justify-content: center;">
-                    <button id="confirmBtn" style="
-                        background: linear-gradient(135deg, #FF6B6B, #EE5A24);
-                        color: white;
-                        border: none;
-                        padding: 10px 24px;
-                        border-radius: 40px;
-                        font-weight: 600;
-                        cursor: pointer;
-                        transition: all 0.2s;
-                    ">确定</button>
-                    <button id="cancelBtn" style="
-                        background: #f0f2f5;
-                        color: #333;
-                        border: none;
-                        padding: 10px 24px;
-                        border-radius: 40px;
-                        font-weight: 600;
-                        cursor: pointer;
-                        transition: all 0.2s;
-                    ">取消</button>
+                    <button id="confirmBtn" style="background: linear-gradient(135deg, #FF6B6B, #EE5A24); color: white; border: none; padding: 10px 24px; border-radius: 40px; font-weight: 600; cursor: pointer;">确定</button>
+                    <button id="cancelBtn" style="background: #f0f2f5; color: #333; border: none; padding: 10px 24px; border-radius: 40px; font-weight: 600; cursor: pointer;">取消</button>
                 </div>
             `;
-            
-            // 添加到页面
             document.body.appendChild(dialog);
-            
-            // 绑定事件
             document.getElementById('confirmBtn').addEventListener('click', () => {
                 callback(true);
-                document.body.removeChild(dialog);
+                dialog.remove();
             });
-            
             document.getElementById('cancelBtn').addEventListener('click', () => {
                 callback(false);
-                document.body.removeChild(dialog);
+                dialog.remove();
             });
-            
-            // 点击页面其他地方关闭
-            document.addEventListener('click', function closeDialog(e) {
+            function closeOutside(e) {
                 if (!dialog.contains(e.target) && e.target !== activeBtn) {
                     callback(false);
-                    document.body.removeChild(dialog);
-                    document.removeEventListener('click', closeDialog);
+                    dialog.remove();
+                    document.removeEventListener('click', closeOutside);
                 }
-            });
+            }
+            document.addEventListener('click', closeOutside);
         }
 
-        // 执行兑换
         async function exchange(type) {
             if (!hasToken()) {
                 showInfo('请先登录');
                 window.location.href = '/home.html';
                 return;
             }
-            const token = localStorage.getItem('token');
+            const currentBeans = parseInt(document.getElementById('cocoaBeans').innerText) || 0;
             let endpoint = '';
             let confirmMsg = '';
-            
-            switch (type) {
-                case 'analysis':
-                    endpoint = '/api/exchange/analysis';
-                    confirmMsg = '确定消耗50颗面豆兑换1次免费分析吗？';
-                    break;
-                case 'pdf':
-                    endpoint = '/api/exchange/pdf';
-                    confirmMsg = '确定消耗25颗面豆兑换1次PDF下载权限吗？';
-                    break;
-                case 'copy':
-                    endpoint = '/api/exchange/copy';
-                    confirmMsg = '确定消耗25颗面豆兑换1次报告复制权限吗？';
-                    break;
-                case 'mock':
-                    endpoint = '/api/exchange/mock';
-                    confirmMsg = '确定消耗5颗面豆兑换1次AI模拟面试吗？';
-                    break;
-                default: return;
+            let cost = 0;
+            if (type === 'analysis') {
+                endpoint = '/api/exchange/analysis';
+                cost = 50;
+                confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次专业面试复盘吗？`;
+            } else if (type === 'mock') {
+                endpoint = '/api/exchange/mock';
+                cost = 5;
+                confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次AI模拟面试吗？深度还原真实场景，AI面试官一对一专项训练。`;
+            } else {
+                return;
             }
-            
+            if (currentBeans < cost) {
+                showInfo(`面豆不足，还差 ${cost - currentBeans} 颗。点击“赚取更多”获取面豆`);
+                return;
+            }
             showConfirmDialog(confirmMsg, async (confirmed) => {
                 if (!confirmed) return;
-                
                 try {
+                    const token = localStorage.getItem('token');
                     const res = await fetch(endpoint, {
                         method: 'POST',
                         headers: { 'Authorization': `Bearer ${token}` }
@@ -640,8 +680,7 @@
                     const data = await res.json();
                     if (data.success) {
                         showInfo(data.message);
-                        // 更新面豆显示
-                        document.getElementById('cocoaBeans').innerText = data.cocoa_beans;
+                        await loadUserInfo(); // 刷新余额
                     } else {
                         showInfo(data.detail || data.message || '兑换失败');
                     }
@@ -652,7 +691,18 @@
             });
         }
 
-        // 页面初始化
+        function toggleExplain() {
+            const content = document.getElementById('explainContent');
+            const arrow = document.getElementById('explainArrow');
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                arrow.textContent = '▲';
+            } else {
+                content.style.display = 'none';
+                arrow.textContent = '▼';
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             if (!hasToken()) {
                 window.location.href = '/home.html';
@@ -660,8 +710,7 @@
             }
             await updateDropdownUser();
             await loadUserInfo();
-            
-            // 绑定导航链接点击事件
+
             const mockLink = document.getElementById('mockLink');
             if (mockLink) {
                 mockLink.addEventListener('click', (e) => {
@@ -669,12 +718,12 @@
                     window.location.href = '/mock_interview.html';
                 });
             }
-            
-            // 绑定退出登录按钮
             const logoutBtn = document.getElementById('logoutBtn');
             if (logoutBtn) {
                 logoutBtn.addEventListener('click', logout);
             }
+            // 初始化折叠状态
+            document.getElementById('explainContent').style.display = 'none';
         });
     </script>
 </body>

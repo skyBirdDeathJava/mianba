@@ -69,6 +69,7 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
                 users.update({
                     "invite_count": inviter.get("invite_count", 0) + 1,
                     "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                    "cocoa_beans": inviter.get("cocoa_beans", 0) + 10,
                     "updated_at": datetime.now().isoformat()
                 }, User.user_id == inviter["user_id"])
                 inviter_bonus = True
