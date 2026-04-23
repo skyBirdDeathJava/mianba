@@ -167,6 +167,25 @@
             margin-bottom: 24px;
             color: #333;
         }
+        .filter-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e8ecf0;
+            padding-bottom: 8px;
+        }
+        .filter-tab {
+            padding: 6px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            color: #5f6368;
+        }
+        .filter-tab.active {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
         .order-card {
             background: white;
             border-radius: 20px;
@@ -183,16 +202,30 @@
             margin-bottom: 12px;
             padding-bottom: 12px;
             border-bottom: 1px dashed #eee;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .order-no {
             font-weight: 600;
             color: #333;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .copy-order-no {
+            cursor: pointer;
+            font-size: 14px;
+            color: #9aa0a6;
+            transition: color 0.2s;
+        }
+        .copy-order-no:hover {
+            color: #ff6b6b;
         }
         .order-status {
-            font-size: 14px;
+            font-size: 13px;
             padding: 4px 12px;
             border-radius: 20px;
-            background: #f0f2f5;
         }
         .order-status.paid {
             background: #e8f5e9;
@@ -226,9 +259,33 @@
         .order-time {
             font-size: 12px;
             color: #999;
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
         }
         .order-actions {
+            margin-top: 12px;
             text-align: right;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 9999;
+            animation: fadeInOut 2s ease;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+            20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
         }
         .btn-pay {
             background: linear-gradient(135deg, #ff6b6b, #ee5a24);
@@ -252,6 +309,7 @@
             .navbar { padding: 15px 20px; }
             .order-header { flex-direction: column; align-items: flex-start; gap: 8px; }
             .order-info { flex-direction: column; align-items: flex-start; }
+            .filter-tabs { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -291,10 +349,18 @@
 
     <div class="container">
         <div class="page-title">📦 我的订单</div>
+        <div class="filter-tabs" id="filterTabs">
+            <div class="filter-tab active" data-status="all">全部</div>
+            <div class="filter-tab" data-status="pending">待支付</div>
+            <div class="filter-tab" data-status="paid">已支付</div>
+        </div>
         <div id="orderList"></div>
     </div>
 
     <script>
+        let allOrders = [];
+        let currentFilter = 'all';
+
         // 认证检查
         function checkAuth() {
             const token = localStorage.getItem('token');
@@ -328,7 +394,7 @@
             }
             return fetch(url, options);
         }
-        // 动态填充用户信息
+
         async function updateDropdownUser() {
             const token = localStorage.getItem('token');
             if (!token) return;
@@ -338,26 +404,12 @@
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
-                    const initial = nickname.charAt(0);
-                    // 获取会员身份（面霸系列命名）
-                    let membershipText = '免费用户';
                     let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') {
-                        membershipText = '月度会员';
-                        membershipTitle = '面侠';
-                    } else if (user.membership_type === 'quarterly') {
-                        membershipText = '季度会员';
-                        membershipTitle = '面师';
-                    } else if (user.membership_type === 'annual') {
-                        membershipText = '年度会员';
-                        membershipTitle = '面尊';
-                    } else if (user.membership_type === 'lifetime') {
-                        membershipText = '终身会员';
-                        membershipTitle = '面神';
-                    }
-                    // 更新用户名
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
                     document.getElementById('dropdownNickname').innerText = nickname;
-                    // 在悬浮窗口里展示面霸系列名称
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
             } catch (error) {
@@ -370,7 +422,7 @@
             window.location.href = '/home.html';
         }
 
-        // 显示支付弹窗
+        // 显示支付弹窗 (与原代码一致)
         function showPaymentModal(orderId, payUrl, price, productType, productId) {
             let currentPayType = 'wxpay';
             let currentPayUrl = payUrl;
@@ -379,7 +431,6 @@
             let pollInterval = null;
             let remainingSeconds = 300;
             
-            // 创建弹窗
             const modal = document.createElement('div');
             modal.className = 'payment-modal-overlay';
             modal.innerHTML = `
@@ -408,15 +459,12 @@
             const switchBtn = modal.querySelector('#switchPayTypeBtn');
             const payTypeTitle = modal.querySelector('#payTypeTitle');
             const qrcodeImg = modal.querySelector('#qrcodeImg');
-            
-            // 倒计时
             const initialCountdownEl = modal.querySelector('#countdown');
             intervalId = setInterval(() => {
                 remainingSeconds--;
                 const minutes = Math.floor(remainingSeconds / 60);
                 const seconds = remainingSeconds % 60;
                 initialCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                
                 if (remainingSeconds <= 0) {
                     clearInterval(intervalId);
                     refreshBtn.style.display = 'block';
@@ -424,14 +472,10 @@
                 }
             }, 1000);
             
-            // 切换支付方式
             async function switchPayType() {
                 currentPayType = currentPayType === 'wxpay' ? 'alipay' : 'wxpay';
-                
-                // 调用支付接口
                 try {
                     qrcodeImg.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23f5f5f5" width="200" height="200"/><text x="100" y="100" text-anchor="middle" fill="%23999" font-size="14">加载中...</text></svg>';
-                    
                     const res = await fetchWithAuth(`/api/order/${currentOrderId}/pay`, { 
                         method: 'POST',
                         body: { payment_type: currentPayType }
@@ -440,32 +484,19 @@
                     if (data.success && data.pay_url) {
                         currentPayUrl = data.pay_url;
                         qrcodeImg.src = currentPayUrl;
-                        
-                        // 更新UI
-                        if (currentPayType === 'wxpay') {
-                            payTypeTitle.textContent = '微信支付';
-                            switchBtn.textContent = '支付宝支付';
-                        } else {
-                            payTypeTitle.textContent = '支付宝支付';
-                            switchBtn.textContent = '微信支付';
-                        }
-                        
-                        // 重置倒计时
+                        payTypeTitle.innerText = currentPayType === 'wxpay' ? '微信支付' : '支付宝支付';
+                        switchBtn.innerText = currentPayType === 'wxpay' ? '支付宝支付' : '微信支付';
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         remainingSeconds = 300;
                         refreshBtn.style.display = 'none';
-                        // 重新设置倒计时显示
-                        tipEl.innerHTML = '二维码有效时间 <span id="countdown" style="font-weight: bold;">5:00</span>';
+                        tipEl.innerHTML = '二维码有效时间 <span id="countdown">5:00</span>';
                         const newCountdownEl = modal.querySelector('#countdown');
-                        
-                        // 重新开始倒计时和轮询
                         intervalId = setInterval(() => {
                             remainingSeconds--;
                             const minutes = Math.floor(remainingSeconds / 60);
                             const seconds = remainingSeconds % 60;
                             newCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                            
                             if (remainingSeconds <= 0) {
                                 clearInterval(intervalId);
                                 refreshBtn.style.display = 'block';
@@ -477,18 +508,14 @@
                         alert(data.message || '发起支付失败');
                     }
                 } catch (error) {
-                    console.error('切换支付方式失败:', error);
                     alert('网络错误，请重试');
                 }
             }
-            
             switchBtn.addEventListener('click', switchPayType);
             
-            // 重新获取二维码
             async function refreshQrcode() {
                 try {
-                    qrcodeImg.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect fill="%23f5f5f5" width="200" height="200"/><text x="100" y="100" text-anchor="middle" fill="%23999" font-size="14">加载中...</text></svg>';
-                    
+                    qrcodeImg.src = 'data:image/svg+xml,...';
                     const res = await fetchWithAuth(`/api/order/${currentOrderId}/pay`, { 
                         method: 'POST',
                         body: { payment_type: currentPayType }
@@ -497,23 +524,17 @@
                     if (data.success && data.pay_url) {
                         currentPayUrl = data.pay_url;
                         qrcodeImg.src = currentPayUrl;
-                        
-                        // 重置倒计时
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         remainingSeconds = 300;
                         refreshBtn.style.display = 'none';
-                        // 重新设置倒计时显示
-                        tipEl.innerHTML = '二维码有效时间 <span id="countdown" style="font-weight: bold;">5:00</span>';
+                        tipEl.innerHTML = '二维码有效时间 <span id="countdown">5:00</span>';
                         const newCountdownEl = modal.querySelector('#countdown');
-                        
-                        // 重新开始倒计时和轮询
                         intervalId = setInterval(() => {
                             remainingSeconds--;
                             const minutes = Math.floor(remainingSeconds / 60);
                             const seconds = remainingSeconds % 60;
                             newCountdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                            
                             if (remainingSeconds <= 0) {
                                 clearInterval(intervalId);
                                 refreshBtn.style.display = 'block';
@@ -525,14 +546,11 @@
                         alert(data.message || '获取二维码失败');
                     }
                 } catch (error) {
-                    console.error('重新获取二维码失败:', error);
                     alert('网络错误，请重试');
                 }
             }
-            
             refreshBtn.addEventListener('click', refreshQrcode);
             
-            // 轮询订单状态
             async function pollOrderStatus() {
                 try {
                     const res = await fetchWithAuth(`/api/order/${currentOrderId}`);
@@ -544,96 +562,150 @@
                         alert('支付成功！');
                         location.reload();
                     }
-                } catch(e) {
-                    console.error('轮询订单状态失败', e);
-                }
+                } catch(e) {}
             }
-            
             pollInterval = setInterval(pollOrderStatus, 3000);
         }
+
+        // 渲染订单列表
+        function renderOrders(orders) {
+            const container = document.getElementById('orderList');
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无订单记录</div>';
+                return;
+            }
+            let html = '';
+            for (const order of orders) {
+                let statusText = '';
+                let statusClass = '';
+                if (order.status === 'paid') {
+                    statusText = '已支付';
+                    statusClass = 'paid';
+                } else if (order.status === 'pending') {
+                    statusText = '待支付';
+                    statusClass = 'pending';
+                } else if (order.status === 'expired') {
+                    statusText = '已过期';
+                    statusClass = 'expired';
+                } else {
+                    statusText = order.status;
+                }
+                const createdDate = new Date(order.created_at).toLocaleString();
+                const paidDate = order.status === 'paid' ? new Date(order.updated_at).toLocaleString() : null;
+                const paymentTypeText = order.payment_type === 'alipay' ? '支付宝' : (order.payment_type === 'wxpay' ? '微信支付' : '');
+                const shortOrderNo = order.order_id.slice(0, 8) + '...';
+                html += `
+                    <div class="order-card" data-order-id="${order.order_id}">
+                        <div class="order-header">
+                            <div class="order-no">
+                                <span>订单号：${shortOrderNo}</span>
+                                <span class="copy-order-no" onclick="copyOrderNo('${order.order_id}')" title="复制完整订单号">📋</span>
+                            </div>
+                            <span class="order-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-info">
+                            <div class="order-product">${order.product_name}</div>
+                            <div class="order-amount">¥${order.amount}</div>
+                        </div>
+                        <div class="order-time">
+                            <span>🕐 创建：${createdDate}</span>
+                            ${paidDate ? `<span>✅ 支付：${paidDate}</span>` : ''}
+                            ${order.status === 'paid' && paymentTypeText ? `<span>💳 ${paymentTypeText}</span>` : ''}
+                        </div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `<button class="btn-pay" data-order-id="${order.order_id}" data-product-type="${order.product_type}" data-product-id="${order.product_id}" data-price="${order.amount}">继续支付</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            
+            // 绑定继续支付按钮
+            document.querySelectorAll('.btn-pay').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const orderId = btn.dataset.orderId;
+                    const price = btn.dataset.price;
+                    const productType = btn.dataset.productType;
+                    const productId = btn.dataset.productId;
+                    try {
+                        const res = await fetchWithAuth(`/api/order/${orderId}/pay`, { 
+                            method: 'POST',
+                            body: { payment_type: 'wxpay' }
+                        });
+                        const data = await res.json();
+                        if (data.success && data.pay_url) {
+                            showPaymentModal(orderId, data.pay_url, price, productType, productId);
+                        } else {
+                            alert(data.message || '发起支付失败');
+                        }
+                    } catch (err) {
+                        alert('网络错误');
+                    }
+                });
+            });
+        }
+
+        function copyOrderNo(orderId) {
+            navigator.clipboard.writeText(orderId).then(() => {
+                const toast = document.createElement('div');
+                toast.className = 'toast-msg';
+                toast.textContent = '订单号已复制';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }).catch(() => {
+                const toast = document.createElement('div');
+                toast.className = 'toast-msg';
+                toast.textContent = '复制失败';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            });
+        }
+
         async function loadOrders() {
             const container = document.getElementById('orderList');
             container.innerHTML = '<div style="text-align:center; padding:40px;">加载中...</div>';
             try {
                 const res = await fetchWithAuth('/api/orders');
                 const data = await res.json();
-                if (data.success && data.orders.length === 0) {
-                    container.innerHTML = '<div class="empty-state">暂无订单记录</div>';
-                    return;
+                if (data.success) {
+                    allOrders = data.orders;
+                    applyFilter();
+                } else {
+                    container.innerHTML = '<div class="empty-state">加载失败，请刷新重试</div>';
                 }
-                let html = '';
-                for (const order of data.orders) {
-                    let statusText = '';
-                    let statusClass = '';
-                    if (order.status === 'paid') {
-                        statusText = '已支付';
-                        statusClass = 'paid';
-                    } else if (order.status === 'pending') {
-                        statusText = '待支付';
-                        statusClass = 'pending';
-                    } else if (order.status === 'expired') {
-                        statusText = '已过期';
-                        statusClass = 'expired';
-                    } else {
-                        statusText = order.status;
-                    }
-                    const createdDate = new Date(order.created_at).toLocaleString();
-                    html += `
-                        <div class="order-card">
-                            <div class="order-header">
-                                <span class="order-no">订单号：${order.order_id}</span>
-                                <span class="order-status ${statusClass}">${statusText}</span>
-                            </div>
-                            <div class="order-info">
-                                <div class="order-product">${order.product_name}</div>
-                                <div class="order-amount">¥${order.amount}</div>
-                            </div>
-                            <div class="order-time">创建时间：${createdDate}</div>
-                            <div class="order-actions">
-                                ${order.status === 'pending' ? `<button class="btn-pay" data-order-id="${order.order_id}" data-product-type="${order.product_type}" data-product-id="${order.product_id}" data-price="${order.amount}">继续支付</button>` : ''}
-                            </div>
-                        </div>
-                    `;
-                }
-                container.innerHTML = html;
-                // 绑定继续支付按钮
-                document.querySelectorAll('.btn-pay').forEach(btn => {
-                    btn.addEventListener('click', async (e) => {
-                        const orderId = btn.dataset.orderId;
-                        const price = btn.dataset.price;
-                        const productType = btn.dataset.productType;
-                        const productId = btn.dataset.productId;
-                        
-                        try {
-                            // 默认微信支付
-                            const res = await fetchWithAuth(`/api/order/${orderId}/pay`, { 
-                                method: 'POST',
-                                body: { payment_type: 'wxpay' }
-                            });
-                            const data = await res.json();
-                            if (data.success && data.pay_url) {
-                                // 显示支付弹窗
-                                showPaymentModal(orderId, data.pay_url, price, productType, productId);
-                            } else {
-                                alert(data.message || '发起支付失败');
-                            }
-                        } catch (err) {
-                            console.error(err);
-                            alert('网络错误');
-                        }
-                    });
-                });
             } catch (error) {
                 console.error(error);
                 container.innerHTML = '<div class="empty-state">加载失败，请刷新重试</div>';
             }
         }
+
+        function applyFilter() {
+            let filtered = allOrders;
+            if (currentFilter === 'pending') {
+                filtered = allOrders.filter(o => o.status === 'pending');
+            } else if (currentFilter === 'paid') {
+                filtered = allOrders.filter(o => o.status === 'paid');
+            }
+            renderOrders(filtered);
+        }
+
+        function initFilterTabs() {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.status;
+                    applyFilter();
+                });
+            });
+        }
+
         async function init() {
             if (checkAuth()) {
                 await updateDropdownUser();
-                const navUser = document.getElementById('navUser');
-                if (navUser) navUser.style.display = 'block';
                 loadOrders();
+                initFilterTabs();
                 const logoutBtn = document.getElementById('logoutBtn');
                 if (logoutBtn) logoutBtn.addEventListener('click', logout);
             }

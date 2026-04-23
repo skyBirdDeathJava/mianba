@@ -69,6 +69,7 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
                 users.update({
                     "invite_count": inviter.get("invite_count", 0) + 1,
                     "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                    "cocoa_beans": inviter.get("cocoa_beans", 0) + 10,
                     "updated_at": datetime.now().isoformat()
                 }, User.user_id == inviter["user_id"])
                 inviter_bonus = True
@@ -182,6 +183,12 @@ def get_user_info(user_id: str):
         membership = get_user_membership(user_id)
         phone = user.get("phone", "")
         masked_phone = phone[:3] + "****" + phone[-4:] if phone and len(phone) == 11 else phone
+        
+        records = db.table("interview_records")
+        Record = Query()
+        completed = records.search((Record.user_id == user_id) & (Record.status == "completed"))
+        total_analyzes = len(completed)
+        
         return {
             "user_id": user.get("user_id"),
             "username": user.get("username"),
@@ -190,7 +197,7 @@ def get_user_info(user_id: str):
             "has_password": bool(user.get("password_hash")),
             "avatar": user.get("avatar", ""),
             "membership_type": user.get("membership_type", "free"),
-            "total_analyzes": user.get("usage_count", 0),          # 历史复盘总次数
+            "total_analyzes": total_analyzes,
             "total_audio_seconds": user.get("usage_audio_seconds", 0),
             "created_at": user.get("created_at"),
             "invite_code": user.get("invite_code", ""),
@@ -200,7 +207,6 @@ def get_user_info(user_id: str):
             "signed_days": user.get("signed_days", []),
             "last_sign_date": user.get("last_sign_date", ""),
             "consecutive_days": user.get("consecutive_days", 0),
-            # 剩余次数从 user_quotas 获取
             "review_quota": quotas["review_quota"],
             "mock_quota": quotas["mock_quota"],
             "membership_plan": membership["plan_id"],
@@ -386,3 +392,55 @@ def update_nickname_user(user_id: str, nickname: str):
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
         return {"success": True, "message": "昵称修改成功"}
+
+def get_user_stats(user_id: str):
+    """获取用户统计：总优化回答数、节省时间、本周每日使用次数"""
+    from datetime import timedelta
+    from collections import defaultdict
+    import json
+    
+    with get_db() as db:
+        records = db.table("interview_records")
+        Record = Query()
+        completed = records.search((Record.user_id == user_id) & (Record.status == "completed"))
+        
+        total_optimizations = 0
+        for rec in completed:
+            qa_pairs = rec.get("qa_pairs", [])
+            if isinstance(qa_pairs, str):
+                try:
+                    qa_pairs = json.loads(qa_pairs)
+                except:
+                    qa_pairs = []
+            total_optimizations += len(qa_pairs)
+        
+        saved_hours = round(total_optimizations * 0.5, 1)
+        
+        today = datetime.now().date()
+        start_of_week = today - timedelta(days=today.weekday())
+        daily_counts = defaultdict(int)
+        for rec in completed:
+            try:
+                created_date = datetime.fromisoformat(rec["created_at"]).date()
+                if start_of_week <= created_date <= today:
+                    date_str = created_date.isoformat()
+                    daily_counts[date_str] += 1
+            except:
+                continue
+        
+        weekly_usage = []
+        for i in range(7):
+            date = start_of_week + timedelta(days=i)
+            if date > today:
+                break
+            date_str = date.isoformat()
+            weekly_usage.append({
+                "date": date_str,
+                "count": daily_counts.get(date_str, 0)
+            })
+        
+        return {
+            "total_optimizations": total_optimizations,
+            "saved_hours": saved_hours,
+            "weekly_usage": weekly_usage
+        }

@@ -429,6 +429,7 @@
         }
         .invite-stat-item {
             flex: 1;
+            text-align: center;
         }
         .invite-stat-label {
             font-size: 12px;
@@ -650,8 +651,13 @@
                 <div class="stat-label">已复盘次数</div>
             </div>
             <div class="stat-card">
+                <div class="stat-number" id="totalOptimizations">0</div>
+                <div class="stat-label">资深面试官已为你优化回答</div>
+                <div style="font-size: 12px; color:#9aa0a6;">≈ 节省 <span id="savedHours">0</span> 小时</div>
+            </div>
+            <div class="stat-card">
                 <div class="stat-number" id="pointsRemaining">0</div>
-                <div class="stat-label">专业复盘剩余次数</div>
+                <div class="stat-label">复盘剩余次数</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="mockInterviewTimes">0</div>
@@ -662,6 +668,12 @@
                 <div class="stat-label">🥜 面豆</div>
                 <a href="/exchange.html" style="text-decoration: none; color: #ff6b6b; font-weight: 600; font-size: 14px; display: block; margin-top: 8px;">去兑换</a>
             </div>
+        </div>
+
+        <!-- 会员权益摘要 -->
+        <div id="membershipBenefits" style="margin-top: 12px; background: #fff8f0; border-radius: 16px; padding: 12px; text-align: center; font-size: 13px;">
+            <span>✨ 升级会员可享：每周3-5次专家复盘 · 每周3-5次AI模拟 · 不限时长 · 优先处理 · 导出报告 · 无水印 · 全文复制 ✨</span>
+            <a href="/buy.html" style="color: #ff6b6b; margin-left: 12px; text-decoration: none; font-weight: 600;">查看会员套餐 →</a>
         </div>
 
         <!-- 会员卡片 -->
@@ -689,18 +701,18 @@
         <!-- 次数包明细 -->
         <div class="quotas-card">
             <div class="quotas-header" id="toggleQuotasBtn">
-                <h3>📦 我的优惠包明细</h3>
+                <h3>📦 我的权益包</h3>
                 <span class="toggle-icon" id="toggleIcon">▼</span>
             </div>
             <div id="quotasList" class="quotas-list">
-                <div class="empty-state">暂无优惠包，去购买套餐吧～</div>
+                <div class="empty-state">暂无权益包，去购买套餐吧～</div>
             </div>
         </div>
 
         <!-- 邀请卡片 -->
         <div class="invite-card">
             <div class="invite-header">
-                <h3>🎁 邀请好友，免费得次数</h3>
+                <h3>🎁 邀请好友，双方各得1次免费复盘</h3>
                 <div class="invite-code-box">
                     <span id="inviteCode">加载中</span>
                     <button class="copy-btn" onclick="copyInviteCode()">📋</button>
@@ -712,12 +724,33 @@
                     <div class="invite-stat-value" id="inviteCount">0</div>
                 </div>
                 <div class="invite-stat-item">
-                    <div class="invite-stat-label">邀请获得次数</div>
+                    <div class="invite-stat-label">已获复盘次数</div>
                     <div class="invite-stat-value" id="inviteBonus">0</div>
                 </div>
             </div>
-            <p class="invite-tip">邀请好友注册，双方各享 1 次免费复盘，邀请无上限，免费复盘无上限！</p>
+            <p class="invite-tip">邀请好友注册并完成首次复盘，双方各得1次免费复盘次数，邀请越多，福利越多！</p>
+            <div id="tierRewardSection" style="margin: 16px 0; display: none;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+                    <span>🏆 再邀请 <span id="remainingInvites">0</span> 人</span>
+                    <span>🎁 额外获得 <span id="nextReward">0</span> 次复盘</span>
+                </div>
+                <div style="background: #e8ecf0; border-radius: 20px; height: 8px; overflow: hidden;">
+                    <div id="tierProgressFill" style="width: 0%; background: linear-gradient(90deg, #ff6b6b, #ee5a24); height: 100%; transition: width 0.5s ease;"></div>
+                </div>
+                <div style="font-size: 11px; color: #9aa0a6; text-align: right; margin-top: 4px;">当前进度 <span id="progressPercent">0</span>%</div>
+            </div>
+            <div id="savedMoneySection" style="background: #e8f5e9; border-radius: 16px; padding: 12px; margin-bottom: 16px; text-align: center;">
+                <span style="font-size: 13px; color: #2e7d32;">💰 累计已为您节省 <strong id="savedMoney">0</strong> 元</span>
+            </div>
             <button class="share-btn" onclick="shareInvite()">📤 邀请朋友</button>
+            <button class="share-btn" id="generatePosterBtn" style="margin-top: 12px; background: linear-gradient(135deg, #42a5f5, #1e88e5);">🎨 生成专属邀请海报</button>
+        </div>
+
+        <!-- 本周使用趋势 -->
+        <div class="trend-card" style="background: white; border-radius: 24px; padding: 20px; margin-bottom: 24px;">
+            <h3 style="font-size: 16px; margin-bottom: 12px;">📊 本周使用趋势</h3>
+            <canvas id="weeklyChart" width="400" height="200" style="width:100%; max-width:500px; height:auto;"></canvas>
+            <div id="weeklyData" style="font-size: 12px; color:#9aa0a6; text-align: center; margin-top: 8px;"></div>
         </div>
 
         <!-- 选项卡 -->
@@ -888,6 +921,104 @@
             }
         }
 
+        // ========== 用户统计数据 ==========
+        async function loadUserStats() {
+            try {
+                const res = await fetchWithAuth('/api/user/stats');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('totalOptimizations').innerText = data.total_optimizations || 0;
+                    document.getElementById('savedHours').innerText = data.saved_hours || 0;
+                    renderWeeklyChart(data.weekly_usage);
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+
+        function renderWeeklyChart(weeklyUsage) {
+            if (!weeklyUsage || weeklyUsage.length === 0) return;
+            const canvas = document.getElementById('weeklyChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const width = canvas.clientWidth || 400;
+            const height = 180;
+            canvas.width = width;
+            canvas.height = height;
+            ctx.clearRect(0, 0, width, height);
+
+            const counts = weeklyUsage.map(d => d.count);
+            const maxCount = Math.max(...counts, 1);
+            const padding = { top: 30, bottom: 40, left: 20, right: 20 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            const dayLabels = ['一', '二', '三', '四', '五', '六', '日'];
+
+            const points = weeklyUsage.map((d, i) => ({
+                x: padding.left + (i / (weeklyUsage.length - 1)) * chartWidth,
+                y: padding.top + chartHeight - (d.count / maxCount) * chartHeight,
+                count: d.count
+            }));
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                const cp1x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
+                const cp1y = points[i-1].y;
+                const cp2x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
+                const cp2y = points[i].y;
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, points[i].x, points[i].y);
+            }
+
+            const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
+            gradient.addColorStop(0, 'rgba(255,107,107,0.5)');
+            gradient.addColorStop(1, 'rgba(255,107,107,0.05)');
+
+            ctx.lineTo(points[points.length - 1].x, height - padding.bottom);
+            ctx.lineTo(points[0].x, height - padding.bottom);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                const cp1x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
+                const cp1y = points[i-1].y;
+                const cp2x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
+                const cp2y = points[i].y;
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, points[i].x, points[i].y);
+            }
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            points.forEach((point, i) => {
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(point.count, point.x, point.y - 12);
+
+                ctx.fillStyle = '#888';
+                ctx.font = '11px sans-serif';
+                ctx.fillText(`周${dayLabels[i]}`, point.x, height - 12);
+            });
+
+            const total = weeklyUsage.reduce((sum, d) => sum + d.count, 0);
+            const weeklyData = document.getElementById('weeklyData');
+            if (weeklyData) {
+                weeklyData.innerHTML = `<span style="color: #ff6b6b; font-weight: bold;">${total}</span> 次 · 本周使用趋势`;
+            }
+        }
+
         // ========== 加载次数包明细（包括注册赠送、兑换、购买） ==========
         async function loadQuotaItems() {
             try {
@@ -897,10 +1028,7 @@
                 if (container) {
                     if (data.success && data.items && data.items.length > 0) {
                         container.innerHTML = data.items.map(item => {
-                            // 构建名称行
                             let nameText = item.product_name || '次数包';
-
-                            // 构建次数行
                             let timesText = '';
                             if (item.review_times > 0 && item.mock_times > 0) {
                                 timesText = `复盘 ${item.review_times}次 + 模拟 ${item.mock_times}次`;
@@ -909,20 +1037,13 @@
                             } else if (item.mock_times > 0) {
                                 timesText = `模拟 ${item.mock_times}次`;
                             }
-
-                            // 构建时长描述
                             let durationText = item.duration_text || '';
-
-                            // 构建到期描述
                             let expireText = item.expires_at ? `📅 ${new Date(item.expires_at).toLocaleDateString()} 到期` : '⏳ 长期有效';
-
-                            // 构建权益标签
                             let badgesHtml = '';
                             if (item.badges && item.badges.length > 0) {
                                 const badgeHtmls = item.badges.map(b => `<span class="badge">${b}</span>`).join(' ');
                                 badgesHtml = `<div class="quota-detail" style="margin-top: 4px;">${badgeHtmls}</div>`;
                             }
-
                             return `
                                 <div class="quota-item">
                                     <div class="quota-name">${escapeHtml(nameText)}</div>
@@ -936,7 +1057,7 @@
                             `;
                         }).join('');
                     } else {
-                        container.innerHTML = '<div class="empty-state">暂无次数包，去购买套餐吧～</div>';
+                        container.innerHTML = '<div class="empty-state">暂无权益包，去购买套餐吧～</div>';
                     }
                 }
             } catch (error) {
@@ -955,6 +1076,17 @@
                     document.getElementById('inviteCode').textContent = data.invite_code;
                     document.getElementById('inviteCount').textContent = data.invite_count || 0;
                     document.getElementById('inviteBonus').textContent = data.invite_bonus || 0;
+                    document.getElementById('savedMoney').textContent = data.saved_money || 0;
+
+                    if (data.next_tier) {
+                        document.getElementById('tierRewardSection').style.display = 'block';
+                        document.getElementById('remainingInvites').textContent = data.next_tier.remaining;
+                        document.getElementById('nextReward').textContent = data.next_tier.reward;
+                        document.getElementById('progressPercent').textContent = data.next_tier.progress_percent;
+                        document.getElementById('tierProgressFill').style.width = data.next_tier.progress_percent + '%';
+                    } else {
+                        document.getElementById('tierRewardSection').style.display = 'none';
+                    }
                 } else {
                     document.getElementById('inviteCode').textContent = '获取失败';
                 }
@@ -963,23 +1095,131 @@
             }
         }
 
+        async function generatePoster() {
+            const inviteCode = document.getElementById('inviteCode').textContent;
+            const inviteLink = `http://c9eb2ceb.natappfree.cc?invite=${inviteCode}`;
+            document.getElementById('posterInviteCode').textContent = inviteCode;
+            const modal = document.getElementById('posterModal');
+            const posterContainer = document.getElementById('posterContainer');
+            posterContainer.innerHTML = posterContainer.innerHTML.replace(/XXXXXX/g, inviteCode).replace(/http:\/\/c9eb2ceb\.natappfree\.cc\?invite=XXXXXX/g, inviteLink);
+            modal.style.display = 'flex';
+
+            setTimeout(async () => {
+                try {
+                    const canvas = await html2canvas(posterContainer, {
+                        scale: 2,
+                        backgroundColor: null,
+                        useCORS: true
+                    });
+                    window.posterCanvas = canvas;
+                    const img = document.createElement('img');
+                    img.src = canvas.toDataURL();
+                    img.style.width = '100%';
+                    img.style.borderRadius = '20px';
+                    posterContainer.parentNode.insertBefore(img, posterContainer.nextSibling);
+                    posterContainer.style.display = 'none';
+                } catch (err) {
+                    console.error('生成海报失败', err);
+                    alert('生成失败，请重试');
+                }
+            }, 100);
+        }
+
+        function closePosterModal() {
+            const modal = document.getElementById('posterModal');
+            modal.style.display = 'none';
+            const posterContainer = document.getElementById('posterContainer');
+            const nextImg = posterContainer.nextSibling;
+            if (nextImg && nextImg.tagName === 'IMG') {
+                nextImg.remove();
+            }
+            posterContainer.style.display = 'block';
+        }
+
+        function savePoster() {
+            if (window.posterCanvas) {
+                const link = document.createElement('a');
+                link.download = '面吧邀请海报.png';
+                link.href = window.posterCanvas.toDataURL();
+                link.click();
+            } else {
+                alert('请先生成海报');
+            }
+        }
+
         function copyInviteCode() {
-            const code = document.getElementById('inviteCode').textContent;
-            navigator.clipboard.writeText(code);
-            showInfo('邀请码已复制');
+            const code = document.getElementById('inviteCode').innerText;
+            if (code && code !== '加载中...' && code !== '获取失败') {
+                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+
+上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+
+🔥 新用户专享：0元体验专业复盘
+
+我的邀请码：${code}
+
+👇 点击链接领取福利
+
+http://c9eb2ceb.natappfree.cc?invite=${code}
+
+（注册时填写邀请码，双方各得1次免费专业复盘）
+
+✨让每一次面试都有回响，助你拿下心仪Offer！`;
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showInfo('邀请文案已复制，快去分享给好友吧！');
+                }).catch(() => {
+                    showInfo('复制失败，请手动复制');
+                });
+            }
         }
 
         function shareInvite() {
-            const code = document.getElementById('inviteCode').textContent;
-            const url = `http://gef3663e.natappfree.cc?invite=${code}`;
+            const code = document.getElementById('inviteCode').innerText;
+            if (!code || code === '加载中...' || code === '获取失败') {
+                showInfo('请先登录获取邀请码');
+                return;
+            }
+            const url = `http://c9eb2ceb.natappfree.cc?invite=${code}`;
+            const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+
+上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+
+🔥 新用户专享：0元体验专业复盘
+
+我的邀请码：${code}
+
+👇 点击链接领取福利
+
+${url}
+
+（注册时填写邀请码，双方各得1次免费专业复盘）
+
+✨让每一次面试都有回响，助你拿下心仪Offer！`;
             if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
-                    text: '送你免费面试分析次数，点击注册：',
+                    text: text,
                     url: url
+                }).catch(err => {
+                    console.error('分享失败:', err);
+                    fallbackShare(text, url);
                 });
             } else {
-                prompt('复制链接分享给好友', url);
+                fallbackShare(text, url);
+            }
+        }
+
+        function fallbackShare(text, url) {
+            const shareText = `${text}`;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showInfo('分享内容已复制到剪贴板，快去粘贴给好友吧！');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    showInfo('复制失败，请手动复制');
+                });
+            } else {
+                showInfo('请手动复制：' + shareText);
             }
         }
 
@@ -1229,7 +1469,6 @@
                 if (data.success) {
                     const user = data.user;
                     const nickname = user.nickname || user.username;
-                    const initial = nickname.charAt(0);
                     let membershipTitle = '面友';
                     if (user.membership_type === 'monthly') membershipTitle = '面侠';
                     else if (user.membership_type === 'quarterly') membershipTitle = '面师';
@@ -1252,26 +1491,22 @@
             await loadInviteInfo();
             await loadMembershipQuotas();
             await loadQuotaItems();
+            await loadUserStats();
             switchTab('favorites');
 
-            // 选项卡绑定
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.addEventListener('click', () => switchTab(tab.dataset.tab));
             });
 
-            // 编辑资料按钮
             const editBtn = document.getElementById('editProfileBtn');
             if (editBtn) editBtn.addEventListener('click', showEditProfile);
 
-            // 设置密码按钮
             const setPwdBtn = document.getElementById('setPasswordBtn');
             if (setPwdBtn) setPwdBtn.addEventListener('click', showSetPassword);
 
-            // 退出登录
             const logoutBtn = document.getElementById('logoutBtn');
             if (logoutBtn) logoutBtn.addEventListener('click', logout);
 
-            // 保存编辑（昵称/密码）
             const saveEditBtn = document.getElementById('saveEditBtn');
             if (saveEditBtn) saveEditBtn.addEventListener('click', () => {
                 const nicknameInput = document.getElementById('editNicknameInput');
@@ -1283,7 +1518,6 @@
                 }
             });
 
-            // 折叠次数包明细
             const toggleBtn = document.getElementById('toggleQuotasBtn');
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', () => {
@@ -1296,37 +1530,45 @@
                 });
             }
 
-            // 头像上传功能已禁用
-            // const avatarInput = document.getElementById('avatarInput');
-            // if (avatarInput) {
-            //     avatarInput.addEventListener('change', async (e) => {
-            //         const file = e.target.files[0];
-            //         if (!file) return;
-            //         const formData = new FormData();
-            //         formData.append('file', file);
-            //         try {
-            //             const token = localStorage.getItem('token');
-            //             const res = await fetch('/api/user/avatar', {
-            //                 method: 'POST',
-            //                 headers: { 'Authorization': `Bearer ${token}` },
-            //                 body: formData
-            //             });
-            //             const data = await res.json();
-            //             if (data.success) {
-            //                 currentUser.avatar = data.avatar_url;
-            //                 updateUI();
-            //             } else {
-            //                 console.error('上传失败:', data.message);
-            //             }
-            //         } catch (error) {
-            //             console.error('上传头像失败:', error);
-            //         }
-            //     });
-            // }
+            document.getElementById('generatePosterBtn')?.addEventListener('click', generatePoster);
+            document.getElementById('savePosterBtn')?.addEventListener('click', savePoster);
         }
 
-        // 启动
         document.addEventListener('DOMContentLoaded', init);
     </script>
+    <script src="https://cdn.bootcdn.net/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <div id="posterModal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 90%; width: 360px; text-align: center;">
+            <h3>邀请海报</h3>
+            <div id="posterContainer" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: 30px 20px; color: white; font-family: sans-serif;">
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <div style="font-size: 28px; margin-bottom: 8px;">🎯</div>
+                    <div style="font-size: 20px; font-weight: bold;">面吧 - 面试复盘专家</div>
+                    <div style="font-size: 13px; opacity: 0.9;">深度专业分析你的面试表现</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 12px; opacity: 0.8; margin-bottom: 8px;">我的专属邀请码</div>
+                    <div id="posterInviteCode" style="font-size: 32px; font-weight: bold; letter-spacing: 4px;">XXXXXX</div>
+                </div>
+                <div style="text-align: left; font-size: 13px; opacity: 0.9; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">
+                    <div>🎁兄弟/姐妹，我用的面试复盘神器推荐给你！</div>
+                    <div style="margin-top: 8px;">上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。</div>
+                    <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘</div>
+                    <div style="margin-top: 8px;">我的邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
+                    <div style="margin-top: 8px;">👇 点击链接领取福利</div>
+                    <div style="margin-top: 8px; font-size: 11px;">http://c9eb2ceb.natappfree.cc?invite=XXXXXX</div>
+                    <div style="margin-top: 8px;">（注册时填写邀请码，双方各得1次免费专业复盘）</div>
+                    <div style="margin-top: 8px;">✨让每一次面试都有回响，助你拿下心仪Offer！</div>
+                </div>
+                <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">
+                    长按识别二维码或输入邀请码注册
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closePosterModal()">关闭</button>
+                <button id="savePosterBtn" class="btn-save">保存图片</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

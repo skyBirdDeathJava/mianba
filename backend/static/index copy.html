@@ -384,7 +384,7 @@
             border-color: #ff6b6b;
         }
 
-        /* 分析按钮区域 */
+        /* 复盘按钮区域 */
         .analyze-section {
             margin-top: 24px;
         }
@@ -564,6 +564,10 @@
         }
         .tip-box .icon {
             font-size: 20px;
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            vertical-align: middle;
         }
 
         /* 禁止选择文本（防止手动复制） */
@@ -952,7 +956,7 @@
                     <span>🎙️</span> 上传新面试
                 </div>
                 <div class="quick-action" onclick="window.location.href='/mock_interview.html'">
-                    <span>🤖</span> AI 模拟面试
+                    <span>🤖</span> 真实场景模拟（基于复盘报告）
                 </div>
                 <div class="quota-info">
                     <div class="quota-label">剩余复盘次数</div>
@@ -961,13 +965,13 @@
             </div>
 
             <div class="sidebar-card">
-                <div class="sidebar-title">📋 最近分析</div>
+                <div class="sidebar-title">📋 最近复盘</div>
                 <input type="text" id="historySearch" placeholder="🔍 按文件名搜索" style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:20px; margin-bottom:12px;">
                 <div id="historyList">
                     <div class="empty-state" style="padding: 40px; text-align: center;">
                         <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
                         <div style="color: #9aa0a6;">还没有复盘记录？</div>
-                        <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次分析吧！</div>
+                        <div style="color: #9aa0a6; font-size: 12px;">上传你的第一次面试录音或填写面经，让专家帮你优化回答。</div>
                     </div>
                 </div>
             </div>
@@ -981,7 +985,7 @@
                     <div class="module-header">
                         <div>
                             <div class="module-title">🎙️ 面试复盘</div>
-                            <div class="module-desc">上传面试录音 + 简历资料，获取专家级回答优化建议</div>
+                            <div class="module-desc">上传录音或填写面经，资深面试官团队为你深度解析，输出可落地的优化方案</div>
                         </div>
                     </div>
                     <div class="module-body">
@@ -994,18 +998,19 @@
                         <!-- 录音模式面板 -->
                         <div id="audioModePanel">
                             <div class="tip-box">
-                                <span class="icon">💡</span>
-                                <div>分析成功会扣除1次复盘次数；<strong>分析失败不会扣减次数</strong>，请放心重试。<br>
-                                支持格式：MP3/MP4/M4A，录音时长请控制在您的权益范围内（超出将无法分析）。</div>
+                                <span class="icon">👨‍💼</span>
+                                <div>复盘成功会扣除1次复盘次数；<strong>复盘失败不会扣减次数</strong>，请放心重试。<br>
+                                支持格式：MP3/M4A/AAC，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
+                                <span style="font-size: 12px;">✨ 所有分析均由资深面试官团队完成。</span></div>
                             </div>
 
                             <div class="upload-grid">
                                 <div>
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
-                                    <div class="upload-box-title">上传面试录音</div>
-                                    <div class="upload-box-desc">MP3 / MP4 / M4A，支持2小时以内</div>
-                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a" style="display: none;">
+                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC)</span></div>
+                                    <div class="upload-box-desc">支持2小时以内</div>
+                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
                             </div>
@@ -1014,8 +1019,8 @@
                             <div>
                                 <div class="upload-box required" id="resumeUploadBox" style="border: 2px dashed #ff6b6b;">
                                     <div class="upload-box-icon">📄</div>
-                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span></div>
-                                    <div class="upload-box-desc">支持：PDF / 图片，用于个性化优化</div>
+                                    <div class="upload-box-title">上传简历 <span style="color: #f44336;">*</span> <span style="font-size: 12px; color:#9aa0a6;">(PDF/图片)</span></div>
+                                    <div class="upload-box-desc">必填，用于个性化优化</div>
                                     <input type="file" id="resumeInput" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
                                 </div>
                                 <div id="resumeFileList" class="file-list"></div>
@@ -1027,7 +1032,7 @@
                             <div class="upload-box" id="projectUploadBox" style="border: 2px dashed #d9d9d9;">
                                 <div class="upload-box-icon">💼</div>
                                 <div class="upload-box-title">工作/实习/项目经历（选填）</div>
-                                <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升分析精准度</div>
+                                <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升复盘精准度</div>
                                 <input type="file" id="projectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
                             </div>
                             <div id="projectFileList" class="file-list"></div>
@@ -1037,17 +1042,17 @@
 
                         <div class="analyze-section">
                             <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
-                            <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始分析 →</button>
-                            <div class="info-note" id="analyzeNote">上传录音和简历后即可开始分析</div>
+                            <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始专家复盘 →</button>
+                            <div class="info-note" id="analyzeNote">上传录音和简历后即可开始复盘</div>
                         </div>
                         </div>
 
                         <!-- 文字模式面板 -->
                         <div id="textModePanel" style="display: none;">
                             <div class="text-mode-tip">
-                                <span class="icon">💡</span>
-                                <div>回忆面试中的问题，逐条填写。AI将针对每个问题给出优化建议。<br>
-                                <strong>注意：</strong>分析成功会扣除1次复盘次数，分析失败不会扣减。</div>
+                                <span class="icon">👨‍💼</span>
+                                <div>回忆面试中的问题，逐条填写。资深面试官团队将针对每个问题给出优化建议。<br>
+                                <strong>注意：</strong>复盘成功会扣除1次复盘次数，复盘失败不会扣减。</div>
                             </div>
 
                             <div style="margin-bottom: 16px;">
@@ -1073,33 +1078,33 @@
                             <div style="margin-top: 16px;">
                                 <div class="upload-box" id="textProjectUploadBox" style="border: 2px dashed #d9d9d9;">
                                     <div class="upload-box-icon">💼</div>
-                                    <div class="upload-box-title">工作/实习/项目经历（选填）</div>
-                                    <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升分析精准度</div>
+                                    <div class="upload-box-title">补充工作//实习/项目经历（选填）<span style="font-size: 12px; color:#9aa0a6;">（让建议更精准）</span></div>
+                                    <div class="upload-box-desc">支持 PDF/图片/TXT</div>
                                     <input type="file" id="textProjectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
                                 </div>
                                 <div id="textProjectFileList" class="file-list"></div>
                             </div>
 
-                            <textarea id="textExtraContext" rows="2" placeholder="补充说明（可选）：例如"这个项目是我独立完成的"、"当时遇到的最大困难是...""></textarea>
+                            <textarea id="textExtraContext" rows="2" placeholder="补充说明（可选）：例如「这个项目是我独立完成的」、「当时遇到的最大困难是...」"></textarea>
 
                             <div class="analyze-section">
                                 <div id="quotaWarningText" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
-                                <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始分析 →</button>
-                                <div class="text-mode-note" id="textAnalyzeNote">填写至少一个问题后即可开始分析</div>
+                                <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始专家复盘 →</button>
+                                <div class="text-mode-note" id="textAnalyzeNote">填写至少一个问题后即可开始复盘</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 分析结果/历史报告视图 -->
+                <!-- 复盘结果/历史报告视图 -->
                 <div class="module-card" id="resultCard" style="display: none;">
                     <div class="module-header">
                         <div>
-                            <div class="module-title" id="reportTitle">📋 分析报告</div>
+                            <div class="module-title" id="reportTitle">📋 复盘报告</div>
                             <div class="module-desc" id="reportDesc">面试问答对 + 专家优化建议</div>
                         </div>
                         <div style="display: flex; gap: 12px; align-items: center;">
-                            <button class="action-btn" id="backToNewBtn" style="display: none;">← 新建分析</button>
+                            <button class="action-btn" id="backToNewBtn" style="display: none;">← 新建复盘</button>
                             <button class="favorite-btn" id="recordFavoriteBtn" style="display: none; font-size: 24px;" onclick="toggleRecordFavorite()">🤍</button>
                             <button class="action-btn" id="downloadReportBtn" style="display: none;">📥 下载报告</button>
                             <button class="action-btn" id="copyReportBtn" style="display: none;">📋 复制全文</button>
@@ -1109,7 +1114,7 @@
                         <div id="loadingPanel" style="display: none;">
                             <div class="loading-overlay">
                                 <div class="spinner"></div>
-                                <div id="loadingMessage">正在准备分析...</div>
+                                <div id="loadingMessage">正在准备复盘...</div>
                                 <div class="progress-container">
                                     <div class="progress-bar">
                                         <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
@@ -1122,6 +1127,7 @@
                         <div id="qaList"></div>
                         <div id="resultActions" style="margin-top: 24px; text-align: center; display: none;">
                             <button class="action-btn" onclick="switchView('upload')">➕ 继续复盘</button>
+                            <button class="action-btn" onclick="location.href='/mock_interview.html'">🤖 去模拟面试</button>
                             <button class="action-btn" onclick="location.href='/buy.html'">🛒 购买套餐</button>
                         </div>
                     </div>
@@ -1133,8 +1139,8 @@
                 <div class="module-card">
                     <div class="module-header">
                         <div>
-                            <div class="module-title">🤖 AI 模拟面试</div>
-                            <div class="module-desc">与AI进行模拟面试，提前适应真实场景</div>
+                            <div class="module-title">🤖 真实场景模拟</div>
+                            <div class="module-desc">基于复盘报告，AI面试官一对一专项训练，深度还原真实面试对话</div>
                         </div>
                     </div>
                     <div class="module-body">
@@ -1151,12 +1157,12 @@
                     <div class="module-header">
                         <div>
                             <div class="module-title">📁 我的报告</div>
-                            <div class="module-desc">历史分析记录，随时回顾</div>
+                            <div class="module-desc">历史复盘记录，随时回顾</div>
                         </div>
                     </div>
                     <div class="module-body">
                         <div class="empty-state">
-                            📋 历史分析记录将在这里展示
+                            📋 历史复盘记录将在这里展示
                         </div>
                     </div>
                 </div>
@@ -1293,9 +1299,9 @@
                     const quotaWarning = document.getElementById('quotaWarning');
                     if (quotaWarning) {
                         if (reviewQuota <= 3 && reviewQuota > 0) {
-                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买优惠套餐</a></span>`;
                         } else if (reviewQuota === 0) {
-                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买优惠套餐</a></span>`;
                         } else {
                             quotaWarning.innerHTML = '';
                         }
@@ -1304,9 +1310,9 @@
                     const quotaWarningText = document.getElementById('quotaWarningText');
                     if (quotaWarningText) {
                         if (reviewQuota <= 3 && reviewQuota > 0) {
-                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买</a></span>`;
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买优惠套餐</a></span>`;
                         } else if (reviewQuota === 0) {
-                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买套餐</a></span>`;
+                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买优惠套餐</a></span>`;
                         } else {
                             quotaWarningText.innerHTML = '';
                         }
@@ -1387,7 +1393,7 @@
                 uploadCard.style.display = 'block';
                 resultCard.style.display = 'none';
                 backToNewBtn.style.display = 'none';
-                reportTitle.textContent = '📋 分析报告';
+                reportTitle.textContent = '📋 复盘报告';
                 reportDesc.textContent = '面试问答对 + 专家优化建议';
                 analysisResult = null;
                 currentRecordId = null;
@@ -1840,7 +1846,7 @@
                 if (!hasResume) textAnalyzeNote.innerText = "请先上传简历";
                 else if (!hasValidQuestion) textAnalyzeNote.innerText = "请至少填写一个面试问题";
             } else {
-                textAnalyzeNote.innerText = "点击开始分析，将消耗1次复盘次数（分析失败不扣减）";
+                textAnalyzeNote.innerText = "点击开始复盘，将消耗1次复盘次数（复盘失败不扣减）";
             }
         }
 
@@ -1875,11 +1881,11 @@
                     analyzeNote.innerText = "请先上传面试录音";
                     analyzeBtn.style.border = "none";
                 } else {
-                    analyzeNote.innerText = "上传录音和简历后即可开始分析";
+                    analyzeNote.innerText = "上传录音和简历后即可开始复盘";
                     analyzeBtn.style.border = "none";
                 }
             } else {
-                analyzeNote.innerText = "点击开始分析，将消耗1次复盘次数（分析失败不扣减）";
+                analyzeNote.innerText = "点击开始复盘，将消耗1次复盘次数（复盘失败不扣减）";
                 analyzeBtn.style.border = "none";
             }
         }
@@ -1902,7 +1908,7 @@
         function getFriendlyError(error) {
             const errorMsg = error.message || String(error);
             if (errorMsg.includes('大模型返回格式错误') || errorMsg.includes('JSON')) {
-                return 'AI分析暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。';
+                return 'AI复盘暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。';
             }
             if (errorMsg.includes('上传失败') || errorMsg.includes('TOS')) {
                 return '文件上传失败，请检查网络连接后重试。';
@@ -1949,7 +1955,7 @@
                 historyList.innerHTML = `<div class="empty-state" style="padding: 40px; text-align: center;">
                     <div style="font-size: 48px; margin-bottom: 12px;">📭</div>
                     <div style="color: #9aa0a6;">还没有复盘记录？</div>
-                    <div style="color: #9aa0a6; font-size: 12px;">点击上方上传录音或填写面经开始第一次分析吧！</div>
+                    <div style="color: #9aa0a6; font-size: 12px;">上传你的第一次面试录音或填写面经，让专家帮你优化回答。</div>
                 </div>`;
                 return;
             }
@@ -2119,8 +2125,8 @@
 
                 updateProgress(45, '正在识别语音内容...', 10);
                 await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '语音识别完成，正在分析...', 15);
-                updateProgress(70, '专家正在深度分析中...', 20);
+                updateProgress(60, '语音识别完成，正在复盘...', 15);
+                updateProgress(70, '专家正在深度复盘中...', 20);
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -2132,13 +2138,13 @@
                 });
 
                 if (!analyzeRes.ok) {
-                    const errorData = await analyzeRes.json().catch(() => ({ detail: '分析失败' }));
-                    throw new Error(errorData.detail || '分析失败');
+                    const errorData = await analyzeRes.json().catch(() => ({ detail: '复盘失败' }));
+                    throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '正在生成分析报告...', 5);
+                updateProgress(90, '正在生成复盘报告...', 5);
                 analysisResult = await analyzeRes.json();
-                updateProgress(100, '分析完成！');
+                updateProgress(100, '复盘完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 currentRecordId = analysisResult.record_id;
                 switchView('result');
@@ -2152,9 +2158,9 @@
                 qaList.innerHTML = `
                     <div class="empty-state" style="color: #f44336;">
                         <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
-                        <div style="font-weight: 500; margin-bottom: 8px;">分析遇到问题</div>
+                        <div style="font-weight: 500; margin-bottom: 8px;">复盘遇到问题</div>
                         <div style="font-size: 14px;">${friendlyError}</div>
-                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次分析未扣除您的复盘次数，请放心重试。</div>
+                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次复盘未扣除您的复盘次数，请放心重试。</div>
                         <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
                             重新开始
                         </button>
@@ -2183,10 +2189,10 @@
             currentRecordId = null;
 
             try {
-                updateProgress(10, '正在准备分析...');
+                updateProgress(10, '正在准备复盘...');
                 const token = localStorage.getItem('token');
 
-                updateProgress(30, '专家正在深度分析中...');
+                updateProgress(30, '专家正在深度复盘中...');
 
                 const title = document.getElementById('textTitle')?.value.trim() || '';
 
@@ -2200,14 +2206,14 @@
                 });
 
                 if (!analyzeRes.ok) {
-                    const errorData = await analyzeRes.json().catch(() => ({ detail: '分析失败' }));
-                    throw new Error(errorData.detail || '分析失败');
+                    const errorData = await analyzeRes.json().catch(() => ({ detail: '复盘失败' }));
+                    throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '正在生成分析报告...');
+                updateProgress(90, '正在生成复盘报告...');
                 analysisResult = await analyzeRes.json();
                 currentRecordId = analysisResult.record_id;
-                updateProgress(100, '分析完成！');
+                updateProgress(100, '复盘完成！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 switchView('result');
                 await loadHistoryDetail(currentRecordId);
@@ -2221,9 +2227,9 @@
                 qaList.innerHTML = `
                     <div class="empty-state" style="color: #f44336;">
                         <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
-                        <div style="font-weight: 500; margin-bottom: 8px;">分析遇到问题</div>
+                        <div style="font-weight: 500; margin-bottom: 8px;">复盘遇到问题</div>
                         <div style="font-size: 14px;">${friendlyError}</div>
-                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次分析未扣除您的复盘次数，请放心重试。</div>
+                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次复盘未扣除您的复盘次数，请放心重试。</div>
                         <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
                             重新开始
                         </button>
