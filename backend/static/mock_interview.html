@@ -820,70 +820,80 @@
             } catch (e) { console.error(e); showToast('创建面试会话失败'); }
         }
 
-        function getFemaleVoice() {
-            return new Promise((resolve) => {
-                let voices = synth.getVoices();
-                if (voices.length === 0) {
-                    synth.onvoiceschanged = () => {
-                        voices = synth.getVoices();
-                        resolve(findVoice(voices));
-                    };
-                } else {
-                    resolve(findVoice(voices));
-                }
+        // ========== TTS：HTTP 非流式接口 ==========
+        async function fallbackToNonStreaming(text) {
+            const response = await fetch('/api/tts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
             });
-        }
-        function findVoice(voices) {
-            let preferred = voices.find(v => v.lang === 'zh-CN' && (v.name.includes('Tingting') || v.name.includes('Ting') || v.name.includes('女')));
-            if (!preferred) preferred = voices.find(v => v.lang === 'zh-CN');
-            if (!preferred) preferred = voices.find(v => v.lang.startsWith('zh'));
-            return preferred || null;
+            const data = await response.json();
+            if (data.success && data.audio) {
+                // 用 Blob 方式播放，兼容性更好
+                const byteCharacters = atob(data.audio);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: 'audio/mp3' });
+                const url = URL.createObjectURL(blob);
+                const audio = new Audio(url);
+                
+                return new Promise((resolve, reject) => {
+                    audio.onended = () => {
+                        URL.revokeObjectURL(url);
+                        resolve();
+                    };
+                    audio.onerror = (e) => {
+                        URL.revokeObjectURL(url);
+                        console.error('音频播放错误:', e);
+                        reject(e);
+                    };
+                    audio.play().catch(e => {
+                        console.error('Play error:', e);
+                        reject(e);
+                    });
+                });
+            } else {
+                throw new Error('TTS failed: ' + (data.detail || 'unknown'));
+            }
         }
 
         async function speakText(text, isIntro = false) {
             const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
-            return new Promise(async (resolve) => {
-                if (!synth) { resolve(); return; }
-                if (!audioUnlocked) unlockAudio();
-                bubble.style.display = 'block';
-                typingDots.style.display = 'none';
-                textSpan.innerText = '';
-                if (avatar) avatar.classList.add('speaking');
+            bubble.style.display = 'block';
+            typingDots.style.display = 'none';
+            textSpan.innerText = '';
+            if (avatar) avatar.classList.add('speaking');
 
-                const femaleVoice = await getFemaleVoice();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'zh-CN';
-                utterance.rate = 0.85;
-                utterance.pitch = 1.2;
-                utterance.volume = 1;
-                if (femaleVoice) utterance.voice = femaleVoice;
-                utterance.onend = () => {
-                    if (avatar) avatar.classList.remove('speaking');
-                    setTimeout(() => { bubble.style.display = 'none'; }, 500);
-                    resolve();
-                };
-                synth.speak(utterance);
+            let index = 0;
+            const typeInterval = setInterval(() => {
+                if (index < text.length) {
+                    textSpan.innerText += text[index];
+                    index++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 80);
 
-                let index = 0;
-                const typeInterval = setInterval(() => {
-                    if (index < text.length) {
-                        textSpan.innerText += text[index];
-                        index++;
-                    } else {
-                        clearInterval(typeInterval);
-                    }
-                }, 280);
-                utterance.onend = () => {
-                    if (avatar) avatar.classList.remove('speaking');
-                    const checkComplete = setInterval(() => {
-                        if (index >= text.length) {
-                            clearInterval(checkComplete);
-                            setTimeout(() => { bubble.style.display = 'none'; }, 500);
-                            resolve();
-                        }
-                    }, 50);
-                };
-            });
+            try {
+                // 再次确保音频已解锁（关键！移动端可能需要多次激活）
+                unlockAudio();
+                await fallbackToNonStreaming(text);
+            } catch (e) {
+                console.error('语音合成最终失败', e);
+                clearInterval(typeInterval);
+                textSpan.innerText = text;
+                await new Promise(resolve => setTimeout(resolve, 3000));
+            } finally {
+                clearInterval(typeInterval);
+                textSpan.innerText = text;
+                if (avatar) avatar.classList.remove('speaking');
+                setTimeout(() => {
+                    bubble.style.display = 'none';
+                }, 500);
+            }
         }
 
         function checkAuth() {
@@ -1069,16 +1079,18 @@
         }
         function unlockAudio() {
             if (audioUnlocked) return;
-            const ac = new (window.AudioContext || window.webkitAudioContext)();
-            const emptyBuffer = ac.createBuffer(1, 1, 22050);
-            const source = ac.createBufferSource();
-            source.buffer = emptyBuffer;
-            source.connect(ac.destination);
-            source.start();
-            ac.close().catch(e => console.warn);
-            const utterance = new SpeechSynthesisUtterance('');
-            utterance.volume = 0;
-            synth.speak(utterance);
+            // 用 AudioContext 解锁音频播放权限（不需要原生语音合成）
+            try {
+                const ac = new (window.AudioContext || window.webkitAudioContext)();
+                const emptyBuffer = ac.createBuffer(1, 1, 22050);
+                const source = ac.createBufferSource();
+                source.buffer = emptyBuffer;
+                source.connect(ac.destination);
+                source.start();
+                ac.close().catch(e => console.warn);
+            } catch(e) {
+                console.warn('AudioContext unlock failed:', e);
+            }
             audioUnlocked = true;
         }
 

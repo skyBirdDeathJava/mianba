@@ -9,3 +9,5 @@ openai
 alibabacloud-dypnsapi20170525
 alibabacloud-tea-openapi
 alibabacloud-tea-util
+websockets
+httpx

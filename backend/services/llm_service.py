@@ -75,6 +75,34 @@ def build_analysis_prompt(
 3. **回答优化**：针对每个候选人的回答，生成优化后的答案
 4. **给出建议**：提供回答思路、逻辑框架和具体可执行的改进建议
 5. **问题诊断**：分析原始回答存在的问题和不足
+6. **回答打分**：给每道题候选人的回答打分（满分100）
+"""
+
+    scoring_rules_section = """
+# 评分规则
+
+## 5.1 评分标准
+每道题满分100分，根据以下维度评分：
+
+| 维度 | 权重 | 评分标准 |
+|------|------|----------|
+| 准确性 | 35% | 答案内容是否准确、是否符合事实和技术规范 |
+| 完整性 | 30% | 回答是否覆盖问题所有要点、是否完整全面 |
+| 逻辑性 | 20% | 回答逻辑是否清晰、层次是否分明 |
+| 表达性 | 15% | 表达是否流畅、专业、简洁 |
+
+## 5.2 分数对应等级
+- 90-100分：优秀（接近完美，符合大厂标准）
+- 75-89分：良好（回答不错，但有改进空间）
+- 60-74分：及格（基本能回答，但有明显不足）
+- 40-59分：较差（回答不够好，需要大幅改进）
+- 0-39分：很差（回答不切题或没回答）
+
+## 5.3 打分依据
+主要对比候选人原始回答和优化后答案的差距：
+- 差距小，得分高
+- 差距大，得分低
+- 未回答得0分
 """
 
     rules_section = """
@@ -142,7 +170,8 @@ def build_analysis_prompt(
             "answer_type": "candidate",
             "optimized_answer": "优化后的答案（仅当 answer_type = candidate 时填写）",
             "suggestions": "回答思路和建议，用序号列出3-5条（仅当 answer_type = candidate 时填写）",
-            "problems": "原始回答存在的问题分析（仅当 answer_type = candidate 时填写）"
+            "problems": "原始回答存在的问题分析（仅当 answer_type = candidate 时填写）",
+            "score": 85
         }
     ],
     "summary": {
@@ -155,7 +184,8 @@ def build_analysis_prompt(
 - speaker_roles: 必填，每个说话人的角色
 - qa_pairs: 必填，问答对数组
 - answer_type: 可选值 "candidate"（候选人回答）或 "interviewer"（面试官回答）
-- 当 answer_type = "interviewer" 时，不输出 optimized_answer/suggestions/problems
+- 当 answer_type = "interviewer" 时，不输出 optimized_answer/suggestions/problems/score
+- score: 仅当 answer_type = candidate 时填写，0-100的整数，表示该题得分
 - summary: 必填，包含本次面试的整体优势和待改进点
 """
 
@@ -197,6 +227,8 @@ def build_analysis_prompt(
 {task_section}
 
 {rules_section}
+
+{scoring_rules_section}
 
 {constraints_section}
 

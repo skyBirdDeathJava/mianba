@@ -57,3 +57,8 @@ ALIYUN_ACCESS_KEY_ID = os.getenv("ALIYUN_ACCESS_KEY_ID", "")
 ALIYUN_ACCESS_KEY_SECRET = os.getenv("ALIYUN_ACCESS_KEY_SECRET", "")
 ALIYUN_SMS_SIGN_NAME = os.getenv("ALIYUN_SMS_SIGN_NAME", "")
 ALIYUN_SMS_TEMPLATE_CODE = os.getenv("ALIYUN_SMS_TEMPLATE_CODE", "")
+
+# TTS 配置（复用火山引擎 ACCESS_KEY，但需确认 TTS 服务已开通）
+TTS_ACCESS_KEY = os.getenv("VOLCENGINE_ACCESS_KEY")  # 与 ASR 相同
+TTS_RESOURCE_ID = os.getenv("TTS_RESOURCE_ID", "seed-tts-2.0")
+TTS_WS_URL = "wss://openspeech.bytedance.com/api/v3/tts/bidirection"
