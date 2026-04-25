@@ -8,11 +8,21 @@ from services.mock_service import (
     get_previous_session
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock
+from services.quota_service import check_and_deduct_mock, get_user_membership
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_tos
 from database import get_db
+from datetime import datetime
+
+def is_member_active(user_id: str) -> bool:
+    membership = get_user_membership(user_id)
+    if not membership.get("plan_id"):
+        return False
+    expire_at = membership.get("expire_at")
+    if expire_at:
+        return datetime.fromisoformat(expire_at) >= datetime.now()
+    return True
 from tinydb import Query
 import json
 import os
@@ -260,4 +270,15 @@ async def get_mock_report_detail(report_id: str, user: dict = Depends(get_curren
     report = get_mock_report(report_id, user["user_id"])
     if not report:
         raise HTTPException(404, "报告不存在")
+
+    can_export = report.get("can_export", False)
+    can_copy = report.get("can_copy", False)
+
+    if is_member_active(user["user_id"]):
+        can_export = True
+        can_copy = True
+
+    report["can_export"] = can_export
+    report["can_copy"] = can_copy
+
     return {"success": True, "report": report}

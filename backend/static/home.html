@@ -705,11 +705,225 @@
             box-shadow: 0 8px 20px rgba(255,107,107,0.4);
         }
 
+        .bottom-contact {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 24px;
+            padding-right: 120px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            margin-top: auto;
+        }
+        .bottom-contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom-contact-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .bottom-contact-item span {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
         .footer {
             text-align: center;
             padding: 40px;
             color: #9aa0a6;
             border-top: 1px solid #e8ecf0;
+        }
+        .contact-card {
+            position: fixed;
+            right: 20px;
+            bottom: 120px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,107,107,0.2);
+            transition: all 0.2s;
+        }
+        .contact-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .contact-card .contact-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+        .contact-card .contact-item:hover {
+            background: #fff0ef;
+        }
+        .contact-card .contact-item .icon {
+            font-size: 16px;
+        }
+        .contact-card .contact-item .text {
+            display: none;
+        }
+        .contact-card .contact-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            right: 44px;
+            background: #1a1a2e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        .contact-card .contact-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        @media (max-width: 768px) {
+            .contact-card {
+                right: 12px;
+                bottom: 80px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: auto;
+                max-width: calc(100vw - 24px);
+                gap: 4px;
+            }
+            .contact-card .contact-item::after {
+                display: none;
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            z-index: 3000;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .modal-card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            max-width: 90%;
+            width: 340px;
+            text-align: center;
+            position: relative;
+        }
+        .modal-card .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .qrcode-img {
+            width: 240px;
+            height: 240px;
+            margin: 16px auto;
+            background: #f8f9fa;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .qrcode-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .footer-contact {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin: 0 0 12px;
+            flex-wrap: wrap;
+        }
+        .footer-contact a {
+            color: #9aa0a6;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+        .footer-contact a:hover {
+            color: #ff6b6b;
+        }
+        .footer-contact .wechat-link {
+            color: #9aa0a6;
+            font-size: 13px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .footer-contact .wechat-link:hover {
+            color: #ff6b6b;
+        }
+        @media (max-width: 768px) {
+            .float-contact-btn {
+                bottom: 16px;
+                right: 16px;
+                width: 48px;
+                height: 48px;
+            }
+            .contact-panel {
+                bottom: 80px;
+                right: 16px;
+                width: 260px;
+            }
+            .footer-contact {
+                gap: 16px;
+            }
         }
 
         @keyframes float {
@@ -810,9 +1024,24 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .left-title:hover {
+            transform: scale(1.1);
+            filter: brightness(1.2);
+        }
+        .left-logo {
+            transition: all 0.3s ease;
+        }
+        .left-logo:hover {
+            transform: scale(1.05) rotate(2deg);
         }
         .left-logo img {
             transition: all 0.3s ease;
+        }
+        .left-logo:hover img {
+            filter: brightness(1.1);
         }
         .left-quote {
             font-size: 24px;
@@ -936,6 +1165,7 @@
             }
         }
     </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
     <div class="navbar">
@@ -1113,7 +1343,7 @@
             <div class="intro-item">
                 <div class="intro-icon">🤖</div>
                 <h3>真实面试场景还原</h3>
-                <p>AI面试官根据你的复盘报告，逐题追问，深度还原真实面试对话，提前演练，从容应对</p>
+                <p>AI面试官根据你的复盘报告，逐题追问，深度还原真实面试对话，演练巩固，从容应对</p>
             </div>
             <div class="intro-item">
                 <div class="intro-icon">🔒</div>
@@ -1133,8 +1363,50 @@
         </div>
     </div>
 
+    <div class="bottom-contact">
+        <div class="bottom-contact-item">
+            <img src="/static/wechat_qr.png" alt="客服微信">
+            <span>💬 客服微信</span>
+        </div>
+        <div class="bottom-contact-item">
+            <img src="/static/group_qr.png" alt="交流群">
+            <span>👥 加入群聊</span>
+        </div>
+    </div>
+
     <div class="footer">
+        <div class="footer-contact">
+            <span class="wechat-link" onclick="showContactPanel('wechat')">💬 客服微信</span>
+            <span class="wechat-link" onclick="showContactPanel('group')">👥 加入群聊</span>
+            <a href="/help.html">❓ 帮助中心</a>
+            <a href="/feedback.html">📬 意见反馈</a>
+        </div>
         <p>© 2026 面吧 · 让每一次面试都有回响</p>
+    </div>
+
+    <div class="contact-card">
+        <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
+            <span class="icon">💬</span>
+        </div>
+        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+            <span class="icon">👥</span>
+        </div>
+        <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
+            <span class="icon">❓</span>
+        </div>
+        <div class="contact-item" data-tip="提出您的宝贵建议" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📬</span>
+        </div>
+        <div class="contact-item" data-tip="填写问卷获取面豆奖励" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📝</span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeContactModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
     </div>
 
     <div id="shareModal" class="modal" style="display: none;">
@@ -1745,6 +2017,77 @@
         function closeShareModal() {
             const modal = document.getElementById('shareModal');
             if (modal) modal.style.display = 'none';
+        }
+        function toggleContactPanel() {
+            const panel = document.getElementById('contactPanel');
+            if (panel) panel.classList.toggle('show');
+        }
+        function showContactPanel(type) {
+            const panel = document.getElementById('contactPanel');
+            const modal = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            if (panel) panel.classList.remove('show');
+            let html = '';
+            if (type === 'wechat') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
+                    <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码" style="width:100%;height:100%;object-fit:contain;"></div>
+                    <p style="color:#666;font-size:14px;margin:12px 0;">复制微信号添加客服</p>
+                    <button onclick="copyToClipboard('sky2676337659')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>`;
+            } else if (type === 'group') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>
+                    <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>
+                    <p style="color:#666;font-size:14px;margin:12px 0;">扫码加入面吧用户交流群</p>
+                    <p style="color:#999;font-size:12px;">如二维码过期，请联系客服</p>`;
+            } else if (type === 'faq') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>
+                    <p style="color:#666;font-size:14px;margin-bottom:16px;">常见问题解答</p>
+                    <div style="text-align:left;margin-top:12px;">
+                        <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数。</span></div>
+                        <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 录音时长有限制吗？</strong><br><span style="color:#666;font-size:13px;">A: 不同套餐有不同的录音时长限制，月卡最长60分钟，年卡/终身最长180分钟。</span></div>
+                        <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 模拟面试如何进行？</strong><br><span style="color:#666;font-size:13px;">A: 选择一份报告即可开始AI模拟面试，1分钟思考+5分钟回答。</span></div>
+                    </div>
+                    <button onclick="showContactPanel('feedback')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;margin-top:16px;width:100%;">仍有疑问？提交反馈</button>`;
+            } else if (type === 'feedback') {
+                window.open('https://wj.qq.com/s2/26444576/cef0/', '_blank');
+                return;
+            }
+            content.innerHTML = html;
+            if (modal) modal.classList.add('active');
+        }
+        function closeContactModal() {
+            const modal = document.getElementById('modalOverlay');
+            if (modal) modal.classList.remove('active');
+        }
+        function closeModalOverlay(e) {
+            if (e.target === document.getElementById('modalOverlay')) {
+                closeContactModal();
+            }
+        }
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已复制');
+            });
+        }
+        function showToast(msg) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        function submitFeedback() {
+            const text = document.getElementById('feedbackText').value.trim();
+            if (!text) {
+                alert('请输入反馈内容');
+                return;
+            }
+            alert('感谢您的反馈！');
+            closeContactModal();
         }
         function copyInviteCode() {
             const code = document.getElementById('modalInviteCode').textContent;

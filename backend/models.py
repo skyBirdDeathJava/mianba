@@ -22,6 +22,13 @@ class PhoneLoginRequest(BaseModel):
 class SetPasswordRequest(BaseModel):
     password: str
 
+class ResetPasswordSendCodeRequest(BaseModel):
+    pass
+
+class ResetPasswordConfirmRequest(BaseModel):
+    code: str
+    password: str
+
 class UpdateNicknameRequest(BaseModel):
     nickname: str
 

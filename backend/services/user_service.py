@@ -247,7 +247,9 @@ def update_user_field(user_id: str, field: str, delta: int):
             return False
         current = user.get(field, 0)
         new_value = max(0, current + delta)
-        users.update({field: new_value, "updated_at": datetime.now().isoformat()}, User.user_id == user_id)
+        update_dict = {"updated_at": datetime.now().isoformat()}
+        update_dict[field] = new_value
+        users.update(update_dict, User.user_id == user_id)
         return new_value
 
 def fill_missing_invite_codes():
@@ -378,6 +380,42 @@ def set_password_user(user_id: str, password: str):
             "updated_at": datetime.now().isoformat()
         }, User.user_id == user_id)
         return {"success": True, "message": "密码设置成功"}
+
+def send_password_reset_code(user_id: str):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        if not user:
+            raise HTTPException(404, "用户不存在")
+        phone = user.get("phone")
+        if not phone:
+            raise HTTPException(400, "用户未绑定手机号")
+        from services.sms_auth_service import send_sms_verify_code
+        success = send_sms_verify_code(phone)
+        if not success:
+            raise HTTPException(500, "验证码发送失败，请稍后重试")
+        return {"success": True, "message": "验证码已发送"}
+
+def reset_password_user(user_id: str, code: str, password: str):
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+        if not user:
+            raise HTTPException(404, "用户不存在")
+        phone = user.get("phone")
+        if not phone:
+            raise HTTPException(400, "用户未绑定手机号")
+        from services.sms_auth_service import check_sms_verify_code
+        if not check_sms_verify_code(phone, code):
+            raise HTTPException(400, "验证码错误或已过期")
+        hashed_pwd = hash_password(password)
+        users.update({
+            "password_hash": hashed_pwd,
+            "updated_at": datetime.now().isoformat()
+        }, User.user_id == user_id)
+        return {"success": True, "message": "密码重置成功"}
 
 def update_nickname_user(user_id: str, nickname: str):
     with get_db() as db:

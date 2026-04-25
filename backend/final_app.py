@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 import sys
 from passlib.context import CryptContext
 from jose import jwt, JWTError
+from utils.helpers import extract_json_from_text
 
 
 
@@ -1073,16 +1074,21 @@ def analyze_interview_in_chunks(
                 result = json.loads(result_text)
             except json.JSONDecodeError:
                 import re
-                # 尝试提取 JSON 块
-                json_match = re.search(r'\{[\s\S]*\}', result_text)
-                if json_match:
-                    result = json.loads(json_match.group())
-                else:
-                    print(f"[ERROR] Segment {i+1} no valid JSON found")
-                    # 保存原始响应到文件以便调试
-                    with open(f"debug_segment_{i+1}.txt", "w", encoding="utf-8") as f:
-                        f.write(result_text)
-                    continue
+                json_str = extract_json_from_text(result_text)
+                try:
+                    result = json.loads(json_str)
+                except json.JSONDecodeError:
+                    json_match = re.search(r'\{[\s\S]*\}', result_text)
+                    if json_match:
+                        json_str = json_match.group()
+                        json_str = re.sub(r"([{,]\s*)'([^']+)':", r'\1"\2":', json_str)
+                        json_str = json_str.replace("'", '"')
+                        result = json.loads(json_str)
+                    else:
+                        print(f"[ERROR] Segment {i+1} no valid JSON found")
+                        with open(f"debug_segment_{i+1}.txt", "w", encoding="utf-8") as f:
+                            f.write(result_text)
+                        continue
             
             qa_pairs = result.get("qa_pairs", [])
             print(f"[INFO] Segment {i+1} extracted {len(qa_pairs)} Q&A pairs")
@@ -1128,7 +1134,8 @@ def analyze_interview_in_chunks(
                 extra_context=extra_context
             )
             result_text = call_doubao_llm(prompt)
-            result = json.loads(result_text)
+            json_str = extract_json_from_text(result_text)
+            result = json.loads(json_str)
             all_qa_pairs = result.get("qa_pairs", [])
             speaker_roles = result.get("speaker_roles", {})
             print(f"[INFO] Full text analysis extracted {len(all_qa_pairs)} Q&A pairs")
@@ -1609,7 +1616,8 @@ def process_analysis_task(task_id: str, request: AnalyzeRequest, user_id: str):
         
         # 使用 Qwen-Long 分析
         result_text = call_qwen_long(prompt)
-        result = json.loads(result_text)
+        json_str = extract_json_from_text(result_text)
+        result = json.loads(json_str)
         
         # 更新进度
         with get_db() as db:

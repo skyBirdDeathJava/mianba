@@ -2,8 +2,19 @@ from fastapi import APIRouter, Depends, Body, Query, HTTPException
 from auth import get_current_user
 from services.history_service import add_browse_history, get_browse_history, clear_browse_history
 from services.interview_service import get_interview_record
+from services.quota_service import get_user_membership
+from datetime import datetime
 
 router = APIRouter()
+
+def is_member_active(user_id: str) -> bool:
+    membership = get_user_membership(user_id)
+    if not membership.get("plan_id"):
+        return False
+    expire_at = membership.get("expire_at")
+    if expire_at:
+        return datetime.fromisoformat(expire_at) >= datetime.now()
+    return True
 
 @router.post("/api/history/add")
 async def add_history(record_id: str = Body(..., embed=True), user: dict = Depends(get_current_user)):
@@ -28,6 +39,11 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
 
     can_export = record.get("can_export", False)
     can_copy = record.get("can_copy", False)
+
+    if is_member_active(user["user_id"]):
+        can_export = True
+        can_copy = True
+
     summary = record.get("summary", {})
 
     return {

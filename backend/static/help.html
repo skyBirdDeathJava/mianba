@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮助中心 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #fdf5f5 0%, #fff9f5 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        .search-box {
+            background: white;
+            border-radius: 50px;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 15px;
+        }
+        .search-box .icon {
+            font-size: 18px;
+        }
+        .section {
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff6b6b;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .accordion {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .accordion-item {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+        .accordion-header {
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .accordion-header:hover {
+            background: #fff9f5;
+        }
+        .accordion-header .question {
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+            padding-right: 12px;
+        }
+        .accordion-header .arrow {
+            font-size: 12px;
+            color: #999;
+            transition: transform 0.3s;
+        }
+        .accordion-item.active .accordion-header .arrow {
+            transform: rotate(180deg);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 500px;
+        }
+        .accordion-body {
+            padding: 0 20px 16px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.8;
+            background: #fff5f0;
+            border-radius: 0 0 12px 12px;
+        }
+        .contact-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .contact-bar .icon {
+            font-size: 32px;
+        }
+        .contact-bar .text {
+            flex: 1;
+        }
+        .contact-bar .text h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .contact-bar .text p {
+            font-size: 13px;
+            color: #999;
+        }
+        .contact-bar .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .contact-bar .btn:hover {
+            transform: scale(1.05);
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #999;
+            font-size: 13px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+        .back-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
+        .back-link:active {
+            transform: translateY(0);
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+            .contact-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .contact-bar .btn {
+                width: 100%;
+            }
+        }
+        .bottom-contact {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 24px;
+            padding-right: 120px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            margin-top: auto;
+        }
+        .bottom-contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom-contact-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .bottom-contact-item span {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        .contact-card {
+            position: fixed;
+            right: 20px;
+            bottom: 120px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,107,107,0.2);
+            transition: all 0.2s;
+        }
+        .contact-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .contact-card .contact-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+        .contact-card .contact-item:hover {
+            background: #fff0ef;
+        }
+        .contact-card .contact-item .icon {
+            font-size: 16px;
+        }
+        .contact-card .contact-item .text {
+            display: none;
+        }
+        .contact-card .contact-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            right: 44px;
+            background: #1a1a2e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        .contact-card .contact-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        @media (max-width: 768px) {
+            .contact-card {
+                right: 12px;
+                bottom: 80px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: auto;
+                max-width: calc(100vw - 24px);
+                gap: 4px;
+            }
+            .contact-card .contact-item::after {
+                display: none;
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-overlay .modal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+        .modal-overlay .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+        .modal-overlay .close-modal:hover {
+            color: #333;
+        }
+        .modal-overlay .qrcode-img {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .modal-overlay .qrcode-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .modal-overlay .copy-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 48px;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        .logo { cursor: pointer; }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a { text-decoration: none; color: #FF6B6B; font-weight: 600; font-size: 18px; transition: all 0.2s; }
+        .nav-links a:hover { color: #EE5A24; transform: translateY(-2px); }
+        .nav-btn { background: linear-gradient(135deg, #FF6B6B, #EE5A24); color: white !important; padding: 8px 20px; border-radius: 40px; box-shadow: 0 4px 12px rgba(255,107,107,0.3); }
+        .nav-btn:hover { background: linear-gradient(135deg, #EE5A24, #C44536); transform: translateY(-2px); }
+        .user-menu-container { position: relative; display: inline-block; }
+        .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; overflow: hidden; padding: 15px 0 0 0; }
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+        .user-dropdown.active { display: block; }
+        #navUser:hover + .user-dropdown, .user-dropdown:hover { display: block; }
+        .dropdown-header { display: flex; align-items: center; gap: 12px; padding: 16px; background: linear-gradient(135deg, #fff5f5, #fff); }
+        .dropdown-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+        .dropdown-info { flex: 1; }
+        .dropdown-nickname { font-weight: 600; font-size: 16px; color: #333; }
+        .dropdown-membership { font-size: 12px; color: #ff6b6b; background: #fff5f5; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 4px; }
+        .dropdown-divider { height: 1px; background: #f0f0f0; margin: 4px 0; }
+        .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: #333; text-decoration: none; font-size: 14px; transition: all 0.2s; cursor: pointer; }
+        .dropdown-item:hover { background: #fff5f5; color: #ff6b6b; }
+        .logout-btn { color: #999; }
+        .logout-btn:hover { background: #fff5f5; color: #ff6b6b; }
+        #navUser:hover + .user-dropdown, .user-dropdown:hover { display: block; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .nav-links { gap: 16px; }
+            .nav-links a { font-size: 14px; }
+        }
+    </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo" onclick="location.href='/'">
+            <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
+        </div>
+        <div class="nav-links">
+            <a href="#" id="reviewLink">专家复盘</a>
+            <a href="#" id="mockLink">模拟面试</a>
+            <a href="/exchange.html" id="exchangeLink">兑换中心</a>
+            <a href="#" id="buyLink">购买套餐</a>
+            <a href="/profile.html">个人中心</a>
+        </div>
+        <div class="user-info">
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer; display: none;">
+                    <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像">
+                </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+                <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="openAuthModal()">登录</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>📖 帮助中心</h1>
+        <p>遇到问题？这里可能有你想要的答案</p>
+    </div>
+
+    <div class="container">
+        <a href="/" class="back-link">← 返回首页</a>
+
+        <div class="search-box">
+            <span class="icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索问题..." oninput="filterFAQs()">
+        </div>
+
+        <!-- 功能使用 -->
+        <div class="section" id="section-功能使用">
+            <div class="section-title">💡 功能使用</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">面试复盘支持哪些格式？录音最长多久？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            支持 <strong>MP3、M4A、AAC</strong> 格式。单次复盘录音时长取决于你的权益包（基础包最长 30 分钟，高级包最长 60–120 分钟），超出时长将无法复盘，请购买更高等级套餐。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">手动填写面经和上传录音有什么区别？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <strong>上传录音：</strong>系统自动识别对话、区分说话人、提取问答对，适合完整面试场景。<br><br>
+                            <strong>手动填写面经：</strong>由你回忆面试问题并逐条输入，适合忘记录音或只想针对特定问题优化的场景。<br><br>
+                            两种方式均消耗 1 次复盘次数。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">AI 模拟面试是怎么进行的？需要准备什么？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            首先你需要有一份已完成的<strong>复盘报告</strong>（带问答对）。然后选择该报告，AI 面试官会依据报告中的问题逐题提问，你每道题有 <strong>1 分钟思考 + 5 分钟回答</strong>时间。结束后生成评分、反馈及优化建议。<br><br>
+                            你只需准备好<strong>摄像头、麦克风和网络</strong>即可。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">复盘报告里的"优化建议"和"回答思路"怎么用？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <strong>"优化建议"</strong>是专家根据你的简历/项目经历给出的更优回答范本；<br><br>
+                            <strong>"回答思路"</strong>是帮你拆解逻辑、补充要点的结构化提示。<br><br>
+                            建议先学习思路，再对照优化建议润色自己的答案。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">模拟面试结束后生成什么报告？可以保存吗？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            生成一份包含<strong>每题评分、反馈、优化建议</strong>的详细报告，支持在线查看。若你使用的权益包具备导出权限，可下载为 <strong>PDF 或 Word</strong> 文件。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 权益与计费 -->
+        <div class="section" id="section-权益与计费">
+            <div class="section-title">💰 权益与计费</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">面豆是什么？如何获得和使用？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            <strong>面豆</strong>是站内专属积分。通过以下方式获取：<br>
+                            · 每日签到（+5 颗）<br>
+                            · 问卷调研（+10 颗）<br><br>
+                            可在「<strong>兑换中心</strong>」换取复盘次数或AI模拟面试次数。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">如何获得免费复盘次数？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            每日签到、问卷调研可获得<strong>面豆</strong>，攒够可兑换复盘次数。不同任务获得的面豆数量不同，坚持积累即可免费换取专业复盘服务。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">套餐/会员购买后如何查看剩余次数？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            登录后进入「<strong>个人中心</strong>」页面，顶部统计卡片会显示剩余复盘次数、模拟面试次数。也可在「<strong>我的权益包</strong>」中查看每个次数包的详情及有效期。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">兑换中心的面豆兑换规则是什么？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            · <strong>50 颗面豆</strong> → 1 次专业复盘<br>
+                            · <strong>100 颗面豆</strong> → 1 次 AI 模拟面试<br><br>
+                            兑换成功后权益即时到账，有效期30天。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">邀请好友双方各得一次免费复盘，如何操作？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            在「<strong>分享有礼</strong>」「<strong>个人中心</strong>」或「<strong>购买套餐</strong>」页面复制你的专属邀请码或分享链接，好友注册时填写该邀请码，注册成功后双方各获得 <strong>1 次免费复盘次数</strong>。邀请无上限。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术支持 -->
+        <div class="section" id="section-技术支持">
+            <div class="section-title">🔧 技术支持</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">上传录音失败 / 识别不准确怎么办？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            1. 检查文件格式（<strong>MP3/M4A/AAC</strong>）和大小（建议 ≤ 200MB）。<br>
+                            2. 确保网络稳定，可尝试刷新后重试。<br>
+                            3. 若仍失败，请<strong>联系客服</strong>并提供录音文件，我们会手动为你处理。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">模拟面试时麦克风没声音 / 无法录音？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            1. 手机/电脑系统需<strong>授权浏览器使用麦克风</strong>（点击地址栏旁的小锁图标检查权限）。<br>
+                            2. 在 <strong>百度、Chrome、Edge</strong> 等现代浏览器中访问，避免使用部分老旧浏览器。<br>
+                            3. 微信内打开建议点击右上角「<strong>在浏览器中打开</strong>」。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">页面加载慢 / 卡顿？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            1. 清理浏览器缓存或更换网络环境。<br>
+                            2. 尝试关闭其他占用资源的标签页。<br>
+                            3. 如果持续出现，请截屏并<strong>联系客服</strong>反馈。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">复盘失败（分析出错/返回错误提示）</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            录音文件过长或背景噪音过大可能导致识别失败，建议将<strong>录音分段</strong>或确保环境安静。<br><br>
+                            手动填写面经模式下，请检查是否至少填写了一个面试问题。<br><br>
+                            如果使用网络代理，请关闭后重试。<br><br>
+                            若反复失败，请联系客服并提供你的复盘 ID（可在报告详情页找到）。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">复盘时间过长</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            录音时长越长，识别和专业分析耗时越久，建议<strong>分段上传录音</strong>。<br><br>
+                            高峰期服务器可能排队，请耐心等待，<strong>不要重复点击分析按钮</strong>。<br><br>
+                            若超时超过 10 分钟，请刷新页面后查看历史记录，有可能已成功；若仍无结果，请提供录音时长和任务时间反馈客服。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 账户与安全 -->
+        <div class="section" id="section-账户与安全">
+            <div class="section-title">🔐 账户与安全</div>
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">如何修改昵称或设置密码？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            登录后进入「<strong>个人中心</strong>」→「<strong>编辑资料</strong>」可修改昵称；若未设置密码，可点击「<strong>设置密码</strong>」；已设置密码的用户可以在"个人中心"绑定手机号后通过短信验证重置。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">我的数据安全吗？报告会泄露吗？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            所有录音文件、报告数据均<strong>加密存储</strong>，仅你自己可见。我们<strong>不会</strong>向第三方出售或分享你的个人信息。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">支付失败或支付成功但权益未到账怎么办？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            1. 先确认微信/支付宝是否已扣款。<br>
+                            2. 等待 <strong>1-2 分钟</strong>后刷新页面，或重新登录查看。<br>
+                            3. 若仍无权益，请截图订单号并<strong>联系客服</strong>，我们将在 1 个工作日内补发。
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span class="question">支持哪些支付方式？</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="accordion-body">
+                            支持 <strong>微信支付</strong>和<strong>支付宝</strong>。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-bar">
+            <span class="icon">💬</span>
+            <div class="text">
+                <h4>没找到答案？联系客服</h4>
+                <p>扫右下角客服微信二维码，或添加客服微信 sky2676337659</p>
+            </div>
+            <a href="/" class="back-link">← 返回首页</a>
+        </div>
+    </div>
+
+    <div class="bottom-contact">
+        <div class="bottom-contact-item">
+            <img src="/static/wechat_qr.png" alt="客服微信">
+            <span>💬 客服微信</span>
+        </div>
+        <div class="bottom-contact-item">
+            <img src="/static/group_qr.png" alt="交流群">
+            <span>👥 加入群聊</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 面吧 · 让每一次面试都有回响</p>
+    </div>
+
+    <script>
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+
+            document.querySelectorAll('.accordion-item').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        function filterFAQs() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const sections = document.querySelectorAll('.section');
+            const items = document.querySelectorAll('.accordion-item');
+
+            items.forEach(item => {
+                const question = item.querySelector('.question').textContent.toLowerCase();
+                const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
+                if (keyword === '' || question.includes(keyword) || answer.includes(keyword)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            sections.forEach(section => {
+                const visibleItems = section.querySelectorAll('.accordion-item[style="display: block"], .accordion-item:not([style])');
+                const hasVisible = Array.from(section.querySelectorAll('.accordion-item')).some(item => item.style.display !== 'none');
+                section.style.display = hasVisible ? 'block' : 'none';
+            });
+        }
+
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => toggleAccordion(header));
+        });
+
+        function showContactPanel(type) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            let html = '';
+            if (type === 'wechat') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
+                    <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
+                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+            } else if (type === 'group') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
+                    <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+            }
+            content.innerHTML = html;
+            overlay.classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function closeModalOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeContactModal();
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制：' + text);
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('已复制');
+            });
+        }
+
+        function hasToken() {
+            return !!localStorage.getItem('token');
+        }
+
+        async function verifyToken() {
+            const token = localStorage.getItem('token');
+            if (!token) return false;
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (res.ok) {
+                    return true;
+                } else if (res.status === 401) {
+                    localStorage.removeItem('token');
+                    return false;
+                }
+                return false;
+            } catch (error) {
+                console.error('验证 token 失败:', error);
+                return false;
+            }
+        }
+
+        async function updateDropdownUser() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const user = data.user;
+                    const nickname = user.nickname || user.username;
+                    let membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
+
+                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+            }
+        }
+
+        async function updateNav() {
+            const loginText = document.getElementById('loginText');
+            const navUser = document.getElementById('navUser');
+            if (!hasToken()) {
+                loginText.style.display = 'inline';
+                navUser.style.display = 'none';
+                return;
+            }
+            loginText.style.display = 'none';
+            navUser.style.display = 'block';
+            const isValid = await verifyToken();
+            if (isValid) {
+                await updateDropdownUser();
+            } else {
+                loginText.style.display = 'inline';
+                navUser.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            location.reload();
+        }
+
+        async function goToReview() {
+            const isValid = await verifyToken();
+            if (isValid) {
+                window.location.href = '/index copy.html';
+            } else {
+                alert('还未登录，请先登录！');
+            }
+        }
+        function goToMock() {
+            const isValid = hasToken();
+            if (isValid) {
+                window.location.href = '/mock_interview.html';
+            } else {
+                alert('还未登录，请先登录！');
+            }
+        }
+
+        document.getElementById('logoutBtn')?.addEventListener('click', logout);
+        window.addEventListener('DOMContentLoaded', async () => {
+            await updateNav();
+            document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
+            document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
+        });
+    </script>
+
+    <div class="contact-card">
+        <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
+            <span class="icon">💬</span>
+        </div>
+        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+            <span class="icon">👥</span>
+        </div>
+        <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
+            <span class="icon">❓</span>
+        </div>
+        <div class="contact-item" data-tip="提出您的宝贵建议" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📬</span>
+        </div>
+        <div class="contact-item" data-tip="填写问卷获取面豆奖励" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📝</span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeContactModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+</body>
+</html>

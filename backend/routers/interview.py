@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Body
 from pydantic import BaseModel
 from typing import Optional
-from auth import get_current_user
+from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
+from services.tos_service import upload_to_tos
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text
@@ -278,3 +279,69 @@ async def submit_feedback(req: FeedbackRequest, user: dict = Depends(get_current
         raise HTTPException(404, "记录不存在")
     add_feedback(req.record_id, req.qa_index, req.useful, user["user_id"])
     return {"success": True, "message": "反馈已收到"}
+
+
+class UserFeedbackRequest(BaseModel):
+    type: str
+    content: str
+    contact: Optional[str] = None
+
+
+@router.post("/api/user/feedback")
+async def submit_user_feedback(req: UserFeedbackRequest, user: dict = Depends(get_current_user)):
+    db = get_db()
+    feedback_id = len(db.get("user_feedbacks", {})) + 1
+    feedback = {
+        "id": feedback_id,
+        "user_id": user["user_id"],
+        "type": req.type,
+        "content": req.content,
+        "contact": req.contact,
+        "reply": None,
+        "created_at": datetime.now().isoformat()
+    }
+    if "user_feedbacks" not in db:
+        db["user_feedbacks"] = {}
+    db["user_feedbacks"][str(feedback_id)] = feedback
+    save_db(db)
+    return {"success": True, "message": "反馈已提交"}
+
+
+@router.get("/api/user/feedback")
+async def get_user_feedback(user: dict = Depends(get_current_user)):
+    db = get_db()
+    feedbacks = db.get("user_feedbacks", {})
+    user_feedbacks = [v for k, v in feedbacks.items() if v["user_id"] == user["user_id"]]
+    user_feedbacks.sort(key=lambda x: x["created_at"], reverse=True)
+    return {"success": True, "data": user_feedbacks}
+
+
+class PublicFeedbackRequest(BaseModel):
+    name: str
+    content: str
+
+
+@router.post("/api/feedback/public")
+async def submit_public_feedback(req: PublicFeedbackRequest, user: Optional[dict] = Depends(get_current_user_optional)):
+    db = get_db()
+    feedback_id = len(db.get("public_feedbacks", {})) + 1
+    feedback = {
+        "id": feedback_id,
+        "user_id": user["user_id"] if user else None,
+        "name": req.name,
+        "content": req.content,
+        "created_at": datetime.now().isoformat()
+    }
+    if "public_feedbacks" not in db:
+        db["public_feedbacks"] = {}
+    db["public_feedbacks"][str(feedback_id)] = feedback
+    save_db(db)
+    return {"success": True, "message": "反馈已提交"}
+
+
+@router.get("/api/feedback/public")
+async def get_public_feedbacks():
+    db = get_db()
+    feedbacks = db.get("public_feedbacks", {})
+    all_feedbacks = sorted(feedbacks.values(), key=lambda x: x["created_at"], reverse=True)
+    return {"success": True, "data": all_feedbacks[:50]}

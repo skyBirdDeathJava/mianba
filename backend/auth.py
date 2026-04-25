@@ -48,3 +48,28 @@ async def get_current_user(authorization: str = Header(None)):
     user.setdefault("invite_count", 0)
     user.setdefault("invite_bonus", 0)
     return user
+
+
+async def get_current_user_optional(authorization: str = Header(None)):
+    if not authorization:
+        return None
+    if authorization.startswith("Bearer "):
+        token = authorization[7:]
+    else:
+        token = authorization
+    payload = decode_access_token(token)
+    if not payload:
+        return None
+    user_id = payload.get("sub")
+    with get_db() as db:
+        users = db.table("users")
+        User = Query()
+        user = users.get(User.user_id == user_id)
+    if not user:
+        return None
+    user.setdefault("free_quota", 0)
+    user.setdefault("invite_code", "")
+    user.setdefault("invited_by", "")
+    user.setdefault("invite_count", 0)
+    user.setdefault("invite_bonus", 0)
+    return user
