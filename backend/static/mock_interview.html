@@ -331,14 +331,185 @@
         .score-high { background: #e8f5e9; color: #2e7d32; }
         .score-mid { background: #fff3e0; color: #e65100; }
         .score-low { background: #ffebee; color: #c62828; }
+        .bottom-contact {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 24px;
+            padding-right: 120px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            margin-top: auto;
+        }
+        .bottom-contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom-contact-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .bottom-contact-item span {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        .contact-card {
+            position: fixed;
+            right: 20px;
+            bottom: 120px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,107,107,0.2);
+            transition: all 0.2s;
+        }
+        .contact-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .contact-card .contact-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+        .contact-card .contact-item:hover {
+            background: #fff0ef;
+        }
+        .contact-card .contact-item .icon {
+            font-size: 16px;
+        }
+        .contact-card .contact-item .text {
+            display: none;
+        }
+        .contact-card .contact-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            right: 44px;
+            background: #1a1a2e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        .contact-card .contact-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        @media (max-width: 768px) {
+            .contact-card {
+                right: 12px;
+                bottom: 80px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: auto;
+                max-width: calc(100vw - 24px);
+                gap: 4px;
+            }
+            .contact-card .contact-item::after {
+                display: none;
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-overlay .modal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+        .modal-overlay .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+        .modal-overlay .close-modal:hover {
+            color: #333;
+        }
+        .modal-overlay .qrcode-img {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .modal-overlay .qrcode-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .modal-overlay .copy-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
     </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
     <div class="navbar">
         <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
         <div class="nav-links">
             <a href="/index copy.html">面试复盘</a>
-            <a href="/mock_interview.html" style="color:#EE5A24;">🤖 真实场景模拟</a>
+            <a href="/mock_interview.html" style="color:#EE5A24;">真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html">购买套餐</a>
             <a href="/profile.html">个人中心</a>
@@ -368,7 +539,6 @@
         <div id="stepSelect" class="card">
             <div class="title">🤖 真实场景模拟面试</div>
             <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 5分钟回答，结束后生成评分与优化建议。</p>
-            <div id="mockReportsList" style="max-height: 200px; overflow-y: auto; margin-bottom: 16px; border-radius: 12px; border: 1px solid #eee;"></div>
             <div id="customSelect" class="custom-select" style="position: relative; margin-bottom: 12px;">
                 <div id="selectTrigger" style="width: 100%; padding: 14px 36px 14px 14px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; background: white; cursor: pointer; user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="toggleDropdown()">
                     <span id="selectPlaceholder" style="color: #999;">请选择一份报告，可按文件名搜索</span>
@@ -382,6 +552,7 @@
             </div>
             <select id="recordSelect" style="display: none;"></select>
             <button id="startMockBtn" class="btn-start">开始模拟面试</button>
+            <div id="mockReportsList" style="max-height: 200px; overflow-y: auto; margin-top: 16px; border-radius: 12px; border: 1px solid #eee;"></div>
         </div>
 
         <div id="stepIntro" style="display: none;">
@@ -806,8 +977,6 @@
         function renderSelectOptions(filter = '') {
             const optionsContainer = document.getElementById('selectOptions');
             const select = document.getElementById('recordSelect');
-            const trigger = document.getElementById('selectTrigger');
-            const placeholder = document.getElementById('selectPlaceholder');
             if (!optionsContainer || !select) return;
             const keyword = filter.toLowerCase();
             const filtered = selectOptionsData.filter(opt => opt.text.toLowerCase().includes(keyword));
@@ -815,8 +984,14 @@
                 optionsContainer.innerHTML = '<div style="padding: 16px; text-align: center; color: #999; font-size: 13px;">未找到匹配的报告</div>';
             } else {
                 optionsContainer.innerHTML = filtered.map(opt => `
-                    <div class="select-option" data-value="${escapeHtml(opt.value)}" data-text="${escapeHtml(opt.text)}" onclick="selectOption('${escapeHtml(opt.value.replace(/'/g, "\\'"))}', '${escapeHtml(opt.text.replace(/'/g, "\\'"))}')" style="padding: 10px 14px; cursor: pointer; font-size: 14px; transition: background 0.2s;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='transparent'">${escapeHtml(opt.text)}</div>
+                    <div class="select-option" style="padding: 10px 14px; cursor: pointer; font-size: 14px; transition: background 0.2s;" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='transparent'">${escapeHtml(opt.text)}</div>
                 `).join('');
+                optionsContainer.querySelectorAll('.select-option').forEach((el, idx) => {
+                    el.addEventListener('click', function() {
+                        const selected = filtered[idx];
+                        if (selected) selectOption(selected.value, selected.text);
+                    });
+                });
             }
         }
         function toggleDropdown() {
@@ -1281,6 +1456,84 @@
                 loadRecords();
             }
         }
+
+        function showContactPanel(type) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            let html = '';
+            if (type === 'wechat') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
+                    <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
+                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+            } else if (type === 'group') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
+                    <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+            }
+            content.innerHTML = html;
+            overlay.classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function closeModalOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeContactModal();
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制：' + text);
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('已复制');
+            });
+        }
     </script>
+
+    <div class="contact-card">
+        <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
+            <span class="icon">💬</span>
+        </div>
+        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+            <span class="icon">👥</span>
+        </div>
+        <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
+            <span class="icon">❓</span>
+        </div>
+        <div class="contact-item" data-tip="提出您的宝贵建议" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📬</span>
+        </div>
+        <div class="contact-item" data-tip="填写问卷获取面豆奖励" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📝</span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeContactModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="bottom-contact">
+        <div class="bottom-contact-item">
+            <img src="/static/wechat_qr.png" alt="客服微信">
+            <span>💬 客服微信</span>
+        </div>
+        <div class="bottom-contact-item">
+            <img src="/static/group_qr.png" alt="交流群">
+            <span>👥 加入群聊</span>
+        </div>
+    </div>
 </body>
 </html>

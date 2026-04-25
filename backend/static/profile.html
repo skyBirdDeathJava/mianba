@@ -253,6 +253,21 @@
         .profile-info .set-password-btn:hover {
             background: linear-gradient(135deg, #ee5a24, #c44536);
         }
+        .profile-info .reset-password-btn {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .profile-info .reset-password-btn:hover {
+            background: #fff0ef;
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
 
         /* 统计卡片行 */
         .stats-row {
@@ -575,6 +590,38 @@
             background: #ff6b6b;
             color: white;
         }
+        .send-code-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            height: 44px;
+            line-height: 44px;
+            transition: all 0.2s;
+        }
+        .send-code-btn:hover {
+            background: linear-gradient(135deg, #ee5a24, #c44536);
+            transform: translateY(-1px);
+        }
+        .send-code-btn:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #666;
+        }
 
         @media (max-width: 768px) {
             .navbar {
@@ -591,7 +638,178 @@
                 gap: 12px;
             }
         }
+        .bottom-contact {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 24px;
+            padding-right: 120px;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            margin-top: auto;
+        }
+        .bottom-contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .bottom-contact-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .bottom-contact-item span {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+        .contact-card {
+            position: fixed;
+            right: 20px;
+            bottom: 120px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,107,107,0.2);
+            transition: all 0.2s;
+        }
+        .contact-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .contact-card .contact-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+        .contact-card .contact-item:hover {
+            background: #fff0ef;
+        }
+        .contact-card .contact-item .icon {
+            font-size: 16px;
+        }
+        .contact-card .contact-item .text {
+            display: none;
+        }
+        .contact-card .contact-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            right: 44px;
+            background: #1a1a2e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+        .contact-card .contact-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        @media (max-width: 768px) {
+            .contact-card {
+                right: 12px;
+                bottom: 80px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: auto;
+                max-width: calc(100vw - 24px);
+                gap: 4px;
+            }
+            .contact-card .contact-item::after {
+                display: none;
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-overlay .modal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+        .modal-overlay .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+        .modal-overlay .close-modal:hover {
+            color: #333;
+        }
+        .modal-overlay .qrcode-img {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .modal-overlay .qrcode-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .modal-overlay .copy-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
     </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
     <div class="navbar">
@@ -640,6 +858,7 @@
                 <div id="profileActions">
                     <button class="edit-btn" id="editProfileBtn">编辑资料</button>
                     <button class="set-password-btn" id="setPasswordBtn" style="display: none;">设置密码</button>
+                    <button class="reset-password-btn" id="resetPasswordBtn" style="display: none;">重置密码</button>
                 </div>
             </div>
         </div>
@@ -790,6 +1009,28 @@
         </div>
     </div>
 
+    <!-- 重置密码模态框 -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <h3>重置密码</h3>
+            <div class="form-group">
+                <label>验证码</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="resetCodeInput" placeholder="请输入短信验证码" style="flex: 1;">
+                    <button id="sendResetCodeBtn" class="send-code-btn" onclick="sendResetPasswordCode()">获取验证码</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>新密码</label>
+                <input type="password" id="resetPasswordInput" placeholder="请输入新密码（至少6位）">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeResetPasswordModal()">取消</button>
+                <button class="btn-save" id="confirmResetBtn" onclick="confirmResetPassword()">确认重置</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ========== 全局变量 ==========
         const API_BASE = '';
@@ -877,6 +1118,11 @@
             const setPasswordBtn = document.getElementById('setPasswordBtn');
             if (setPasswordBtn) {
                 setPasswordBtn.style.display = !currentUser.has_password ? 'inline-block' : 'none';
+            }
+
+            const resetPasswordBtn = document.getElementById('resetPasswordBtn');
+            if (resetPasswordBtn) {
+                resetPasswordBtn.style.display = currentUser.has_password ? 'inline-block' : 'none';
             }
 
             document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
@@ -1293,6 +1539,106 @@ ${url}
             document.getElementById('editModal').style.display = 'none';
         }
 
+        // ========== 重置密码 ==========
+        let resetCodeTimer = null;
+        let resetCodeCountdown = 0;
+
+        function showResetPasswordModal() {
+            document.getElementById('resetCodeInput').value = '';
+            document.getElementById('resetPasswordInput').value = '';
+            document.getElementById('sendResetCodeBtn').textContent = '获取验证码';
+            document.getElementById('sendResetCodeBtn').disabled = false;
+            resetCodeCountdown = 0;
+            if (resetCodeTimer) {
+                clearInterval(resetCodeTimer);
+                resetCodeTimer = null;
+            }
+            document.getElementById('resetPasswordModal').style.display = 'flex';
+        }
+
+        function closeResetPasswordModal() {
+            document.getElementById('resetPasswordModal').style.display = 'none';
+            if (resetCodeTimer) {
+                clearInterval(resetCodeTimer);
+                resetCodeTimer = null;
+            }
+        }
+
+        async function sendResetPasswordCode() {
+            const btn = document.getElementById('sendResetCodeBtn');
+            if (resetCodeCountdown > 0) return;
+
+            btn.disabled = true;
+            resetCodeCountdown = 60;
+            btn.textContent = `${resetCodeCountdown}s后重发`;
+
+            resetCodeTimer = setInterval(() => {
+                resetCodeCountdown--;
+                if (resetCodeCountdown <= 0) {
+                    btn.textContent = '获取验证码';
+                    btn.disabled = false;
+                    clearInterval(resetCodeTimer);
+                    resetCodeTimer = null;
+                } else {
+                    btn.textContent = `${resetCodeCountdown}s后重发`;
+                }
+            }, 1000);
+
+            try {
+                const res = await fetchWithAuth('/api/password/reset/send_code', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    showInfo('验证码已发送');
+                } else {
+                    showInfo(data.message || '发送失败');
+                    resetCodeCountdown = 0;
+                    btn.textContent = '获取验证码';
+                    btn.disabled = false;
+                    clearInterval(resetCodeTimer);
+                    resetCodeTimer = null;
+                }
+            } catch (error) {
+                console.error('发送验证码失败:', error);
+                showInfo('网络错误');
+                resetCodeCountdown = 0;
+                btn.textContent = '获取验证码';
+                btn.disabled = false;
+                clearInterval(resetCodeTimer);
+                resetCodeTimer = null;
+            }
+        }
+
+        async function confirmResetPassword() {
+            const code = document.getElementById('resetCodeInput').value.trim();
+            const password = document.getElementById('resetPasswordInput').value;
+
+            if (!code) {
+                showInfo('请输入验证码');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showInfo('密码至少6位');
+                return;
+            }
+
+            try {
+                const res = await fetchWithAuth('/api/password/reset/confirm', {
+                    method: 'POST',
+                    body: { code, password }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeResetPasswordModal();
+                    showInfo('密码重置成功');
+                } else {
+                    showInfo(data.message || '重置失败');
+                }
+            } catch (error) {
+                console.error('重置密码失败:', error);
+                showInfo('网络错误');
+            }
+        }
+
         // ========== 收藏 ==========
         async function loadFavorites() {
             try {
@@ -1459,39 +1805,96 @@ ${url}
             window.location.href = '/home.html';
         }
 
-        // 动态填充悬浮菜单用户信息
-        async function updateDropdownUser() {
-            const token = localStorage.getItem('token');
-            if (!token) return;
-            try {
-                const res = await fetchWithAuth('/api/user/info');
-                const data = await res.json();
-                if (data.success) {
-                    const user = data.user;
-                    const nickname = user.nickname || user.username;
-                    let membershipTitle = '面友';
-                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
-                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
-                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
-                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
-                    document.getElementById('dropdownNickname').innerText = nickname;
-                    document.getElementById('dropdownMembership').innerText = membershipTitle;
-                }
-            } catch (error) {
-                console.error('获取用户信息失败:', error);
-            }
-        }
-
         // 初始化函数
         async function init() {
             if (!checkAuth()) return;
 
-            await updateDropdownUser();
-            await loadUserInfo();
-            await loadInviteInfo();
-            await loadMembershipQuotas();
-            await loadQuotaItems();
-            await loadUserStats();
+            // 并行加载所有不依赖的数据
+            const [userRes, inviteRes, quotasRes, statsRes] = await Promise.all([
+                fetchWithAuth('/api/user/info'),
+                fetchWithAuth('/api/user/invite_info'),
+                fetchWithAuth('/api/user/quotas'),
+                fetchWithAuth('/api/user/stats')
+            ]);
+
+            // 处理用户信息
+            if (userRes.ok) {
+                const data = await userRes.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    updateUI();
+                }
+            }
+
+            // 处理邀请信息
+            if (inviteRes.ok) {
+                const data = await inviteRes.json();
+                if (data.success && data.invite_code) {
+                    document.getElementById('inviteCode').textContent = data.invite_code;
+                    document.getElementById('inviteCount').textContent = data.invite_count || 0;
+                    document.getElementById('inviteBonus').textContent = data.invite_bonus || 0;
+                    document.getElementById('savedMoney').textContent = data.saved_money || 0;
+
+                    if (data.next_tier) {
+                        document.getElementById('tierRewardSection').style.display = 'block';
+                        document.getElementById('remainingInvites').textContent = data.next_tier.remaining;
+                        document.getElementById('nextReward').textContent = data.next_tier.reward;
+                        document.getElementById('progressPercent').textContent = data.next_tier.progress_percent;
+                        document.getElementById('tierProgressFill').style.width = data.next_tier.progress_percent + '%';
+                    } else {
+                        document.getElementById('tierRewardSection').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('inviteCode').textContent = '获取失败';
+                }
+            }
+
+            // 处理会员额度
+            if (quotasRes.ok) {
+                const data = await quotasRes.json();
+                if (data.success && data.membership && data.membership.plan_id) {
+                    const membershipCard = document.getElementById('membershipCard');
+                    if (membershipCard) membershipCard.style.display = 'block';
+                    let planName = '';
+                    switch (data.membership.plan_id) {
+                        case 'monthly': planName = '月卡会员'; break;
+                        case 'quarterly': planName = '季卡会员'; break;
+                        case 'annual': planName = '年卡会员'; break;
+                        case 'lifetime': planName = '终身会员'; break;
+                        default: planName = '面友';
+                    }
+                    document.getElementById('membershipName').textContent = planName;
+                    document.getElementById('membershipExpire').textContent = `有效期至：${data.membership.expire_at || '未知'}`;
+
+                    const reviewTotal = data.membership.review_quota || 0;
+                    const mockTotal = data.membership.mock_quota || 0;
+                    const reviewUsed = data.usage?.review_used || 0;
+                    const mockUsed = data.usage?.mock_used || 0;
+                    document.getElementById('reviewTotal').textContent = reviewTotal;
+                    document.getElementById('mockTotal').textContent = mockTotal;
+                    document.getElementById('reviewWeeklyUsed').textContent = `${reviewUsed}/${reviewTotal}`;
+                    document.getElementById('reviewProgressFill').style.width = reviewTotal ? `${(reviewUsed/reviewTotal)*100}%` : '0%';
+                    document.getElementById('mockWeeklyUsed').textContent = `${mockUsed}/${mockTotal}`;
+                    document.getElementById('mockProgressFill').style.width = mockTotal ? `${(mockUsed/mockTotal)*100}%` : '0%';
+                } else {
+                    const membershipCard = document.getElementById('membershipCard');
+                    if (membershipCard) membershipCard.style.display = 'none';
+                }
+            }
+
+            // 处理统计数据
+            if (statsRes.ok) {
+                const data = await statsRes.json();
+                if (data.success) {
+                    document.getElementById('totalOptimizations').textContent = data.total_optimizations || 0;
+                    document.getElementById('savedHours').textContent = data.saved_hours || 0;
+                    renderWeeklyChart(data.weekly_usage);
+                }
+            }
+
+            // 并行加载次数包明细和收藏列表
+            await Promise.all([loadQuotaItems(), loadFavorites()]);
+
             switchTab('favorites');
 
             document.querySelectorAll('.tab').forEach(tab => {
@@ -1503,6 +1906,9 @@ ${url}
 
             const setPwdBtn = document.getElementById('setPasswordBtn');
             if (setPwdBtn) setPwdBtn.addEventListener('click', showSetPassword);
+
+            const resetPwdBtn = document.getElementById('resetPasswordBtn');
+            if (resetPwdBtn) resetPwdBtn.addEventListener('click', showResetPasswordModal);
 
             const logoutBtn = document.getElementById('logoutBtn');
             if (logoutBtn) logoutBtn.addEventListener('click', logout);
@@ -1570,5 +1976,85 @@ ${url}
             </div>
         </div>
     </div>
+
+    <div class="contact-card">
+        <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
+            <span class="icon">💬</span>
+        </div>
+        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+            <span class="icon">👥</span>
+        </div>
+        <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
+            <span class="icon">❓</span>
+        </div>
+        <div class="contact-item" data-tip="提出您的宝贵建议" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📬</span>
+        </div>
+        <div class="contact-item" data-tip="填写问卷获取面豆奖励" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📝</span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeContactModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="bottom-contact">
+        <div class="bottom-contact-item">
+            <img src="/static/wechat_qr.png" alt="客服微信">
+            <span>💬 客服微信</span>
+        </div>
+        <div class="bottom-contact-item">
+            <img src="/static/group_qr.png" alt="交流群">
+            <span>👥 加入群聊</span>
+        </div>
+    </div>
+
+    <script>
+        function showContactPanel(type) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            let html = '';
+            if (type === 'wechat') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
+                    <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
+                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+            } else if (type === 'group') {
+                html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
+                    <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+            }
+            content.innerHTML = html;
+            overlay.classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function closeModalOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeContactModal();
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制：' + text);
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('已复制');
+            });
+        }
+    </script>
 </body>
 </html>

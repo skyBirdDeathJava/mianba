@@ -14,6 +14,8 @@ def extract_json_from_text(text: str) -> str:
         if first < last:
             text = text[first:last+1]
     text = text.replace('**', '').strip()
+    text = re.sub(r"([{,]\s*)'([^']+)':", r'\1"\2":', text)
+    text = text.replace("'", '"')
     return text
 
 def is_question(text: str) -> bool:

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
-from models import RegisterRequest, LoginRequest, SendCodeRequest, PhoneLoginRequest, SetPasswordRequest, UpdateNicknameRequest
-from services.user_service import register_user, login_user, phone_login_user, set_password_user, update_nickname_user
+from models import RegisterRequest, LoginRequest, SendCodeRequest, PhoneLoginRequest, SetPasswordRequest, UpdateNicknameRequest, ResetPasswordSendCodeRequest, ResetPasswordConfirmRequest
+from services.user_service import register_user, login_user, phone_login_user, set_password_user, update_nickname_user, send_password_reset_code, reset_password_user
 from services.sms_auth_service import send_sms_verify_code, check_sms_verify_code
 from auth import get_current_user
 
@@ -40,3 +40,13 @@ async def set_password(req: SetPasswordRequest, current_user: dict = Depends(get
 @router.put("/api/user/nickname")
 async def update_nickname(req: UpdateNicknameRequest, current_user: dict = Depends(get_current_user)):
     return update_nickname_user(current_user["user_id"], req.nickname)
+
+@router.post("/api/password/reset/send_code")
+async def password_reset_send_code(current_user: dict = Depends(get_current_user)):
+    return send_password_reset_code(current_user["user_id"])
+
+@router.post("/api/password/reset/confirm")
+async def password_reset_confirm(req: ResetPasswordConfirmRequest, current_user: dict = Depends(get_current_user)):
+    if len(req.password) < 6:
+        raise HTTPException(400, "密码至少6位")
+    return reset_password_user(current_user["user_id"], req.code, req.password)
