@@ -49,7 +49,7 @@ for k, v in params.items():
 print()
 
 print("2. 或者使用穿透域名测试:")
-print("   curl -X POST http://c9eb2ceb.natappfree.cc/api/payment/callback \\")
+print("   curl -X POST https://princess-dotted-retiree.ngrok-free.dev/api/payment/callback \\")
 print('     -H "Content-Type: application/x-www-form-urlencoded" \\')
 for k, v in params.items():
     print(f'     -d "{k}={v}" \\')

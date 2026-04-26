@@ -1106,7 +1106,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `http://c9eb2ceb.natappfree.cc?invite=${data.invite_code}`;
+                    const shareLink = `https://princess-dotted-retiree.ngrok-free.dev?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -1131,7 +1131,7 @@
 
 👇 点击链接领取福利
 
-http://c9eb2ceb.natappfree.cc?invite=${code}
+https://princess-dotted-retiree.ngrok-free.dev?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1153,7 +1153,7 @@ http://c9eb2ceb.natappfree.cc?invite=${code}
 
 👇 点击链接领取福利
 
-http://c9eb2ceb.natappfree.cc?invite=${code}
+https://princess-dotted-retiree.ngrok-free.dev?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1165,7 +1165,7 @@ http://c9eb2ceb.natappfree.cc?invite=${code}
         function generateQRCode(inviteCode) {
             const qrDiv = document.getElementById('qrCode');
             if (!inviteCode) { qrDiv.innerHTML = '<div style="color:#999;">请先登录</div>'; return; }
-            const link = `http://c9eb2ceb.natappfree.cc?invite=${inviteCode}`;
+            const link = `https://princess-dotted-retiree.ngrok-free.dev?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }

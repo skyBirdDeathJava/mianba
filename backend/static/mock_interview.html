@@ -820,7 +820,226 @@
             } catch (e) { console.error(e); showToast('创建面试会话失败'); }
         }
 
-        // ========== TTS：HTTP 非流式接口 ==========
+        // ========== 流式 TTS：边收边播 ==========
+        async function speakStream(text) {
+            const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
+            bubble.style.display = 'none'; // 不显示文本气泡
+            typingDots.style.display = 'none';
+            if (avatar) avatar.classList.add('speaking');
+
+            try {
+                unlockAudio();
+                await streamTTS(text);
+            } catch (e) {
+                console.error('流式 TTS 失败，降级到 HTTP 一次性合成', e);
+                await fallbackToNonStreaming(text);
+            } finally {
+                if (avatar) avatar.classList.remove('speaking');
+            }
+        }
+
+        function streamTTS(text) {
+            return new Promise((resolve, reject) => {
+                const mimeType = 'audio/mpeg';
+                if (!window.MediaSource || !MediaSource.isTypeSupported(mimeType)) {
+                    console.warn('MediaSource 不支持，降级');
+                    reject(new Error('MediaSource not supported'));
+                    return;
+                }
+
+                const mediaSource = new MediaSource();
+                const audio = new Audio();
+                audio.src = URL.createObjectURL(mediaSource);
+
+                let sourceBuffer = null;
+                let pendingChunks = [];       // SourceBuffer 还在 updating 时暂存
+                let streamDone = false;
+                let playbackResolved = false;
+                let streamFailed = false;
+                let startedPlay = false;
+
+                audio.addEventListener('ended', () => {
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        console.log('音频播放正常结束');
+                        resolve();
+                    }
+                });
+
+                mediaSource.addEventListener('sourceopen', async () => {
+                    sourceBuffer = mediaSource.addSourceBuffer(mimeType);
+                    sourceBuffer.mode = 'sequence';   // 顺序追加模式
+
+                    sourceBuffer.addEventListener('updateend', () => {
+                        if (pendingChunks.length > 0) {
+                            try {
+                                sourceBuffer.appendBuffer(pendingChunks.shift());
+                            } catch (e) {
+                                console.error('追加缓冲失败', e);
+                            }
+                        } else if (streamDone && sourceBuffer && !sourceBuffer.updating) {
+                            if (!mediaSource.readyState || mediaSource.readyState === 'open') {
+                                try { mediaSource.endOfStream(); } catch(e) {}
+                            }
+                        }
+                    });
+
+                    sourceBuffer.addEventListener('error', (e) => {
+                        console.error('SourceBuffer 错误', e);
+                        streamFailed = true;
+                    });
+
+                    // 开始 fetch 流式接口
+                    console.log('开始请求 /api/tts/stream');
+                    const response = await fetch('/api/tts/stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text })
+                    });
+
+                    if (!response.ok) {
+                        console.error('流式接口返回错误:', response.status);
+                        streamFailed = true;
+                        if (!playbackResolved) {
+                            playbackResolved = true;
+                            URL.revokeObjectURL(audio.src);
+                            reject(new Error(`HTTP ${response.status}`));
+                        }
+                        return;
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+                    let receivedFirstChunk = false;
+
+                    try {
+                        while (true) {
+                            const readResult = await reader.read();
+                            const { done, value } = readResult;
+
+                            if (done) {
+                                // 处理 buffer 里可能剩下的最后一行
+                                if (buffer.trim()) {
+                                    try {
+                                        const data = JSON.parse(buffer);
+                                        if (data.done) {
+                                            console.log('收到 done 信号');
+                                        } else if (data.error) {
+                                            console.error('TTS 返回错误:', data.error);
+                                            streamFailed = true;
+                                        } else if (data.audio) {
+                                            const binaryStr = atob(data.audio);
+                                            const bytes = new Uint8Array(binaryStr.length);
+                                            for (let i = 0; i < binaryStr.length; i++) {
+                                                bytes[i] = binaryStr.charCodeAt(i);
+                                            }
+                                            if (sourceBuffer && !sourceBuffer.updating) {
+                                                try {
+                                                    sourceBuffer.appendBuffer(bytes.buffer);
+                                                } catch(e) {
+                                                    pendingChunks.push(bytes.buffer);
+                                                }
+                                            } else {
+                                                pendingChunks.push(bytes.buffer);
+                                            }
+                                        }
+                                    } catch (e) {
+                                        console.warn('解析最后一行失败', e, buffer);
+                                    }
+                                }
+                                break;
+                            }
+
+                            if (!value) continue;
+
+                            buffer += decoder.decode(value, { stream: true });
+
+                            const lines = buffer.split('\n');
+                            buffer = lines.pop();   // 最后一段可能不完整
+
+                            for (const line of lines) {
+                                if (!line.trim()) continue;
+                                try {
+                                    const data = JSON.parse(line);
+                                    if (data.done) {
+                                        console.log('收到 done 信号');
+                                        streamDone = true;
+                                        if (sourceBuffer && !sourceBuffer.updating && pendingChunks.length === 0) {
+                                            try { mediaSource.endOfStream(); } catch(e) {}
+                                        }
+                                        continue;
+                                    }
+                                    if (data.error) {
+                                        console.error('TTS 返回错误:', data.error);
+                                        streamFailed = true;
+                                        continue;
+                                    }
+
+                                    if (data.audio) {
+                                        if (!receivedFirstChunk) {
+                                            console.log('收到第一个音频块');
+                                            receivedFirstChunk = true;
+                                        }
+                                        const binaryStr = atob(data.audio);
+                                        const bytes = new Uint8Array(binaryStr.length);
+                                        for (let i = 0; i < binaryStr.length; i++) {
+                                            bytes[i] = binaryStr.charCodeAt(i);
+                                        }
+                                        if (sourceBuffer && !sourceBuffer.updating) {
+                                            try {
+                                                sourceBuffer.appendBuffer(bytes.buffer);
+                                            } catch(e) {
+                                                pendingChunks.push(bytes.buffer);
+                                            }
+                                        } else {
+                                            pendingChunks.push(bytes.buffer);
+                                        }
+                                        // 收到第一块后立即尝试播放
+                                        if (!startedPlay) {
+                                            startedPlay = true;
+                                            audio.play().catch(e => {
+                                                console.warn('自动播放被拦截，需要用户交互', e);
+                                            });
+                                        }
+                                    }
+                                } catch (e) {
+                                    console.warn('解析流式行失败', e, line);
+                                }
+                            }
+                        }
+
+                        // 读完了，但可能还有没追加完的
+                        streamDone = true;
+                        console.log('流式数据接收完毕');
+                    } catch (e) {
+                        console.warn('reader 循环异常（可能是 vconsole 干扰）', e);
+                    }
+                });
+
+                mediaSource.addEventListener('error', (e) => {
+                    console.error('MediaSource 错误', e);
+                    streamFailed = true;
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        reject(new Error('MediaSource error'));
+                    }
+                });
+
+                audio.addEventListener('error', (e) => {
+                    console.error('Audio element 错误', e);
+                    streamFailed = true;
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        reject(e);
+                    }
+                });
+            });
+        }
+
         async function fallbackToNonStreaming(text) {
             const response = await fetch('/api/tts', {
                 method: 'POST',
@@ -861,39 +1080,7 @@
         }
 
         async function speakText(text, isIntro = false) {
-            const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
-            bubble.style.display = 'block';
-            typingDots.style.display = 'none';
-            textSpan.innerText = '';
-            if (avatar) avatar.classList.add('speaking');
-
-            let index = 0;
-            const typeInterval = setInterval(() => {
-                if (index < text.length) {
-                    textSpan.innerText += text[index];
-                    index++;
-                } else {
-                    clearInterval(typeInterval);
-                }
-            }, 80);
-
-            try {
-                // 再次确保音频已解锁（关键！移动端可能需要多次激活）
-                unlockAudio();
-                await fallbackToNonStreaming(text);
-            } catch (e) {
-                console.error('语音合成最终失败', e);
-                clearInterval(typeInterval);
-                textSpan.innerText = text;
-                await new Promise(resolve => setTimeout(resolve, 3000));
-            } finally {
-                clearInterval(typeInterval);
-                textSpan.innerText = text;
-                if (avatar) avatar.classList.remove('speaking');
-                setTimeout(() => {
-                    bubble.style.display = 'none';
-                }, 500);
-            }
+            await speakStream(text);
         }
 
         function checkAuth() {
