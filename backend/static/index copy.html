@@ -2536,6 +2536,25 @@
                 const pair = pageItems[i];
                 const globalIndex = start + i + 1;
                 if (pair.optimized_answer) {
+                    let scoreHtml = '';
+                    if (typeof pair.score === 'number') {
+                        let scoreClass = 'score-low';
+                        let scoreText = '很差';
+                        if (pair.score >= 90) { scoreClass = 'score-excellent'; scoreText = '优秀'; }
+                        else if (pair.score >= 75) { scoreClass = 'score-good'; scoreText = '良好'; }
+                        else if (pair.score >= 60) { scoreClass = 'score-pass'; scoreText = '及格'; }
+                        else if (pair.score >= 40) { scoreClass = 'score-bad'; scoreText = '较差'; }
+                        
+                        scoreHtml = `
+                            <div style="margin-top: 12px; margin-bottom: 8px;">
+                                <span class="badge" style="background: #fff3e0; color: #e65100;">📊 得分</span>
+                                <span style="font-size: 24px; font-weight: 700; margin-left: 8px; color: #e65100;">${pair.score}</span>
+                                <span style="color: #757575;">/ 100</span>
+                                <span style="margin-left: 8px; padding: 4px 12px; background: ${pair.score >= 75 ? '#e8f5e9' : pair.score >= 60 ? '#fff3e0' : '#ffebee'}; color: ${pair.score >= 75 ? '#2e7d32' : pair.score >= 60 ? '#e65100' : '#c62828'}; border-radius: 12px; font-weight: 600;">${scoreText}</span>
+                            </div>
+                        `;
+                    }
+                    
                     html += `
                         <div class="qa-item" id="qa-${globalIndex}">
                             <div class="qa-question">
@@ -2545,6 +2564,7 @@
                             <div class="qa-answer">
                                 <div class="badge">你的回答</div>
                                 <div>${escapeHtml(pair.answer.text) || '（未回答）'}</div>
+                                ${scoreHtml}
                                 <div class="optimized">
                                     <div class="badge" style="color: #2e7d32;">✨ 专家优化建议</div>
                                     <div>${escapeHtml(pair.optimized_answer)}</div>
