@@ -14,11 +14,12 @@ class CreateOrderRequest(BaseModel):
     product_type: str
     product_id: str
     payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）
+    quantity: int = 1  # 购买数量，默认为1
 
 @router.post("/api/create_order")
 async def create_order_endpoint(req: CreateOrderRequest, request: Request, user: dict = Depends(get_current_user)):
     client_ip = request.client.host if request.client else "127.0.0.1"
-    result = create_order(user["user_id"], req.product_type, req.product_id, req.payment_type, client_ip)
+    result = create_order(user["user_id"], req.product_type, req.product_id, req.payment_type, client_ip, req.quantity)
     if not result["success"]:
         raise HTTPException(400, detail=result["message"])
     return result

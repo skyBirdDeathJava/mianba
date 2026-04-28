@@ -323,6 +323,59 @@
             cursor: not-allowed;
             transform: none;
         }
+        
+        /* 数量选择器 */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px 0;
+            gap: 12px;
+        }
+        
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            background: white;
+            color: #ff6b6b;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .quantity-btn:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .quantity-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+        }
 
         @media (max-width: 768px) {
             .navbar { padding: 15px 20px; }
@@ -546,6 +599,197 @@
                 gap: 16px;
             }
         }
+    /* 底部样式 */
+    .site-footer {
+        background: linear-gradient(135deg, #ffffff, #fff8f8);
+        border-top: 1px solid #ffe0e0;
+        padding: 48px 48px 24px;
+        margin-top: 60px;
+    }
+    
+    .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+    
+    .footer-col h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 16px;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .footer-col h4::after {
+        content: '';
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 30px;
+        height: 2px;
+        background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+    }
+    
+    .footer-col ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .footer-col li {
+        margin-bottom: 10px;
+    }
+    
+    .footer-col a {
+        text-decoration: none;
+        color: #5f6368;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+    
+    .footer-col a:hover {
+        color: #ff6b6b;
+    }
+    
+    /* 二维码区域 */
+    .qr-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+    
+    .qr-item {
+        text-align: center;
+        width: 100px;
+    }
+    
+    .qr-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: white;
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.2s;
+    }
+    
+    .qr-item img:hover {
+        transform: scale(1.02);
+    }
+    
+    .qr-item span {
+        display: block;
+        font-size: 12px;
+        color: #5f6368;
+        margin-top: 8px;
+    }
+    
+    .footer-bottom {
+        text-align: center;
+        padding-top: 24px;
+        border-top: 1px solid #f0f0f0;
+        color: #333333;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .footer-bottom p {
+        margin-bottom: 6px;
+        line-height: 1.4;
+    }
+    
+    @media (max-width: 768px) {
+        .site-footer {
+            padding: 32px 20px 20px;
+        }
+        .footer-grid {
+            gap: 28px;
+        }
+        .qr-container {
+            justify-content: flex-start;
+        }
+    }
+    /* 二维码放大弹窗 */
+    .qr-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .qr-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .qr-modal-content {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        text-align: center;
+        max-width: 90%;
+        max-height: 90%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform: scale(0.8);
+        transition: transform 0.3s ease;
+    }
+    
+    .qr-modal.active .qr-modal-content {
+        transform: scale(1);
+    }
+    
+    .qr-modal img {
+        max-width: 300px;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+    
+    .qr-modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    
+    .qr-modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        padding: 8px;
+        line-height: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .qr-modal img {
+            max-width: 250px;
+            max-height: 250px;
+        }
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -618,6 +862,29 @@
                 </div>
             </div>
             <div class="pricing-grid">
+                <!-- 测试商品 -->
+                <div class="pricing-card" data-product-id="test_01" data-type="times" data-price="0.1" data-times="1" data-max-duration="60">
+                    <div class="popular-badge">🔧 测试商品</div>
+                    <div class="package-name">测试商品</div>
+                    <div class="package-price">¥0.1</div>
+                    <div class="package-desc">1次复盘 · 30天有效</div>
+                    <div class="unit-price">单次仅 ¥0.1</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长60分钟</span></li>
+                        <li>📊 问答对提取</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF/WORD</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
+                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
+                </div>
                 <!-- 高级复盘 -->
                 <div class="pricing-card" data-product-id="single_short" data-type="times" data-price="9.9" data-times="1" data-max-duration="60">
                     <div class="package-name">高级复盘</div>
@@ -633,6 +900,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 资深复盘 -->
@@ -651,6 +923,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 精选5次包 -->
@@ -670,6 +947,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 尊享10次包 -->
@@ -688,6 +970,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
             </div>
@@ -717,6 +1004,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
@@ -735,6 +1027,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <div class="pricing-card" data-product-id="mock_pack10" data-type="mock" data-price="79.9" data-times="10">
@@ -752,6 +1049,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
             </div>
@@ -784,6 +1086,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="89.9" data-review-times="5" data-mock-times="5">
@@ -805,6 +1112,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <div class="pricing-card" data-product-id="bundle_10" data-type="bundle" data-price="139.9" data-review-times="10" data-mock-times="10">
@@ -825,6 +1137,11 @@
                         <li>💾 导出PDF/WORD</li>
                         <li>✨ 无水印</li>
                     </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
             </div>
@@ -974,21 +1291,67 @@
             } catch (e) { console.error(e); }
         }
 
+        // 数量选择器函数
+        function changeQuantity(btn, delta) {
+            const selector = btn.closest('.quantity-selector');
+            const input = selector.querySelector('.quantity-input');
+            const currentValue = parseInt(input.value);
+            const newValue = currentValue + delta;
+            
+            if (newValue >= 1 && newValue <= 10) {
+                input.value = newValue;
+                updateQuantity(input);
+            }
+        }
+        
+        function updateQuantity(input) {
+            const selector = input.closest('.quantity-selector');
+            const minusBtn = selector.querySelector('.quantity-btn:first-child');
+            const plusBtn = selector.querySelector('.quantity-btn:last-child');
+            const currentValue = parseInt(input.value);
+            
+            // 确保值在有效范围内
+            if (isNaN(currentValue) || currentValue < 1) {
+                input.value = 1;
+            } else if (currentValue > 10) {
+                input.value = 10;
+            }
+            
+            // 更新按钮状态
+            const finalValue = parseInt(input.value);
+            minusBtn.disabled = finalValue === 1;
+            plusBtn.disabled = finalValue === 10;
+        }
+
         async function buyPackage(btn) {
             const card = btn.closest('.pricing-card');
             const productType = card.dataset.type;
             let productId = card.dataset.productId;
             let price = card.dataset.price;
+            
+            // 获取数量
+            const quantityInput = card.querySelector('.quantity-input');
+            const quantity = parseInt(quantityInput.value) || 1;
+            
+            // 计算总价
+            const unitPrice = parseFloat(price);
+            const totalPrice = (unitPrice * quantity).toFixed(2);
+            
             btn.disabled = true;
             btn.innerText = '创建订单...';
             try {
                 const res = await fetchWithAuth('/api/create_order', {
                     method: 'POST',
-                    body: { product_type: productType, product_id: productId, payment_type: 'wxpay' }
+                    body: { 
+                        product_type: productType, 
+                        product_id: productId, 
+                        payment_type: 'wxpay',
+                        quantity: quantity
+                    }
                 });
                 const data = await res.json();
                 if (data.success && data.pay_url) {
-                    showPaymentModal(data.order_id, data.pay_url, price, productType, productId);
+                    showPaymentModal(data.order_id, data.pay_url, totalPrice, productType, productId, quantity);
                 } else {
                     alert(data.message || '下单失败');
                     btn.disabled = false;
@@ -1001,7 +1364,7 @@
             }
         }
 
-        function showPaymentModal(orderId, payUrl, price, productType, productId) {
+        function showPaymentModal(orderId, payUrl, price, productType, productId, quantity = 1) {
             let currentPayType = 'wxpay';
             let currentPayUrl = payUrl;
             let currentOrderId = orderId;
@@ -1051,7 +1414,12 @@
                     qrcodeImg.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Crect fill="%23f5f5f5" width="200" height="200"/%3E%3Ctext x="100" y="100" text-anchor="middle" fill="%23999" font-size="14"%3E加载中...%3C/text%3E%3C/svg%3E';
                     const res = await fetchWithAuth('/api/create_order', {
                         method: 'POST',
-                        body: { product_type: productType, product_id: productId, payment_type: currentPayType }
+                        body: { 
+                            product_type: productType, 
+                            product_id: productId, 
+                            payment_type: currentPayType,
+                            quantity: quantity
+                        }
                     });
                     const data = await res.json();
                     if (data.success && data.pay_url) {
@@ -1166,25 +1534,68 @@
         init();
     </script>
 
-    <div class="bottom-contact">
-        <div class="bottom-contact-item">
-            <img src="/static/wechat_qr.png" alt="客服微信">
-            <span>💬 客服微信</span>
-        </div>
-        <div class="bottom-contact-item">
-            <img src="/static/group_qr.png" alt="交流群">
-            <span>👥 加入群聊</span>
-        </div>
-    </div>
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
 
-    <div class="footer" style="text-align: center; padding: 40px; color: #9aa0a6; border-top: 1px solid #e8ecf0; margin-top: 60px;">
-        <div class="footer-contact">
-            <span class="wechat-link" onclick="showContactPanel('wechat')">💬 客服微信</span>
-            <span class="wechat-link" onclick="showContactPanel('group')">👥 加入群聊</span>
-            <a href="/help.html">❓ 帮助中心</a>
-            <a href="mailto:support@mianba.com">📧 意见反馈</a>
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
         </div>
-        <p>© 2026 面吧 · 让每一次面试都有回响</p>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
+        </div>
     </div>
 
     <div class="contact-card">
@@ -1284,6 +1695,31 @@
             alert('感谢您的反馈！');
             closeContactModal();
         }
+
+        // 二维码放大功能
+        function showQrCode(imgSrc, title) {
+            const modal = document.getElementById('qrModal');
+            const modalTitle = document.getElementById('qrModalTitle');
+            const modalImage = document.getElementById('qrModalImage');
+            
+            modalTitle.textContent = title;
+            modalImage.src = imgSrc;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
     </script>
 </body>
 </html>

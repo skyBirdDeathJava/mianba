@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 import sys
 from passlib.context import CryptContext
 from jose import jwt, JWTError
-from utils.helpers import extract_json_from_text
+from utils.helpers import extract_json_from_text, safe_json_loads
 
 
 
@@ -1103,20 +1103,21 @@ def analyze_interview_in_chunks(
             
             # 尝试解析 JSON
             try:
-                result = json.loads(result_text)
-            except json.JSONDecodeError:
+                result = safe_json_loads(result_text)
+                if result is None:
+                    raise ValueError("safe_json_loads returned None")
+            except (json.JSONDecodeError, ValueError):
                 import re
                 json_str = extract_json_from_text(result_text)
-                try:
-                    result = json.loads(json_str)
-                except json.JSONDecodeError:
+                result = safe_json_loads(json_str)
+                if result is None:
                     json_match = re.search(r'\{[\s\S]*\}', result_text)
                     if json_match:
                         json_str = json_match.group()
                         json_str = re.sub(r"([{,]\s*)'([^']+)':", r'\1"\2":', json_str)
                         json_str = json_str.replace("'", '"')
-                        result = json.loads(json_str)
-                    else:
+                        result = safe_json_loads(json_str)
+                    if result is None:
                         print(f"[ERROR] Segment {i+1} no valid JSON found")
                         with open(f"debug_segment_{i+1}.txt", "w", encoding="utf-8") as f:
                             f.write(result_text)
@@ -1167,9 +1168,9 @@ def analyze_interview_in_chunks(
             )
             result_text = call_doubao_llm(prompt)
             json_str = extract_json_from_text(result_text)
-            result = json.loads(json_str)
-            all_qa_pairs = result.get("qa_pairs", [])
-            speaker_roles = result.get("speaker_roles", {})
+            result = safe_json_loads(json_str, {})
+            all_qa_pairs = result.get("qa_pairs", []) if result else []
+            speaker_roles = result.get("speaker_roles", {}) if result else {}
             print(f"[INFO] Full text analysis extracted {len(all_qa_pairs)} Q&A pairs")
         except Exception as e:
             print(f"[ERROR] Full text analysis also failed: {e}")
@@ -1235,6 +1236,19 @@ def submit_task(audio_url: str):
     task_id = str(uuid.uuid4())
     print(f"[INFO] task_id={task_id}")
 
+    # 从URL中提取文件扩展名
+    import os
+    file_ext = os.path.splitext(audio_url)[1].lower()
+    # 根据扩展名设置正确的音频格式
+    audio_format = "mp3"
+    if file_ext == ".m4a":
+        audio_format = "m4a"
+    elif file_ext == ".wav":
+        audio_format = "wav"
+    elif file_ext == ".aac":
+        audio_format = "aac"
+    print(f"[INFO] Audio format detected: {audio_format}")
+
     headers = {
         "X-Api-App-Key": APP_ID,
         "X-Api-Access-Key": ACCESS_KEY,
@@ -1250,7 +1264,7 @@ def submit_task(audio_url: str):
         },
         "audio": {
             "url": audio_url,
-            "format": "mp3",
+            "format": audio_format,
             "codec": "raw"
         },
         "request": {
@@ -1402,11 +1416,11 @@ async def upload_and_recognize(
         )
 
     # ========== 2. 继续原有的上传和识别逻辑 ==========
-    allowed_extensions = [".mp3", ".mp4", ".m4a"]
+    allowed_extensions = [".mp3", ".mp4", ".m4a", ".wav"]
     file_extension = os.path.splitext(file.filename)[1].lower()
 
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="文件格式不支持，请上传MP3、MP4或M4A格式的音频文件。")
+        raise HTTPException(status_code=400, detail="文件格式不支持，请上传MP3、MP4、M4A或WAV格式的音频文件。")
 
     original_filename = file.filename
     unique_filename = f"{uuid.uuid4()}{file_extension}"
@@ -1649,7 +1663,9 @@ def process_analysis_task(task_id: str, request: AnalyzeRequest, user_id: str):
         # 使用 Qwen-Long 分析
         result_text = call_qwen_long(prompt)
         json_str = extract_json_from_text(result_text)
-        result = json.loads(json_str)
+        result = safe_json_loads(json_str, {})
+        if not result:
+            raise Exception("JSON解析失败，请稍后重试")
         
         # 更新进度
         with get_db() as db:
@@ -1815,11 +1831,11 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
 
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)):
-    allowed_extensions = [".mp3", ".mp4", ".m4a"]
+    allowed_extensions = [".mp3", ".mp4", ".m4a", ".wav"]
     file_extension = os.path.splitext(file.filename)[1].lower()
 
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="unsupported format, only mp3/mp4/m4a")
+        raise HTTPException(status_code=400, detail="unsupported format, only mp3/mp4/m4a/wav")
 
     original_filename = file.filename
     unique_filename = f"{uuid.uuid4()}{file_extension}"

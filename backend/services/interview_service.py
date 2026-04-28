@@ -11,6 +11,18 @@ from typing import Dict, Any, List
 
 def submit_task(audio_url: str):
     task_id = str(uuid.uuid4())
+    # 从URL中提取文件扩展名
+    import os
+    file_ext = os.path.splitext(audio_url)[1].lower()
+    # 根据扩展名设置正确的音频格式
+    audio_format = "mp3"
+    if file_ext == ".m4a":
+        audio_format = "m4a"
+    elif file_ext == ".wav":
+        audio_format = "wav"
+    elif file_ext == ".aac":
+        audio_format = "aac"
+    
     headers = {
         "X-Api-App-Key": APP_ID,
         "X-Api-Access-Key": ACCESS_KEY,
@@ -21,7 +33,7 @@ def submit_task(audio_url: str):
     }
     request_body = {
         "user": {"uid": APP_ID},
-        "audio": {"url": audio_url, "format": "mp3", "codec": "raw"},
+        "audio": {"url": audio_url, "format": audio_format, "codec": "raw"},
         "request": {
             "model_name": "bigmodel",
             "show_utterances": True,

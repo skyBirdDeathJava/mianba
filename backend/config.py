@@ -42,8 +42,8 @@ ZPAY_PID = os.getenv("ZPAY_PID", "")
 ZPAY_KEY = os.getenv("ZPAY_KEY", "")
 ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
 ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
-ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "https://princess-dotted-retiree.ngrok-free.dev/api/payment/callback")
-ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "https://princess-dotted-retiree.ngrok-free.dev/buy.html")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "https://null-combination-craps-colleague.trycloudflare.com/api/payment/callback")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "https://null-combination-craps-colleague.trycloudflare.com/buy.html")
 
 # 会员配置
 MEMBERSHIP_LIMITS = {

@@ -9,15 +9,19 @@ from services.quota_service import grant_user_benefits
 from services.product_service import get_product
 
 def create_order(user_id: str, _product_type: str, product_id: str, 
-                  payment_type: str, client_ip: str = "127.0.0.1"):
+                  payment_type: str, client_ip: str = "127.0.0.1", quantity: int = 1):
     """创建订单（_product_type 保留但不使用）
     payment_type: 支付宝：alipay 微信支付：wxpay（必传）
+    quantity: 购买数量，默认为1
     """
     product = get_product(product_id)
     if not product:
         return {"success": False, "message": "无效的产品ID"}
     
     order_id = str(uuid.uuid4())
+    
+    # 计算总价
+    total_amount = product["price"] * quantity
     
     with get_db() as db:
         orders = db.table("orders")
@@ -28,7 +32,8 @@ def create_order(user_id: str, _product_type: str, product_id: str,
             "product_type": _product_type,
             "payment_type": payment_type,
             "product_name": product["name"],
-            "amount": product["price"],
+            "quantity": quantity,
+            "amount": total_amount,
             "status": "pending",
             "client_ip": client_ip,
             "created_at": datetime.now().isoformat(),
@@ -40,7 +45,7 @@ def create_order(user_id: str, _product_type: str, product_id: str,
             "pid": ZPAY_PID,
             "type": payment_type,
             "out_trade_no": order_id,
-            "money": f"{product['price']:.2f}",
+            "money": f"{total_amount:.2f}",
             "name": product["name"],
             "notify_url": ZPAY_NOTIFY_URL,
             "clientip": client_ip
@@ -126,6 +131,8 @@ def process_payment_callback(params: dict):
         return {"success": True}
     
     update_order_status(order_id, "paid")
-    grant_user_benefits(order["user_id"], order["product_id"], order_id=order_id)
-    print(f"[INFO] Payment processed successfully for order: {order_id}")
+    # 获取购买数量，默认为1
+    quantity = order.get("quantity", 1)
+    grant_user_benefits(order["user_id"], order["product_id"], order_id=order_id, quantity=quantity)
+    print(f"[INFO] Payment processed successfully for order: {order_id}, quantity: {quantity}")
     return {"success": True}

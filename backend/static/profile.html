@@ -808,6 +808,197 @@
             cursor: pointer;
             margin-top: 12px;
         }
+        /* 底部样式 */
+        .site-footer {
+            background: linear-gradient(135deg, #ffffff, #fff8f8);
+            border-top: 1px solid #ffe0e0;
+            padding: 48px 48px 24px;
+            margin-top: 60px;
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+        
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col a {
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        
+        .footer-col a:hover {
+            color: #ff6b6b;
+        }
+        
+        /* 二维码区域 */
+        .qr-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .qr-item {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .qr-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        
+        .qr-item img:hover {
+            transform: scale(1.02);
+        }
+        
+        .qr-item span {
+            display: block;
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 8px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+            color: #333333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .footer-bottom p {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            .site-footer {
+                padding: 32px 20px 20px;
+            }
+            .footer-grid {
+                gap: 28px;
+            }
+            .qr-container {
+                justify-content: flex-start;
+            }
+        }
+        /* 二维码放大弹窗 */
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .qr-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .qr-modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .qr-modal.active .qr-modal-content {
+            transform: scale(1);
+        }
+        
+        .qr-modal img {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .qr-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .qr-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            padding: 8px;
+            line-height: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-modal img {
+                max-width: 250px;
+                max-height: 250px;
+            }
+        }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -873,6 +1064,11 @@
                 <div class="stat-number" id="totalOptimizations">0</div>
                 <div class="stat-label">资深面试官已为你优化回答</div>
                 <div style="font-size: 12px; color:#9aa0a6;">≈ 节省 <span id="savedHours">0</span> 小时</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalMockSimulations">0</div>
+                <div class="stat-label">已完成模拟面试</div>
+                <div style="font-size: 12px; color:#9aa0a6;">真实场景模拟练习</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="pointsRemaining">0</div>
@@ -1175,15 +1371,15 @@
                 if (data.success) {
                     document.getElementById('totalOptimizations').innerText = data.total_optimizations || 0;
                     document.getElementById('savedHours').innerText = data.saved_hours || 0;
-                    renderWeeklyChart(data.weekly_usage);
+                    document.getElementById('totalMockSimulations').innerText = data.total_mock_simulations || 0;
+                    renderWeeklyChart(data.weekly_review || [], data.weekly_mock || []);
                 }
             } catch (error) {
                 console.error('加载统计数据失败:', error);
             }
         }
 
-        function renderWeeklyChart(weeklyUsage) {
-            if (!weeklyUsage || weeklyUsage.length === 0) return;
+        function renderWeeklyChart(weeklyReview, weeklyMock) {
             const canvas = document.getElementById('weeklyChart');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -1193,53 +1389,105 @@
             canvas.height = height;
             ctx.clearRect(0, 0, width, height);
 
-            const counts = weeklyUsage.map(d => d.count);
-            const maxCount = Math.max(...counts, 1);
+            // 创建一周的数据结构，默认值为0
+            const weekData = [
+                { day: 0, date: '', review: 0, mock: 0 },
+                { day: 1, date: '', review: 0, mock: 0 },
+                { day: 2, date: '', review: 0, mock: 0 },
+                { day: 3, date: '', review: 0, mock: 0 },
+                { day: 4, date: '', review: 0, mock: 0 },
+                { day: 5, date: '', review: 0, mock: 0 },
+                { day: 6, date: '', review: 0, mock: 0 }
+            ];
+
+            // 填充复盘数据
+            if (weeklyReview && weeklyReview.length > 0) {
+                weeklyReview.forEach(item => {
+                    const date = new Date(item.date);
+                    const day = date.getDay(); // 0-6，0是周日
+                    if (day >= 0 && day <= 6) {
+                        weekData[day].review = item.count;
+                        weekData[day].date = item.date;
+                    }
+                });
+            }
+
+            // 填充模拟数据
+            if (weeklyMock && weeklyMock.length > 0) {
+                weeklyMock.forEach(item => {
+                    const date = new Date(item.date);
+                    const day = date.getDay(); // 0-6，0是周日
+                    if (day >= 0 && day <= 6) {
+                        weekData[day].mock = item.count;
+                        if (!weekData[day].date) {
+                            weekData[day].date = item.date;
+                        }
+                    }
+                });
+            }
+
+            const reviewCounts = weekData.map(d => d.review);
+            const mockCounts = weekData.map(d => d.mock);
+            const maxCount = Math.max(...reviewCounts, ...mockCounts, 1);
             const padding = { top: 30, bottom: 40, left: 20, right: 20 };
             const chartWidth = width - padding.left - padding.right;
             const chartHeight = height - padding.top - padding.bottom;
-            const dayLabels = ['一', '二', '三', '四', '五', '六', '日'];
+            const dayLabels = ['日', '一', '二', '三', '四', '五', '六'];
 
-            const points = weeklyUsage.map((d, i) => ({
-                x: padding.left + (i / (weeklyUsage.length - 1)) * chartWidth,
-                y: padding.top + chartHeight - (d.count / maxCount) * chartHeight,
-                count: d.count
-            }));
-
+            // 绘制网格线和坐标轴
             ctx.beginPath();
-            ctx.moveTo(points[0].x, points[0].y);
-            for (let i = 1; i < points.length; i++) {
-                const cp1x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
-                const cp1y = points[i-1].y;
-                const cp2x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
-                const cp2y = points[i].y;
-                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, points[i].x, points[i].y);
+            ctx.strokeStyle = "#e0e0e0";
+            ctx.lineWidth = 0.5;
+            for (let i = 1; i <= 5; i++) {
+                const y = padding.top + (i / 5) * chartHeight;
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(width - padding.right, y);
+                ctx.stroke();
             }
 
-            const gradient = ctx.createLinearGradient(0, padding.top, 0, height - padding.bottom);
-            gradient.addColorStop(0, 'rgba(255,107,107,0.5)');
-            gradient.addColorStop(1, 'rgba(255,107,107,0.05)');
+            // 生成数据点
+            const reviewPoints = weekData.map((d, i) => ({
+                x: padding.left + (i / 6) * chartWidth,
+                y: padding.top + chartHeight - (d.review / maxCount) * chartHeight,
+                count: d.review
+            }));
 
-            ctx.lineTo(points[points.length - 1].x, height - padding.bottom);
-            ctx.lineTo(points[0].x, height - padding.bottom);
-            ctx.closePath();
-            ctx.fillStyle = gradient;
-            ctx.fill();
+            const mockPoints = weekData.map((d, i) => ({
+                x: padding.left + (i / 6) * chartWidth,
+                y: padding.top + chartHeight - (d.mock / maxCount) * chartHeight,
+                count: d.mock
+            }));
 
+            // 绘制复盘线条
             ctx.beginPath();
-            ctx.moveTo(points[0].x, points[0].y);
-            for (let i = 1; i < points.length; i++) {
-                const cp1x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
-                const cp1y = points[i-1].y;
-                const cp2x = points[i-1].x + (points[i].x - points[i-1].x) / 2;
-                const cp2y = points[i].y;
-                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, points[i].x, points[i].y);
+            ctx.moveTo(reviewPoints[0].x, reviewPoints[0].y);
+            for (let i = 1; i < reviewPoints.length; i++) {
+                const cp1x = reviewPoints[i-1].x + (reviewPoints[i].x - reviewPoints[i-1].x) / 2;
+                const cp1y = reviewPoints[i-1].y;
+                const cp2x = reviewPoints[i-1].x + (reviewPoints[i].x - reviewPoints[i-1].x) / 2;
+                const cp2y = reviewPoints[i].y;
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, reviewPoints[i].x, reviewPoints[i].y);
             }
             ctx.strokeStyle = '#ff6b6b';
             ctx.lineWidth = 3;
             ctx.stroke();
 
-            points.forEach((point, i) => {
+            // 绘制模拟线条
+            ctx.beginPath();
+            ctx.moveTo(mockPoints[0].x, mockPoints[0].y);
+            for (let i = 1; i < mockPoints.length; i++) {
+                const cp1x = mockPoints[i-1].x + (mockPoints[i].x - mockPoints[i-1].x) / 2;
+                const cp1y = mockPoints[i-1].y;
+                const cp2x = mockPoints[i-1].x + (mockPoints[i].x - mockPoints[i-1].x) / 2;
+                const cp2y = mockPoints[i].y;
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, mockPoints[i].x, mockPoints[i].y);
+            }
+            ctx.strokeStyle = '#ffb347';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 绘制复盘数据点
+            reviewPoints.forEach((point, i) => {
                 ctx.beginPath();
                 ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
                 ctx.fillStyle = '#fff';
@@ -1248,20 +1496,69 @@
                 ctx.lineWidth = 2;
                 ctx.stroke();
 
-                ctx.fillStyle = '#333';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(point.count, point.x, point.y - 12);
-
-                ctx.fillStyle = '#888';
-                ctx.font = '11px sans-serif';
-                ctx.fillText(`周${dayLabels[i]}`, point.x, height - 12);
+                if (point.count > 0) {
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(point.count, point.x, point.y - 12);
+                }
             });
 
-            const total = weeklyUsage.reduce((sum, d) => sum + d.count, 0);
+            // 绘制模拟数据点
+            mockPoints.forEach((point, i) => {
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = '#ffb347';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (point.count > 0) {
+                    ctx.fillStyle = '#333';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(point.count, point.x, point.y - 12);
+                }
+            });
+
+            // 绘制日期标签
+            weekData.forEach((day, i) => {
+                const x = padding.left + (i / 6) * chartWidth;
+                ctx.fillStyle = '#888';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`周${dayLabels[i]}`, x, height - 12);
+            });
+
+            // 图例
+            const legendX = width - 100;
+            const legendY = 20;
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(legendX, legendY + 5);
+            ctx.lineTo(legendX + 20, legendY + 5);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('复盘', legendX + 26, legendY + 10);
+
+            ctx.strokeStyle = '#ffb347';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(legendX, legendY + 30);
+            ctx.lineTo(legendX + 20, legendY + 30);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.fillText('模拟', legendX + 26, legendY + 35);
+
+            // 底部汇总
+            const totalReview = reviewCounts.reduce((a,b) => a+b, 0);
+            const totalMock = mockCounts.reduce((a,b) => a+b, 0);
             const weeklyData = document.getElementById('weeklyData');
             if (weeklyData) {
-                weeklyData.innerHTML = `<span style="color: #ff6b6b; font-weight: bold;">${total}</span> 次 · 本周使用趋势`;
+                weeklyData.innerHTML = `<span style="color: #ff6b6b;">复盘 ${totalReview}次</span> · <span style="color: #ffb347;">模拟 ${totalMock}次</span> · 本周总计 ${totalReview+totalMock} 次`;
             }
         }
 
@@ -1343,7 +1640,7 @@
 
         async function generatePoster() {
             const inviteCode = document.getElementById('inviteCode').textContent;
-            const inviteLink = `https://princess-dotted-retiree.ngrok-free.dev?invite=${inviteCode}`;
+            const inviteLink = `https://null-combination-craps-colleague.trycloudflare.com?invite=${inviteCode}`;
             document.getElementById('posterInviteCode').textContent = inviteCode;
             const modal = document.getElementById('posterModal');
             const posterContainer = document.getElementById('posterContainer');
@@ -1406,7 +1703,7 @@
 
 👇 点击链接领取福利
 
-https://princess-dotted-retiree.ngrok-free.dev?invite=${code}
+https://null-combination-craps-colleague.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1425,7 +1722,7 @@ https://princess-dotted-retiree.ngrok-free.dev?invite=${code}
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `https://princess-dotted-retiree.ngrok-free.dev?invite=${code}`;
+            const url = `https://null-combination-craps-colleague.trycloudflare.com?invite=${code}`;
             const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
 上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
@@ -1888,7 +2185,8 @@ ${url}
                 if (data.success) {
                     document.getElementById('totalOptimizations').textContent = data.total_optimizations || 0;
                     document.getElementById('savedHours').textContent = data.saved_hours || 0;
-                    renderWeeklyChart(data.weekly_usage);
+                    document.getElementById('totalMockSimulations').textContent = data.total_mock_simulations || 0;
+                    renderWeeklyChart(data.weekly_review || [], data.weekly_mock || []);
                 }
             }
 
@@ -1962,7 +2260,7 @@ ${url}
                     <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘</div>
                     <div style="margin-top: 8px;">我的邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px;">👇 点击链接领取福利</div>
-                    <div style="margin-top: 8px; font-size: 11px;">https://princess-dotted-retiree.ngrok-free.dev?invite=XXXXXX</div>
+                    <div style="margin-top: 8px; font-size: 11px;">https://null-combination-craps-colleague.trycloudflare.com?invite=XXXXXX</div>
                     <div style="margin-top: 8px;">（注册时填写邀请码，双方各得1次免费专业复盘）</div>
                     <div style="margin-top: 8px;">✨让每一次面试都有回响，助你拿下心仪Offer！</div>
                 </div>
@@ -2002,14 +2300,67 @@ ${url}
         </div>
     </div>
 
-    <div class="bottom-contact">
-        <div class="bottom-contact-item">
-            <img src="/static/wechat_qr.png" alt="客服微信">
-            <span>💬 客服微信</span>
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
+
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
         </div>
-        <div class="bottom-contact-item">
-            <img src="/static/group_qr.png" alt="交流群">
-            <span>👥 加入群聊</span>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
         </div>
     </div>
 
@@ -2055,6 +2406,22 @@ ${url}
                 alert('已复制');
             });
         }
+
+        function showQrCode(imageSrc, title) {
+            document.getElementById('qrModalImage').src = imageSrc;
+            document.getElementById('qrModalTitle').innerText = title;
+            document.getElementById('qrModal').classList.add('active');
+        }
+
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
     </script>
 </body>
 </html>
