@@ -1164,6 +1164,197 @@
                 background: rgba(0,0,0,0.1);
             }
         }
+    /* 底部样式 */
+    .site-footer {
+        background: linear-gradient(135deg, #ffffff, #fff8f8);
+        border-top: 1px solid #ffe0e0;
+        padding: 48px 48px 24px;
+        margin-top: 60px;
+    }
+    
+    .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+    
+    .footer-col h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 16px;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .footer-col h4::after {
+        content: '';
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 30px;
+        height: 2px;
+        background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+    }
+    
+    .footer-col ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .footer-col li {
+        margin-bottom: 10px;
+    }
+    
+    .footer-col a {
+        text-decoration: none;
+        color: #5f6368;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+    
+    .footer-col a:hover {
+        color: #ff6b6b;
+    }
+    
+    /* 二维码区域 */
+    .qr-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+    
+    .qr-item {
+        text-align: center;
+        width: 100px;
+    }
+    
+    .qr-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: white;
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.2s;
+    }
+    
+    .qr-item img:hover {
+        transform: scale(1.02);
+    }
+    
+    .qr-item span {
+        display: block;
+        font-size: 12px;
+        color: #5f6368;
+        margin-top: 8px;
+    }
+    
+    .footer-bottom {
+        text-align: center;
+        padding-top: 24px;
+        border-top: 1px solid #f0f0f0;
+        color: #333333;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .footer-bottom p {
+        margin-bottom: 6px;
+        line-height: 1.4;
+    }
+    
+    @media (max-width: 768px) {
+        .site-footer {
+            padding: 32px 20px 20px;
+        }
+        .footer-grid {
+            gap: 28px;
+        }
+        .qr-container {
+            justify-content: flex-start;
+        }
+    }
+    /* 二维码放大弹窗 */
+    .qr-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .qr-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .qr-modal-content {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        text-align: center;
+        max-width: 90%;
+        max-height: 90%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform: scale(0.8);
+        transition: transform 0.3s ease;
+    }
+    
+    .qr-modal.active .qr-modal-content {
+        transform: scale(1);
+    }
+    
+    .qr-modal img {
+        max-width: 300px;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+    
+    .qr-modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    
+    .qr-modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        padding: 8px;
+        line-height: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .qr-modal img {
+            max-width: 250px;
+            max-height: 250px;
+        }
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -1363,25 +1554,68 @@
         </div>
     </div>
 
-    <div class="bottom-contact">
-        <div class="bottom-contact-item">
-            <img src="/static/wechat_qr.png" alt="客服微信">
-            <span>💬 客服微信</span>
-        </div>
-        <div class="bottom-contact-item">
-            <img src="/static/group_qr.png" alt="交流群">
-            <span>👥 加入群聊</span>
-        </div>
-    </div>
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
 
-    <div class="footer">
-        <div class="footer-contact">
-            <span class="wechat-link" onclick="showContactPanel('wechat')">💬 客服微信</span>
-            <span class="wechat-link" onclick="showContactPanel('group')">👥 加入群聊</span>
-            <a href="/help.html">❓ 帮助中心</a>
-            <a href="/feedback.html">📬 意见反馈</a>
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
         </div>
-        <p>© 2026 面吧 · 让每一次面试都有回响</p>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
+        </div>
     </div>
 
     <div class="contact-card">
@@ -1972,7 +2206,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('modalInviteCode').textContent = data.invite_code;
-                    const link = `http://c9eb2ceb.natappfree.cc?invite=${data.invite_code}`;
+                    const link = `https://null-combination-craps-colleague.trycloudflare.com?invite=${data.invite_code}`;
                     document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
@@ -1998,7 +2232,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `http://c9eb2ceb.natappfree.cc?invite=${inviteCode}`;
+            const link = `https://null-combination-craps-colleague.trycloudflare.com?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -2102,7 +2336,7 @@
 
 👇 点击链接领取福利
 
-http://c9eb2ceb.natappfree.cc?invite=${code}
+https://null-combination-craps-colleague.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2128,7 +2362,7 @@ http://c9eb2ceb.natappfree.cc?invite=${code}
 
 👇 点击链接领取福利
 
-http://c9eb2ceb.natappfree.cc?invite=${code}
+https://null-combination-craps-colleague.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2147,7 +2381,7 @@ http://c9eb2ceb.natappfree.cc?invite=${code}
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `http://c9eb2ceb.natappfree.cc?invite=${code}`;
+            const url = `https://null-combination-craps-colleague.trycloudflare.com?invite=${code}`;
             const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
 上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
@@ -2243,6 +2477,31 @@ ${url}
                 showInfo('还未登录，请先登录！');
             }
         }
+
+        // 二维码放大功能
+        function showQrCode(imgSrc, title) {
+            const modal = document.getElementById('qrModal');
+            const modalTitle = document.getElementById('qrModalTitle');
+            const modalImage = document.getElementById('qrModalImage');
+            
+            modalTitle.textContent = title;
+            modalImage.src = imgSrc;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
 
         window.addEventListener('DOMContentLoaded', async () => {
             await updateNav();

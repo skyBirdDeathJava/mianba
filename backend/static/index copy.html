@@ -796,6 +796,25 @@
             color: #f44336;
         }
 
+        .voice-btn {
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-btn.recording {
+            color: #ff6b6b;
+            animation: pulseMic 1s infinite;
+        }
+
+        @keyframes pulseMic {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
         .add-qa-btn {
             width: 100%;
             padding: 12px;
@@ -1078,6 +1097,197 @@
             color: #666;
             text-align: center;
         }
+    /* 底部样式 */
+    .site-footer {
+        background: linear-gradient(135deg, #ffffff, #fff8f8);
+        border-top: 1px solid #ffe0e0;
+        padding: 48px 48px 24px;
+        margin-top: 60px;
+    }
+    
+    .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+    
+    .footer-col h4 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1a2e;
+        margin-bottom: 16px;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .footer-col h4::after {
+        content: '';
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 30px;
+        height: 2px;
+        background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+    }
+    
+    .footer-col ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .footer-col li {
+        margin-bottom: 10px;
+    }
+    
+    .footer-col a {
+        text-decoration: none;
+        color: #5f6368;
+        font-size: 14px;
+        transition: color 0.2s;
+    }
+    
+    .footer-col a:hover {
+        color: #ff6b6b;
+    }
+    
+    /* 二维码区域 */
+    .qr-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+    
+    .qr-item {
+        text-align: center;
+        width: 100px;
+    }
+    
+    .qr-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: white;
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: transform 0.2s;
+    }
+    
+    .qr-item img:hover {
+        transform: scale(1.02);
+    }
+    
+    .qr-item span {
+        display: block;
+        font-size: 12px;
+        color: #5f6368;
+        margin-top: 8px;
+    }
+    
+    .footer-bottom {
+        text-align: center;
+        padding-top: 24px;
+        border-top: 1px solid #f0f0f0;
+        color: #333333;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .footer-bottom p {
+        margin-bottom: 6px;
+        line-height: 1.4;
+    }
+    
+    @media (max-width: 768px) {
+        .site-footer {
+            padding: 32px 20px 20px;
+        }
+        .footer-grid {
+            gap: 28px;
+        }
+        .qr-container {
+            justify-content: flex-start;
+        }
+    }
+    /* 二维码放大弹窗 */
+    .qr-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .qr-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    .qr-modal-content {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        text-align: center;
+        max-width: 90%;
+        max-height: 90%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform: scale(0.8);
+        transition: transform 0.3s ease;
+    }
+    
+    .qr-modal.active .qr-modal-content {
+        transform: scale(1);
+    }
+    
+    .qr-modal img {
+        max-width: 300px;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+    
+    .qr-modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    
+    .qr-modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: white;
+        padding: 8px;
+        line-height: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .qr-modal img {
+            max-width: 250px;
+            max-height: 250px;
+        }
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -1163,7 +1373,7 @@
                         <!-- 模式切换 Tab -->
                         <div class="mode-tabs">
                             <button class="mode-tab active" data-mode="audio" onclick="switchMode('audio')">🎙️ 上传录音</button>
-                            <button class="mode-tab" data-mode="text" onclick="switchMode('text')">✍️ 手动填写面经</button>
+                            <button class="mode-tab" data-mode="text" onclick="switchMode('text')">✍️ 语音/文字输入面经</button>
                         </div>
 
                         <!-- 录音模式面板 -->
@@ -1171,7 +1381,7 @@
                             <div class="tip-box">
                                 <span class="icon">👨‍💼</span>
                                 <div>复盘成功会扣除1次复盘次数；<strong>复盘失败不会扣减次数</strong>，请放心重试。<br>
-                                支持格式：MP3/M4A/AAC，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
+                                支持格式：MP3/M4A/AAC/WAV，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
                                 <span style="font-size: 12px;">✨ 所有分析均由资深面试官团队完成。</span></div>
                             </div>
 
@@ -1179,9 +1389,9 @@
                                 <div>
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
-                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC)</span></div>
+                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC/WAV)</span></div>
                                     <div class="upload-box-desc">支持2小时以内</div>
-                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac" style="display: none;">
+                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac,.wav" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
                             </div>
@@ -1838,12 +2048,18 @@
             const titleInput = document.getElementById('textTitle');
             if (titleInput && !titleInput.value) {
                 const now = new Date();
-                const defaultTitle = `手动面经 ${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+                const defaultTitle = `语音/文字面经 ${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
                 titleInput.value = defaultTitle;
+            }
+
+            // 检测浏览器语音识别支持
+            if (!isSpeechRecognitionSupported()) {
+                showToast('💡 提示：您的浏览器语音输入功能受限，建议使用 Chrome 或 Edge 浏览器获得完整体验');
             }
 
             textExtraContext.addEventListener('input', () => saveTextModeData());
             document.getElementById('textTitle').addEventListener('input', () => saveTextModeData());
+            bindVoiceButtons();
         }
 
         function saveTextModeData() {
@@ -1883,6 +2099,103 @@
             localStorage.removeItem('textModeDraft');
         }
 
+        // 语音识别函数（电脑端）
+        let currentRecognition = null;
+
+        // 检查浏览器是否支持并允许使用语音识别
+        function isSpeechRecognitionSupported() {
+            // 检测 API 是否存在
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                return false;
+            }
+            // 国内部分浏览器虽支持 API 但实际会报 network 错误，可以通过 User-Agent 粗略屏蔽
+            const ua = navigator.userAgent.toLowerCase();
+            // 屏蔽联想、百度、搜狗、QQ、UC 等常见国产浏览器（可根据需要补充）
+            const blocked = ['liebao', 'lbbrowser', 'baidu', 'sogou', 'qqbrowser', 'ucbrowser', '2345', '360'];
+            for (let b of blocked) {
+                if (ua.includes(b)) return false;
+            }
+            return true;
+        }
+
+        function bindVoiceButtons() {
+            const voiceBtns = document.querySelectorAll('.voice-btn');
+            voiceBtns.forEach(btn => {
+                // 避免重复绑定
+                if (btn.dataset.bound === 'true') return;
+                btn.dataset.bound = 'true';
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                    if (isMobile) {
+                        showToast('请使用键盘上的语音输入功能（长按空格键或点击键盘话筒）');
+                        return;
+                    }
+                    const item = btn.closest('.qa-editor-item');
+                    if (!item) return;
+                    const targetClass = btn.dataset.target === 'question' ? '.question-input' : '.answer-input';
+                    const input = item.querySelector(targetClass);
+                    if (!input) return;
+                    startVoiceRecognition(input, btn);
+                });
+            });
+        }
+
+        function startVoiceRecognition(inputElement, btn) {
+            if (!isSpeechRecognitionSupported()) {
+                showToast('😥 当前浏览器暂不支持语音输入，建议使用 Chrome 或 Edge 浏览器以获得最佳体验');
+                return;
+            }
+            if (currentRecognition) {
+                currentRecognition.stop();
+                currentRecognition = null;
+                if (btn) btn.classList.remove('recording');
+                return;
+            }
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'zh-CN';
+
+            let finalTranscript = '';
+            const originalValue = inputElement.value;
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                inputElement.value = originalValue + finalTranscript + interimTranscript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('语音识别错误', event.error);
+                if (event.error === 'network') {
+                    showToast('网络错误，语音识别可能受限，建议使用 Chrome 或 Edge 浏览器以获得最佳体验');
+                } else {
+                    showToast('识别失败，请重试');
+                }
+            };
+
+            recognition.onend = () => {
+                if (finalTranscript) {
+                    inputElement.value = (originalValue + finalTranscript).trim();
+                }
+                if (btn) btn.classList.remove('recording');
+                currentRecognition = null;
+            };
+
+            recognition.start();
+            currentRecognition = recognition;
+            if (btn) btn.classList.add('recording');
+        }
+
         function addQaItem() {
             const qaEditorList = document.getElementById('qaEditorList');
             if (qaEditorList.children.length >= 20) {
@@ -1895,14 +2208,24 @@
             item.dataset.index = index;
             item.innerHTML = `
                 <span class="qa-index">Q${index}</span>
-                <input type="text" placeholder="例如：在你的工作/实习/项目中，哪个部分实现起来最困难？你是如何解决的？" class="question-input">
-                <textarea placeholder="你的回答（选填）" rows="2" class="answer-input"></textarea>
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;">
+                    <button type="button" class="voice-btn" data-target="question" title="语音输入（电脑端）" style="background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 8px;">🎙️</button>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start;">
+                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;"></textarea>
+                    <button type="button" class="voice-btn" data-target="answer" title="语音输入（电脑端）" style="background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 8px;">🎙️</button>
+                </div>
                 <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
+                <div class="voice-hint" style="font-size: 11px; color: #999; margin-top: 4px; padding-left: 8px;">💡 电脑端点击🎙️语音输入；手机端可使用键盘语音（长按空格键/点击键盘话筒）</div>
             `;
             qaEditorList.appendChild(item);
             item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             updateQaCounter();
             checkTextAnalyzeReady();
+
+            // 绑定语音按钮事件
+            bindVoiceButtons();
 
             const questionInput = item.querySelector('.question-input');
             questionInput.addEventListener('keydown', (e) => {
@@ -1934,12 +2257,22 @@
             item.dataset.index = index;
             item.innerHTML = `
                 <span class="qa-index">Q${index}</span>
-                <input type="text" placeholder="例如：请介绍一下你的项目经验" class="question-input" value="${escapeHtml(question)}">
-                <textarea placeholder="你的回答（选填）" rows="2" class="answer-input">${escapeHtml(answer)}</textarea>
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;" value="${escapeHtml(question)}">
+                    <button type="button" class="voice-btn" data-target="question" title="语音输入（电脑端）" style="background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 8px;">🎙️</button>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: flex-start;">
+                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;">${escapeHtml(answer)}</textarea>
+                    <button type="button" class="voice-btn" data-target="answer" title="语音输入（电脑端）" style="background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 8px;">🎙️</button>
+                </div>
                 <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
+                <div class="voice-hint" style="font-size: 11px; color: #999; margin-top: 4px; padding-left: 8px;">💡 电脑端点击🎙️语音输入；手机端可使用键盘语音（长按空格键/点击键盘话筒）</div>
             `;
             qaEditorList.appendChild(item);
             updateQaCounter();
+
+            // 绑定语音按钮事件
+            bindVoiceButtons();
 
             const questionInput = item.querySelector('.question-input');
             questionInput.addEventListener('keydown', (e) => {
@@ -2480,6 +2813,43 @@
             return html;
         }
 
+        function formatOptimizedAnswer(text) {
+            if (!text) return '';
+            const textStr = String(text);
+            const lines = textStr.split('\n');
+            let html = '';
+            let inList = false;
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) {
+                    html += '<br>';
+                    continue;
+                }
+                
+                // 处理特殊格式如【背景】【任务】【问题与解决】
+                const sectionMatch = line.match(/^【([^】]+)】(.*)/);
+                if (sectionMatch) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p style="margin: 12px 0 8px 0; font-weight: 600; color: #333;">${escapeHtml(sectionMatch[1])}：${escapeHtml(sectionMatch[2])}</p>`;
+                } 
+                // 处理列表项
+                else if (line.match(/^(\d+)[\.、\)]\s*(.*)/)) {
+                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
+                    if (!inList) { html += '<ul style="margin: 8px 0 0 30px; padding-left: 0;">'; inList = true; }
+                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                } 
+                // 处理普通文本
+                else {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p style="margin: 8px 0 8px 20px; line-height: 1.5;">${escapeHtml(line)}</p>`;
+                }
+            }
+            
+            if (inList) html += '</ul>';
+            return html;
+        }
+
         function renderResult(data) {
             if (!data.qa_pairs || data.qa_pairs.length === 0) {
                 qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
@@ -2567,7 +2937,7 @@
                                 ${scoreHtml}
                                 <div class="optimized">
                                     <div class="badge" style="color: #2e7d32;">✨ 专家优化建议</div>
-                                    <div>${escapeHtml(pair.optimized_answer)}</div>
+                                    <div>${formatOptimizedAnswer(pair.optimized_answer)}</div>
                                     ${pair.suggestions ? `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span>${formatSuggestions(pair.suggestions)}</div>` : ''}
                                     <div class="feedback-buttons" style="margin-top: 12px; display: flex; gap: 12px;">
                                         <button class="feedback-btn useful" data-qa-index="${globalIndex-1}" data-useful="1">👍 有用</button>
@@ -2731,7 +3101,7 @@
                             <p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p>
                             <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
                                 <strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>
-                                ${pair.suggestions ? `<p><strong>💡 回答思路：</strong> ${pair.suggestions}</p>` : ''}
+                                ${pair.suggestions ? `<div style="margin-top: 8px;"><strong>💡 回答思路：</strong>${formatSuggestions(pair.suggestions)}</div>` : ''}
                             </div></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                         idx++;
                     }
@@ -2796,7 +3166,7 @@
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {
-                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${pair.suggestions ? `回答思路：${pair.suggestions}\n` : ''}\n---\n\n`;
+                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${pair.suggestions ? `回答思路：${Array.isArray(pair.suggestions) ? pair.suggestions.map((s, i) => `${i+1}. ${s}`).join('\n') : pair.suggestions}\n` : ''}\n---\n\n`;
                     idx++;
                 }
             }
@@ -2875,14 +3245,67 @@
         </div>
     </div>
 
-    <div class="bottom-contact">
-        <div class="bottom-contact-item">
-            <img src="/static/wechat_qr.png" alt="客服微信">
-            <span>💬 客服微信</span>
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
+
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
         </div>
-        <div class="bottom-contact-item">
-            <img src="/static/group_qr.png" alt="交流群">
-            <span>👥 加入群聊</span>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
         </div>
     </div>
 
@@ -2928,6 +3351,31 @@
                 alert('已复制');
             });
         }
+
+        // 二维码放大功能
+        function showQrCode(imgSrc, title) {
+            const modal = document.getElementById('qrModal');
+            const modalTitle = document.getElementById('qrModalTitle');
+            const modalImage = document.getElementById('qrModalImage');
+            
+            modalTitle.textContent = title;
+            modalImage.src = imgSrc;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
     </script>
 </body>
 </html>

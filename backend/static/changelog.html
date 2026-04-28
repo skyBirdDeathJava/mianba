@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>更新日志 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 20px 48px;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .logo img {
+            height: 40px;
+            transition: all 0.3s ease;
+        }
+        .logo:hover img {
+            filter: brightness(1.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            margin: 0 auto;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover {
+            color: #EE5A24;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(255,107,107,0.3);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            text-decoration: none;
+            margin-bottom: 24px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.5);
+            background: linear-gradient(135deg, #ee5a24, #c44536);
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+        .page-header p {
+            color: #5f6368;
+            font-size: 16px;
+        }
+
+        /* 版本卡片通用样式 */
+        .version-card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #ffe0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .version-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24, #ff6b6b);
+        }
+
+        .version-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(255,107,107,0.3);
+        }
+
+        .version-badge.new {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            box-shadow: 0 2px 8px rgba(82,196,26,0.3);
+        }
+
+        .version-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .version-date {
+            font-size: 14px;
+            color: #9aa0a6;
+            font-weight: normal;
+            margin-left: auto;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 20px 0 14px 0;
+            padding: 8px 16px;
+            background: linear-gradient(90deg, #fff5f5, transparent);
+            border-left: 4px solid #ff6b6b;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title.new-feature {
+            background: linear-gradient(90deg, #f6ffed, transparent);
+            border-left-color: #52c41a;
+        }
+        .section-title.optimize {
+            background: linear-gradient(90deg, #fffbe6, transparent);
+            border-left-color: #faad14;
+        }
+        .section-title.fix {
+            background: linear-gradient(90deg, #f0f5ff, transparent);
+            border-left-color: #597ef7;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .feature-list li {
+            padding: 10px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #333;
+            background: #fafafa;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .feature-list li:hover {
+            background: #fff5f5;
+            transform: translateX(4px);
+        }
+        .feature-list li:last-child {
+            margin-bottom: 0;
+        }
+        .feature-list li::before {
+            display: none;
+        }
+
+        /* 联系客服区域 */
+        .contact-section {
+            background: linear-gradient(135deg, #fff5f5, #fff8f8);
+            border-radius: 24px;
+            padding: 32px;
+            margin-top: 40px;
+            text-align: center;
+            border: 2px dashed #ff6b6b;
+        }
+        .contact-section h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+        }
+        .contact-section p {
+            color: #5f6368;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .contact-section .qr-codes {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .contact-section .qr-item {
+            text-align: center;
+        }
+        .contact-section .qr-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: white;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 12px;
+        }
+        .contact-section .qr-item span {
+            display: block;
+            color: #666;
+            font-size: 14px;
+        }
+        .contact-section .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 16px;
+            }
+            .version-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .version-date {
+                margin-left: 0;
+            }
+            .contact-section .qr-codes {
+                gap: 20px;
+            }
+            .contact-section .qr-item img {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        /* 底部样式 */
+        .site-footer {
+            background: linear-gradient(135deg, #ffffff, #fff8f8);
+            border-top: 1px solid #ffe0e0;
+            padding: 48px 48px 24px;
+            margin-top: 60px;
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+        
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col a {
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        
+        .footer-col a:hover {
+            color: #ff6b6b;
+        }
+        
+        /* 二维码区域 */
+        .qr-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .qr-item {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .qr-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        
+        .qr-item img:hover {
+            transform: scale(1.02);
+        }
+        
+        .qr-item span {
+            display: block;
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 8px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+            color: #333333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .footer-bottom p {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            .site-footer {
+                padding: 32px 20px 20px;
+            }
+            .footer-grid {
+                gap: 28px;
+            }
+            .qr-container {
+                justify-content: flex-start;
+            }
+        }
+        
+        /* 二维码放大弹窗 */
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .qr-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .qr-modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .qr-modal.active .qr-modal-content {
+            transform: scale(1);
+        }
+        
+        .qr-modal img {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .qr-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .qr-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            padding: 8px;
+            line-height: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-modal img {
+                max-width: 250px;
+                max-height: 250px;
+            }
+        }
+    </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
+        <div class="nav-links">
+            <a href="/index copy.html">面试复盘</a>
+            <a href="/mock_interview.html">模拟面试</a>
+            <a href="/exchange.html">兑换中心</a>
+            <a href="/buy.html" class="nav-btn">购买套餐</a>
+            <a href="/profile.html">个人中心</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/" class="back-link">🏠 返回首页</a>
+
+        <div class="page-header">
+            <h1>📋 更新日志</h1>
+            <p>记录面吧的每一次成长，感谢有你陪伴</p>
+        </div>
+
+        <!-- 最新版本 v1.1.0 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge new">🆕 最新版本</div>
+                <div class="version-title">v1.1.0</div>
+                <div class="version-date">📅 2026-04-20</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 新功能</div>
+            <ul class="feature-list new-list">
+                <li>📝 支持手动填写面经，忘记录音也能复盘</li>
+                <li>📊 个人中心新增本周使用趋势图表，直观查看活跃度</li>
+                <li>🎁 邀请奖励阶梯系统，邀请越多奖励越多（邀请5人/10人/15人额外奖励复盘次数）</li>
+                <li>📈 累计优化回答数 & 节省时间展示</li>
+            </ul>
+
+            <div class="section-title optimize">⚡ 优化</div>
+            <ul class="feature-list optimize-list">
+                <li>🚀 手机端语音合成降级优化，不支持 SpeechSynthesis 时自动显示文字气泡</li>
+                <li>⚡ 个人中心接口并行加载，页面加载速度提升 40%</li>
+                <li>🔍 历史报告列表增加搜索过滤功能，快速查找报告</li>
+                <li>🗑️ 侧边栏增加"删除记录"功能（需登录）</li>
+            </ul>
+
+            <div class="section-title fix">🔧 修复</div>
+            <ul class="feature-list fix-list">
+                <li>🐛 修复手机浏览器模拟面试创建会话失败的问题</li>
+                <li>🐛 修复部分浏览器无法播放 AI 面试官语音的问题</li>
+                <li>🐛 修复复盘报告导出/复制权限判断错误</li>
+                <li>🐛 修复个人中心加载过慢导致的白屏问题</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.5 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge">稳定版</div>
+                <div class="version-title">v1.0.5</div>
+                <div class="version-date">📅 2026-04-10</div>
+            </div>
+
+            <div class="section-title optimize">⚡ 优化</div>
+            <ul class="feature-list optimize-list">
+                <li>🚀 个人中心加载速度优化</li>
+                <li>📊 新增累计优化回答统计</li>
+            </ul>
+
+            <div class="section-title fix">🔧 修复</div>
+            <ul class="feature-list fix-list">
+                <li>🐛 修复权限显示错误问题</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.4 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge">稳定版</div>
+                <div class="version-title">v1.0.4</div>
+                <div class="version-date">📅 2026-04-01</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 新功能</div>
+            <ul class="feature-list new-list">
+                <li>🎁 新增邀请奖励阶梯系统</li>
+                <li>🪙 兑换中心支持面豆兑换</li>
+                <li>📝 意见反馈页面全新上线</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.3 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge">稳定版</div>
+                <div class="version-title">v1.0.3</div>
+                <div class="version-date">📅 2026-03-20</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 核心功能</div>
+            <ul class="feature-list new-list">
+                <li>🤖 AI 真实场景模拟面试，逐题追问，还原真实面试对话</li>
+            </ul>
+
+            <div class="section-title optimize">⚡ 优化</div>
+            <ul class="feature-list optimize-list">
+                <li>📱 手机端语音合成兼容性优化</li>
+                <li>📋 报告详情页交互优化</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.2 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge">稳定版</div>
+                <div class="version-title">v1.0.2</div>
+                <div class="version-date">📅 2026-03-10</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 新功能</div>
+            <ul class="feature-list new-list">
+                <li>📄 新增复盘报告导出/复制权限控制</li>
+                <li>❓ 帮助中心 FAQ 页面</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.1 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge">稳定版</div>
+                <div class="version-title">v1.0.1</div>
+                <div class="version-date">📅 2026-02-20</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 新功能</div>
+            <ul class="feature-list new-list">
+                <li>📝 新增手动面经模式</li>
+                <li>🎤 录音上传体验优化</li>
+            </ul>
+        </div>
+
+        <!-- v1.0.0 -->
+        <div class="version-card">
+            <div class="version-header">
+                <div class="version-badge new">🎉 正式发布</div>
+                <div class="version-title">v1.0.0</div>
+                <div class="version-date">📅 2026-01-10</div>
+            </div>
+
+            <div class="section-title new-feature">✨ 核心功能</div>
+            <ul class="feature-list new-list">
+                <li>🎙️ 面试录音复盘，AI智能提取问答对</li>
+                <li>📄 简历分析优化建议</li>
+                <li>💡 专家级优化建议，让回答更出色</li>
+                <li>📊 多维度面试分析报告</li>
+            </ul>
+            <p style="color: #9aa0a6; margin-top: 16px; font-size: 14px;">感谢您选择面吧，我们将持续迭代优化！</p>
+        </div>
+
+        <!-- 联系客服区域 -->
+        <div class="contact-section">
+            <h3>📞 遇到问题？</h3>
+            <p>如果您在更新过程中遇到任何解决不了的问题，<br>请通过以下方式联系我们，<span class="highlight">光速解决</span>！</p>
+            <div class="qr-codes">
+                <div class="qr-item">
+                    <img src="/static/wechat_qr.png" alt="客服微信二维码">
+                    <span>💬 扫一扫添加客服微信</span>
+                    <span style="color: #ff6b6b; font-weight: 600;">24小时在线</span>
+                </div>
+                <div class="qr-item">
+                    <img src="/static/group_qr.png" alt="微信群二维码">
+                    <span>👥 加入用户交流群</span>
+                    <span style="color: #ff6b6b; font-weight: 600;">与用户共同成长</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
+
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
+        </div>
+    </div>
+
+    <script>
+        // 二维码放大功能
+        function showQrCode(imgSrc, title) {
+            const modal = document.getElementById('qrModal');
+            const modalTitle = document.getElementById('qrModalTitle');
+            const modalImage = document.getElementById('qrModalImage');
+            
+            modalTitle.textContent = title;
+            modalImage.src = imgSrc;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // 点击模态框外部关闭
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
+    </script>
+</body>
+</html>

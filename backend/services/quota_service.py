@@ -609,7 +609,7 @@ def grant_premium_mock_quota(user_id: str, amount: int, expires_days: int = None
     """发放 premium 级别的模拟次数"""
     add_quota(user_id, "mock", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12, product_id=product_id)
 
-def grant_user_benefits(user_id: str, product_id: str, order_id: str = None):
+def grant_user_benefits(user_id: str, product_id: str, order_id: str = None, quantity: int = 1):
     """根据商品发放权益（使用新逻辑）"""
     from services.product_service import get_product
     product = get_product(product_id)
@@ -617,23 +617,24 @@ def grant_user_benefits(user_id: str, product_id: str, order_id: str = None):
         return
     ptype = product["type"]
     if ptype == "review_times":
-        times = product["times"]
+        times = product["times"] * quantity
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
         grant_premium_review_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "mock_times":
-        times = product["times"]
+        times = product["times"] * quantity
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
         grant_premium_mock_quota(user_id, times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "bundle":
-        review_times = product["review_times"]
-        mock_times = product["mock_times"]
+        review_times = product["review_times"] * quantity
+        mock_times = product["mock_times"] * quantity
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
         grant_premium_review_quota(user_id, review_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
         grant_premium_mock_quota(user_id, mock_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
     elif ptype == "membership":
+        # 会员类型不支持数量购买
         plan_id = product["plan_id"]
         plan = get_membership_plan(plan_id)
         if plan:

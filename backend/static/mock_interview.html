@@ -501,6 +501,197 @@
             cursor: pointer;
             margin-top: 12px;
         }
+        /* 底部样式 */
+        .site-footer {
+            background: linear-gradient(135deg, #ffffff, #fff8f8);
+            border-top: 1px solid #ffe0e0;
+            padding: 48px 48px 24px;
+            margin-top: 60px;
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+        
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col a {
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        
+        .footer-col a:hover {
+            color: #ff6b6b;
+        }
+        
+        /* 二维码区域 */
+        .qr-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .qr-item {
+            text-align: center;
+            width: 100px;
+        }
+        
+        .qr-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        
+        .qr-item img:hover {
+            transform: scale(1.02);
+        }
+        
+        .qr-item span {
+            display: block;
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 8px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+            color: #333333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .footer-bottom p {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            .site-footer {
+                padding: 32px 20px 20px;
+            }
+            .footer-grid {
+                gap: 28px;
+            }
+            .qr-container {
+                justify-content: flex-start;
+            }
+        }
+        /* 二维码放大弹窗 */
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .qr-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .qr-modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .qr-modal.active .qr-modal-content {
+            transform: scale(1);
+        }
+        
+        .qr-modal img {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .qr-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .qr-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            padding: 8px;
+            line-height: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-modal img {
+                max-width: 250px;
+                max-height: 250px;
+            }
+        }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -820,7 +1011,226 @@
             } catch (e) { console.error(e); showToast('创建面试会话失败'); }
         }
 
-        // ========== TTS：HTTP 非流式接口 ==========
+        // ========== 流式 TTS：边收边播 ==========
+        async function speakStream(text) {
+            const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
+            bubble.style.display = 'none'; // 不显示文本气泡
+            typingDots.style.display = 'none';
+            if (avatar) avatar.classList.add('speaking');
+
+            try {
+                unlockAudio();
+                await streamTTS(text);
+            } catch (e) {
+                console.error('流式 TTS 失败，降级到 HTTP 一次性合成', e);
+                await fallbackToNonStreaming(text);
+            } finally {
+                if (avatar) avatar.classList.remove('speaking');
+            }
+        }
+
+        function streamTTS(text) {
+            return new Promise((resolve, reject) => {
+                const mimeType = 'audio/mpeg';
+                if (!window.MediaSource || !MediaSource.isTypeSupported(mimeType)) {
+                    console.warn('MediaSource 不支持，降级');
+                    reject(new Error('MediaSource not supported'));
+                    return;
+                }
+
+                const mediaSource = new MediaSource();
+                const audio = new Audio();
+                audio.src = URL.createObjectURL(mediaSource);
+
+                let sourceBuffer = null;
+                let pendingChunks = [];       // SourceBuffer 还在 updating 时暂存
+                let streamDone = false;
+                let playbackResolved = false;
+                let streamFailed = false;
+                let startedPlay = false;
+
+                audio.addEventListener('ended', () => {
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        console.log('音频播放正常结束');
+                        resolve();
+                    }
+                });
+
+                mediaSource.addEventListener('sourceopen', async () => {
+                    sourceBuffer = mediaSource.addSourceBuffer(mimeType);
+                    sourceBuffer.mode = 'sequence';   // 顺序追加模式
+
+                    sourceBuffer.addEventListener('updateend', () => {
+                        if (pendingChunks.length > 0) {
+                            try {
+                                sourceBuffer.appendBuffer(pendingChunks.shift());
+                            } catch (e) {
+                                console.error('追加缓冲失败', e);
+                            }
+                        } else if (streamDone && sourceBuffer && !sourceBuffer.updating) {
+                            if (!mediaSource.readyState || mediaSource.readyState === 'open') {
+                                try { mediaSource.endOfStream(); } catch(e) {}
+                            }
+                        }
+                    });
+
+                    sourceBuffer.addEventListener('error', (e) => {
+                        console.error('SourceBuffer 错误', e);
+                        streamFailed = true;
+                    });
+
+                    // 开始 fetch 流式接口
+                    console.log('开始请求 /api/tts/stream');
+                    const response = await fetch('/api/tts/stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text })
+                    });
+
+                    if (!response.ok) {
+                        console.error('流式接口返回错误:', response.status);
+                        streamFailed = true;
+                        if (!playbackResolved) {
+                            playbackResolved = true;
+                            URL.revokeObjectURL(audio.src);
+                            reject(new Error(`HTTP ${response.status}`));
+                        }
+                        return;
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+                    let receivedFirstChunk = false;
+
+                    try {
+                        while (true) {
+                            const readResult = await reader.read();
+                            const { done, value } = readResult;
+
+                            if (done) {
+                                // 处理 buffer 里可能剩下的最后一行
+                                if (buffer.trim()) {
+                                    try {
+                                        const data = JSON.parse(buffer);
+                                        if (data.done) {
+                                            console.log('收到 done 信号');
+                                        } else if (data.error) {
+                                            console.error('TTS 返回错误:', data.error);
+                                            streamFailed = true;
+                                        } else if (data.audio) {
+                                            const binaryStr = atob(data.audio);
+                                            const bytes = new Uint8Array(binaryStr.length);
+                                            for (let i = 0; i < binaryStr.length; i++) {
+                                                bytes[i] = binaryStr.charCodeAt(i);
+                                            }
+                                            if (sourceBuffer && !sourceBuffer.updating) {
+                                                try {
+                                                    sourceBuffer.appendBuffer(bytes.buffer);
+                                                } catch(e) {
+                                                    pendingChunks.push(bytes.buffer);
+                                                }
+                                            } else {
+                                                pendingChunks.push(bytes.buffer);
+                                            }
+                                        }
+                                    } catch (e) {
+                                        console.warn('解析最后一行失败', e, buffer);
+                                    }
+                                }
+                                break;
+                            }
+
+                            if (!value) continue;
+
+                            buffer += decoder.decode(value, { stream: true });
+
+                            const lines = buffer.split('\n');
+                            buffer = lines.pop();   // 最后一段可能不完整
+
+                            for (const line of lines) {
+                                if (!line.trim()) continue;
+                                try {
+                                    const data = JSON.parse(line);
+                                    if (data.done) {
+                                        console.log('收到 done 信号');
+                                        streamDone = true;
+                                        if (sourceBuffer && !sourceBuffer.updating && pendingChunks.length === 0) {
+                                            try { mediaSource.endOfStream(); } catch(e) {}
+                                        }
+                                        continue;
+                                    }
+                                    if (data.error) {
+                                        console.error('TTS 返回错误:', data.error);
+                                        streamFailed = true;
+                                        continue;
+                                    }
+
+                                    if (data.audio) {
+                                        if (!receivedFirstChunk) {
+                                            console.log('收到第一个音频块');
+                                            receivedFirstChunk = true;
+                                        }
+                                        const binaryStr = atob(data.audio);
+                                        const bytes = new Uint8Array(binaryStr.length);
+                                        for (let i = 0; i < binaryStr.length; i++) {
+                                            bytes[i] = binaryStr.charCodeAt(i);
+                                        }
+                                        if (sourceBuffer && !sourceBuffer.updating) {
+                                            try {
+                                                sourceBuffer.appendBuffer(bytes.buffer);
+                                            } catch(e) {
+                                                pendingChunks.push(bytes.buffer);
+                                            }
+                                        } else {
+                                            pendingChunks.push(bytes.buffer);
+                                        }
+                                        // 收到第一块后立即尝试播放
+                                        if (!startedPlay) {
+                                            startedPlay = true;
+                                            audio.play().catch(e => {
+                                                console.warn('自动播放被拦截，需要用户交互', e);
+                                            });
+                                        }
+                                    }
+                                } catch (e) {
+                                    console.warn('解析流式行失败', e, line);
+                                }
+                            }
+                        }
+
+                        // 读完了，但可能还有没追加完的
+                        streamDone = true;
+                        console.log('流式数据接收完毕');
+                    } catch (e) {
+                        console.warn('reader 循环异常（可能是 vconsole 干扰）', e);
+                    }
+                });
+
+                mediaSource.addEventListener('error', (e) => {
+                    console.error('MediaSource 错误', e);
+                    streamFailed = true;
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        reject(new Error('MediaSource error'));
+                    }
+                });
+
+                audio.addEventListener('error', (e) => {
+                    console.error('Audio element 错误', e);
+                    streamFailed = true;
+                    if (!playbackResolved) {
+                        playbackResolved = true;
+                        URL.revokeObjectURL(audio.src);
+                        reject(e);
+                    }
+                });
+            });
+        }
+
         async function fallbackToNonStreaming(text) {
             const response = await fetch('/api/tts', {
                 method: 'POST',
@@ -861,39 +1271,7 @@
         }
 
         async function speakText(text, isIntro = false) {
-            const { bubble, textSpan, typingDots, avatar } = getActiveSpeechBubble();
-            bubble.style.display = 'block';
-            typingDots.style.display = 'none';
-            textSpan.innerText = '';
-            if (avatar) avatar.classList.add('speaking');
-
-            let index = 0;
-            const typeInterval = setInterval(() => {
-                if (index < text.length) {
-                    textSpan.innerText += text[index];
-                    index++;
-                } else {
-                    clearInterval(typeInterval);
-                }
-            }, 80);
-
-            try {
-                // 再次确保音频已解锁（关键！移动端可能需要多次激活）
-                unlockAudio();
-                await fallbackToNonStreaming(text);
-            } catch (e) {
-                console.error('语音合成最终失败', e);
-                clearInterval(typeInterval);
-                textSpan.innerText = text;
-                await new Promise(resolve => setTimeout(resolve, 3000));
-            } finally {
-                clearInterval(typeInterval);
-                textSpan.innerText = text;
-                if (avatar) avatar.classList.remove('speaking');
-                setTimeout(() => {
-                    bubble.style.display = 'none';
-                }, 500);
-            }
+            await speakStream(text);
         }
 
         function checkAuth() {
@@ -1049,6 +1427,43 @@
             setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
         }
         function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        function formatOptimizedAnswer(text) {
+            if (!text) return '';
+            const textStr = String(text);
+            const lines = textStr.split('\n');
+            let html = '';
+            let inList = false;
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) {
+                    html += '<br>';
+                    continue;
+                }
+                
+                // 处理特殊格式如【背景】【任务】【问题与解决】
+                const sectionMatch = line.match(/^【([^】]+)】(.*)/);
+                if (sectionMatch) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p style="margin: 12px 0 8px 0; font-weight: 600; color: #333;">${escapeHtml(sectionMatch[1])}：${escapeHtml(sectionMatch[2])}</p>`;
+                } 
+                // 处理列表项
+                else if (line.match(/^(\d+)[\.、\)]\s*(.*)/)) {
+                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
+                    if (!inList) { html += '<ul style="margin: 8px 0 0 30px; padding-left: 0;">'; inList = true; }
+                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                } 
+                // 处理普通文本
+                else {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p style="margin: 8px 0 8px 20px; line-height: 1.5;">${escapeHtml(line)}</p>`;
+                }
+            }
+            
+            if (inList) html += '</ul>';
+            return html;
+        }
         function formatDate(dateStr) { if (!dateStr) return ''; const d = new Date(dateStr); return d.toLocaleDateString('zh-CN') + ' ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); }
         function checkAndLoadMockReport() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -1358,7 +1773,7 @@
                             <span class="answer-label">你的回答</span><div class="answer-text">${escapeHtml(qa.answer.text)}</div>
                             <div class="score-row"><span class="score-label">评分</span><span class="${scoreClass}" style="padding:4px 12px;border-radius:20px;">${score}/10</span><span class="star-rating">${starRating}</span></div>
                             <div><span class="feedback-label">反馈</span><div class="feedback-text">${escapeHtml(qa.feedback)}</div></div>
-                            <div><span class="optimized-label">✨ 优化建议</span><div class="optimized-text">${escapeHtml(qa.optimized_answer)}</div></div>
+                            <div><span class="optimized-label">✨ 优化建议</span><div class="optimized-text">${formatOptimizedAnswer(qa.optimized_answer)}</div></div>
                             ${suggestionsHtml}
                         </div>
                     </div>
@@ -1510,6 +1925,23 @@
                 alert('已复制');
             });
         }
+
+        function showQrCode(imageSrc, title) {
+            document.getElementById('qrModalImage').src = imageSrc;
+            document.getElementById('qrModalTitle').innerText = title;
+            document.getElementById('qrModal').classList.add('active');
+        }
+
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
     </script>
 
     <div class="contact-card">
@@ -1537,14 +1969,67 @@
         </div>
     </div>
 
-    <div class="bottom-contact">
-        <div class="bottom-contact-item">
-            <img src="/static/wechat_qr.png" alt="客服微信">
-            <span>💬 客服微信</span>
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
+
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
         </div>
-        <div class="bottom-contact-item">
-            <img src="/static/group_qr.png" alt="交流群">
-            <span>👥 加入群聊</span>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
         </div>
     </div>
 </body>

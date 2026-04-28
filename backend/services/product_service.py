@@ -5,6 +5,8 @@ from services.constants import PREMIUM_ATTR
 
 # 商品定义
 PRODUCTS_DATA = [
+    # 测试商品
+    {"product_id": "test_01", "name": "测试商品", "type": "review_times", "price": 0.1, "times": 1, "max_duration": 60, "expire_days": 30, **PREMIUM_ATTR},
     # 复盘次数包
     {"product_id": "single_short", "name": "高级复盘", "type": "review_times", "price": 9.9, "times": 1, "max_duration": 60, "expire_days": 30, **PREMIUM_ATTR},
     {"product_id": "single_long", "name": "深度复盘", "type": "review_times", "price": 12.9, "times": 1, "max_duration": 120, "expire_days": 30, **PREMIUM_ATTR},

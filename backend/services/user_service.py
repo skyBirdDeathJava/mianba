@@ -432,18 +432,19 @@ def update_nickname_user(user_id: str, nickname: str):
         return {"success": True, "message": "昵称修改成功"}
 
 def get_user_stats(user_id: str):
-    """获取用户统计：总优化回答数、节省时间、本周每日使用次数"""
-    from datetime import timedelta
+    from database import get_db
+    from tinydb import Query
+    from datetime import datetime, timedelta
     from collections import defaultdict
     import json
-    
+
     with get_db() as db:
+        # 1. 累计优化回答数
         records = db.table("interview_records")
         Record = Query()
-        completed = records.search((Record.user_id == user_id) & (Record.status == "completed"))
-        
+        completed_records = records.search((Record.user_id == user_id) & (Record.status == "completed"))
         total_optimizations = 0
-        for rec in completed:
+        for rec in completed_records:
             qa_pairs = rec.get("qa_pairs", [])
             if isinstance(qa_pairs, str):
                 try:
@@ -451,34 +452,56 @@ def get_user_stats(user_id: str):
                 except:
                     qa_pairs = []
             total_optimizations += len(qa_pairs)
-        
+
         saved_hours = round(total_optimizations * 0.5, 1)
-        
+
+        # 2. 累计模拟次数
+        mock_reports = db.table("mock_interview_reports")
+        Mock = Query()
+        all_mock_reports = mock_reports.search(Mock.user_id == user_id)
+        total_mock_simulations = len(all_mock_reports)
+
+        # 3. 本周每日使用次数（分别统计复盘和模拟）
         today = datetime.now().date()
         start_of_week = today - timedelta(days=today.weekday())
-        daily_counts = defaultdict(int)
-        for rec in completed:
-            try:
-                created_date = datetime.fromisoformat(rec["created_at"]).date()
-                if start_of_week <= created_date <= today:
-                    date_str = created_date.isoformat()
-                    daily_counts[date_str] += 1
-            except:
-                continue
-        
-        weekly_usage = []
+        daily_review_counts = defaultdict(int)
+        daily_mock_counts = defaultdict(int)
+
+        for rec in completed_records:
+            created_date = datetime.fromisoformat(rec["created_at"]).date()
+            if start_of_week <= created_date <= today:
+                date_str = created_date.isoformat()
+                daily_review_counts[date_str] += 1
+
+        for report in all_mock_reports:
+            created_date = datetime.fromisoformat(report["created_at"]).date()
+            if start_of_week <= created_date <= today:
+                date_str = created_date.isoformat()
+                daily_mock_counts[date_str] += 1
+
+        # 生成周趋势数据（未来所有日期，即使今天未全但只到今日）
+        weekly_review = []
+        weekly_mock = []
+        # 保持从周一到周日，但今日之后的不显示（前端或后端都可过滤）
         for i in range(7):
             date = start_of_week + timedelta(days=i)
             if date > today:
-                break
+                # 只到今日为止，今日之后的日期不加入（可选）
+                continue
             date_str = date.isoformat()
-            weekly_usage.append({
+            weekly_review.append({
                 "date": date_str,
-                "count": daily_counts.get(date_str, 0)
+                "count": daily_review_counts.get(date_str, 0)
             })
-        
+            weekly_mock.append({
+                "date": date_str,
+                "count": daily_mock_counts.get(date_str, 0)
+            })
+
         return {
             "total_optimizations": total_optimizations,
             "saved_hours": saved_hours,
-            "weekly_usage": weekly_usage
+            "total_mock_simulations": total_mock_simulations,
+            "weekly_review": weekly_review,
+            "weekly_mock": weekly_mock
         }

@@ -10,7 +10,7 @@ from services.quota_service import check_and_deduct_review_with_level, has_revie
 from services.tos_service import upload_to_tos
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
-from utils.helpers import extract_json_from_text
+from utils.helpers import extract_json_from_text, safe_json_loads
 import os
 import uuid
 import json
@@ -28,10 +28,10 @@ class FeedbackRequest(BaseModel):
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     # 1. 文件格式验证
-    allowed = [".mp3", ".m4a", ".aac"]
+    allowed = [".mp3", ".m4a", ".aac", ".wav"]
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in allowed:
-        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC 格式")
+        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV 格式")
 
     # 2. 流式保存临时文件（避免内存溢出）
     unique = f"{uuid.uuid4()}{ext}"
@@ -175,7 +175,12 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     try:
         result_str = call_doubao_llm(prompt)
         json_str = extract_json_from_text(result_str)
-        result = json.loads(json_str)
+        result = safe_json_loads(json_str)
+        if result is None:
+            print(f"[ERROR] JSON parse failed. Raw response:\n{result_str[:500]}...")
+            raise ValueError("JSON解析失败，请稍后重试")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, f"复盘分析失败: {str(e)}")
 
@@ -224,7 +229,12 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     try:
         result_str = call_doubao_llm(prompt)
         json_str = extract_json_from_text(result_str)
-        result = json.loads(json_str)
+        result = safe_json_loads(json_str)
+        if result is None:
+            print(f"[ERROR] JSON parse failed. Raw response:\n{result_str[:500]}...")
+            raise ValueError("JSON解析失败，请稍后重试")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, f"分析失败: {str(e)}")
 

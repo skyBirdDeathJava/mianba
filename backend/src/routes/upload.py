@@ -18,11 +18,11 @@ os.makedirs(TEMP_DIR, exist_ok=True)
 @router.post("/upload")
 async def upload_file(file: UploadFile = File(...)):
     # 验证文件类型
-    allowed_extensions = [".mp3", ".mp4", ".m4a"]
+    allowed_extensions = [".mp3", ".mp4", ".m4a", ".wav"]
     file_extension = os.path.splitext(file.filename)[1].lower()
     
     if file_extension not in allowed_extensions:
-        raise HTTPException(status_code=400, detail="不支持的文件格式，仅支持mp3、mp4、m4a")
+        raise HTTPException(status_code=400, detail="不支持的文件格式，仅支持mp3、mp4、m4a、wav")
     
     # 生成唯一文件名
     unique_filename = f"{uuid.uuid4()}{file_extension}"
