@@ -1,16 +1,19 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Body
 from pydantic import BaseModel
 from typing import Optional
+from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
-from services.tos_service import upload_to_tos
+from services.tos_service import upload_to_tos, generate_presigned_url
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text, safe_json_loads
+from database import get_db
+from db_operations import insert, get_all
 import os
 import uuid
 import json
@@ -137,7 +140,8 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
     # 5. 通过检查后，再上传到 TOS
-    tos_url = upload_to_tos(file_path, file.filename, user_id=user["user_id"], directory="audio/review")
+    tos_key = upload_to_tos(file_path, file.filename, user_id=user["user_id"], directory="audio/review")
+    tos_url = generate_presigned_url(tos_key) if tos_key else None
     if not tos_url:
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -188,26 +192,20 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请稍后重试")
 
-    can_export = (level == "premium")
-    can_copy = (level == "premium")
-
     if req.record_id:
         try:
-            summary = result.get("summary", {})
             update_interview_result(
                 req.record_id,
                 req.dialogue_text,
                 req.dialogue_text,
                 result.get("speaker_roles", {}),
                 result.get("qa_pairs", []),
-                can_export=can_export,
-                can_copy=can_copy,
-                summary=summary if summary else None
+                summary=result.get("summary")
             )
         except Exception as e:
             print(f"[ERROR] 保存复盘记录失败: {e}, record_id={req.record_id}")
 
-    return {"success": True, **result}
+    return {"success": True, "record_id": req.record_id, **result}
 
 @router.get("/api/interview/list")
 async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user)):
@@ -242,24 +240,17 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请重试")
 
-    can_export = (level == "premium")
-    can_copy = (level == "premium")
-
     if req.record_id:
-        summary = result.get("summary", {})
         update_interview_result(
             req.record_id,
             dialogue_text,
             dialogue_text,
             result.get("speaker_roles", {}),
             result.get("qa_pairs", []),
-            can_export=can_export,
-            can_copy=can_copy,
-            summary=summary if summary else None
+            summary=result.get("summary")
         )
         record_id = req.record_id
     else:
-        summary = result.get("summary", {})
         record_id = save_text_interview_record(
             user_id=user["user_id"],
             raw_text=dialogue_text,
@@ -267,10 +258,8 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             speaker_roles=result.get("speaker_roles", {}),
             qa_pairs=result.get("qa_pairs", []),
             extra_context=req.extra_context,
-            can_export=can_export,
-            can_copy=can_copy,
             title=req.title,
-            summary=summary if summary else None
+            summary=result.get("summary") or None
         )
 
     return {"success": True, "record_id": record_id, **result}
@@ -299,31 +288,30 @@ class UserFeedbackRequest(BaseModel):
 
 @router.post("/api/user/feedback")
 async def submit_user_feedback(req: UserFeedbackRequest, user: dict = Depends(get_current_user)):
-    db = get_db()
-    feedback_id = len(db.get("user_feedbacks", {})) + 1
-    feedback = {
-        "id": feedback_id,
-        "user_id": user["user_id"],
-        "type": req.type,
-        "content": req.content,
-        "contact": req.contact,
-        "reply": None,
-        "created_at": datetime.now().isoformat()
-    }
-    if "user_feedbacks" not in db:
-        db["user_feedbacks"] = {}
-    db["user_feedbacks"][str(feedback_id)] = feedback
-    save_db(db)
+    with get_db() as conn:
+        feedback_data = {
+            "user_id": user["user_id"],
+            "type": req.type,
+            "content": req.content,
+            "contact": req.contact,
+            "reply": None,
+            "created_at": datetime.now()
+        }
+        insert(conn, "user_feedbacks", feedback_data)
     return {"success": True, "message": "反馈已提交"}
 
 
 @router.get("/api/user/feedback")
 async def get_user_feedback(user: dict = Depends(get_current_user)):
-    db = get_db()
-    feedbacks = db.get("user_feedbacks", {})
-    user_feedbacks = [v for k, v in feedbacks.items() if v["user_id"] == user["user_id"]]
-    user_feedbacks.sort(key=lambda x: x["created_at"], reverse=True)
-    return {"success": True, "data": user_feedbacks}
+    with get_db() as conn:
+        feedbacks = get_all(conn, "user_feedbacks", {"user_id": user["user_id"]})
+        # 按创建时间倒序排列
+        feedbacks = sorted(feedbacks, key=lambda x: x["created_at"], reverse=True)
+        # 转换 datetime 为字符串
+        for f in feedbacks:
+            if f.get("created_at"):
+                f["created_at"] = f["created_at"].isoformat()
+    return {"success": True, "data": feedbacks}
 
 
 class PublicFeedbackRequest(BaseModel):
@@ -333,25 +321,30 @@ class PublicFeedbackRequest(BaseModel):
 
 @router.post("/api/feedback/public")
 async def submit_public_feedback(req: PublicFeedbackRequest, user: Optional[dict] = Depends(get_current_user_optional)):
-    db = get_db()
-    feedback_id = len(db.get("public_feedbacks", {})) + 1
-    feedback = {
-        "id": feedback_id,
-        "user_id": user["user_id"] if user else None,
-        "name": req.name,
-        "content": req.content,
-        "created_at": datetime.now().isoformat()
-    }
-    if "public_feedbacks" not in db:
-        db["public_feedbacks"] = {}
-    db["public_feedbacks"][str(feedback_id)] = feedback
-    save_db(db)
+    with get_db() as conn:
+        feedback_data = {
+            "user_id": user["user_id"] if user else None,
+            "name": req.name,
+            "content": req.content,
+            "created_at": datetime.now()
+        }
+        insert(conn, "public_feedbacks", feedback_data)
     return {"success": True, "message": "反馈已提交"}
 
 
 @router.get("/api/feedback/public")
 async def get_public_feedbacks():
-    db = get_db()
-    feedbacks = db.get("public_feedbacks", {})
-    all_feedbacks = sorted(feedbacks.values(), key=lambda x: x["created_at"], reverse=True)
-    return {"success": True, "data": all_feedbacks[:50]}
+    with get_db() as conn:
+        # 获取所有公开反馈，按创建时间倒序，取前50条
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM public_feedbacks 
+            ORDER BY created_at DESC 
+            LIMIT 50
+        """)
+        feedbacks = cursor.fetchall()
+        # 转换 datetime 为字符串
+        for f in feedbacks:
+            if f.get("created_at"):
+                f["created_at"] = f["created_at"].isoformat()
+    return {"success": True, "data": feedbacks}

@@ -3,8 +3,8 @@ import requests
 import time
 import json
 from datetime import datetime
-from tinydb import Query
 from database import get_db
+from db_operations import insert, update, delete, get_one, get_all
 from config import APP_ID, ACCESS_KEY, SECRET_KEY_VOLC, SUBMIT_ENDPOINT, QUERY_ENDPOINT, RESOURCE_ID
 from fastapi import HTTPException
 from typing import Dict, Any, List
@@ -98,12 +98,9 @@ def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
 
 def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, tos_url: str, asr_task_id: str,
                            raw_text: str = "", full_text: str = "", speaker_roles: Dict = None,
-                           qa_pairs: List = None, status: str = "pending",
-                           can_export: bool = False, can_copy: bool = False,
-                           summary: Dict = None) -> str:
+                           qa_pairs: List = None, status: str = "pending") -> str:
     record_id = str(uuid.uuid4())
-    with get_db() as db:
-        records = db.table("interview_records")
+    with get_db() as conn:
         insert_data = {
             "record_id": record_id,
             "user_id": user_id,
@@ -116,57 +113,54 @@ def save_interview_record(user_id: str, audio_filename: str, audio_duration: int
             "speaker_roles": speaker_roles,
             "qa_pairs": qa_pairs,
             "status": status,
-            "error_message": None,
-            "can_export": can_export,
-            "can_copy": can_copy,
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
         }
-        if summary:
-            insert_data["summary"] = summary
-        records.insert(insert_data)
+        insert(conn, "interview_records", insert_data)
     return record_id
 
-def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed", can_export: bool = False, can_copy: bool = False, summary: Dict = None):
-    with get_db() as db:
-        records = db.table("interview_records")
-        Record = Query()
+def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed", summary: Dict = None):
+    with get_db() as conn:
         update_data = {
             "raw_text": raw_text,
             "full_text": full_text,
             "speaker_roles": speaker_roles,
             "qa_pairs": qa_pairs,
             "status": status,
-            "updated_at": datetime.now().isoformat(),
-            "can_export": can_export,
-            "can_copy": can_copy
+            "updated_at": datetime.now()
         }
         if summary:
             update_data["summary"] = summary
-        records.update(update_data, Record.record_id == record_id)
+        update(conn, "interview_records", update_data, {"record_id": record_id})
 
 def get_interview_record(record_id: str, user_id: str = None):
     """获取面试记录详情"""
-    with get_db() as db:
-        records = db.table("interview_records")
-        Record = Query()
+    with get_db() as conn:
         if user_id:
-            record = records.get((Record.record_id == record_id) & (Record.user_id == user_id))
+            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s", condition_values=[record_id, user_id])
         else:
-            record = records.get(Record.record_id == record_id)
+            record = get_one(conn, "interview_records", {"record_id": record_id})
         if record:
             record["can_export"] = record.get("can_export", False)
             record["can_copy"] = record.get("can_copy", False)
+            if isinstance(record.get("qa_pairs"), str):
+                try:
+                    record["qa_pairs"] = json.loads(record["qa_pairs"])
+                except:
+                    record["qa_pairs"] = []
+            if isinstance(record.get("speaker_roles"), str):
+                try:
+                    record["speaker_roles"] = json.loads(record["speaker_roles"])
+                except:
+                    record["speaker_roles"] = {}
         return record
 
 def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
     """获取用户的历史面试记录"""
     try:
         print(f"[INFO] Getting interview records for user {user_id}")
-        with get_db() as db:
-            records = db.table("interview_records")
-            Record = Query()
-            results = records.search(Record.user_id == user_id)
+        with get_db() as conn:
+            results = get_all(conn, "interview_records", {"user_id": user_id})
             print(f"[INFO] Found {len(results)} records")
             
             # 按创建时间倒序排序
@@ -211,7 +205,6 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
 def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
                                 speaker_roles: Dict, qa_pairs: List,
                                 extra_context: str = "",
-                                can_export: bool = False, can_copy: bool = False,
                                 title: str = "",
                                 summary: Dict = None) -> str:
     record_id = str(uuid.uuid4())
@@ -219,12 +212,10 @@ def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
         audio_filename = title.strip()
     else:
         audio_filename = f"手动面经 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-    with get_db() as db:
-        records = db.table("interview_records")
+    with get_db() as conn:
         insert_data = {
             "record_id": record_id,
             "user_id": user_id,
-            "input_type": "text",
             "audio_filename": audio_filename,
             "audio_duration": 0,
             "tos_url": "",
@@ -233,16 +224,12 @@ def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
             "full_text": full_text,
             "speaker_roles": speaker_roles,
             "qa_pairs": qa_pairs,
-            "extra_context": extra_context,
             "status": "completed",
-            "can_export": can_export,
-            "can_copy": can_copy,
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
+            "summary": summary,
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
         }
-        if summary:
-            insert_data["summary"] = summary
-        records.insert(insert_data)
+        insert(conn, "interview_records", insert_data)
     return record_id
 
 def format_qa_pairs_to_dialogue(qa_pairs: List[dict]) -> str:
@@ -257,33 +244,19 @@ def format_qa_pairs_to_dialogue(qa_pairs: List[dict]) -> str:
 
 def delete_interview_record(record_id: str, user_id: str) -> bool:
     """删除用户自己的面试记录，同时删除关联的收藏、历史、反馈等"""
-    with get_db() as db:
-        records = db.table("interview_records")
-        Record = Query()
-        record = records.get((Record.record_id == record_id) & (Record.user_id == user_id))
+    with get_db() as conn:
+        record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s", condition_values=[record_id, user_id])
         if not record:
             return False
-        records.remove(Record.record_id == record_id)
-
-        favorites = db.table("favorites")
-        Fav = Query()
-        favorites.remove(Fav.record_id == record_id)
-
-        browse_history = db.table("browse_history")
-        Hist = Query()
-        browse_history.remove(Hist.record_id == record_id)
-
-        feedback = db.table("feedback")
-        Feed = Query()
-        feedback.remove(Feed.record_id == record_id)
-
+        delete(conn, "interview_records", {"record_id": record_id})
+        delete(conn, "favorites", {"record_id": record_id})
+        delete(conn, "browse_history", {"record_id": record_id})
         return True
 
 def add_feedback(record_id: str, qa_index: int, useful: bool, user_id: str) -> bool:
     """存储用户对某个问答对的反馈"""
-    with get_db() as db:
-        feedback = db.table("feedback")
-        feedback.insert({
+    with get_db() as conn:
+        insert(conn, "feedback", {
             "record_id": record_id,
             "qa_index": qa_index,
             "useful": useful,

@@ -3,7 +3,7 @@ import hashlib
 import requests
 from datetime import datetime
 from database import get_db
-from tinydb import Query
+from db_operations import insert, update, get_one
 from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 from services.quota_service import grant_user_benefits
 from services.product_service import get_product
@@ -23,9 +23,8 @@ def create_order(user_id: str, _product_type: str, product_id: str,
     # 计算总价
     total_amount = product["price"] * quantity
     
-    with get_db() as db:
-        orders = db.table("orders")
-        orders.insert({
+    with get_db() as conn:
+        insert(conn, "orders", {
             "order_id": order_id,
             "user_id": user_id,
             "product_id": product_id,
@@ -36,8 +35,8 @@ def create_order(user_id: str, _product_type: str, product_id: str,
             "amount": total_amount,
             "status": "pending",
             "client_ip": client_ip,
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
         })
     
     try:
@@ -74,19 +73,15 @@ def create_order(user_id: str, _product_type: str, product_id: str,
         return {"success": False, "message": "创建订单失败"}
 
 def get_order(order_id: str):
-    with get_db() as db:
-        orders = db.table("orders")
-        Order = Query()
-        return orders.get(Order.order_id == order_id)
+    with get_db() as conn:
+        return get_one(conn, "orders", {"order_id": order_id})
 
 def update_order_status(order_id: str, status: str):
-    with get_db() as db:
-        orders = db.table("orders")
-        Order = Query()
-        orders.update({
+    with get_db() as conn:
+        update(conn, "orders", {
             "status": status,
-            "updated_at": datetime.now().isoformat()
-        }, Order.order_id == order_id)
+            "updated_at": datetime.now()
+        }, {"order_id": order_id})
 
 def verify_sign_zpay(params: dict) -> bool:
     sign = params.get("sign", "")

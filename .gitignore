@@ -210,3 +210,39 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# PDF files
+*.pdf
+
+# Test files
+test_*.py
+*_test.py
+backend/test_*
+
+# Environment specific
+.env.mysql
+.env.local
+
+# Temporary audio files
+backend/temp/
+backend/temp_audio/
+
+# TinyDB data files (migrated to MySQL)
+backend/mianba*.json
+
+# One-time fix/migration scripts
+backend/fix_*.py
+backend/add_*.py
+backend/modify_*.py
+backend/clean_*.py
+
+# Log and debug files
+backend/server_*.txt
+backend/test.txt
+backend/*.log
+
+# Legacy standalone apps
+backend/new_app.py
+backend/simple_server.py
+backend/start_server.py
+backend/start_server.bat

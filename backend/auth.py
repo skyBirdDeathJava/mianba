@@ -2,9 +2,9 @@ import hashlib
 from datetime import datetime, timedelta
 from jose import jwt, JWTError
 from fastapi import HTTPException, Header
-from tinydb import Query
 from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
 from database import get_db
+from db_operations import get_one
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
@@ -35,10 +35,8 @@ async def get_current_user(authorization: str = Header(None)):
     if not payload:
         raise HTTPException(status_code=401, detail="Token无效或已过期")
     user_id = payload.get("sub")
-    with get_db() as db:
-        users = db.table("users")
-        User = Query()
-        user = users.get(User.user_id == user_id)
+    with get_db() as conn:
+        user = get_one(conn, "users", {"user_id": user_id})
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在")
     # 默认字段
@@ -61,10 +59,8 @@ async def get_current_user_optional(authorization: str = Header(None)):
     if not payload:
         return None
     user_id = payload.get("sub")
-    with get_db() as db:
-        users = db.table("users")
-        User = Query()
-        user = users.get(User.user_id == user_id)
+    with get_db() as conn:
+        user = get_one(conn, "users", {"user_id": user_id})
     if not user:
         return None
     user.setdefault("free_quota", 0)

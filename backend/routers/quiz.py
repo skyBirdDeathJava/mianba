@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime
 from auth import get_current_user
 from database import get_db
-from tinydb import Query
+from db_operations import get_one, insert, update
 
 router = APIRouter()
 
@@ -22,23 +22,19 @@ class QuizSubmit(BaseModel):
 
 @router.get("/api/quiz/status")
 async def quiz_status(user: dict = Depends(get_current_user)):
-    with get_db() as db:
-        submissions = db.table("quiz_submissions")
-        Sub = Query()
-        exists = submissions.get(Sub.user_id == user["user_id"])
+    with get_db() as conn:
+        exists = get_one(conn, "quiz_submissions", {"user_id": user["user_id"]})
         return {"success": True, "submitted": exists is not None}
 
 @router.post("/api/quiz/submit")
 async def submit_quiz(data: QuizSubmit, user: dict = Depends(get_current_user)):
     user_id = user["user_id"]
 
-    with get_db() as db:
-        submissions = db.table("quiz_submissions")
-        Sub = Query()
-        if submissions.get(Sub.user_id == user_id):
+    with get_db() as conn:
+        if get_one(conn, "quiz_submissions", {"user_id": user_id}):
             raise HTTPException(400, "您已经参与过问卷，每人仅限一次")
 
-        submissions.insert({
+        insert(conn, "quiz_submissions", {
             "user_id": user_id,
             "q1": data.q1,
             "q2": data.q2,
@@ -53,15 +49,13 @@ async def submit_quiz(data: QuizSubmit, user: dict = Depends(get_current_user)):
             "submitted_at": datetime.now().isoformat()
         })
 
-        users = db.table("users")
-        User = Query()
-        user_record = users.get(User.user_id == user_id)
+        user_record = get_one(conn, "users", {"user_id": user_id})
         if user_record:
             current_beans = user_record.get("cocoa_beans", 0)
             new_beans = current_beans + 10
-            users.update({
+            update(conn, "users", {
                 "cocoa_beans": new_beans,
                 "updated_at": datetime.now().isoformat()
-            }, User.user_id == user_id)
+            }, {"user_id": user_id})
 
     return {"success": True, "message": "问卷提交成功，获得10面豆"}

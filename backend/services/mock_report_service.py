@@ -2,16 +2,37 @@ import uuid
 import json
 import re
 from datetime import datetime
-from tinydb import Query
 from database import get_db
+from db_operations import insert, get_one, get_all
 from services.llm_service import call_doubao_llm
 import re
 
+# JSON 字段列表 - 这些字段从 MySQL 读取时是字符串，需要自动解析
+_JSON_FIELDS = ["qa_pairs", "audio_urls"]
+
+def _parse_json_fields(report: dict) -> dict:
+    """解析 MySQL JSON 字段"""
+    if report:
+        for field in _JSON_FIELDS:
+            if field in report and isinstance(report[field], str):
+                try:
+                    report[field] = json.loads(report[field])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+    return report
+
+def _format_datetime_fields(report: dict) -> dict:
+    """将 datetime 对象转为 ISO 格式字符串"""
+    if report:
+        for key, value in list(report.items()):
+            if isinstance(value, datetime):
+                report[key] = value.isoformat()
+    return report
+
 def create_mock_report(user_id: str, record_id: str, audio_filename: str, title: str, qa_pairs: list, total_score: int, max_score: int, audio_urls: list = None):
     report_id = str(uuid.uuid4())
-    with get_db() as db:
-        reports = db.table("mock_interview_reports")
-        reports.insert({
+    with get_db() as conn:
+        insert(conn, "mock_interview_reports", {
             "report_id": report_id,
             "user_id": user_id,
             "record_id": record_id,
@@ -22,24 +43,28 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
             "total_score": total_score,
             "max_score": max_score,
             "status": "completed",
-            "created_at": datetime.now().isoformat(),
-            "updated_at": datetime.now().isoformat()
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
         })
     return report_id
 
 def get_user_mock_reports(user_id: str, limit=20):
-    with get_db() as db:
-        reports = db.table("mock_interview_reports")
-        Report = Query()
-        results = reports.search(Report.user_id == user_id)
+    with get_db() as conn:
+        results = get_all(conn, "mock_interview_reports", {"user_id": user_id})
+        for r in results:
+            _parse_json_fields(r)
+            _format_datetime_fields(r)
         results.sort(key=lambda x: x["created_at"], reverse=True)
         return results[:limit]
 
 def get_mock_report(report_id: str, user_id: str):
-    with get_db() as db:
-        reports = db.table("mock_interview_reports")
-        Report = Query()
-        return reports.get((Report.report_id == report_id) & (Report.user_id == user_id))
+    with get_db() as conn:
+        report = get_one(conn, "mock_interview_reports", 
+                      condition_expr="report_id = %s AND user_id = %s", 
+                      condition_values=[report_id, user_id])
+        _parse_json_fields(report)
+        _format_datetime_fields(report)
+        return report
 
 def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -> list:
     prompt_parts = []

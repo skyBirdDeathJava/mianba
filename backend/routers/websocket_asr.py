@@ -7,7 +7,7 @@ import websockets
 from config import APP_ID, ACCESS_KEY, SECRET_KEY_VOLC
 from auth import decode_access_token
 from database import get_db
-from tinydb import Query
+from db_operations import get_one
 
 
 async def get_current_user_ws(websocket: WebSocket):
@@ -20,9 +20,8 @@ async def get_current_user_ws(websocket: WebSocket):
         await websocket.close(code=1008, reason="Invalid token")
         return None
     user_id = payload.get("sub")
-    with get_db() as db:
-        users = db.table("users")
-        user = users.get(Query().user_id == user_id)
+    with get_db() as conn:
+        user = get_one(conn, "users", {"user_id": user_id})
     if not user:
         await websocket.close(code=1008, reason="User not found")
         return None

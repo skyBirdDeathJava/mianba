@@ -3,7 +3,7 @@ import os
 import time
 from config import TEMP_DIR
 from database import get_db
-from tinydb import Query
+from db_operations import insert, update, get_all
 from datetime import datetime
 import uuid
 from services.ocr_service import get_visual_service
@@ -46,12 +46,12 @@ def extract_text_from_resume(file_path: str, file_extension: str) -> str:
 
 def save_background(user_id: str, doc_type: str, original_filename: str, file_type: str, tos_url: str, extracted_text: str):
     background_id = str(uuid.uuid4())
-    with get_db() as db:
-        backgrounds = db.table("user_backgrounds")
-        Background = Query()
+    with get_db() as conn:
         if doc_type == "resume":
-            backgrounds.update({"is_active": False}, (Background.user_id == user_id) & (Background.doc_type == "resume"))
-        backgrounds.insert({
+            update(conn, "user_backgrounds", {"is_active": False}, 
+                  condition_expr="user_id = %s AND doc_type = %s",
+                  condition_values=[user_id, "resume"])
+        insert(conn, "user_backgrounds", {
             "background_id": background_id,
             "user_id": user_id,
             "doc_type": doc_type,
@@ -67,10 +67,10 @@ def save_background(user_id: str, doc_type: str, original_filename: str, file_ty
     return background_id
 
 def get_active_backgrounds(user_id: str):
-    with get_db() as db:
-        backgrounds = db.table("user_backgrounds")
-        Background = Query()
-        results = backgrounds.search((Background.user_id == user_id) & (Background.is_active == True))
+    with get_db() as conn:
+        results = get_all(conn, "user_backgrounds", 
+                       condition_expr="user_id = %s AND is_active = 1",
+                       condition_values=[user_id])
         result = {"resume": "", "projects": []}
         for row in results:
             if row["doc_type"] == "resume":

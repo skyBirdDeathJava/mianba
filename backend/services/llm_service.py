@@ -248,9 +248,10 @@ def build_analysis_prompt(
     return prompt
 
 def recognize_audio_file(file_path: str) -> str:
-    from services.tos_service import upload_to_tos
+    from services.tos_service import upload_to_tos, generate_presigned_url
     from services.interview_service import recognize_audio_with_url
-    tos_url = upload_to_tos(file_path, os.path.basename(file_path))
+    tos_key = upload_to_tos(file_path, os.path.basename(file_path))
+    tos_url = generate_presigned_url(tos_key) if tos_key else None
     if not tos_url:
         raise Exception("上传失败")
     result = recognize_audio_with_url(tos_url)

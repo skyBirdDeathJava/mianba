@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, File, Form, UploadFile
 from pydantic import BaseModel
 from typing import Optional, List
 from auth import get_current_user
+from routers.history import is_member_active
 from services.mock_service import (
     create_mock_session, get_mock_session, update_session_progress,
     save_response, complete_session, get_session_responses, evaluate_answer,
@@ -11,24 +12,15 @@ from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, get_user_membership
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers
 from services.llm_service import recognize_audio_file
-from services.tos_service import upload_to_tos
+from services.tos_service import upload_to_tos, generate_presigned_url
 from database import get_db
+from db_operations import update, get_all, get_one
 from datetime import datetime
-
-def is_member_active(user_id: str) -> bool:
-    membership = get_user_membership(user_id)
-    if not membership.get("plan_id"):
-        return False
-    expire_at = membership.get("expire_at")
-    if expire_at:
-        return datetime.fromisoformat(expire_at) >= datetime.now()
-    return True
-from tinydb import Query
 import json
 import os
 import uuid
 import aiofiles
-from datetime import datetime
+from config import TEMP_DIR
 
 router = APIRouter()
 
@@ -44,7 +36,7 @@ class AnswerRequest(BaseModel):
 async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depends(get_current_user)):
     if not check_and_deduct_mock(user["user_id"]):
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
-    
+
     if req.record_type == "interview":
         record = get_interview_record(req.record_id, user["user_id"])
         if not record:
@@ -61,18 +53,18 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
         audio_filename = report.get("title", "模拟面试")
     else:
         raise HTTPException(400, "无效的报告类型")
-    
+
     if not qa_pairs:
         raise HTTPException(400, "该报告没有问答对")
-    
+
     questions = []
     optimized_answers = []
     for qa in qa_pairs:
         questions.append(qa.get("question", {}).get("text", ""))
         optimized_answers.append(qa.get("optimized_answer", ""))
-    
+
     original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
-    
+
     session_id = create_mock_session(user["user_id"], original_record_id, questions, optimized_answers)
     previous = get_previous_session(user["user_id"], original_record_id)
     return {
@@ -97,14 +89,14 @@ async def get_next_question(session_id: str, user: dict = Depends(get_current_us
         raise HTTPException(404, "会话不存在")
     if session["status"] == "completed":
         raise HTTPException(400, "面试已完成")
-    
+
     current = session["current_index"]
     questions = session["questions"]
     if current >= len(questions):
         total_score = session.get("total_score", 0)
         complete_session(session_id, total_score)
         return {"success": True, "finished": True, "total_score": total_score}
-    
+
     question = questions[current]
     return {"success": True, "finished": False, "index": current, "question": question}
 
@@ -115,35 +107,33 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
         raise HTTPException(404, "会话不存在")
     if session["status"] == "completed":
         raise HTTPException(400, "面试已完成")
-    
+
     current = session["current_index"]
     questions = session["questions"]
     optimized = session.get("optimized_answers", [])
-    
+
     if current >= len(questions):
         raise HTTPException(400, "所有问题已回答完毕")
-    
+
     if req.answer == "__PROGRESS_ONLY__":
         update_session_progress(req.session_id, current + 1)
         finished = (current + 1 >= len(questions))
         if finished:
             complete_session(req.session_id, session.get("total_score", 0))
         return {"success": True, "finished": finished}
-    
+
     question = questions[current]
     optimized_answer = optimized[current] if current < len(optimized) else ""
-    
+
     score, feedback = evaluate_answer(question, req.answer, optimized_answer)
     save_response(req.session_id, current, req.answer, score, feedback, optimized_answer)
-    
+
     new_total = session.get("total_score", 0) + score
     update_session_progress(req.session_id, current + 1)
-    
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        Session = Query()
-        sessions.update({"total_score": new_total}, Session.session_id == req.session_id)
-    
+
+    with get_db() as conn:
+        update(conn, "mock_sessions", {"total_score": new_total}, {"session_id": req.session_id})
+
     finished = (current + 1 >= len(questions))
     if finished:
         complete_session(req.session_id, new_total)
@@ -194,8 +184,8 @@ async def finish_mock_with_audios(
         async with aiofiles.open(temp_path, 'wb') as f:
             content = await audio.read()
             await f.write(content)
-        tos_url = upload_to_tos(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
-        audio_urls.append(tos_url)
+        tos_key = upload_to_tos(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
+        audio_urls.append(generate_presigned_url(tos_key) if tos_key else None)
         try:
             text = recognize_audio_file(temp_path)
         except Exception as e:
@@ -229,10 +219,10 @@ async def finish_mock_with_audios(
     max_score = len(questions) * 10
 
     original_title = record.get("audio_filename", "面试复盘")
-    with get_db() as db:
-        reports = db.table("mock_interview_reports")
-        Report = Query()
-        existing = reports.search((Report.user_id == user["user_id"]) & (Report.record_id == session["record_id"]))
+    with get_db() as conn:
+        existing = get_all(conn, "mock_interview_reports",
+                        condition_expr="user_id = %s AND record_id = %s",
+                        condition_values=[user["user_id"], session["record_id"]])
         count = len(existing) + 1
         report_title = f"{original_title}_{count}"
 
@@ -282,3 +272,56 @@ async def get_mock_report_detail(report_id: str, user: dict = Depends(get_curren
     report["can_copy"] = can_copy
 
     return {"success": True, "report": report}
+
+@router.post("/api/mock/upload_video")
+async def upload_mock_video(
+    session_id: str = Form(...),
+    video: UploadFile = File(...),
+    user: dict = Depends(get_current_user)
+):
+    """上传模拟面试录制的视频"""
+    session = get_mock_session(session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+
+    ext = os.path.splitext(video.filename)[1] if video.filename else ".webm"
+    if ext.lower() not in [".webm", ".mp4"]:
+        ext = ".webm"
+
+    temp_filename = f"mock_video_{session_id}_{uuid.uuid4().hex}{ext}"
+    temp_path = os.path.join(TEMP_DIR, temp_filename)
+
+    try:
+        os.makedirs(TEMP_DIR, exist_ok=True)
+
+        async with aiofiles.open(temp_path, 'wb') as f:
+            content = await video.read()
+            await f.write(content)
+
+        video_dir = "video/mock"
+        object_key = upload_to_tos(temp_path, temp_filename, user_id=user["user_id"], directory=video_dir)
+        if not object_key:
+            raise HTTPException(500, "视频上传失败")
+
+        presigned_url = generate_presigned_url(object_key, expires=604800)
+        if not presigned_url:
+            raise HTTPException(500, "生成视频链接失败")
+
+        with get_db() as conn:
+            update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": session_id})
+
+        return {"success": True, "video_url": presigned_url}
+
+    except Exception as e:
+        raise HTTPException(500, f"视频处理失败: {str(e)}")
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+@router.get("/api/mock/session_video/{session_id}")
+async def get_mock_session_video(session_id: str, user: dict = Depends(get_current_user)):
+    """获取会话的视频 URL"""
+    session = get_mock_session(session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    return {"success": True, "video_url": session.get("video_url")}

@@ -97,20 +97,26 @@ def add_usage_log(
 ):
     """添加使用日志"""
     from database import get_db
-    from tinydb import Query
-    with get_db() as db:
-        logs_table = db.table("usage_logs")
+    from db_operations import insert
+    with get_db() as conn:
+        details = {}
+        if record_id is not None:
+            details["record_id"] = record_id
+        if audio_duration is not None:
+            details["audio_duration"] = audio_duration
+        if llm_tokens_input is not None:
+            details["llm_tokens_input"] = llm_tokens_input
+        if llm_tokens_output is not None:
+            details["llm_tokens_output"] = llm_tokens_output
+        if cost is not None:
+            details["cost"] = cost
         log_data = {
             "user_id": user_id,
-            "record_id": record_id,
-            "action_type": action_type,
-            "audio_duration": audio_duration,
-            "llm_tokens_input": llm_tokens_input,
-            "llm_tokens_output": llm_tokens_output,
-            "cost": cost,
-            "created_at": datetime.now().isoformat()
+            "action": action_type,
+            "details": details if details else None,
+            "created_at": datetime.now()
         }
-        logs_table.insert(log_data)
+        insert(conn, "usage_logs", log_data)
 
 @router.post("/api/upload_background")
 async def upload_background(

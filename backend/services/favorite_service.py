@@ -1,41 +1,37 @@
 import uuid
 from datetime import datetime
-from tinydb import Query
 from database import get_db
+from db_operations import insert, delete, get_one, get_all
 
 def add_favorite(user_id: str, record_id: str, qa_index: int = -1):
-    with get_db() as db:
-        favorites = db.table("favorites")
-        Favorite = Query()
-        existing = favorites.get((Favorite.user_id == user_id) & (Favorite.record_id == record_id) & (Favorite.qa_index == qa_index))
+    with get_db() as conn:
+        existing = get_one(conn, "favorites", 
+                          condition_expr="user_id = %s AND record_id = %s AND qa_index = %s",
+                          condition_values=[user_id, record_id, qa_index])
         if existing:
             return False
-        favorites.insert({
+        insert(conn, "favorites", {
             "favorite_id": str(uuid.uuid4()),
             "user_id": user_id,
             "record_id": record_id,
             "qa_index": qa_index,
-            "created_at": datetime.now().isoformat()
+            "created_at": datetime.now()
         })
         return True
 
 def remove_favorite(user_id: str, record_id: str, qa_index: int = -1):
-    with get_db() as db:
-        favorites = db.table("favorites")
-        Favorite = Query()
-        favorites.remove((Favorite.user_id == user_id) & (Favorite.record_id == record_id) & (Favorite.qa_index == qa_index))
+    with get_db() as conn:
+        delete(conn, "favorites", 
+              condition_expr="user_id = %s AND record_id = %s AND qa_index = %s",
+              condition_values=[user_id, record_id, qa_index])
 
 def get_favorites(user_id: str):
-    with get_db() as db:
-        favorites = db.table("favorites")
-        records = db.table("interview_records")
-        Favorite = Query()
-        Record = Query()
-        favs = favorites.search(Favorite.user_id == user_id)
+    with get_db() as conn:
+        favs = get_all(conn, "favorites", {"user_id": user_id})
         favs.sort(key=lambda x: x["created_at"], reverse=True)
         result = []
         for fav in favs:
-            record = records.get(Record.record_id == fav["record_id"])
+            record = get_one(conn, "interview_records", {"record_id": fav["record_id"]})
             if record:
                 item = {
                     "favorite_id": fav["favorite_id"],
@@ -59,7 +55,7 @@ def get_favorites(user_id: str):
         return result
 
 def check_favorite(user_id: str, record_id: str, qa_index: int = -1):
-    with get_db() as db:
-        favorites = db.table("favorites")
-        Favorite = Query()
-        return favorites.get((Favorite.user_id == user_id) & (Favorite.record_id == record_id) & (Favorite.qa_index == qa_index)) is not None
+    with get_db() as conn:
+        return get_one(conn, "favorites", 
+                     condition_expr="user_id = %s AND record_id = %s AND qa_index = %s",
+                     condition_values=[user_id, record_id, qa_index]) is not None
