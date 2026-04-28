@@ -861,6 +861,11 @@
         let selectedRecordId = null;
         let selectedRecordType = null;
 
+        // 视频录制相关变量
+        let videoRecorder = null;
+        let recordedVideoChunks = [];
+        let isVideoRecording = false;
+
         // DOM 元素
         const actionBtn = document.getElementById('actionBtn');
         const readyBtn = document.getElementById('readyBtn');
@@ -1043,11 +1048,28 @@
                 audio.src = URL.createObjectURL(mediaSource);
 
                 let sourceBuffer = null;
-                let pendingChunks = [];       // SourceBuffer 还在 updating 时暂存
+                let pendingChunks = [];       // 追加队列
                 let streamDone = false;
                 let playbackResolved = false;
                 let streamFailed = false;
                 let startedPlay = false;
+
+                // 统一追加入口：只在 SourceBuffer 空闲时追加
+                function flushPendingChunks() {
+                    if (!sourceBuffer || sourceBuffer.updating) return;
+                    if (pendingChunks.length > 0) {
+                        try {
+                            sourceBuffer.appendBuffer(pendingChunks.shift());
+                        } catch (e) {
+                            console.error('追加缓冲失败', e);
+                            pendingChunks = [];
+                        }
+                    } else if (streamDone) {
+                        if (!mediaSource.readyState || mediaSource.readyState === 'open') {
+                            try { mediaSource.endOfStream(); } catch(e) {}
+                        }
+                    }
+                }
 
                 audio.addEventListener('ended', () => {
                     if (!playbackResolved) {
@@ -1060,21 +1082,9 @@
 
                 mediaSource.addEventListener('sourceopen', async () => {
                     sourceBuffer = mediaSource.addSourceBuffer(mimeType);
-                    sourceBuffer.mode = 'sequence';   // 顺序追加模式
+                    sourceBuffer.mode = 'sequence';
 
-                    sourceBuffer.addEventListener('updateend', () => {
-                        if (pendingChunks.length > 0) {
-                            try {
-                                sourceBuffer.appendBuffer(pendingChunks.shift());
-                            } catch (e) {
-                                console.error('追加缓冲失败', e);
-                            }
-                        } else if (streamDone && sourceBuffer && !sourceBuffer.updating) {
-                            if (!mediaSource.readyState || mediaSource.readyState === 'open') {
-                                try { mediaSource.endOfStream(); } catch(e) {}
-                            }
-                        }
-                    });
+                    sourceBuffer.addEventListener('updateend', flushPendingChunks);
 
                     sourceBuffer.addEventListener('error', (e) => {
                         console.error('SourceBuffer 错误', e);
@@ -1111,7 +1121,6 @@
                             const { done, value } = readResult;
 
                             if (done) {
-                                // 处理 buffer 里可能剩下的最后一行
                                 if (buffer.trim()) {
                                     try {
                                         const data = JSON.parse(buffer);
@@ -1126,15 +1135,8 @@
                                             for (let i = 0; i < binaryStr.length; i++) {
                                                 bytes[i] = binaryStr.charCodeAt(i);
                                             }
-                                            if (sourceBuffer && !sourceBuffer.updating) {
-                                                try {
-                                                    sourceBuffer.appendBuffer(bytes.buffer);
-                                                } catch(e) {
-                                                    pendingChunks.push(bytes.buffer);
-                                                }
-                                            } else {
-                                                pendingChunks.push(bytes.buffer);
-                                            }
+                                            pendingChunks.push(bytes.buffer);
+                                            flushPendingChunks();
                                         }
                                     } catch (e) {
                                         console.warn('解析最后一行失败', e, buffer);
@@ -1157,9 +1159,7 @@
                                     if (data.done) {
                                         console.log('收到 done 信号');
                                         streamDone = true;
-                                        if (sourceBuffer && !sourceBuffer.updating && pendingChunks.length === 0) {
-                                            try { mediaSource.endOfStream(); } catch(e) {}
-                                        }
+                                        flushPendingChunks();
                                         continue;
                                     }
                                     if (data.error) {
@@ -1178,16 +1178,8 @@
                                         for (let i = 0; i < binaryStr.length; i++) {
                                             bytes[i] = binaryStr.charCodeAt(i);
                                         }
-                                        if (sourceBuffer && !sourceBuffer.updating) {
-                                            try {
-                                                sourceBuffer.appendBuffer(bytes.buffer);
-                                            } catch(e) {
-                                                pendingChunks.push(bytes.buffer);
-                                            }
-                                        } else {
-                                            pendingChunks.push(bytes.buffer);
-                                        }
-                                        // 收到第一块后立即尝试播放
+                                        pendingChunks.push(bytes.buffer);
+                                        flushPendingChunks();
                                         if (!startedPlay) {
                                             startedPlay = true;
                                             audio.play().catch(e => {
@@ -1204,6 +1196,7 @@
                         // 读完了，但可能还有没追加完的
                         streamDone = true;
                         console.log('流式数据接收完毕');
+                        flushPendingChunks();
                     } catch (e) {
                         console.warn('reader 循环异常（可能是 vconsole 干扰）', e);
                     }
@@ -1493,6 +1486,7 @@
             }
         }
         function unlockAudio() {
+
             if (audioUnlocked) return;
             // 用 AudioContext 解锁音频播放权限（不需要原生语音合成）
             try {
@@ -1552,6 +1546,7 @@
             isThinking = true;
             isAnswering = false;
             thinkTimerInterval = setInterval(() => {
+
                 if (thinkTimeLeft <= 1) {
                     clearInterval(thinkTimerInterval);
                     thinkTimerInterval = null;
@@ -1570,6 +1565,77 @@
             if (thinkTimerInterval) clearInterval(thinkTimerInterval);
             thinkTimerContainer.style.display = 'none';
             isThinking = false;
+        }
+
+        // ========== 视频录制功能 ==========
+        function startVideoRecording(stream) {
+            if (!stream) return;
+            recordedVideoChunks = [];
+            try {
+                const mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
+                videoRecorder = new MediaRecorder(stream, { mimeType });
+                videoRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) recordedVideoChunks.push(event.data);
+                };
+                videoRecorder.onstop = () => {
+                    if (recordedVideoChunks.length === 0) return;
+                    const blob = new Blob(recordedVideoChunks, { type: mimeType });
+                    uploadMockVideo(blob);
+                };
+                videoRecorder.start(1000);
+                isVideoRecording = true;
+                console.log('视频录制已启动');
+            } catch (err) {
+                console.error('启动视频录制失败', err);
+            }
+        }
+
+        function stopVideoRecording() {
+            if (videoRecorder && videoRecorder.state === 'recording') {
+                videoRecorder.stop();
+                isVideoRecording = false;
+                console.log('视频录制已停止');
+            }
+        }
+
+        async function uploadMockVideo(blob) {
+            if (!currentSessionId) return;
+            const formData = new FormData();
+            formData.append('session_id', currentSessionId);
+            formData.append('video', blob, `mock_video_${currentSessionId}.webm`);
+            try {
+                const res = await fetchWithAuth('/api/mock/upload_video', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    console.log('视频上传成功', data.video_url);
+                    window.mockVideoUrl = data.video_url;
+                } else {
+                    console.error('视频上传失败', data);
+                }
+            } catch (e) {
+                console.error('上传视频异常', e);
+            }
+        }
+
+        function playMockVideo() {
+            if (!window.mockVideoUrl) return;
+            let overlay = document.getElementById('videoPlaybackOverlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'videoPlaybackOverlay';
+                overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;';
+                overlay.onclick = function(e) { if (e.target === overlay) overlay.remove(); };
+                document.body.appendChild(overlay);
+            }
+            overlay.innerHTML = `
+                <div style="position:relative;width:90%;max-width:900px;">
+                    <button onclick="document.getElementById('videoPlaybackOverlay').remove()" style="position:absolute;top:-40px;right:0;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">✕ 关闭</button>
+                    <video controls autoplay style="width:100%;border-radius:12px;background:#000;" src="${window.mockVideoUrl}"></video>
+                </div>
+            `;
         }
 
         async function startRecording() {
@@ -1663,6 +1729,8 @@
         }
 
         async function finishInterviewAndUpload() {
+            // 停止视频录制
+            stopVideoRecording();
             if (timerInterval) clearInterval(timerInterval);
             if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
             const stepInterviewCard = document.querySelector('#stepInterview .card');
@@ -1782,26 +1850,81 @@
             html += `</div>`;
             resultContent.innerHTML = html;
             speakText(`面试结束，你的总分是 ${report.total_score} 分，满分 ${report.max_score} 分，${evaluationText}`);
+
+            // 显示视频回放按钮（如果视频已上传）
+            setTimeout(() => {
+                if (window.mockVideoUrl) {
+                    const videoBtnContainer = document.createElement('div');
+                    videoBtnContainer.style.cssText = 'margin-top: 20px; text-align: center;';
+                    videoBtnContainer.innerHTML = `<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 查看面试回放</button>`;
+                    resultContent.appendChild(videoBtnContainer);
+                } else {
+                    // 显示视频上传提示
+                    const uploadHint = document.createElement('div');
+                    uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
+                    uploadHint.innerHTML = '📹 面试视频上传中，请稍候...';
+                    resultContent.appendChild(uploadHint);
+                    // 轮询检查视频是否上传完成
+                    const checkVideoUpload = setInterval(async () => {
+                        try {
+                            const res = await fetchWithAuth(`/api/mock/session_video/${currentSessionId}`);
+                            const data = await res.json();
+                            if (data.success && data.video_url) {
+                                clearInterval(checkVideoUpload);
+                                window.mockVideoUrl = data.video_url;
+                                uploadHint.innerHTML = `<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 查看面试回放</button>`;
+                            }
+                        } catch (e) {
+                            console.error('检查视频上传状态失败', e);
+                        }
+                    }, 2000);
+                    // 30秒后停止检查
+                    setTimeout(() => clearInterval(checkVideoUpload), 30000);
+                }
+            }, 1000);
         }
 
         async function loadNextQuestion() {
-            if (isWaitingForNext) return;
+            console.log('[loadNextQuestion] 开始加载下一题, isWaitingForNext:', isWaitingForNext, 'currentSessionId:', currentSessionId);
+            if (isWaitingForNext) {
+                console.log('[loadNextQuestion] 正在等待，跳过');
+                return;
+            }
             isWaitingForNext = true;
             isAnswering = false;
             isRecording = false;
             if (thinkTimerInterval) clearInterval(thinkTimerInterval);
             if (timerInterval) clearInterval(timerInterval);
-            if (!currentSessionId) return;
+            if (!currentSessionId) {
+                console.error('[loadNextQuestion] currentSessionId 不存在');
+                isWaitingForNext = false;
+                return;
+            }
             if (mediaRecorder) { try { mediaRecorder.stream?.getTracks().forEach(track => track.stop()); } catch(e) {} mediaRecorder = null; }
             if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
             stopVolumeMeter();
             audioChunks = [];
             if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
+
+            // 先更新 UI 显示正在加载
+            progressText.innerHTML = '正在加载题目...';
+
             try {
+                console.log('[loadNextQuestion] 调用 API /api/mock/next_question/' + currentSessionId);
                 const res = await fetchWithAuth(`/api/mock/next_question/${currentSessionId}`);
+                console.log('[loadNextQuestion] API 返回状态:', res.status);
                 const data = await res.json();
-                if (data.finished) { finishInterviewAndUpload(); return; }
+                console.log('[loadNextQuestion] API 返回数据:', JSON.stringify(data));
+
+                if (data.finished) {
+                    console.log('[loadNextQuestion] 面试已完成');
+                    finishInterviewAndUpload();
+                    return;
+                }
+
                 currentIndex = data.index;
+                console.log('[loadNextQuestion] 当前题目索引:', currentIndex);
+
                 progressText.innerHTML = `问题 ${currentIndex + 1} / ${totalQuestions}`;
                 document.getElementById('questionText').innerHTML = '';
                 actionBtn.disabled = true;
@@ -1809,13 +1932,23 @@
                 actionBtn.classList.remove('recording');
                 timerDisplay.innerHTML = '05:00';
                 if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
+
+                console.log('[loadNextQuestion] 开始朗读问题:', data.question);
                 await speakText(data.question, false);
+                console.log('[loadNextQuestion] 问题朗读完成');
+
                 isAnswering = false;
                 isThinking = true;
                 actionBtn.disabled = false;
                 startThinkTimer();
                 isWaitingForNext = false;
-            } catch (e) { console.error(e); isWaitingForNext = false; showToast('加载题目失败，请重试'); if (interviewerAvatar) interviewerAvatar.classList.remove('thinking'); }
+                console.log('[loadNextQuestion] 加载完成');
+            } catch (e) {
+                console.error('[loadNextQuestion] 错误:', e);
+                isWaitingForNext = false;
+                showToast('加载题目失败，请重试');
+                if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
+            }
         }
 
         function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 300; updateTimerDisplay(); }
@@ -1849,6 +1982,8 @@
                     container.innerHTML = `<video autoplay muted playsinline></video>`;
                     container.querySelector('video').srcObject = videoStream;
                 }
+                // 开始录制视频
+                startVideoRecording(videoStream);
             }
             await loadNextQuestion();
         }

@@ -13,7 +13,13 @@ def is_member_active(user_id: str) -> bool:
         return False
     expire_at = membership.get("expire_at")
     if expire_at:
-        return datetime.fromisoformat(expire_at) >= datetime.now()
+        # 处理 MySQL 返回的 datetime 对象或字符串
+        if isinstance(expire_at, datetime):
+            return expire_at >= datetime.now()
+        try:
+            return datetime.fromisoformat(str(expire_at)) >= datetime.now()
+        except:
+            return False
     return True
 
 @router.post("/api/history/add")

@@ -4,7 +4,7 @@ from auth import get_current_user
 from services.payment_service import create_order, get_order, process_payment_callback, generate_sign_zpay
 from services.product_service import get_product
 from database import get_db
-from tinydb import Query as TinyQuery
+from db_operations import get_all
 from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 import requests
 
@@ -83,10 +83,8 @@ async def payment_callback_endpoint(request: Request):
 @router.get("/api/orders")
 async def get_user_orders(user: dict = Depends(get_current_user)):
     """获取当前用户的所有订单，按创建时间倒序"""
-    with get_db() as db:
-        orders_table = db.table("orders")
-        Order = TinyQuery()
-        orders = orders_table.search(Order.user_id == user["user_id"])
+    with get_db() as conn:
+        orders = get_all(conn, "orders", {"user_id": user["user_id"]})
         orders.sort(key=lambda x: x["created_at"], reverse=True)
         return {"success": True, "orders": orders}
 

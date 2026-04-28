@@ -1,21 +1,40 @@
-import sys
-import os
+print("Step 1: Importing fastapi...")
+from fastapi import FastAPI
+print("OK")
 
-print(f"Python path: {sys.path}")
-print(f"Current dir: {os.getcwd()}")
+print("\nStep 2: Importing database...")
+from database import init_db
+print("OK")
 
-try:
-    import database
-    print(f"Successfully imported database")
-    print(f"Database contents: {dir(database)}")
-    
-    # 尝试直接读取文件
-    with open('database.py', 'r', encoding='utf-8') as f:
-        content = f.read()
-        print(f"\nFile content preview (first 500 chars):")
-        print(content[:500])
-        
-except Exception as e:
-    print(f"Error: {type(e).__name__}: {e}")
-    import traceback
-    traceback.print_exc()
+print("\nStep 3: Initializing database...")
+init_db()
+print("OK")
+
+print("\nStep 4: Importing routers...")
+from routers import auth
+print("  auth OK")
+from routers import user
+print("  user OK")
+from routers import interview
+print("  interview OK")
+from routers import favorite
+print("  favorite OK")
+from routers import history
+print("  history OK")
+from routers import payment
+print("  payment OK")
+from routers import sign
+print("  sign OK")
+from routers import exchange
+print("  exchange OK")
+from routers import mock
+print("  mock OK")
+from routers import feedback
+print("  feedback OK")
+from routers import quiz
+print("  quiz OK")
+from routers import tts
+print("  tts OK")
+print("All routers OK")
+
+print("\nAll imports successful!")

@@ -1,15 +1,36 @@
 import uuid
 import json
 from datetime import datetime
-from tinydb import Query
 from database import get_db
+from db_operations import insert, update, get_one, get_all
 from services.llm_service import call_doubao_llm
+
+# JSON 字段列表
+_JSON_FIELDS = ["questions", "optimized_answers", "config"]
+
+def _parse_json_fields(session: dict) -> dict:
+    """解析 MySQL JSON 字段"""
+    if session:
+        for field in _JSON_FIELDS:
+            if field in session and isinstance(session[field], str):
+                try:
+                    session[field] = json.loads(session[field])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+    return session
+
+def _format_datetime_fields(session: dict) -> dict:
+    """将 datetime 对象转为 ISO 格式字符串"""
+    if session:
+        for key, value in list(session.items()):
+            if isinstance(value, datetime):
+                session[key] = value.isoformat()
+    return session
 
 def create_mock_session(user_id: str, record_id: str, questions: list, optimized_answers: list = None):
     session_id = str(uuid.uuid4())
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        sessions.insert({
+    with get_db() as conn:
+        insert(conn, "mock_sessions", {
             "session_id": session_id,
             "user_id": user_id,
             "record_id": record_id,
@@ -19,42 +40,40 @@ def create_mock_session(user_id: str, record_id: str, questions: list, optimized
             "status": "pending",
             "current_index": 0,
             "total_score": 0,
-            "created_at": datetime.now().isoformat(),
+            "created_at": datetime.now(),
             "completed_at": None
         })
     return session_id
 
 def get_mock_session(session_id: str, user_id: str):
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        Session = Query()
-        return sessions.get((Session.session_id == session_id) & (Session.user_id == user_id))
+    with get_db() as conn:
+        session = get_one(conn, "mock_sessions",
+                      condition_expr="session_id = %s AND user_id = %s",
+                      condition_values=[session_id, user_id])
+        _parse_json_fields(session)
+        _format_datetime_fields(session)
+        return session
 
 def update_session_progress(session_id: str, current_index: int, status: str = "in_progress"):
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        Session = Query()
-        sessions.update({
+    with get_db() as conn:
+        update(conn, "mock_sessions", {
             "current_index": current_index,
             "status": status,
-            "updated_at": datetime.now().isoformat()
-        }, Session.session_id == session_id)
+            "updated_at": datetime.now()
+        }, {"session_id": session_id})
 
 def complete_session(session_id: str, total_score: int):
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        Session = Query()
-        sessions.update({
+    with get_db() as conn:
+        update(conn, "mock_sessions", {
             "status": "completed",
             "total_score": total_score,
-            "completed_at": datetime.now().isoformat()
-        }, Session.session_id == session_id)
+            "completed_at": datetime.now()
+        }, {"session_id": session_id})
 
 def save_response(session_id: str, question_index: int, user_answer: str, ai_score: int, ai_feedback: str, optimized_reference: str):
     response_id = str(uuid.uuid4())
-    with get_db() as db:
-        responses = db.table("mock_responses")
-        responses.insert({
+    with get_db() as conn:
+        insert(conn, "mock_responses", {
             "response_id": response_id,
             "session_id": session_id,
             "question_index": question_index,
@@ -62,19 +81,17 @@ def save_response(session_id: str, question_index: int, user_answer: str, ai_sco
             "ai_score": ai_score,
             "ai_feedback": ai_feedback,
             "optimized_reference": optimized_reference,
-            "created_at": datetime.now().isoformat()
+            "created_at": datetime.now()
         })
     return response_id
 
 def get_session_responses(session_id: str):
-    with get_db() as db:
-        responses = db.table("mock_responses")
-        Resp = Query()
-        return sorted(responses.search(Resp.session_id == session_id), key=lambda x: x["question_index"])
+    with get_db() as conn:
+        results = get_all(conn, "mock_responses", {"session_id": session_id})
+        return sorted(results, key=lambda x: x["question_index"])
 
 def evaluate_answer(question: str, user_answer: str, optimized_answer: str) -> tuple:
-    prompt = '''
-你是一位严格的面试官。请根据优化参考答案对用户的回答进行评分（0-10分）并给出简短评语。
+    prompt = '''你是一位严格的面试官。请根据优化参考答案对用户的回答进行评分（0-10分）并给出简短评语。
 
 面试问题：{question}
 优化参考答案：{optimized_answer}
@@ -91,11 +108,14 @@ def evaluate_answer(question: str, user_answer: str, optimized_answer: str) -> t
 
 def get_previous_session(user_id: str, record_id: str):
     """获取同一面试报告的上一次模拟面试结果，用于对比"""
-    with get_db() as db:
-        sessions = db.table("mock_sessions")
-        Session = Query()
-        results = sessions.search((Session.user_id == user_id) & (Session.record_id == record_id) & (Session.status == "completed"))
+    with get_db() as conn:
+        results = get_all(conn, "mock_sessions",
+                        condition_expr="user_id = %s AND record_id = %s AND status = %s",
+                        condition_values=[user_id, record_id, "completed"])
         if results:
             results.sort(key=lambda x: x["created_at"], reverse=True)
+            # 解析 JSON 字段
+            _parse_json_fields(results[0])
+            _format_datetime_fields(results[0])
             return results[0]
     return None
