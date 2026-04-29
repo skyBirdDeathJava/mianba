@@ -2050,14 +2050,14 @@
                         <text x="70" y="65" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">${report.total_score}</text>
                         <text x="70" y="88" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.8)">/ ${report.max_score}</text>
                     </svg>
-                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px;">
-                        <span style="font-size: 22px;">${commentEmoji}</span>
-                        <span style="font-size: 18px; font-weight: 700; color: #ffffff;">${levelLabel}</span>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;">
+                        <span style="font-size: 24px;">${commentEmoji}</span>
+                        <span style="font-size: 20px; font-weight: 700; color: #ffffff;">${levelLabel}</span>
                     </div>
-                    <div style="margin-top: 16px; padding: 16px 24px; background: rgba(255,255,255,0.15); border-radius: 16px; max-width: 500px; text-align: center; font-size: 15px; color: #ffffff; line-height: 1.7; backdrop-filter: blur(10px);">
+                    <div style="margin-top: 10px; padding: 14px 22px; background: rgba(255,255,255,0.15); border-radius: 14px; max-width: 520px; text-align: center; font-size: 15px; color: #ffffff; line-height: 1.7; backdrop-filter: blur(10px);">
                         ${comment}
                     </div>
-                    <div style="margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 12px;">
+                    <div style="margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 12px;">
                         <span style="color: rgba(255,255,255,0.9); font-size: 14px;">📄 ${escapeHtml(report.title)}</span>
                         <span style="color: rgba(255,255,255,0.6); font-size: 13px;">${new Date(report.created_at).toLocaleString()}</span>
                     </div>

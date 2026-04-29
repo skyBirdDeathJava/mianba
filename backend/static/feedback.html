@@ -1145,7 +1145,7 @@
             });
             const data = await res.json();
             if (data.success && data.user) {
-                isAuthorUser = (data.user.phone === "18114721865");
+                isAuthorUser = (data.user.phone_raw === "18114721865");
                 return isAuthorUser;
             }
         } catch (err) {

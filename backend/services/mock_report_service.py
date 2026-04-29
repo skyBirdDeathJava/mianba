@@ -244,13 +244,10 @@ def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -
                     else:
                         reference_answer = ref_part.strip()
             
-            # 构建优化回答
+            # 构建优化回答（不包含面试Tips，因为suggestions会单独显示）
             expert_eval = item.get('expert_evaluation', '') or item.get('feedback', '')
-            tips = item.get('interview_tips', []) or item.get('suggestions', [])
             
-            optimized_content = f"【专家评价】\n{expert_eval}\n\n【参考回答】\n{reference_answer}\n\n【面试Tips】\n"
-            for tip in tips:
-                optimized_content += f"- {tip}\n"
+            optimized_content = f"【专家评价】\n{expert_eval}\n\n【参考回答】\n{reference_answer}"
             
             item['optimized_answer'] = optimized_content
             processed_data.append(item)

@@ -292,6 +292,7 @@ def get_user_info(user_id: str):
                 "username": user.get("username"),
                 "nickname": user.get("nickname", user.get("username")),
                 "phone": masked_phone,
+                "phone_raw": phone,
                 "has_password": bool(user.get("password_hash")),
                 "avatar": user.get("avatar", ""),
                 "membership_type": user.get("membership_type", "free"),
