@@ -33,6 +33,9 @@ DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 QWEN_MODEL = "qwen-long"
 
+# DeepSeek-V3（通过火山方舟访问，复用 ARK_API_KEY）
+DEEPSEEK_MODEL = "deepseek-v3-2-251201"
+
 # 其他
 TEMP_DIR = "./temp"
 DB_PATH = "mianba.json"
@@ -42,8 +45,8 @@ ZPAY_PID = os.getenv("ZPAY_PID", "")
 ZPAY_KEY = os.getenv("ZPAY_KEY", "")
 ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
 ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
-ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "https://null-combination-craps-colleague.trycloudflare.com/api/payment/callback")
-ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "https://null-combination-craps-colleague.trycloudflare.com/buy.html")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "https://thumbnails-offered-boc-dress.trycloudflare.com/api/payment/callback")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "https://thumbnails-offered-boc-dress.trycloudflare.com/buy.html")
 
 # 会员配置
 MEMBERSHIP_LIMITS = {

@@ -1,40 +1,34 @@
-print("Step 1: Importing fastapi...")
-from fastapi import FastAPI
-print("OK")
+#!/usr/bin/env python
+import sys
+import traceback
 
-print("\nStep 2: Importing database...")
-from database import init_db
-print("OK")
+print("Testing imports...")
+try:
+    from mysql_config import MYSQL_CONFIG
+    print("✓ mysql_config imported")
+except Exception as e:
+    print(f"✗ mysql_config failed: {e}")
+    traceback.print_exc()
 
-print("\nStep 3: Initializing database...")
-init_db()
-print("OK")
+try:
+    from services.product_service import init_products_and_plans
+    print("✓ product_service imported")
+except Exception as e:
+    print(f"✗ product_service failed: {e}")
+    traceback.print_exc()
 
-print("\nStep 4: Importing routers...")
-from routers import auth
-print("  auth OK")
-from routers import user
-print("  user OK")
-from routers import interview
-print("  interview OK")
-from routers import favorite
-print("  favorite OK")
-from routers import history
-print("  history OK")
-from routers import payment
-print("  payment OK")
-from routers import sign
-print("  sign OK")
-from routers import exchange
-print("  exchange OK")
-from routers import mock
-print("  mock OK")
-from routers import feedback
-print("  feedback OK")
-from routers import quiz
-print("  quiz OK")
-from routers import tts
-print("  tts OK")
-print("All routers OK")
+try:
+    from services.user_service import fill_missing_invite_codes
+    print("✓ user_service imported")
+except Exception as e:
+    print(f"✗ user_service failed: {e}")
+    traceback.print_exc()
 
-print("\nAll imports successful!")
+try:
+    from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events
+    print("✓ all routers imported")
+except Exception as e:
+    print(f"✗ routers failed: {e}")
+    traceback.print_exc()
+
+print("\nAll imports tested!")

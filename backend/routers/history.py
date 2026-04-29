@@ -43,14 +43,15 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
     if not record:
         raise HTTPException(404, "记录不存在")
 
-    can_export = record.get("can_export", False)
-    can_copy = record.get("can_copy", False)
+    can_export = bool(record.get("can_export", False))
+    can_copy = bool(record.get("can_copy", False))
 
     if is_member_active(user["user_id"]):
         can_export = True
         can_copy = True
 
     summary = record.get("summary", {})
+    benefit_type = record.get("benefit_type", "basic")
 
     return {
         "success": True,
@@ -66,5 +67,6 @@ async def get_history_detail(record_id: str, user: dict = Depends(get_current_us
         "qa_pairs": record.get("qa_pairs"),
         "summary": summary,
         "can_export": can_export,
-        "can_copy": can_copy
+        "can_copy": can_copy,
+        "benefit_type": benefit_type
     }

@@ -4,6 +4,46 @@ from db_operations import insert, update, get_one, get_all, execute_query, execu
 from services.product_service import get_membership_plan, get_product
 from services.constants import PREMIUM_ATTR, BASIC_ATTR
 import uuid
+import time
+
+def ttl_cache(ttl_seconds=30):
+    """简单的TTL缓存装饰器，30秒过期"""
+    cache = {}
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            key = (args, frozenset(kwargs.items()))
+            current_time = time.time()
+            print(f"[CACHE] Checking cache for {func.__name__} with key {args} {kwargs}")
+            if key in cache:
+                value, expire_time = cache[key]
+                if current_time < expire_time:
+                    print(f"[CACHE] Hit cache for {func.__name__}")
+                    return value
+            print(f"[CACHE] Miss cache for {func.__name__}")
+            result = func(*args, **kwargs)
+            cache[key] = (result, current_time + ttl_seconds)
+            return result
+        
+        # 添加清理缓存的方法
+        def clear_cache():
+            cache.clear()
+            print(f"[CACHE] Cleared cache for {func.__name__}")
+        
+        wrapper.clear_cache = clear_cache
+        return wrapper
+    return decorator
+
+def clear_quota_caches(user_id: str = None):
+    """清理配额相关缓存"""
+    try:
+        # 尝试清理所有我们缓存过的函数
+        for func_name in ['get_user_quotas', 'get_user_membership', 
+                         'get_user_quotas_summary', 'get_user_quota_items']:
+            func = globals().get(func_name)
+            if func and hasattr(func, 'clear_cache'):
+                func.clear_cache()
+    except:
+        pass
 
 def _clean_expired_items(user_id: str = None):
     """清理过期的配额批次（不扣减，只是标记为0）"""
@@ -19,6 +59,7 @@ def _clean_expired_items(user_id: str = None):
         for rec in expired:
             update(conn, "user_quota_items", {"remaining": 0}, {"id": rec["id"]})
 
+@ttl_cache(ttl_seconds=30)
 def get_user_quotas_summary(user_id: str) -> dict:
     """获取用户配额汇总（新逻辑）"""
     _clean_expired_items(user_id)
@@ -115,6 +156,7 @@ def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = No
         }
         insert(conn, "user_quota_items", data)
         update_total_quotas(user_id)
+        clear_quota_caches(user_id)
 
 def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
     """扣减配额，按优先级和过期时间优先（先过期的先扣）"""
@@ -157,6 +199,7 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
             return False
         
         update_total_quotas(user_id)
+        clear_quota_caches(user_id)
         return True
 
 def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1) -> tuple:
@@ -201,6 +244,7 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1) -> t
             return False, None
         
         update_total_quotas(user_id)
+        clear_quota_caches(user_id)
         return True, used_level
 
 def has_quota(user_id: str, quota_type: str) -> bool:
@@ -211,6 +255,7 @@ def has_quota(user_id: str, quota_type: str) -> bool:
     else:
         return summary.get("mock_total", 0) > 0
 
+@ttl_cache(ttl_seconds=30)
 def get_user_quotas(user_id: str):
     """返回旧格式的配额字典（兼容现有代码）"""
     summary = get_user_quotas_summary(user_id)
@@ -228,6 +273,7 @@ def update_user_quotas(user_id: str, review_delta=0, mock_delta=0, review_expire
         add_quota(user_id, "mock", mock_delta, expires_days=None, source="manual")
     return get_user_quotas(user_id)
 
+@ttl_cache(ttl_seconds=30)
 def get_user_membership(user_id: str):
     with get_db() as conn:
         m = get_one(conn, "user_membership", {"user_id": user_id})
@@ -278,6 +324,8 @@ def set_user_membership(user_id: str, plan_id: str, duration_days: int = None):
             data["user_id"] = user_id
             data["created_at"] = datetime.now()
             insert(conn, "user_membership", data)
+        
+        clear_quota_caches(user_id)
 
 def reset_weekly_usage_if_needed(user_id: str):
     m = get_user_membership(user_id)
@@ -301,6 +349,7 @@ def reset_weekly_usage_if_needed(user_id: str):
                 "review_used_week": 0,
                 "mock_used_week": 0
             }, {"user_id": user_id})
+        clear_quota_caches(user_id)
 
 def consume_membership_quota(user_id: str, quota_type: str) -> bool:
     reset_weekly_usage_if_needed(user_id)
@@ -324,12 +373,14 @@ def consume_membership_quota(user_id: str, quota_type: str) -> bool:
             return False
         with get_db() as conn:
             update(conn, "user_membership", {"review_used_week": m.get("review_used_week", 0) + 1}, {"user_id": user_id})
+        clear_quota_caches(user_id)
         return True
     elif quota_type == "mock":
         if m.get("mock_used_week", 0) >= plan.get("mock_weekly", 0):
             return False
         with get_db() as conn:
             update(conn, "user_membership", {"mock_used_week": m.get("mock_used_week", 0) + 1}, {"user_id": user_id})
+        clear_quota_caches(user_id)
         return True
     return False
 
@@ -543,6 +594,7 @@ def has_copy_permission(user_id: str) -> bool:
                          condition_values=[user_id, now])
         return len(records) > 0
 
+@ttl_cache(ttl_seconds=30)
 def get_user_quota_items(user_id: str):
     _clean_expired_items(user_id)
     with get_db() as conn:

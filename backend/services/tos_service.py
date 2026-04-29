@@ -26,7 +26,8 @@ def upload_to_tos(file_path, original_filename, user_id=None, directory="audio")
         print(f"[INFO] uploading: {file_path} -> {object_key}")
         result = client.put_object_from_file(BUCKET, object_key, file_path)
         print(f"[OK] upload done, status={result.status_code}")
-        return object_key
+        
+        return object_key  # 返回 object_key，而不是签名 URL
     except Exception as e:
         print(f"[ERROR] upload failed: {e}")
         return None

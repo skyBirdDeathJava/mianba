@@ -2636,12 +2636,14 @@
             qaList.innerHTML = '';
             analyzeBtn.disabled = true;
             currentRecordId = null;
+            let eventSource = null;
 
             try {
                 updateProgress(10, '正在上传录音文件...', 5);
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
+                audioFormData.append('extra_context', extraContext.value);
 
                 let uploadProgress = 10;
                 const uploadInterval = setInterval(() => {
@@ -2651,7 +2653,7 @@
                     }
                 }, 200);
 
-                const uploadRes = await fetch('/api/upload_and_recognize', {
+                const uploadRes = await fetch('/api/upload_and_analyze_async', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` },
                     body: audioFormData
@@ -2662,39 +2664,60 @@
                     const errorData = await uploadRes.json().catch(() => ({ detail: '上传失败' }));
                     throw new Error(errorData.detail || '上传失败');
                 }
-                const uploadData = await uploadRes.json();
-                currentRecordId = uploadData.record_id;
+                const { task_id, message } = await uploadRes.json();
 
-                updateProgress(45, '正在识别语音内容...', 10);
-                await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '语音识别完成，正在复盘...', 15);
-                updateProgress(70, '专家正在深度复盘中...', 20);
+                updateProgress(10, message || '任务已提交...', 5);
 
-                const analyzeRes = await fetchWithAuth('/api/analyze', {
-                    method: 'POST',
-                    body: {
-                        dialogue_text: uploadData.full_text || uploadData.raw_text,
-                        record_id: currentRecordId,
-                        extra_context: extraContext.value
-                    }
+                return new Promise((resolve, reject) => {
+                    eventSource = new EventSource(`/api/task/stream/${task_id}`);
+                    
+                    eventSource.onmessage = async (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            
+                            if (data.progress !== undefined) {
+                                updateProgress(data.progress, data.message || '处理中...');
+                            }
+                            
+                            if (data.error) {
+                                eventSource.close();
+                                throw new Error(data.error);
+                            }
+                            
+                            if (data.result) {
+                                eventSource.close();
+                                
+                                const result = data.result;
+                                updateProgress(100, '分析完成！');
+                                await new Promise(r => setTimeout(r, 300));
+                                currentRecordId = result.record_id;
+                                analysisResult = {
+                                    record_id: result.record_id,
+                                    benefit_type: result.benefit_type,
+                                    ...result.analysis
+                                };
+                                switchView('result');
+                                await loadHistoryDetail(currentRecordId);
+                                loadHistoryList();
+                                updateQuotaDisplay();
+                                resolve();
+                            }
+                        } catch (error) {
+                            console.error('SSE 数据解析错误:', error);
+                        }
+                    };
+                    
+                    eventSource.onerror = (error) => {
+                        console.error('SSE 连接错误:', error);
+                        if (eventSource.readyState === EventSource.CLOSED) {
+                            eventSource.close();
+                            reject(new Error('连接中断'));
+                        }
+                    };
                 });
-
-                if (!analyzeRes.ok) {
-                    const errorData = await analyzeRes.json().catch(() => ({ detail: '复盘失败' }));
-                    throw new Error(errorData.detail || '复盘失败');
-                }
-
-                updateProgress(90, '正在生成复盘报告...', 5);
-                analysisResult = await analyzeRes.json();
-                updateProgress(100, '复盘完成！');
-                await new Promise(resolve => setTimeout(resolve, 300));
-                currentRecordId = analysisResult.record_id;
-                switchView('result');
-                await loadHistoryDetail(currentRecordId);
-                loadHistoryList();
-                updateQuotaDisplay();
             } catch (error) {
                 console.error(error);
+                if (eventSource) eventSource.close();
                 const friendlyError = getFriendlyError(error);
                 switchView('result');
                 qaList.innerHTML = `
@@ -2786,31 +2809,186 @@
         function formatSuggestions(text) {
             if (!text) return '';
             if (Array.isArray(text)) {
-                let html = '<ul style="margin: 8px 0 0 20px; padding-left: 0;">';
+                let html = '<ol style="margin: 8px 0 0 20px; padding-left: 24px; list-style-type: decimal;">';
                 for (const item of text) {
-                    if (item) html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(String(item))}</li>`;
+                    if (item) {
+                        const itemStr = String(item);
+                        const subItems = itemStr.split('\n').filter(s => s.trim());
+                        if (subItems.length > 1) {
+                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(subItems[0])}`;
+                            html += '<ul style="margin: 4px 0 4px 20px; padding-left: 0; list-style-type: disc;">';
+                            for (let i = 1; i < subItems.length; i++) {
+                                const subLine = subItems[i].trim();
+                                if (subLine && !subLine.match(/^\d+[\.、\)]/)) {
+                                    const cleaned = subLine.replace(/^\*\s*/, '');
+                                    html += `<li style="margin-bottom: 4px; line-height: 1.5;">${escapeHtml(cleaned)}</li>`;
+                                }
+                            }
+                            html += '</ul></li>';
+                        } else {
+                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(itemStr)}</li>`;
+                        }
+                    }
                 }
-                html += '</ul>';
+                html += '</ol>';
                 return html;
             }
             const textStr = String(text);
             const lines = textStr.split('\n');
             let html = '';
             let inList = false;
+            let inSubList = false;
             for (let line of lines) {
                 line = line.trim();
                 if (!line) continue;
                 const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
                 if (listMatch) {
-                    if (!inList) { html += '<ul style="margin: 8px 0 0 20px; padding-left: 0;">'; inList = true; }
-                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                    if (inSubList) { html += '</ul>'; inSubList = false; }
+                    if (!inList) { html += '<ol style="margin: 8px 0 0 20px; padding-left: 24px; list-style-type: decimal;">'; inList = true; }
+                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}`;
+                } else if (line.startsWith('*')) {
+                    if (!inSubList && inList) { html += '<ul style="margin: 4px 0 4px 20px; padding-left: 0; list-style-type: disc;">'; inSubList = true; }
+                    const cleaned = line.replace(/^\*\s*/, '');
+                    html += `<li style="margin-bottom: 4px; line-height: 1.5;">${escapeHtml(cleaned)}</li>`;
                 } else {
-                    if (inList) { html += '</ul>'; inList = false; }
+                    if (inSubList) { html += '</ul>'; inSubList = false; }
+                    if (inList) { html += '</ol>'; inList = false; }
                     html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
                 }
             }
-            if (inList) html += '</ul>';
+            if (inSubList) html += '</ul>';
+            if (inList) html += '</ol>';
             return html;
+        }
+
+        function highlightSemanticKeywords(text) {
+            if (!text) return text;
+            
+            const div = document.createElement('div');
+            div.textContent = text;
+            const escapedText = div.innerHTML;
+            
+            const techKeywords = [
+                'CAS', 'ABA', '乐观锁', '悲观锁', '分布式锁', '并发', '线程安全',
+                'JVM', 'GC', '堆', '栈', '方法区', '虚拟机栈', '程序计数器',
+                'Redis', 'MySQL', 'SQL', '索引', '事务', 'ACID',
+                'HTTP', 'HTTPS', 'TCP', 'UDP', 'WebSocket',
+                'Spring', 'Spring Boot', 'Spring Cloud', '微服务', '分布式',
+                '缓存', '数据库', '消息队列', 'Kafka', 'RabbitMQ',
+                '算法', '数据结构', '设计模式', '框架', '架构',
+                '原子性', '可见性', '有序性', 'volatile', 'synchronized', '锁',
+                '线程', '进程', '协程', '同步', '异步', '并行',
+                '内存模型', '指令重排', 'happens-before', '双重检查锁定',
+                '死锁', '活锁', '饥饿', '锁粒', '偏向锁', '轻量级锁',
+                '分布式事务', '两阶段提交', '三阶段提交', '一致性',
+                'CAP', 'BASE', '可用性', '分区容错性', '强一致性', '最终一致性'
+            ];
+            
+            let result = escapedText;
+            
+            for (const keyword of techKeywords) {
+                const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`\\b(${escapedKeyword})\\b`, 'g');
+                result = result.replace(regex, '<strong style="color: #1565c0; font-weight: 600;">$1</strong>');
+            }
+            
+            return result;
+        }
+
+        function parseInlineLists(text) {
+            if (!text) return text;
+            
+            const chineseNumbers = ['第一', '第二', '第三', '第四', '第五', '第六', '第七', '第八', '第九', '第十'];
+            const chinesePattern = new RegExp('(' + chineseNumbers.join('|') + ')、\\s*((?:(?!\\s*(?:' + chineseNumbers.join('|') + ')、).)*?)(?=\\s*(?:' + chineseNumbers.join('|') + ')、|$)', 'gs');
+            const digitPattern = /(\d+)[\.、\)]\s*((?:(?!\s*\d+[\.、\)]).)*?)(?=\s*\d+[\.、\)]|$)/gs;
+            const firstSecondPattern = /(首先|其次|最后|其一|其二|其三)\s*((?:(?!\s*(首先|其次|最后|其一|其二|其三)).)*?)(?=\s*(首先|其次|最后|其一|其二|其三)|$)/gs;
+            
+            const chineseMatches = text.match(chinesePattern);
+            const digitMatches = text.match(digitPattern);
+            const firstSecondMatches = text.match(firstSecondPattern);
+            
+            if (chineseMatches && chineseMatches.length >= 2) {
+                let html = '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">';
+                let lastIndex = 0;
+                let match;
+                const regex = new RegExp(chinesePattern.source, 'gs');
+                
+                while ((match = regex.exec(text)) !== null) {
+                    if (match.index > lastIndex) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(text.substring(lastIndex, match.index))}</p>`;
+                    }
+                    const content = match[2].trim();
+                    const cleanedContent = content.replace(/;\s*$/, '').replace(/；\s*$/, '').replace(/。\s*$/, '');
+                    html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(cleanedContent)}</li>`;
+                    lastIndex = regex.lastIndex;
+                }
+                
+                if (lastIndex < text.length) {
+                    const remaining = text.substring(lastIndex).trim();
+                    if (remaining) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(remaining)}</p>`;
+                    }
+                }
+                html += '</ol>';
+                return html;
+            }
+            
+            if (firstSecondMatches && firstSecondMatches.length >= 2) {
+                let html = '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">';
+                let lastIndex = 0;
+                let match;
+                const regex = new RegExp(firstSecondPattern.source, 'gs');
+                
+                while ((match = regex.exec(text)) !== null) {
+                    if (match.index > lastIndex) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(text.substring(lastIndex, match.index))}</p>`;
+                    }
+                    const content = match[2].trim();
+                    const cleanedContent = content.replace(/;\s*$/, '').replace(/；\s*$/, '').replace(/。\s*$/, '');
+                    html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(cleanedContent)}</li>`;
+                    lastIndex = regex.lastIndex;
+                }
+                
+                if (lastIndex < text.length) {
+                    const remaining = text.substring(lastIndex).trim();
+                    if (remaining) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(remaining)}</p>`;
+                    }
+                }
+                html += '</ol>';
+                return html;
+            }
+            
+            if (digitMatches && digitMatches.length >= 2) {
+                let html = '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">';
+                let lastIndex = 0;
+                let match;
+                const regex = new RegExp(digitPattern.source, 'gs');
+                
+                while ((match = regex.exec(text)) !== null) {
+                    if (match.index > lastIndex) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(text.substring(lastIndex, match.index))}</p>`;
+                    }
+                    const listMatch = match[0].match(/^(\d+)[\.、\)]\s*(.+)/);
+                    if (listMatch) {
+                        const content = listMatch[2].trim();
+                        const cleanedContent = content.replace(/^[,，]\s*/, '').replace(/;\s*$/, '').replace(/；\s*$/, '');
+                        html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(cleanedContent)}</li>`;
+                    }
+                    lastIndex = regex.lastIndex;
+                }
+                
+                if (lastIndex < text.length) {
+                    const remaining = text.substring(lastIndex).trim();
+                    if (remaining) {
+                        html += `<p style="margin: 10px 0; line-height: 1.8; font-size: 14px; color: #333;">${highlightSemanticKeywords(remaining)}</p>`;
+                    }
+                }
+                html += '</ol>';
+                return html;
+            }
+            
+            return null;
         }
 
         function formatOptimizedAnswer(text) {
@@ -2819,34 +2997,81 @@
             const lines = textStr.split('\n');
             let html = '';
             let inList = false;
+            let inSection = false;
+            let currentSection = '';
             
             for (let line of lines) {
                 line = line.trim();
                 if (!line) {
-                    html += '<br>';
+                    html += '<br><br>';
                     continue;
                 }
                 
-                // 处理特殊格式如【背景】【任务】【问题与解决】
-                const sectionMatch = line.match(/^【([^】]+)】(.*)/);
+                const sectionMatch = line.match(/^【([^】]+)】\s*(.*)/);
                 if (sectionMatch) {
                     if (inList) { html += '</ul>'; inList = false; }
-                    html += `<p style="margin: 12px 0 8px 0; font-weight: 600; color: #333;">${escapeHtml(sectionMatch[1])}：${escapeHtml(sectionMatch[2])}</p>`;
+                    if (inSection && currentSection) {
+                        html += '</div>';
+                    }
+                    currentSection = sectionMatch[1];
+                    inSection = true;
+                    const sectionContent = sectionMatch[2];
+                    const sectionColors = {
+                        '专家评价': '#0288d1',
+                        '回答思路': '#388e3c',
+                        '参考回答': '#7b1fa2',
+                        '亮点提升': '#e65100'
+                    };
+                    const bgColors = {
+                        '专家评价': '#e3f2fd',
+                        '回答思路': '#e8f5e9',
+                        '参考回答': '#f3e5f5',
+                        '亮点提升': '#fff3e0'
+                    };
+                    const color = sectionColors[currentSection] || '#333';
+                    const bgColor = bgColors[currentSection] || '#f8f9fa';
+                    html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
+                    html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
+                    if (sectionContent) {
+                        const inlineListHtml = parseInlineLists(sectionContent);
+                        if (inlineListHtml) {
+                            html += inlineListHtml;
+                        } else {
+                            html += `<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`;
+                        }
+                    }
                 } 
-                // 处理列表项
-                else if (line.match(/^(\d+)[\.、\)]\s*(.*)/)) {
-                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
-                    if (!inList) { html += '<ul style="margin: 8px 0 0 30px; padding-left: 0;">'; inList = true; }
-                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}</li>`;
+                else if (line.match(/^(\d+)[\.、\)]\s*(.+)/)) {
+                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.+)/);
+                    if (!inList) { 
+                        html += '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'; 
+                        inList = true; 
+                    }
+                    html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`;
                 } 
-                // 处理普通文本
+                else if (line.startsWith('*')) {
+                    if (!inList) { 
+                        html += '<ul style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: disc;">'; 
+                        inList = true; 
+                    }
+                    const content = line.replace(/^\*\s*/, '');
+                    html += `<li style="margin-bottom: 10px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(content)}</li>`;
+                }
                 else {
-                    if (inList) { html += '</ul>'; inList = false; }
-                    html += `<p style="margin: 8px 0 8px 20px; line-height: 1.5;">${escapeHtml(line)}</p>`;
+                    if (inList) { html += '</ol>'; inList = false; }
+                    const inlineListHtml = parseInlineLists(line);
+                    if (inlineListHtml) {
+                        html += inlineListHtml;
+                    } else {
+                        html += `<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`;
+                    }
                 }
             }
             
-            if (inList) html += '</ul>';
+            if (inList) html += '</ol>';
+            if (inSection && currentSection) {
+                html += '</div>';
+            }
             return html;
         }
 
@@ -2864,25 +3089,101 @@
             if (copyBtn) copyBtn.style.display = 'inline-flex';
             document.getElementById('recordFavoriteBtn').style.display = 'none';
 
+            // 计算总分
+            let totalScore = 0;
+            let scoredCount = 0;
+            for (const pair of data.qa_pairs) {
+                if (typeof pair.score === 'number' && pair.score >= 0) {
+                    totalScore += pair.score;
+                    scoredCount++;
+                }
+            }
+            const avgScore = scoredCount > 0 ? Math.round(totalScore / scoredCount) : 0;
+
+            // 评语
+            let comment = '';
+            let commentEmoji = '';
+            let levelLabel = '';
+            let levelColor = '';
+            if (avgScore >= 90) {
+                comment = '你的面试表现非常出色！回答逻辑清晰，表达流畅，展现出了扎实的专业功底和优秀的沟通能力。继续保持！';
+                commentEmoji = '🏆';
+                levelLabel = '非常完美';
+                levelColor = '#2e7d32';
+            } else if (avgScore >= 75) {
+                comment = '你的面试表现良好，回答问题有思路有方法。部分细节还有优化空间，参考优化建议进行针对性提升会更棒！';
+                commentEmoji = '🌟';
+                levelLabel = '表现优秀';
+                levelColor = '#1565c0';
+            } else if (avgScore >= 60) {
+                comment = '你的面试表现基本合格，但还有不少提升空间。建议仔细阅读每道题的优化建议，加强练习和准备。';
+                commentEmoji = '💪';
+                levelLabel = '继续努力';
+                levelColor = '#e65100';
+            } else {
+                comment = '这次面试表现还有较大提升空间。不要灰心，建议结合参考回答和回答思路，多加练习，下次一定会有明显进步！';
+                commentEmoji = '📚';
+                levelLabel = '有待提升';
+                levelColor = '#c62828';
+            }
+
+            // SVG 圆环
+            const radius = 54;
+            const circumference = 2 * Math.PI * radius;
+            const offsetValue = circumference - (avgScore / 100) * circumference;
+            const scoreCircleSvg = `
+                <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; padding: 30px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 24px; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);">
+                    <svg width="140" height="140" viewBox="0 0 140 140">
+                        <circle cx="70" cy="70" r="${radius}" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="10"/>
+                        <circle cx="70" cy="70" r="${radius}" fill="none" stroke="#ffffff" stroke-width="10"
+                            stroke-dasharray="${circumference}" stroke-dashoffset="${offsetValue}"
+                            stroke-linecap="round" transform="rotate(-90 70 70)"
+                            style="transition: stroke-dashoffset 1s ease-in-out;"/>
+                        <text x="70" y="65" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">${avgScore}</text>
+                        <text x="70" y="88" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.8)">分</text>
+                    </svg>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 12px;">
+                        <span style="font-size: 22px;">${commentEmoji}</span>
+                        <span style="font-size: 18px; font-weight: 700; color: #ffffff;">${levelLabel}</span>
+                    </div>
+                    <div style="margin-top: 16px; padding: 16px 24px; background: rgba(255,255,255,0.15); border-radius: 16px; max-width: 500px; text-align: center; font-size: 15px; color: #ffffff; line-height: 1.7; backdrop-filter: blur(10px);">
+                        ${comment}
+                    </div>
+                </div>
+            `;
+
             const summaryArea = document.getElementById('summaryArea');
             if (summaryArea) {
+                let html = scoreCircleSvg;
                 if (data.summary && (data.summary.strengths?.length || data.summary.improvements?.length)) {
-                    let html = '<div style="background: #f8f9fa; border-radius: 16px; padding: 16px; margin-bottom: 24px;">';
+                    html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px;">';
                     if (data.summary.strengths && data.summary.strengths.length) {
-                        html += `<div style="margin-bottom: 12px;"><strong style="color: #2e7d32;">✅ 优势亮点</strong><ul style="margin: 8px 0 0 20px;">`;
-                        data.summary.strengths.forEach(s => { html += `<li>${escapeHtml(s)}</li>`; });
+                        html += `<div style="background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border-radius: 16px; padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                <span style="font-size: 20px;">✅</span>
+                                <span style="font-weight: 600; color: #2e7d32; font-size: 15px;">表现优势</span>
+                            </div>
+                            <ul style="margin: 0; padding-left: 20px;">`;
+                        data.summary.strengths.forEach(s => {
+                            html += `<li style="margin-bottom: 8px; line-height: 1.5; color: #444; font-size: 14px;">${escapeHtml(s)}</li>`;
+                        });
                         html += `</ul></div>`;
                     }
                     if (data.summary.improvements && data.summary.improvements.length) {
-                        html += `<div><strong style="color: #c62828;">📌 待改进点</strong><ul style="margin: 8px 0 0 20px;">`;
-                        data.summary.improvements.forEach(i => { html += `<li>${escapeHtml(i)}</li>`; });
+                        html += `<div style="background: linear-gradient(135deg, #fff3e0, #fce4ec); border-radius: 16px; padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                <span style="font-size: 20px;">📌</span>
+                                <span style="font-weight: 600; color: #c62828; font-size: 15px;">改进建议</span>
+                            </div>
+                            <ul style="margin: 0; padding-left: 20px;">`;
+                        data.summary.improvements.forEach(i => {
+                            html += `<li style="margin-bottom: 8px; line-height: 1.5; color: #444; font-size: 14px;">${escapeHtml(i)}</li>`;
+                        });
                         html += `</ul></div>`;
                     }
-                    html += `</div>`;
-                    summaryArea.innerHTML = html;
-                } else {
-                    summaryArea.innerHTML = '';
+                    html += '</div>';
                 }
+                summaryArea.innerHTML = html;
             }
 
             const resultActions = document.getElementById('resultActions');
@@ -2910,36 +3211,53 @@
                     if (typeof pair.score === 'number') {
                         let scoreClass = 'score-low';
                         let scoreText = '很差';
-                        if (pair.score >= 90) { scoreClass = 'score-excellent'; scoreText = '优秀'; }
-                        else if (pair.score >= 75) { scoreClass = 'score-good'; scoreText = '良好'; }
-                        else if (pair.score >= 60) { scoreClass = 'score-pass'; scoreText = '及格'; }
-                        else if (pair.score >= 40) { scoreClass = 'score-bad'; scoreText = '较差'; }
+                        let scoreColor = '#c62828';
+                        let scoreBg = '#ffebee';
+                        if (pair.score >= 90) { scoreClass = 'score-excellent'; scoreText = '优秀'; scoreColor = '#2e7d32'; scoreBg = '#e8f5e9'; }
+                        else if (pair.score >= 75) { scoreClass = 'score-good'; scoreText = '良好'; scoreColor = '#1565c0'; scoreBg = '#e3f2fd'; }
+                        else if (pair.score >= 60) { scoreClass = 'score-pass'; scoreText = '及格'; scoreColor = '#e65100'; scoreBg = '#fff3e0'; }
+                        else if (pair.score >= 40) { scoreClass = 'score-bad'; scoreText = '较差'; scoreColor = '#d84315'; scoreBg = '#fbe9e7'; }
                         
                         scoreHtml = `
-                            <div style="margin-top: 12px; margin-bottom: 8px;">
-                                <span class="badge" style="background: #fff3e0; color: #e65100;">📊 得分</span>
-                                <span style="font-size: 24px; font-weight: 700; margin-left: 8px; color: #e65100;">${pair.score}</span>
-                                <span style="color: #757575;">/ 100</span>
-                                <span style="margin-left: 8px; padding: 4px 12px; background: ${pair.score >= 75 ? '#e8f5e9' : pair.score >= 60 ? '#fff3e0' : '#ffebee'}; color: ${pair.score >= 75 ? '#2e7d32' : pair.score >= 60 ? '#e65100' : '#c62828'}; border-radius: 12px; font-weight: 600;">${scoreText}</span>
+                            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 12px 0; padding: 12px 16px; background: ${scoreBg}; border-radius: 12px;">
+                                <span style="font-size: 13px; color: #666;">得分</span>
+                                <span style="font-size: 28px; font-weight: 700; color: ${scoreColor};">${pair.score}</span>
+                                <span style="font-size: 13px; color: #999;">/ 100</span>
+                                <span style="margin-left: auto; padding: 4px 14px; background: ${scoreBg}; color: ${scoreColor}; border-radius: 20px; font-weight: 600; font-size: 13px; border: 1px solid ${scoreColor}30;">${scoreText}</span>
                             </div>
                         `;
                     }
                     
                     html += `
-                        <div class="qa-item" id="qa-${globalIndex}">
-                            <div class="qa-question">
-                                <div class="badge">面试问题 ${globalIndex}</div>
-                                <div style="font-weight: 500;">${escapeHtml(pair.question.text)}</div>
+                        <div class="qa-item" id="qa-${globalIndex}" style="border: 1px solid #e8ecf0; border-radius: 16px; margin-bottom: 20px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+                            <div style="background: #ffffff; padding: 16px 20px; border-bottom: 2px solid #f0f0f0;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${globalIndex}</span>
+                                </div>
+                                <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(pair.question.text)}</div>
                             </div>
-                            <div class="qa-answer">
-                                <div class="badge">你的回答</div>
-                                <div>${escapeHtml(pair.answer.text) || '（未回答）'}</div>
+                            <div style="padding: 16px 20px;">
+                                <div style="margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                                        <span style="font-size: 14px; color: #888;">你的回答</span>
+                                    </div>
+                                    <div style="color: #555; line-height: 1.7; font-size: 14px; background: #f8f9fa; padding: 14px 16px; border-radius: 12px; border: 1px solid #e9ecef;">${escapeHtml(pair.answer.text) || '（未回答）'}</div>
+                                </div>
                                 ${scoreHtml}
-                                <div class="optimized">
-                                    <div class="badge" style="color: #2e7d32;">✨ 专家优化建议</div>
-                                    <div>${formatOptimizedAnswer(pair.optimized_answer)}</div>
-                                    ${pair.suggestions ? `<div style="margin-top: 12px;"><span class="badge">💡 回答思路</span>${formatSuggestions(pair.suggestions)}</div>` : ''}
-                                    <div class="feedback-buttons" style="margin-top: 12px; display: flex; gap: 12px;">
+                                <div style="margin-top: 16px; padding: 20px; background: linear-gradient(135deg, #f0fff4 0%, #e6f7ff 100%); border-radius: 16px; border: 1px solid #b2ebf2;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                                        <span style="font-size: 20px;">✨</span>
+                                        <span style="font-weight: 700; color: #00897b; font-size: 16px;">专家优化建议</span>
+                                    </div>
+                                    <div style="line-height: 1.7; color: #333; font-size: 14px;">${formatOptimizedAnswer(pair.optimized_answer)}</div>
+                                    ${pair.suggestions ? `<div style="margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.8); border-radius: 12px; border-left: 4px solid #00bcd4; box-shadow: 0 2px 12px rgba(0,188,212,0.2);">
+                                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
+                                            <span style="font-size: 18px;">💡</span>
+                                            <span style="font-weight: 700; color: #00897b; font-size: 15px;">面试Tips</span>
+                                        </div>
+                                        ${formatSuggestions(pair.suggestions)}
+                                    </div>` : ''}
+                                    <div class="feedback-buttons" style="margin-top: 18px; display: flex; gap: 12px; justify-content: flex-end;">
                                         <button class="feedback-btn useful" data-qa-index="${globalIndex-1}" data-useful="1">👍 有用</button>
                                         <button class="feedback-btn useless" data-qa-index="${globalIndex-1}" data-useful="0">👎 没用</button>
                                     </div>
@@ -3101,7 +3419,7 @@
                             <p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p>
                             <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
                                 <strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>
-                                ${pair.suggestions ? `<div style="margin-top: 8px;"><strong>💡 回答思路：</strong>${formatSuggestions(pair.suggestions)}</div>` : ''}
+                                ${pair.suggestions ? `<div style="margin-top: 8px;"><strong>💡 面试Tips：</strong>${formatSuggestions(pair.suggestions)}</div>` : ''}
                             </div></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                         idx++;
                     }
@@ -3156,6 +3474,49 @@
             }
         }
 
+        function formatSuggestionsForText(text) {
+            if (!text) return '';
+            if (Array.isArray(text)) {
+                let result = '';
+                for (let i = 0; i < text.length; i++) {
+                    const item = String(text[i]);
+                    const subItems = item.split('\n').filter(s => s.trim());
+                    if (subItems.length > 1) {
+                        result += `${i+1}. ${subItems[0]}\n`;
+                        for (let j = 1; j < subItems.length; j++) {
+                            const subLine = subItems[j].trim();
+                            if (subLine && !subLine.match(/^\d+[\.、\)]/)) {
+                                const cleaned = subLine.replace(/^\*\s*/, '');
+                                result += `  • ${cleaned}\n`;
+                            }
+                        }
+                    } else {
+                        result += `${i+1}. ${item}\n`;
+                    }
+                }
+                return result;
+            }
+            const textStr = String(text);
+            const lines = textStr.split('\n');
+            let result = '';
+            let listNum = 0;
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                const listMatch = trimmed.match(/^(\d+)[\.、\)]\s*(.*)/);
+                if (listMatch) {
+                    listNum = parseInt(listMatch[1]);
+                    result += `${listNum}. ${listMatch[2]}\n`;
+                } else if (trimmed.startsWith('*')) {
+                    const cleaned = trimmed.replace(/^\*\s*/, '');
+                    result += `  • ${cleaned}\n`;
+                } else {
+                    result += `${trimmed}\n`;
+                }
+            }
+            return result;
+        }
+
         function copyReport() {
             const canCopy = window.currentReportPermissions ? window.currentReportPermissions.can_copy : userPermissions.can_copy;
             if (!canCopy) {
@@ -3166,7 +3527,8 @@
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {
-                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${pair.suggestions ? `回答思路：${Array.isArray(pair.suggestions) ? pair.suggestions.map((s, i) => `${i+1}. ${s}`).join('\n') : pair.suggestions}\n` : ''}\n---\n\n`;
+                    const suggestionsText = pair.suggestions ? `面试Tips：\n${formatSuggestionsForText(pair.suggestions)}` : '';
+                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${suggestionsText}\n---\n\n`;
                     idx++;
                 }
             }

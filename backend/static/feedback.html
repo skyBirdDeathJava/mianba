@@ -564,7 +564,85 @@
             margin-top: 12px;
         }
 
-        /* 导航栏样式 */
+        /* 回复模态框 */
+    .reply-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 3000;
+        visibility: hidden;
+        opacity: 0;
+        transition: 0.2s;
+    }
+    .reply-modal.active {
+        visibility: visible;
+        opacity: 1;
+    }
+    .reply-modal .reply-card {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        max-width: 500px;
+        width: 90%;
+    }
+    .reply-modal .reply-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+    .reply-modal .reply-header h3 {
+        margin: 0;
+        font-size: 20px;
+    }
+    .reply-modal .reply-header .close-btn {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: #999;
+        cursor: pointer;
+        line-height: 1;
+    }
+    .reply-modal textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1.5px solid #e8ecf0;
+        border-radius: 12px;
+        font-size: 14px;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 100px;
+        margin-bottom: 12px;
+    }
+    .reply-modal .reply-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+    .reply-modal .reply-actions button {
+        padding: 8px 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .reply-modal .cancel-btn {
+        background: #f0f0f0;
+        color: #666;
+    }
+    .reply-modal .submit-reply-btn {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+    }
+
+    /* 导航栏样式 */
         .navbar {
             display: flex;
             justify-content: space-between;
@@ -585,7 +663,7 @@
         .nav-btn:hover { background: linear-gradient(135deg, #EE5A24, #C44536); transform: translateY(-2px); }
         .user-menu-container { position: relative; display: inline-block; }
         .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
-        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; overflow: visible; padding: 15px 0 0 0; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; overflow: hidden; padding: 15px 0 0 0; }
         .user-dropdown::before {
             content: '';
             position: absolute;
@@ -1000,9 +1078,26 @@
     </div>
 </div>
 
+<!-- 回复模态框 -->
+<div id="replyModal" class="reply-modal">
+    <div class="reply-card">
+        <div class="reply-header">
+            <h3>✍️ 作者回复</h3>
+            <button class="close-btn" onclick="closeReplyModal()">×</button>
+        </div>
+        <textarea id="replyContent" placeholder="请输入回复内容..."></textarea>
+        <div class="reply-actions">
+            <button class="cancel-btn" onclick="closeReplyModal()">取消</button>
+            <button class="submit-reply-btn" onclick="submitReply()">提交回复</button>
+        </div>
+    </div>
+</div>
+
 <script>
     // 全局变量记录是否已登录
     let isLoggedIn = !!localStorage.getItem('token');
+    let isAuthorUser = false; // 记录当前用户是否是作者
+    let currentReplyFeedbackId = null; // 记录当前要回复的反馈ID
 
     function showToast(msg) {
         const toast = document.createElement('div');
@@ -1037,6 +1132,80 @@
     let currentPage = 1;
     const pageSize = 8;
 
+    // 检查当前用户是否是作者（18114721865）
+    async function checkIsAuthor() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            isAuthorUser = false;
+            return false;
+        }
+        try {
+            const res = await fetch('/api/user/info', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (data.success && data.user) {
+                isAuthorUser = (data.user.phone_raw === "18114721865");
+                return isAuthorUser;
+            }
+        } catch (err) {
+            console.error('检查作者身份失败', err);
+        }
+        isAuthorUser = false;
+        return false;
+    }
+
+    // 打开回复模态框
+    function openReplyModal(feedbackId, currentReply = '') {
+        currentReplyFeedbackId = feedbackId;
+        document.getElementById('replyContent').value = currentReply || '';
+        document.getElementById('replyModal').classList.add('active');
+    }
+
+    // 关闭回复模态框
+    function closeReplyModal() {
+        document.getElementById('replyModal').classList.remove('active');
+        currentReplyFeedbackId = null;
+    }
+
+    // 提交回复
+    async function submitReply() {
+        const replyText = document.getElementById('replyContent').value.trim();
+        if (!replyText) {
+            showToast('请输入回复内容');
+            return;
+        }
+        if (!currentReplyFeedbackId) {
+            showToast('请选择要回复的反馈');
+            return;
+        }
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch('/api/feedback/reply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    feedback_id: currentReplyFeedbackId,
+                    reply: replyText
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast('回复成功！');
+                closeReplyModal();
+                loadFeedbacks(currentPage);
+            } else {
+                showToast(data.detail || '回复失败');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('网络错误，请重试');
+        }
+    }
+
     async function loadFeedbacks(page = 1) {
         currentPage = page;
         const container = document.getElementById('feedbackList');
@@ -1068,6 +1237,14 @@
                     </div>
                 ` : '';
 
+                // 如果是作者，显示回复按钮
+                const replyBtnHtml = isAuthorUser ? `
+                    <button onclick="openReplyModal(${item.id}, '${hasReply ? escapeHtml(item.admin_reply) : ''}')" 
+                            style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;margin-top:8px;">
+                        ${hasReply ? '编辑回复' : '回复'}
+                    </button>
+                ` : '';
+
                 return `
                     <div class="feedback-item" data-id="${item.id}">
                         <div class="feedback-avatar-wrap">
@@ -1077,6 +1254,7 @@
                         <div class="feedback-nickname">${nickname}</div>
                         <div class="feedback-content">${escapeHtml(item.content)}</div>
                         ${adminReplyHtml}
+                        ${replyBtnHtml}
                         <div class="feedback-footer">
                             <span class="feedback-time">${formatDate(item.created_at)}</span>
                         </div>
@@ -1345,6 +1523,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
         await updateNav();
+        await checkIsAuthor(); // 先检查作者身份
         await loadFeedbacks();
         document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
         document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
