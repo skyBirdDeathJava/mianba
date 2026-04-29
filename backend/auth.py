@@ -3,8 +3,12 @@ from datetime import datetime, timedelta
 from jose import jwt, JWTError
 from fastapi import HTTPException, Header
 from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
-from database import get_db
-from db_operations import get_one
+from mysql_config import MYSQL_CONFIG
+from pymysql.cursors import DictCursor
+import pymysql
+
+def get_mysql_conn():
+    return pymysql.connect(**MYSQL_CONFIG)
 
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
@@ -24,6 +28,15 @@ def decode_access_token(token: str) -> dict:
     except JWTError:
         return None
 
+def _get_user_by_id(user_id: str):
+    conn = get_mysql_conn()
+    try:
+        with conn.cursor(DictCursor) as cursor:
+            cursor.execute("SELECT * FROM users WHERE user_id = %s", [user_id])
+            return cursor.fetchone()
+    finally:
+        conn.close()
+
 async def get_current_user(authorization: str = Header(None)):
     if not authorization:
         raise HTTPException(status_code=401, detail="未登录")
@@ -35,18 +48,10 @@ async def get_current_user(authorization: str = Header(None)):
     if not payload:
         raise HTTPException(status_code=401, detail="Token无效或已过期")
     user_id = payload.get("sub")
-    with get_db() as conn:
-        user = get_one(conn, "users", {"user_id": user_id})
+    user = _get_user_by_id(user_id)
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在")
-    # 默认字段
-    user.setdefault("free_quota", 0)
-    user.setdefault("invite_code", "")
-    user.setdefault("invited_by", "")
-    user.setdefault("invite_count", 0)
-    user.setdefault("invite_bonus", 0)
     return user
-
 
 async def get_current_user_optional(authorization: str = Header(None)):
     if not authorization:
@@ -59,13 +64,5 @@ async def get_current_user_optional(authorization: str = Header(None)):
     if not payload:
         return None
     user_id = payload.get("sub")
-    with get_db() as conn:
-        user = get_one(conn, "users", {"user_id": user_id})
-    if not user:
-        return None
-    user.setdefault("free_quota", 0)
-    user.setdefault("invite_code", "")
-    user.setdefault("invited_by", "")
-    user.setdefault("invite_count", 0)
-    user.setdefault("invite_bonus", 0)
+    user = _get_user_by_id(user_id)
     return user

@@ -5,7 +5,13 @@ from typing import Optional
 from auth import get_current_user
 from database import get_db
 from db_operations import insert, get_all, get_one, update
+from mysql_config import MYSQL_CONFIG
 import os
+import pymysql
+from pymysql.cursors import DictCursor
+
+def get_mysql_conn():
+    return pymysql.connect(**MYSQL_CONFIG)
 
 router = APIRouter()
 
@@ -93,21 +99,39 @@ async def list_feedbacks(page: int = 1, limit: int = 8):
     return {"success": True, "feedbacks": result, "total": total, "page": page, "limit": limit}
 
 @router.post("/api/feedback/reply")
-async def reply_feedback(
-    req: FeedbackReply,
-    x_admin_key: str = Header(..., alias="X-Admin-Key")
-):
-    admin_secret = os.getenv("ADMIN_SECRET_KEY", "your-secret-key")
-    if x_admin_key != admin_secret:
-        raise HTTPException(403, "权限不足")
-    with get_db() as conn:
-        fb = get_one(conn, "feedbacks", {"id": req.feedback_id})
-        if not fb:
-            raise HTTPException(404, "反馈不存在")
-        update(conn, "feedbacks", {
-            "admin_reply": req.reply,
-            "admin_reply_at": datetime.now()
-        }, {"id": req.feedback_id})
+async def reply_feedback(req: FeedbackReply, user: dict = Depends(get_current_user)):
+    # 只允许作者回复（账号18114721865）
+    conn = get_mysql_conn()
+    try:
+        with conn.cursor(DictCursor) as cursor:
+            cursor.execute("SELECT * FROM users WHERE user_id = %s", [user["user_id"]])
+            current_user = cursor.fetchone()
+    finally:
+        conn.close()
+
+    if not current_user or current_user.get("phone") != "18114721865":
+        raise HTTPException(403, "只有作者可以回复")
+
+    # 直接用MySQL连接更新
+    conn2 = get_mysql_conn()
+    try:
+        with conn2.cursor(DictCursor) as cursor:
+            # 先检查是否存在
+            cursor.execute("SELECT * FROM feedbacks WHERE id = %s", [req.feedback_id])
+            fb = cursor.fetchone()
+            if not fb:
+                raise HTTPException(404, "反馈不存在")
+            print(f"[DEBUG] 更新反馈 {req.feedback_id} 的回复为: {req.reply}")
+            # 直接执行更新语句
+            cursor.execute(
+                "UPDATE feedbacks SET admin_reply = %s, admin_reply_at = NOW() WHERE id = %s",
+                [req.reply, req.feedback_id]
+            )
+            conn2.commit()
+            print(f"[DEBUG] 更新完成，影响行数: {cursor.rowcount}")
+    finally:
+        conn2.close()
+
     return {"success": True}
 
 @router.post("/api/feedback/quiz_submit")

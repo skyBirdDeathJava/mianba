@@ -78,7 +78,7 @@ def query_task(task_id: str, x_tt_logid: str = ""):
 
 def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
     task_id, x_tt_logid = submit_task(audio_url)
-    for _ in range(60):
+    for i in range(60):
         result = query_task(task_id, x_tt_logid)
         if result and "result" in result:
             data = result["result"]
@@ -98,7 +98,9 @@ def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
 
 def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, tos_url: str, asr_task_id: str,
                            raw_text: str = "", full_text: str = "", speaker_roles: Dict = None,
-                           qa_pairs: List = None, status: str = "pending") -> str:
+                           qa_pairs: List = None, status: str = "pending",
+                           can_export: bool = False, can_copy: bool = False,
+                           benefit_type: str = "basic") -> str:
     record_id = str(uuid.uuid4())
     with get_db() as conn:
         insert_data = {
@@ -113,13 +115,16 @@ def save_interview_record(user_id: str, audio_filename: str, audio_duration: int
             "speaker_roles": speaker_roles,
             "qa_pairs": qa_pairs,
             "status": status,
+            "can_export": can_export,
+            "can_copy": can_copy,
+            "benefit_type": benefit_type,
             "created_at": datetime.now(),
             "updated_at": datetime.now()
         }
         insert(conn, "interview_records", insert_data)
     return record_id
 
-def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed", summary: Dict = None):
+def update_interview_result(record_id: str, raw_text: str, full_text: str, speaker_roles: Dict, qa_pairs: List, status: str = "completed", summary: Dict = None, can_export: bool = None, can_copy: bool = None, benefit_type: str = None):
     with get_db() as conn:
         update_data = {
             "raw_text": raw_text,
@@ -131,6 +136,12 @@ def update_interview_result(record_id: str, raw_text: str, full_text: str, speak
         }
         if summary:
             update_data["summary"] = summary
+        if can_export is not None:
+            update_data["can_export"] = can_export
+        if can_copy is not None:
+            update_data["can_copy"] = can_copy
+        if benefit_type is not None:
+            update_data["benefit_type"] = benefit_type
         update(conn, "interview_records", update_data, {"record_id": record_id})
 
 def get_interview_record(record_id: str, user_id: str = None):
@@ -141,8 +152,6 @@ def get_interview_record(record_id: str, user_id: str = None):
         else:
             record = get_one(conn, "interview_records", {"record_id": record_id})
         if record:
-            record["can_export"] = record.get("can_export", False)
-            record["can_copy"] = record.get("can_copy", False)
             if isinstance(record.get("qa_pairs"), str):
                 try:
                     record["qa_pairs"] = json.loads(record["qa_pairs"])
@@ -153,6 +162,11 @@ def get_interview_record(record_id: str, user_id: str = None):
                     record["speaker_roles"] = json.loads(record["speaker_roles"])
                 except:
                     record["speaker_roles"] = {}
+            if isinstance(record.get("summary"), str):
+                try:
+                    record["summary"] = json.loads(record["summary"])
+                except:
+                    record["summary"] = {}
         return record
 
 def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
@@ -188,8 +202,9 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
                         "status": record.get("status", "pending"),
                         "created_at": record.get("created_at"),
                         "qa_count": qa_count,
-                        "can_export": record.get("can_export", False),
-                        "can_copy": record.get("can_copy", False)
+                        "can_export": bool(record.get("can_export", False)),
+                        "can_copy": bool(record.get("can_copy", False)),
+                        "benefit_type": record.get("benefit_type", "basic")
                     })
             
             # 限制返回数量
@@ -206,7 +221,9 @@ def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
                                 speaker_roles: Dict, qa_pairs: List,
                                 extra_context: str = "",
                                 title: str = "",
-                                summary: Dict = None) -> str:
+                                summary: Dict = None,
+                                can_export: bool = False, can_copy: bool = False,
+                                benefit_type: str = "basic") -> str:
     record_id = str(uuid.uuid4())
     if title and title.strip():
         audio_filename = title.strip()
@@ -226,6 +243,9 @@ def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
             "qa_pairs": qa_pairs,
             "status": "completed",
             "summary": summary,
+            "can_export": can_export,
+            "can_copy": can_copy,
+            "benefit_type": benefit_type,
             "created_at": datetime.now(),
             "updated_at": datetime.now()
         }

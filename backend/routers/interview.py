@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
-from services.llm_service import call_doubao_llm, build_analysis_prompt
+from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
@@ -20,6 +20,8 @@ import json
 import subprocess
 import re
 import traceback
+import aiofiles
+import asyncio
 
 router = APIRouter()
 
@@ -140,21 +142,23 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
     # 5. 通过检查后，再上传到 TOS
-    tos_key = upload_to_tos(file_path, file.filename, user_id=user["user_id"], directory="audio/review")
+    loop = asyncio.get_event_loop()
+    tos_key = await loop.run_in_executor(None, upload_to_tos, file_path, file.filename, user["user_id"], "audio/review")
     tos_url = generate_presigned_url(tos_key) if tos_key else None
-    if not tos_url:
+    print(f"[DEBUG] upload: tos_key={tos_key}, tos_url={tos_url}")
+    if not tos_url or not tos_key:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "文件上传失败")
 
     # 6. 调用火山引擎识别
     try:
-        result = recognize_audio_with_url(tos_url)
+        result = await loop.run_in_executor(None, recognize_audio_with_url, tos_url)
         record_id = save_interview_record(
             user_id=user["user_id"],
             audio_filename=file.filename,
             audio_duration=duration_min,
-            tos_url=tos_url,
+            tos_url=tos_key,  # 保存 object_key，而不是签名 URL
             asr_task_id="",
             raw_text=result.get("raw_text", ""),
             full_text=result.get("full_text", "")
@@ -172,12 +176,16 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     if not has_review_quota(user["user_id"]):
         raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
 
-    backgrounds = get_active_backgrounds(user["user_id"])
+    loop = asyncio.get_event_loop()
+    backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
-    prompt = build_analysis_prompt(req.dialogue_text, resume_text, project_text, req.extra_context)
+    dialogue = req.dialogue_text
+    if len(dialogue) > 12000:
+        dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
+    prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
     try:
-        result_str = call_doubao_llm(prompt)
+        result_str = await loop.run_in_executor(None, call_deepseek_llm, prompt)
         json_str = extract_json_from_text(result_str)
         result = safe_json_loads(json_str)
         if result is None:
@@ -192,6 +200,9 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请稍后重试")
 
+    is_premium = (level == "premium")
+    benefit_type = level if level else "basic"
+
     if req.record_id:
         try:
             update_interview_result(
@@ -200,12 +211,15 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                 req.dialogue_text,
                 result.get("speaker_roles", {}),
                 result.get("qa_pairs", []),
-                summary=result.get("summary")
+                summary=result.get("summary"),
+                can_export=is_premium,
+                can_copy=is_premium,
+                benefit_type=benefit_type
             )
         except Exception as e:
             print(f"[ERROR] 保存复盘记录失败: {e}, record_id={req.record_id}")
 
-    return {"success": True, "record_id": req.record_id, **result}
+    return {"success": True, "record_id": req.record_id, "benefit_type": benefit_type, **result}
 
 @router.get("/api/interview/list")
 async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user)):
@@ -217,15 +231,19 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     if not has_review_quota(user["user_id"]):
         raise HTTPException(402, detail="无可用复盘包，请购买")
 
-    backgrounds = get_active_backgrounds(user["user_id"])
+    loop = asyncio.get_event_loop()
+
+    backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
+    if len(dialogue_text) > 12000:
+        dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
     prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, req.extra_context)
     try:
-        result_str = call_doubao_llm(prompt)
+        result_str = await loop.run_in_executor(None, call_doubao_llm, prompt)
         json_str = extract_json_from_text(result_str)
         result = safe_json_loads(json_str)
         if result is None:
@@ -240,6 +258,9 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请重试")
 
+    is_premium = (level == "premium")
+    benefit_type = level if level else "basic"
+
     if req.record_id:
         update_interview_result(
             req.record_id,
@@ -247,7 +268,10 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             dialogue_text,
             result.get("speaker_roles", {}),
             result.get("qa_pairs", []),
-            summary=result.get("summary")
+            summary=result.get("summary"),
+            can_export=is_premium,
+            can_copy=is_premium,
+            benefit_type=benefit_type
         )
         record_id = req.record_id
     else:
@@ -259,10 +283,13 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             qa_pairs=result.get("qa_pairs", []),
             extra_context=req.extra_context,
             title=req.title,
-            summary=result.get("summary") or None
+            summary=result.get("summary") or None,
+            can_export=is_premium,
+            can_copy=is_premium,
+            benefit_type=benefit_type
         )
 
-    return {"success": True, "record_id": record_id, **result}
+    return {"success": True, "record_id": record_id, "benefit_type": benefit_type, **result}
 
 @router.delete("/api/interview/record/{record_id}")
 async def delete_record(record_id: str, user: dict = Depends(get_current_user)):
@@ -312,6 +339,198 @@ async def get_user_feedback(user: dict = Depends(get_current_user)):
             if f.get("created_at"):
                 f["created_at"] = f["created_at"].isoformat()
     return {"success": True, "data": feedbacks}
+
+
+from services.task_manager import create_task, publish_progress
+from services.tos_service import upload_to_tos, generate_presigned_url
+from services.quota_service import has_review_quota, check_and_deduct_review_with_level
+from services.background_service import get_active_backgrounds
+from utils.helpers import extract_json_from_text, safe_json_loads
+
+
+@router.post("/api/upload_and_analyze_async")
+async def upload_and_analyze_async(file: UploadFile = File(...), extra_context: str = "", user: dict = Depends(get_current_user)):
+    """异步上传并分析：立即返回 task_id，通过 SSE 推送进度"""
+    temp_dir = TEMP_DIR
+    os.makedirs(temp_dir, exist_ok=True)
+    file_ext = os.path.splitext(file.filename)[1]
+    temp_path = os.path.join(temp_dir, f"{uuid.uuid4()}{file_ext}")
+
+    async with aiofiles.open(temp_path, 'wb') as f:
+        content = await file.read()
+        await f.write(content)
+
+    task_id = create_task()
+    await publish_progress(task_id, 5, "文件已接收，开始处理...")
+
+    asyncio.create_task(_background_process(temp_path, file.filename, extra_context, user["user_id"], task_id))
+
+    return {"success": True, "task_id": task_id, "message": "任务已提交"}
+
+
+@router.post("/api/analyze_async")
+async def analyze_async(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
+    """异步分析：立即返回 task_id，通过 SSE 推送进度"""
+    if not has_review_quota(user["user_id"]):
+        raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
+
+    task_id = create_task()
+    await publish_progress(task_id, 5, "开始分析...")
+
+    asyncio.create_task(_background_analyze(req, user["user_id"], task_id))
+
+    return {"success": True, "task_id": task_id, "message": "分析任务已提交"}
+
+
+async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
+    """后台分析任务"""
+    try:
+        # 1. 获取背景资料
+        await publish_progress(task_id, 15, "正在获取用户背景资料...")
+        backgrounds = await asyncio.get_event_loop().run_in_executor(
+            None, get_active_backgrounds, user_id
+        )
+        resume_text = backgrounds.get("resume", "")
+        project_text = "\n".join(backgrounds.get("projects", []))
+
+        # 2. 截断长文本
+        dialogue = req.dialogue_text
+        if len(dialogue) > 12000:
+            dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
+
+        # 3. LLM 分析
+        await publish_progress(task_id, 30, "正在分析面试内容...")
+        prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
+        result_str = await call_deepseek_llm_async(prompt)
+
+        # 4. 解析结果
+        await publish_progress(task_id, 80, "正在生成复盘报告...")
+        json_str = extract_json_from_text(result_str)
+        analysis = safe_json_loads(json_str)
+        if analysis is None:
+            await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
+            return
+
+        # 5. 保存结果
+        success, level = check_and_deduct_review_with_level(user_id)
+        benefit_type = level if level else "basic"
+        if success and req.record_id:
+            update_interview_result(
+                req.record_id,
+                req.dialogue_text,
+                req.dialogue_text,
+                analysis.get("speaker_roles", {}),
+                analysis.get("qa_pairs", []),
+                summary=analysis.get("summary"),
+                can_export=(level == "premium"),
+                can_copy=(level == "premium"),
+                benefit_type=benefit_type
+            )
+
+        await publish_progress(task_id, 100, "分析完成！", result={
+            "record_id": req.record_id,
+            "benefit_type": benefit_type,
+            "analysis": analysis
+        })
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        error_msg = str(e)[:200]
+        await publish_progress(task_id, 0, error=f"分析失败: {error_msg}")
+
+
+async def _background_process(file_path: str, filename: str, extra_context: str, user_id: str, task_id: str):
+    """后台处理任务"""
+    try:
+        # 1. 上传到 TOS
+        await publish_progress(task_id, 10, "正在上传录音文件...")
+        tos_key = await asyncio.get_event_loop().run_in_executor(
+            None, upload_to_tos, file_path, filename, user_id, "audio/review"
+        )
+        tos_url = generate_presigned_url(tos_key) if tos_key else None
+        if not tos_url or not tos_key:
+            await publish_progress(task_id, 0, error="文件上传失败")
+            return
+
+        # 2. ASR 识别
+        await publish_progress(task_id, 25, "正在进行语音识别（约1-2分钟）...")
+        result = await asyncio.get_event_loop().run_in_executor(
+            None, recognize_audio_with_url, tos_url
+        )
+        dialogue_text = result.get("full_text", result.get("raw_text", ""))
+
+        # 3. 保存初步记录
+        record_id = save_interview_record(
+            user_id=user_id,
+            audio_filename=filename,
+            audio_duration=0,
+            tos_url=tos_key,
+            asr_task_id="",
+            raw_text=result.get("raw_text", ""),
+            full_text=dialogue_text
+        )
+
+        # 4. LLM 分析
+        await publish_progress(task_id, 50, "语音识别完成，正在分析面试内容（约1-2分钟）...")
+        backgrounds = await asyncio.get_event_loop().run_in_executor(
+            None, get_active_backgrounds, user_id
+        )
+        resume_text = backgrounds.get("resume", "")
+        project_text = "\n".join(backgrounds.get("projects", []))
+
+        # 对长文本进行截断（保留前后文）
+        if len(dialogue_text) > 12000:
+            dialogue_text = dialogue_text[:4000] + "\n\n...(中间内容已省略，保留关键部分)...\n\n" + dialogue_text[-4000:]
+
+        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, extra_context)
+
+        await publish_progress(task_id, 60, "专家正在分析回答质量...")
+        result_str = await call_deepseek_llm_async(prompt)
+
+        await publish_progress(task_id, 80, "正在生成复盘报告...")
+        json_str = extract_json_from_text(result_str)
+        analysis = safe_json_loads(json_str)
+        if analysis is None:
+            await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
+            return
+
+        # 5. 保存结果
+        success, level = check_and_deduct_review_with_level(user_id)
+        benefit_type = level if level else "basic"
+        if success:
+            update_interview_result(
+                record_id,
+                dialogue_text,
+                dialogue_text,
+                analysis.get("speaker_roles", {}),
+                analysis.get("qa_pairs", []),
+                summary=analysis.get("summary"),
+                can_export=(level == "premium"),
+                can_copy=(level == "premium"),
+                benefit_type=benefit_type
+            )
+
+        # 6. 清理临时文件
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
+        await publish_progress(task_id, 100, "分析完成！", result={
+            "record_id": record_id,
+            "benefit_type": benefit_type,
+            "analysis": analysis
+        })
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        error_msg = str(e)
+        # Limit error message length
+        if len(error_msg) > 200:
+            error_msg = error_msg[:200]
+        await publish_progress(task_id, 0, error=f"处理失败: {error_msg}")
+        if os.path.exists(file_path):
+            os.remove(file_path)
 
 
 class PublicFeedbackRequest(BaseModel):

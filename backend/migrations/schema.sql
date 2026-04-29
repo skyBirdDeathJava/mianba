@@ -174,6 +174,8 @@ CREATE TABLE IF NOT EXISTS interview_records (
     qa_pairs JSON,
     analysis_result JSON,
     summary JSON,
+    can_export TINYINT(1) DEFAULT 0,
+    can_copy TINYINT(1) DEFAULT 0,
     status VARCHAR(50) DEFAULT 'pending',
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,

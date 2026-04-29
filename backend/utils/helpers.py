@@ -108,26 +108,42 @@ def fix_json_text(text: str) -> str:
     """尝试修复无效的 JSON 文本"""
     if not text:
         return "{}"
-    
+
+    # 处理字符串值中未转义的换行符（LLM 常见问题）
+    # 将字符串内部的 \n 替换为空格，但保留 JSON 结构中的换行
+    in_string = False
+    escaped = False
+    result = []
+    for ch in text:
+        if escaped:
+            escaped = False
+            result.append(ch)
+            continue
+        if ch == '\\':
+            escaped = True
+            result.append(ch)
+            continue
+        if ch == '"' and not escaped:
+            in_string = not in_string
+            result.append(ch)
+            continue
+        if in_string and ch in '\n\r':
+            result.append(' ')
+            continue
+        result.append(ch)
+
+    fixed = ''.join(result)
+
     # 去除控制字符
-    text = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', text)
-    
-    # 去除多余的反斜杠
-    text = text.replace('\\"', '"').replace('\\n', ' ').replace('\\r', '')
-    
-    # 确保中文字符不被破坏
-    # 移除所有不在 JSON 有效字符集中的字符
-    text = re.sub(r'[\x00-\x1f]', '', text)
-    
-    # 处理不完整的JSON - 如果文本被截断了，尝试补全
-    # 查找最后一个完整的结构
-    if text.count('{') > text.count('}'):
-        # 尝试找到最后的完整结构
-        last_comma = text.rfind(',')
+    fixed = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', fixed)
+
+    # 处理不完整的JSON
+    if fixed.count('{') > fixed.count('}'):
+        last_comma = fixed.rfind(',')
         if last_comma > 0:
-            text = text[:last_comma] + ']}'
-    
-    return text
+            fixed = fixed[:last_comma] + ']}'
+
+    return fixed
 
 def extract_valid_json_part(text: str) -> str:
     """尝试从无效的JSON中提取有效的部分"""

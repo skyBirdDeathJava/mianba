@@ -10,7 +10,7 @@ from services.mock_service import (
 )
 from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, get_user_membership
-from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers
+from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_tos, generate_presigned_url
 from database import get_db
@@ -207,10 +207,11 @@ async def finish_mock_with_audios(
         if not isinstance(suggestions, list):
             suggestions = [str(suggestions)]
         total_score += score
+        optimized_answer = sf.get("optimized_answer") or opt
         qa_pairs.append({
             "question": {"text": q},
             "answer": {"text": user_ans},
-            "optimized_answer": opt,
+            "optimized_answer": optimized_answer,
             "score": score,
             "feedback": feedback,
             "suggestions": suggestions
@@ -240,12 +241,14 @@ async def finish_mock_with_audios(
     return {
         "success": True,
         "report_id": report_id,
+        "session_id": session_id,
         "report": {
-            "qa_pairs": qa_pairs,
+            "qa_pairs": _clean_qa_pairs(qa_pairs),
             "audio_urls": audio_urls,
             "total_score": total_score,
             "max_score": max_score,
             "title": report_title,
+            "session_id": session_id,
             "created_at": datetime.now().isoformat()
         }
     }
@@ -321,7 +324,10 @@ async def upload_mock_video(
 @router.get("/api/mock/session_video/{session_id}")
 async def get_mock_session_video(session_id: str, user: dict = Depends(get_current_user)):
     """获取会话的视频 URL"""
+    if not session_id or session_id.lower() == "null" or session_id.lower() == "undefined":
+        return {"success": True, "video_url": None}
+    
     session = get_mock_session(session_id, user["user_id"])
     if not session:
-        raise HTTPException(404, "会话不存在")
+        return {"success": True, "video_url": None}
     return {"success": True, "video_url": session.get("video_url")}
