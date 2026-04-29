@@ -2636,12 +2636,14 @@
             qaList.innerHTML = '';
             analyzeBtn.disabled = true;
             currentRecordId = null;
+            let eventSource = null;
 
             try {
                 updateProgress(10, '正在上传录音文件...', 5);
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
+                audioFormData.append('extra_context', extraContext.value);
 
                 let uploadProgress = 10;
                 const uploadInterval = setInterval(() => {
@@ -2651,7 +2653,7 @@
                     }
                 }, 200);
 
-                const uploadRes = await fetch('/api/upload_and_recognize', {
+                const uploadRes = await fetch('/api/upload_and_analyze_async', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` },
                     body: audioFormData
@@ -2662,39 +2664,60 @@
                     const errorData = await uploadRes.json().catch(() => ({ detail: '上传失败' }));
                     throw new Error(errorData.detail || '上传失败');
                 }
-                const uploadData = await uploadRes.json();
-                currentRecordId = uploadData.record_id;
+                const { task_id, message } = await uploadRes.json();
 
-                updateProgress(45, '正在识别语音内容...', 10);
-                await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '语音识别完成，正在复盘...', 15);
-                updateProgress(70, '专家正在深度复盘中...', 20);
+                updateProgress(10, message || '任务已提交...', 5);
 
-                const analyzeRes = await fetchWithAuth('/api/analyze', {
-                    method: 'POST',
-                    body: {
-                        dialogue_text: uploadData.full_text || uploadData.raw_text,
-                        record_id: currentRecordId,
-                        extra_context: extraContext.value
-                    }
+                return new Promise((resolve, reject) => {
+                    eventSource = new EventSource(`/api/task/stream/${task_id}`);
+                    
+                    eventSource.onmessage = async (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            
+                            if (data.progress !== undefined) {
+                                updateProgress(data.progress, data.message || '处理中...');
+                            }
+                            
+                            if (data.error) {
+                                eventSource.close();
+                                throw new Error(data.error);
+                            }
+                            
+                            if (data.result) {
+                                eventSource.close();
+                                
+                                const result = data.result;
+                                updateProgress(100, '分析完成！');
+                                await new Promise(r => setTimeout(r, 300));
+                                currentRecordId = result.record_id;
+                                analysisResult = {
+                                    record_id: result.record_id,
+                                    benefit_type: result.benefit_type,
+                                    ...result.analysis
+                                };
+                                switchView('result');
+                                await loadHistoryDetail(currentRecordId);
+                                loadHistoryList();
+                                updateQuotaDisplay();
+                                resolve();
+                            }
+                        } catch (error) {
+                            console.error('SSE 数据解析错误:', error);
+                        }
+                    };
+                    
+                    eventSource.onerror = (error) => {
+                        console.error('SSE 连接错误:', error);
+                        if (eventSource.readyState === EventSource.CLOSED) {
+                            eventSource.close();
+                            reject(new Error('连接中断'));
+                        }
+                    };
                 });
-
-                if (!analyzeRes.ok) {
-                    const errorData = await analyzeRes.json().catch(() => ({ detail: '复盘失败' }));
-                    throw new Error(errorData.detail || '复盘失败');
-                }
-
-                updateProgress(90, '正在生成复盘报告...', 5);
-                analysisResult = await analyzeRes.json();
-                updateProgress(100, '复盘完成！');
-                await new Promise(resolve => setTimeout(resolve, 300));
-                currentRecordId = analysisResult.record_id;
-                switchView('result');
-                await loadHistoryDetail(currentRecordId);
-                loadHistoryList();
-                updateQuotaDisplay();
             } catch (error) {
                 console.error(error);
+                if (eventSource) eventSource.close();
                 const friendlyError = getFriendlyError(error);
                 switchView('result');
                 qaList.innerHTML = `
