@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from database import get_db
 from db_operations import insert, update, delete, get_one, get_all
-from config import APP_ID, ACCESS_KEY, SECRET_KEY_VOLC, SUBMIT_ENDPOINT, QUERY_ENDPOINT, RESOURCE_ID
+from config import APP_ID, ACCESS_KEY, SECRET_KEY_VOLC, SUBMIT_ENDPOINT, QUERY_ENDPOINT, RESOURCE_ID, FAST_ASR_ENDPOINT, FAST_ASR_RESOURCE_ID
 from fastapi import HTTPException
 from typing import Dict, Any, List
 
@@ -75,6 +75,56 @@ def query_task(task_id: str, x_tt_logid: str = ""):
             error_msg = response.headers.get('X-Api-Message', 'Unknown error')
             raise HTTPException(500, f"query error: {error_msg}")
     return response.json()
+
+def recognize_audio_fast(audio_url: str) -> Dict[str, Any]:
+    """大模型录音文件极速版识别：一次请求即返回结果，无需轮询
+    参考官方demo: https://www.volcengine.com/docs/6561/1631584
+    """
+    task_id = str(uuid.uuid4())
+    headers = {
+        "X-Api-App-Key": APP_ID,
+        "X-Api-Access-Key": ACCESS_KEY,
+        "X-Api-Resource-Id": FAST_ASR_RESOURCE_ID,
+        "X-Api-Request-Id": task_id,
+        "X-Api-Sequence": "-1",
+    }
+    request_body = {
+        "user": {"uid": APP_ID},
+        "audio": {"url": audio_url},
+        "request": {
+            "model_name": "bigmodel",
+            "show_utterances": True,
+            "enable_speaker_info": True,
+            "enable_itn": True,
+            "enable_punc": True,
+            "enable_ddc": True,
+        }
+    }
+    print(f"[INFO] Fast ASR request: task_id={task_id}, url={audio_url}")
+    response = requests.post(FAST_ASR_ENDPOINT, json=request_body, headers=headers, timeout=120)
+    if response.status_code != 200:
+        raise HTTPException(500, f"fast ASR request failed: {response.text}")
+    # 检查响应头中的状态码
+    if 'X-Api-Status-Code' in response.headers:
+        status_code = response.headers['X-Api-Status-Code']
+        if status_code != '20000000':
+            error_msg = response.headers.get('X-Api-Message', 'Unknown error')
+            raise HTTPException(500, f"fast ASR API error: {error_msg}")
+    # 解析响应体
+    result_data = response.json()
+    data = result_data.get("result", {})
+    full_text = data.get("text", "")
+    raw_text = ""
+    if "utterances" in data:
+        lines = []
+        for u in data["utterances"]:
+            additions = u.get("additions", {})
+            speaker = additions.get("speaker") or additions.get("speaker_id") or u.get("speaker_id") or "未知"
+            text = u.get("text", "")
+            lines.append(f"说话人{speaker}: {text}")
+        raw_text = "\n".join(lines)
+    print(f"[INFO] Fast ASR completed: full_text_len={len(full_text)}, raw_text_len={len(raw_text)}")
+    return {"full_text": full_text, "raw_text": raw_text}
 
 def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
     task_id, x_tt_logid = submit_task(audio_url)
