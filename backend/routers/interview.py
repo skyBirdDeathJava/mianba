@@ -5,6 +5,7 @@ from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_with_url, recognize_audio_fast, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
+from services.audio_text_cleaner import correct_asr_text
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
@@ -26,10 +27,10 @@ import asyncio
 router = APIRouter()
 
 def compress_audio(input_path: str) -> str:
-    """用 ffmpeg 压缩音频为 单声道16kHz 64kbps MP3，供豆包极速版 ASR 使用"""
+    """用 ffmpeg 压缩音频为 单声道16kHz 192kbps MP3，供豆包极速版 ASR 使用"""
     output_path = input_path.rsplit('.', 1)[0] + '_compressed.mp3'
     try:
-        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '64k', output_path]
+        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '192k', output_path]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode == 0 and os.path.exists(output_path):
             print(f"[INFO] 音频压缩成功: {output_path}")
@@ -175,6 +176,8 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     # 6. 调用豆包极速版 ASR 识别（一次请求返回结果，无需轮询）
     try:
         result = await loop.run_in_executor(None, recognize_audio_fast, tos_url)
+        result["full_text"] = correct_asr_text(result.get("full_text", ""))
+        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
         record_id = save_interview_record(
             user_id=user["user_id"],
             audio_filename=file.filename,
@@ -202,7 +205,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
     dialogue = req.dialogue_text
-    if len(dialogue) > 12000:
+    if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
     prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
     try:
@@ -259,7 +262,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     project_text = "\n".join(backgrounds.get("projects", []))
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
-    if len(dialogue_text) > 12000:
+    if len(dialogue_text) > 25000:
         dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
     prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, req.extra_context)
@@ -416,7 +419,7 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 
         # 2. 截断长文本
         dialogue = req.dialogue_text
-        if len(dialogue) > 12000:
+        if len(dialogue) > 25000:
             dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
         # 3. LLM 分析
@@ -486,6 +489,8 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         result = await asyncio.get_event_loop().run_in_executor(
             None, recognize_audio_fast, tos_url
         )
+        result["full_text"] = correct_asr_text(result.get("full_text", ""))
+        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
         dialogue_text = result.get("full_text", result.get("raw_text", ""))
 
         # 3. 保存初步记录
@@ -508,7 +513,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         project_text = "\n".join(backgrounds.get("projects", []))
 
         # 对长文本进行截断（保留前后文）
-        if len(dialogue_text) > 12000:
+        if len(dialogue_text) > 25000:
             dialogue_text = dialogue_text[:4000] + "\n\n...(中间内容已省略，保留关键部分)...\n\n" + dialogue_text[-4000:]
 
         prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, extra_context)

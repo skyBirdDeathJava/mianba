@@ -2206,7 +2206,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('modalInviteCode').textContent = data.invite_code;
-                    const link = `https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${data.invite_code}`;
+                    const link = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${data.invite_code}`;
                     document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
@@ -2232,7 +2232,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${inviteCode}`;
+            const link = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -2336,7 +2336,7 @@
 
 👇 点击链接领取福利
 
-https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${code}
+https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2362,7 +2362,7 @@ https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${code}
 
 👇 点击链接领取福利
 
-https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${code}
+https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2381,7 +2381,7 @@ https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${code}
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `https://thumbnails-offered-boc-dress.trycloudflare.com?invite=${code}`;
+            const url = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}`;
             const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
 上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
