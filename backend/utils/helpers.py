@@ -1,116 +1,113 @@
 import re
 import json
 
+
 def extract_json_from_text(text: str) -> str:
-    """从 LLM 响应中提取 JSON 字符串（去除 markdown 代码块及前后说明文字）"""
+    """从 LLM 响应中提取 JSON 字符串"""
     if not text:
         return "{}"
-    
-    # 先备份原始文本用于调试
+
     original_text = text
-    
+
     # 去除 markdown 代码块
     if "```json" in text:
         try:
             text = text.split("```json")[1].split("```")[0]
-        except:
+        except Exception:
             pass
     elif "```" in text:
         try:
             parts = text.split("```")
             if len(parts) >= 3:
                 text = parts[1]
-        except:
+        except Exception:
             pass
-    
-    # 提取 JSON 部分 - 找到最外层的 { 和 }
+
+    # 去除加粗标记
+    text = text.replace('**', '')
+
+    # 用栈式匹配找到最外层完整的 JSON 对象
+    result = _extract_balanced_json(text)
+    if result:
+        return result
+
+    # 栈式匹配失败时的回退：取第一个 { 到最后一个 }
     if "{" in text and "}" in text:
         first = text.find("{")
         last = text.rfind("}")
         if first < last:
-            text = text[first:last+1]
-    
-    text = text.strip()
-    
-    # 去除加粗标记
-    text = text.replace('**', '')
-    
-    # 处理单引号问题：只替换键中的单引号
-    text = re.sub(r"([{,]\s*)'(\w[^']*)'\s*:", r'\1"\2":', text)
-    
-    # 处理值中的单引号 - 只处理像 'text' 这样的简单字符串值
-    # 先匹配 "key": 'value' 模式，替换为 "key": "value"
-    text = re.sub(r':\s*\'([^\']*)\'', r': "\1"', text)
-    
-    # 检查是否可能被截断了
-    if len(text) > 100 and (text.count('{') > text.count('}') or text.count('"') % 2 != 0):
-        print(f"[WARN] JSON might be truncated. Original text start: {original_text[:200]}...")
-        # 尝试修复不完整的JSON
-        text = fix_truncated_json(text)
-    
-    return text
+            text = text[first:last + 1]
+            # 尝试修复括号不平衡
+            open_b = text.count('{')
+            close_b = text.count('}')
+            if open_b > close_b:
+                text = text[:text.rfind('}') + 1] if '}' in text else text
+            return text.strip()
 
-def fix_truncated_json(text: str) -> str:
-    """尝试修复被截断的JSON"""
-    if not text:
-        return "{}"
-    
-    # 检查括号是否平衡
-    open_braces = text.count('{')
-    close_braces = text.count('}')
-    
-    if open_braces > close_braces:
-        # 尝试找到最后一个完整的结构
-        last_good_place = text.rfind(']}')
-        if last_good_place > 0:
-            text = text[:last_good_place + 2]
-        else:
-            # 尝试从末尾去掉一些内容
-            last_comma = text.rfind(',')
-            if last_comma > 0:
-                text = text[:last_comma] + ']}'
-    
-    return text
+    return "{}"
+
+
+def _extract_balanced_json(text: str) -> str | None:
+    """用栈匹配找到第一个完整的 JSON 对象"""
+    stack = []
+    in_string = False
+    escaped = False
+    start = -1
+
+    for i, ch in enumerate(text):
+        if escaped:
+            escaped = False
+            continue
+        if ch == '\\':
+            escaped = True
+            continue
+        if ch == '"' and not escaped:
+            in_string = not in_string
+            continue
+        if in_string:
+            continue
+
+        if ch == '{':
+            if not stack:
+                start = i
+            stack.append(ch)
+        elif ch == '}':
+            if stack:
+                stack.pop()
+                if not stack and start >= 0:
+                    return text[start:i + 1]
+
+    return None
+
 
 def safe_json_loads(text: str, default=None):
     """安全地解析 JSON，处理各种异常情况"""
     if not text:
         return default
-    
+
+    # 尝试直接解析
     try:
         return json.loads(text)
-    except json.JSONDecodeError as e:
-        print(f"[WARN] JSON parse error: {e}")
-        # 尝试修复常见问题
-        fixed = fix_json_text(text)
+    except json.JSONDecodeError:
+        pass
+
+    # 逐级修复尝试
+    for fix_func in [_fix_control_chars_and_newlines,
+                     _fix_single_quotes,
+                     _fix_trailing_commas,
+                     _fix_truncated,
+                     _fix_loose_triple_quotes]:
         try:
+            fixed = fix_func(text)
             return json.loads(fixed)
-        except json.JSONDecodeError as e2:
-            print(f"[WARN] Fixed JSON also failed: {e2}")
-            # 尝试更激进的修复
-            try:
-                # 尝试补全不完整的JSON（如果被截断了）
-                if text.strip().endswith('"') or text.strip().endswith("'"):
-                    return default
-                # 尝试提取已有的有效部分
-                valid_json = extract_valid_json_part(text)
-                if valid_json:
-                    try:
-                        return json.loads(valid_json)
-                    except:
-                        pass
-                return default
-            except:
-                return default
+        except (json.JSONDecodeError, Exception):
+            continue
+
     return default
 
-def fix_json_text(text: str) -> str:
-    """尝试修复无效的 JSON 文本"""
-    if not text:
-        return "{}"
 
-    # 处理字符串值中未转义的换行符（LLM 常见问题）
-    # 将字符串内部的 \n 替换为空格，但保留 JSON 结构中的换行
+def _fix_control_chars_and_newlines(text: str) -> str:
+    """修复未转义的换行符和控制字符"""
     in_string = False
     escaped = False
     result = []
@@ -131,43 +128,62 @@ def fix_json_text(text: str) -> str:
             result.append(' ')
             continue
         result.append(ch)
-
     fixed = ''.join(result)
-
-    # 去除控制字符
     fixed = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', fixed)
-
-    # 处理不完整的JSON
-    if fixed.count('{') > fixed.count('}'):
-        last_comma = fixed.rfind(',')
-        if last_comma > 0:
-            fixed = fixed[:last_comma] + ']}'
-
     return fixed
 
+
+def _fix_single_quotes(text: str) -> str:
+    """修复单引号"""
+    text = re.sub(r"([{,]\s*)'(\w[^']*)'\s*:", r'\1"\2":', text)
+    text = re.sub(r':\s*\'([^\']*)\'', r': "\1"', text)
+    return text
+
+
+def _fix_trailing_commas(text: str) -> str:
+    """去掉 JSON 中多余的逗号（数组/对象最后一个元素后的逗号）"""
+    text = re.sub(r',\s*}', '}', text)
+    text = re.sub(r',\s*]', ']', text)
+    return text
+
+
+def _fix_truncated(text: str) -> str:
+    """修复括号不平衡（被截断的情况）"""
+    diff = text.count('{') - text.count('}')
+    if diff > 0:
+        text += '}' * diff
+    diff = text.count('[') - text.count(']')
+    if diff > 0:
+        text += ']' * diff
+    return text
+
+
+def _fix_loose_triple_quotes(text: str) -> str:
+    """修复多余的引号导致的不匹配"""
+    cleaned = []
+    in_string = False
+    prev = None
+    for ch in text:
+        if ch == '"' and prev != '\\':
+            in_string = not in_string
+        cleaned.append(ch)
+        prev = ch
+
+    if in_string:
+        cleaned.append('"')
+    return ''.join(cleaned)
+
+
+def fix_json_text(text: str) -> str:
+    """兼容旧接口"""
+    return _fix_control_chars_and_newlines(text)
+
+
 def extract_valid_json_part(text: str) -> str:
-    """尝试从无效的JSON中提取有效的部分"""
-    if not text:
-        return ""
-    
-    # 找到最外层的 { 和 }
-    if "{" in text and "}" in text:
-        first = text.find("{")
-        last = text.rfind("}")
-        if first < last:
-            # 尝试在这个范围内找到最大的有效JSON
-            candidate = text[first:last+1]
-            # 检查括号是否平衡
-            open_count = candidate.count('{')
-            close_count = candidate.count('}')
-            if open_count == close_count:
-                return candidate
-            elif open_count > close_count:
-                # 尝试去掉最后不完整的部分
-                last_good = candidate.rfind('}')
-                if last_good > 0:
-                    return candidate[:last_good+1]
-    return ""
+    """兼容旧接口"""
+    result = _extract_balanced_json(text)
+    return result or ""
+
 
 def is_question(text: str) -> bool:
     """简单判断是否是问句"""

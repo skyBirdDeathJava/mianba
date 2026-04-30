@@ -5,6 +5,7 @@ import os
 from config import ARK_API_KEY, ARK_BASE_URL, ARK_MODEL, DASHSCOPE_API_KEY, DASHSCOPE_BASE_URL, QWEN_MODEL, DEEPSEEK_MODEL, DEEPSEEK_V4_API_KEY, DEEPSEEK_V4_BASE_URL, DEEPSEEK_V4_MODEL
 from utils.helpers import extract_json_from_text
 from fastapi import HTTPException
+from services.prompt_cache import get_cached_system_prompt
 
 # 豆包客户端
 try:
@@ -30,17 +31,31 @@ try:
 except ImportError:
     deepseek_v4_client = None
 
+# 系统提示词（固定规则，可被 API 前缀缓存命中）
+SYSTEM_PROMPT_WITH_RULES = """你是资深技术面试辅导专家。仅输出紧凑JSON，无额外文字。
+
+规则:1.识别说话人角色(面试官/候选人) 2.提取问答对 3.对候选人回答评分(0-100) 权重:准确性35%|完整性30%|逻辑性20%|表达性15%。
+
+紧凑JSON示例：{"speaker_roles":{"说话人0":"面试官/候选人"},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题"},"answer":{"speaker":"说话人1","text":"回答"},"answer_type":"candidate","score":85,"optimized_answer":"【专家评价】...\n\n【回答思路】...\n\n【参考回答】...","suggestions":["建议1","建议2"]}],"summary":{"strengths":["优势"],"improvements":["待改进"]}}
+
+optimized_answer三段：【专家评价】评价原回答优缺点，指出差距。【回答思路】思考框架，第一/第二或1.2.3.表达，150字内。【参考回答】总分总，开头"好的面试官..."，结尾总结。用"首先/其次/最后"避免数字列表。结合简历/项目背景，口语化。
+
+约束：不换行缩进。非候选人回答不输出score/optimized_answer/suggestions。宁多勿漏。"""
+
 def call_doubao_llm(prompt: str) -> str:
     if not ark_client:
         raise HTTPException(500, "豆包客户端未初始化")
+    get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
     response = ark_client.chat.completions.create(
         model=ARK_MODEL,
         messages=[
-            {"role": "system", "content": "你是一位专业的互联网技术面试辅导专家。严格按 JSON 格式返回。"},
+            {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
             {"role": "user", "content": prompt}
         ],
-        temperature=0.1,
-        max_tokens=8000
+        temperature=0,
+        max_tokens=8000,
+        stop=["\n\n"],
+        extra_body={"enable_prompt_cache": True}
     )
     result_text = response.choices[0].message.content
     return result_text
@@ -55,14 +70,17 @@ def call_deepseek_llm(prompt: str) -> str:
     """调用 DeepSeek-V3（通过火山方舟），作为备用长文本模型"""
     if not ark_client:
         raise HTTPException(500, "DeepSeek 客户端未初始化（依赖 Ark SDK）")
+    get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
     response = ark_client.chat.completions.create(
         model=DEEPSEEK_MODEL,
         messages=[
-            {"role": "system", "content": "你是一位专业的互联网技术面试辅导专家。严格按 JSON 格式返回。"},
+            {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
             {"role": "user", "content": prompt}
         ],
-        temperature=0.1,
-        max_tokens=32000
+        temperature=0,
+        max_tokens=32000,
+        stop=["\n\n"],
+        extra_body={"enable_prompt_cache": True}
     )
     result_text = response.choices[0].message.content
     finish_reason = response.choices[0].finish_reason
@@ -84,14 +102,16 @@ async def call_deepseek_v4_flash(prompt: str) -> str:
         print("[WARN] DeepSeek V4 client not initialized, falling back to Ark SDK")
         return await call_deepseek_llm_async(prompt)
     try:
+        get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
         response = await deepseek_v4_client.chat.completions.create(
             model=DEEPSEEK_V4_MODEL,
             messages=[
-                {"role": "system", "content": "你是一位专业的互联网技术面试辅导专家。严格按 JSON 格式返回。"},
+                {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.1,
-            max_tokens=48000
+            temperature=0,
+            max_tokens=48000,
+            stop=["\n\n"]
         )
         full_content = response.choices[0].message.content or ""
         if not full_content:
@@ -106,14 +126,16 @@ async def call_deepseek_v4_flash(prompt: str) -> str:
 def call_qwen_long(prompt: str) -> str:
     if not qwen_client:
         raise HTTPException(500, "千问客户端未初始化")
+    get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
     response = qwen_client.chat.completions.create(
         model=QWEN_MODEL,
         messages=[
-            {"role": "system", "content": "你是一位专业的互联网技术面试辅导专家。严格按 JSON 格式返回。"},
+            {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
             {"role": "user", "content": prompt}
         ],
-        temperature=0.1,
-        max_tokens=16000
+        temperature=0,
+        max_tokens=16000,
+        stop=["\n\n"]
     )
     result_text = response.choices[0].message.content
     return result_text
@@ -124,44 +146,7 @@ def build_analysis_prompt(
     project_text: str = "",
     extra_context: str = ""
 ) -> str:
-    compressed_rules = """
-角色识别与问答对提取。候选人答案需评分(0-100)，评分维度：准确性35%|完整性30%|逻辑性20%|表达性15%。
-
-输出JSON格式：
-{
-  "speaker_roles": {"说话人0": "面试官/候选人"},
-  "qa_pairs": [
-    {
-      "question": {"speaker": "说话人0", "text": "问题"},
-      "answer": {"speaker": "说话人1", "text": "回答"},
-      "answer_type": "candidate",   // 非候选人则仅输出此字段
-      "score": 85,
-      "optimized_answer": "【专家评价】...\n\n【回答思路】...\n\n【参考回答】...\n\n【亮点提升】...",
-      "suggestions": ["建议1","建议2"],
-      "problems": "问题分析"
-    }
-  ],
-  "summary": {"strengths":["优势"], "improvements":["待改进"]}
-}
-
-optimized_answer四部分要求：
-【专家评价】评价原回答优缺点，指出与优秀回答的差距。
-【回答思路】给出思考框架，用第一/第二或1.2.3.表达。
-【参考回答】总分总结构，开头如"好的面试官..."，结尾总结。避免数字列表，用"首先/其次/最后"表达逻辑。结合用户简历背景，口语化，200-400字。
-【亮点提升】分点列出提升建议。
-
-约束：只输出JSON，遵守上述格式。非候选人回答设置answer_type="interviewer"，不输出score/optimized_answer/suggestions/problems。
-"""
-
-    context_block = f"""
-[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'} 补充:{extra_context or '无'}
-[对话] {dialogue_text}
-"""
-
-    return f"""你是资深技术面试辅导专家。按JSON输出分析报告。
-{compressed_rules}
-{context_block}
-"""
+    return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'} 补充:{extra_context or '无'}\n[对话] {dialogue_text}"
 
 def recognize_audio_file(file_path: str) -> str:
     from services.tos_service import upload_to_tos, generate_presigned_url

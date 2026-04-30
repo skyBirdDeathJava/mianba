@@ -11,3 +11,4 @@ alibabacloud-tea-openapi
 alibabacloud-tea-util
 websockets
 httpx
+pycorrector

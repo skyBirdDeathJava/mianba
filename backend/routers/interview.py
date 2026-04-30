@@ -5,6 +5,7 @@ from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_with_url, recognize_audio_fast, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
+from services.audio_text_cleaner import correct_asr_text
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
@@ -175,6 +176,8 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     # 6. 调用豆包极速版 ASR 识别（一次请求返回结果，无需轮询）
     try:
         result = await loop.run_in_executor(None, recognize_audio_fast, tos_url)
+        result["full_text"] = correct_asr_text(result.get("full_text", ""))
+        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
         record_id = save_interview_record(
             user_id=user["user_id"],
             audio_filename=file.filename,
@@ -486,6 +489,8 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         result = await asyncio.get_event_loop().run_in_executor(
             None, recognize_audio_fast, tos_url
         )
+        result["full_text"] = correct_asr_text(result.get("full_text", ""))
+        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
         dialogue_text = result.get("full_text", result.get("raw_text", ""))
 
         # 3. 保存初步记录
