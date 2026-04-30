@@ -125,79 +125,41 @@ def build_analysis_prompt(
     extra_context: str = ""
 ) -> str:
     compressed_rules = """
-# 规则
-1. 识别每个说话人角色（面试官/候选人）
-2. 提取面试官→候选人的问答对
-3. 对候选人回答：评分(0-100) + 专家优化建议
+角色识别与问答对提取。候选人答案需评分(0-100)，评分维度：准确性35%|完整性30%|逻辑性20%|表达性15%。
 
-评分维度：准确性35% + 完整性30% + 逻辑性20% + 表达性15%
-
-输出 JSON：
+输出JSON格式：
 {
-  "speaker_roles": {"说话人0": "面试官/候选人", ...},
+  "speaker_roles": {"说话人0": "面试官/候选人"},
   "qa_pairs": [
     {
       "question": {"speaker": "说话人0", "text": "问题"},
       "answer": {"speaker": "说话人1", "text": "回答"},
-      "answer_type": "candidate",
+      "answer_type": "candidate",   // 非候选人则仅输出此字段
       "score": 85,
-      "optimized_answer": "含四个部分的分段文本",
-      "suggestions": ["建议1", "建议2", "建议3"],
+      "optimized_answer": "【专家评价】...\n\n【回答思路】...\n\n【参考回答】...\n\n【亮点提升】...",
+      "suggestions": ["建议1","建议2"],
       "problems": "问题分析"
     }
   ],
-  "summary": {
-    "strengths": ["优势1", "优势2"],
-    "improvements": ["待改进1", "待改进2"]
-  }
+  "summary": {"strengths":["优势"], "improvements":["待改进"]}
 }
 
-重要——optimized_answer 必须按以下四个【】分段展示：
+optimized_answer四部分要求：
+【专家评价】评价原回答优缺点，指出与优秀回答的差距。
+【回答思路】给出思考框架，用第一/第二或1.2.3.表达。
+【参考回答】总分总结构，开头如"好的面试官..."，结尾总结。避免数字列表，用"首先/其次/最后"表达逻辑。结合用户简历背景，口语化，200-400字。
+【亮点提升】分点列出提升建议。
 
-【专家评价】
-对用户原始回答进行评价，指出优缺点，说明与优秀回答的差距。语气专业但友善。
-
-【回答思路】
-给出回答这类问题的思考框架和逻辑，用第一、第二...或1. 2. 3.分点罗列。
-
-【参考回答】
-给出一个可以直接背诵的真人感答案，严格遵循金字塔原则（先结论后细节）。要求：
-- 采用总分总结构：先给出核心结论，再展开论述，最后做简短总结
-- 逻辑自然：用"首先"、"其次"、"最后"或"第一"、"第二"、"第三"等逻辑连接词串联内容
-- 段落分明：每个分论点形成一个自然段落，段与段之间用空行隔开
-- 口语化自然：像真实面试者在说话，避免生硬的书面语
-- 有开头有结尾：如"好的面试官，关于这个问题..."开头，结尾做简短总结
-- 逻辑清晰：遵循"结论先行、以上统下、归类分组、逻辑递进"原则
-- 结合用户简历背景、原回答、上下文等信息，给出符合用户实际情况的最佳回答
-- 长度适中（200-400字），重点突出，不要冗长
-- 严格禁止使用数字序号列表（如1. 2. 3.），必须用自然语言表达层次关系
-
-【亮点提升】
-给出让回答更出彩的提升建议，用分点罗列。
-
-段落之间用空行隔开。不要写成一大段文字。
-
-约束：
-- 只输出 JSON
-- 必须基于对话分析
-- 非候选人回答设 answer_type="interviewer"，不输出 score/optimized_answer/suggestions/problems
+约束：只输出JSON，遵守上述格式。非候选人回答设置answer_type="interviewer"，不输出score/optimized_answer/suggestions/problems。
 """
 
     context_block = f"""
-# 用户背景（如有）
-简历：{resume_text or '（无）'}
-项目：{project_text or '（无）'}
-补充：{extra_context or '（无）'}
-
-# 面试对话
-{dialogue_text}
+[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'} 补充:{extra_context or '无'}
+[对话] {dialogue_text}
 """
 
-    return f"""
-你是一位资深技术面试辅导专家。分析以下面试对话，按 JSON 格式输出。
-
+    return f"""你是资深技术面试辅导专家。按JSON输出分析报告。
 {compressed_rules}
-
 {context_block}
 """
 
@@ -208,7 +170,7 @@ def recognize_audio_file(file_path: str) -> str:
     import subprocess
     compressed_path = file_path.rsplit('.', 1)[0] + '_compressed.mp3'
     try:
-        cmd = ['ffmpeg', '-y', '-i', file_path, '-ar', '16000', '-ac', '1', '-b:a', '64k', compressed_path]
+        cmd = ['ffmpeg', '-y', '-i', file_path, '-ar', '16000', '-ac', '1', '-b:a', '192k', compressed_path]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode == 0 and os.path.exists(compressed_path):
             upload_path = compressed_path

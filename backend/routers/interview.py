@@ -26,10 +26,10 @@ import asyncio
 router = APIRouter()
 
 def compress_audio(input_path: str) -> str:
-    """用 ffmpeg 压缩音频为 单声道16kHz 64kbps MP3，供豆包极速版 ASR 使用"""
+    """用 ffmpeg 压缩音频为 单声道16kHz 192kbps MP3，供豆包极速版 ASR 使用"""
     output_path = input_path.rsplit('.', 1)[0] + '_compressed.mp3'
     try:
-        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '64k', output_path]
+        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '192k', output_path]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode == 0 and os.path.exists(output_path):
             print(f"[INFO] 音频压缩成功: {output_path}")
@@ -202,7 +202,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
     dialogue = req.dialogue_text
-    if len(dialogue) > 12000:
+    if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
     prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
     try:
@@ -259,7 +259,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     project_text = "\n".join(backgrounds.get("projects", []))
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
-    if len(dialogue_text) > 12000:
+    if len(dialogue_text) > 25000:
         dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
     prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, req.extra_context)
@@ -416,7 +416,7 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 
         # 2. 截断长文本
         dialogue = req.dialogue_text
-        if len(dialogue) > 12000:
+        if len(dialogue) > 25000:
             dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
         # 3. LLM 分析
@@ -508,7 +508,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         project_text = "\n".join(backgrounds.get("projects", []))
 
         # 对长文本进行截断（保留前后文）
-        if len(dialogue_text) > 12000:
+        if len(dialogue_text) > 25000:
             dialogue_text = dialogue_text[:4000] + "\n\n...(中间内容已省略，保留关键部分)...\n\n" + dialogue_text[-4000:]
 
         prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, extra_context)
