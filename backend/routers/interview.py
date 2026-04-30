@@ -3,8 +3,8 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 from auth import get_current_user, get_current_user_optional
-from services.interview_service import recognize_audio_with_url, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
-from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, build_analysis_prompt
+from services.interview_service import recognize_audio_with_url, recognize_audio_fast, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
+from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
@@ -24,6 +24,22 @@ import aiofiles
 import asyncio
 
 router = APIRouter()
+
+def compress_audio(input_path: str) -> str:
+    """用 ffmpeg 压缩音频为 单声道16kHz 64kbps MP3，供豆包极速版 ASR 使用"""
+    output_path = input_path.rsplit('.', 1)[0] + '_compressed.mp3'
+    try:
+        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '64k', output_path]
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        if result.returncode == 0 and os.path.exists(output_path):
+            print(f"[INFO] 音频压缩成功: {output_path}")
+            return output_path
+        else:
+            print(f"[WARN] ffmpeg 压缩失败, 使用原始文件: {result.stderr[:200]}")
+            return input_path
+    except Exception as e:
+        print(f"[WARN] 音频压缩异常, 使用原始文件: {e}")
+        return input_path
 
 class FeedbackRequest(BaseModel):
     record_id: str
@@ -141,19 +157,24 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
-    # 5. 通过检查后，再上传到 TOS
+    # 5. 通过检查后，压缩音频再上传到 TOS（上传压缩后的文件）
     loop = asyncio.get_event_loop()
-    tos_key = await loop.run_in_executor(None, upload_to_tos, file_path, file.filename, user["user_id"], "audio/review")
+    compressed_path = compress_audio(file_path)
+    upload_filename = os.path.splitext(file.filename)[0] + '.mp3' if compressed_path != file_path else file.filename
+    tos_key = await loop.run_in_executor(None, upload_to_tos, compressed_path, upload_filename, user["user_id"], "audio/review")
     tos_url = generate_presigned_url(tos_key) if tos_key else None
-    print(f"[DEBUG] upload: tos_key={tos_key}, tos_url={tos_url}")
+    print(f"[DEBUG] upload: tos_key={tos_key}, tos_url={tos_url}, compressed={compressed_path != file_path}")
+    # 清理压缩文件
+    if compressed_path != file_path and os.path.exists(compressed_path):
+        os.remove(compressed_path)
     if not tos_url or not tos_key:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "文件上传失败")
 
-    # 6. 调用火山引擎识别
+    # 6. 调用豆包极速版 ASR 识别（一次请求返回结果，无需轮询）
     try:
-        result = await loop.run_in_executor(None, recognize_audio_with_url, tos_url)
+        result = await loop.run_in_executor(None, recognize_audio_fast, tos_url)
         record_id = save_interview_record(
             user_id=user["user_id"],
             audio_filename=file.filename,
@@ -185,11 +206,11 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
     prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
     try:
-        result_str = await loop.run_in_executor(None, call_deepseek_llm, prompt)
+        result_str = await call_deepseek_v4_flash(prompt)
         json_str = extract_json_from_text(result_str)
         result = safe_json_loads(json_str)
         if result is None:
-            print(f"[ERROR] JSON parse failed. Raw response:\n{result_str[:500]}...")
+            print(f"[ERROR] JSON parse failed. Raw response len={len(result_str)}, last 200 chars:\n{result_str[-200:]}")
             raise ValueError("JSON解析失败，请稍后重试")
     except HTTPException:
         raise
@@ -247,7 +268,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
         json_str = extract_json_from_text(result_str)
         result = safe_json_loads(json_str)
         if result is None:
-            print(f"[ERROR] JSON parse failed. Raw response:\n{result_str[:500]}...")
+            print(f"[ERROR] JSON parse failed. Raw response len={len(result_str)}, last 200 chars:\n{result_str[-200:]}")
             raise ValueError("JSON解析失败，请稍后重试")
     except HTTPException:
         raise
@@ -443,20 +464,27 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 async def _background_process(file_path: str, filename: str, extra_context: str, user_id: str, task_id: str):
     """后台处理任务"""
     try:
-        # 1. 上传到 TOS
+        # 1. 压缩音频
+        compressed_path = compress_audio(file_path)
+        upload_filename = os.path.splitext(filename)[0] + '.mp3' if compressed_path != file_path else filename
+
+        # 2. 上传压缩后的音频到 TOS
         await publish_progress(task_id, 10, "正在上传录音文件...")
         tos_key = await asyncio.get_event_loop().run_in_executor(
-            None, upload_to_tos, file_path, filename, user_id, "audio/review"
+            None, upload_to_tos, compressed_path, upload_filename, user_id, "audio/review"
         )
         tos_url = generate_presigned_url(tos_key) if tos_key else None
+        # 清理压缩文件
+        if compressed_path != file_path and os.path.exists(compressed_path):
+            os.remove(compressed_path)
         if not tos_url or not tos_key:
             await publish_progress(task_id, 0, error="文件上传失败")
             return
 
-        # 2. ASR 识别
-        await publish_progress(task_id, 25, "正在进行语音识别（约1-2分钟）...")
+        # 3. 豆包极速版 ASR 识别（一次请求返回结果）
+        await publish_progress(task_id, 25, "正在进行语音识别...")
         result = await asyncio.get_event_loop().run_in_executor(
-            None, recognize_audio_with_url, tos_url
+            None, recognize_audio_fast, tos_url
         )
         dialogue_text = result.get("full_text", result.get("raw_text", ""))
 
@@ -486,7 +514,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, extra_context)
 
         await publish_progress(task_id, 60, "专家正在分析回答质量...")
-        result_str = await call_deepseek_llm_async(prompt)
+        result_str = await call_deepseek_v4_flash(prompt)
 
         await publish_progress(task_id, 80, "正在生成复盘报告...")
         json_str = extract_json_from_text(result_str)

@@ -8,13 +8,17 @@ SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
-# 火山引擎 ASR
+# 火山引擎 ASR（标准版）
 APP_ID = os.getenv("VOLCENGINE_APP_ID")
 ACCESS_KEY = os.getenv("VOLCENGINE_ACCESS_KEY")
 SECRET_KEY_VOLC = os.getenv("VOLCENGINE_SECRET_KEY")
 SUBMIT_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/submit"
 QUERY_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/query"
 RESOURCE_ID = "volc.seedasr.auc"
+
+# 火山引擎 ASR（大模型极速版）
+FAST_ASR_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash"
+FAST_ASR_RESOURCE_ID = "volc.bigasr.auc_turbo"
 
 # 火山 TOS
 AK = os.getenv("VOLCENGINE_TOS_AK")
@@ -35,6 +39,11 @@ QWEN_MODEL = "qwen-long"
 
 # DeepSeek-V3（通过火山方舟访问，复用 ARK_API_KEY）
 DEEPSEEK_MODEL = "deepseek-v3-2-251201"
+
+# DeepSeek V4 Flash（直接调用官方API，异步流式）
+DEEPSEEK_V4_API_KEY = os.getenv("DEEPSEEK_V4_API_KEY")
+DEEPSEEK_V4_BASE_URL = os.getenv("DEEPSEEK_V4_BASE_URL", "https://api.deepseek.com")
+DEEPSEEK_V4_MODEL = os.getenv("DEEPSEEK_V4_MODEL", "deepseek-v4-flash")
 
 # 其他
 TEMP_DIR = "./temp"
