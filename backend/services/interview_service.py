@@ -1,150 +1,82 @@
 import uuid
-import requests
-import time
 import json
+import os
+import shutil
+import tempfile
+import concurrent.futures
 from datetime import datetime
+from collections import Counter
 from database import get_db
 from db_operations import insert, update, delete, get_one, get_all
-from config import APP_ID, ACCESS_KEY, SECRET_KEY_VOLC, SUBMIT_ENDPOINT, QUERY_ENDPOINT, RESOURCE_ID, FAST_ASR_ENDPOINT, FAST_ASR_RESOURCE_ID
+from config import DASHSCOPE_API_KEY
 from fastapi import HTTPException
 from typing import Dict, Any, List
 
-def submit_task(audio_url: str):
-    task_id = str(uuid.uuid4())
-    # 从URL中提取文件扩展名
-    import os
-    file_ext = os.path.splitext(audio_url)[1].lower()
-    # 根据扩展名设置正确的音频格式
-    audio_format = "mp3"
-    if file_ext == ".m4a":
-        audio_format = "m4a"
-    elif file_ext == ".wav":
-        audio_format = "wav"
-    elif file_ext == ".aac":
-        audio_format = "aac"
-    
-    headers = {
-        "X-Api-App-Key": APP_ID,
-        "X-Api-Access-Key": ACCESS_KEY,
-        "X-Api-Resource-Id": RESOURCE_ID,
-        "X-Api-Request-Id": task_id,
-        "X-Api-Sequence": "-1",
-        "Content-Type": "application/json"
-    }
-    request_body = {
-        "user": {"uid": APP_ID},
-        "audio": {"url": audio_url, "format": audio_format, "codec": "raw"},
-        "request": {
-            "model_name": "bigmodel",
-            "show_utterances": True,
-            "enable_speaker_info": True,
-            "enable_itn": True,
-            "enable_punc": True,
-            "enable_ddc": True
-        }
-    }
-    response = requests.post(SUBMIT_ENDPOINT, json=request_body, headers=headers, timeout=60)
-    if response.status_code != 200:
-        raise HTTPException(500, f"submit failed: {response.text}")
-    x_tt_logid = response.headers.get("X-Tt-Logid", "")
-    if 'X-Api-Status-Code' in response.headers:
-        status_code = response.headers['X-Api-Status-Code']
-        if status_code != '20000000':
-            error_msg = response.headers.get('X-Api-Message', 'Unknown error')
-            raise HTTPException(500, f"API error: {error_msg}")
-    return task_id, x_tt_logid
 
-def query_task(task_id: str, x_tt_logid: str = ""):
-    headers = {
-        "X-Api-App-Key": APP_ID,
-        "X-Api-Access-Key": ACCESS_KEY,
-        "X-Api-Resource-Id": RESOURCE_ID,
-        "X-Api-Request-Id": task_id,
-        "Content-Type": "application/json"
-    }
-    if x_tt_logid:
-        headers["X-Tt-Logid"] = x_tt_logid
-    response = requests.post(QUERY_ENDPOINT, json={}, headers=headers, timeout=60)
-    if 'X-Api-Status-Code' in response.headers:
-        status_code = response.headers['X-Api-Status-Code']
-        if status_code == '20000001':
-            return None
-        elif status_code == '20000000':
-            return response.json()
-        else:
-            error_msg = response.headers.get('X-Api-Message', 'Unknown error')
-            raise HTTPException(500, f"query error: {error_msg}")
-    return response.json()
-
-def recognize_audio_fast(audio_url: str) -> Dict[str, Any]:
-    """大模型录音文件极速版识别：一次请求即返回结果，无需轮询
-    参考官方demo: https://www.volcengine.com/docs/6561/1631584
+def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = 4) -> Dict[str, Any]:
+    """使用 Qwen3-ASR-Toolkit 进行语音识别
+    内部流程：
+      1. load_audio 加载并重采样为 16kHz 单声道
+      2. 若音频 > 3分钟，VAD 智能分割（默认目标 120s/段）
+      3. 多线程并发调用 qwen3-asr-flash API
+      4. 按原始顺序拼接聚合
+    支持本地文件直接处理，无需预先上传到云存储。
     """
-    task_id = str(uuid.uuid4())
-    headers = {
-        "X-Api-App-Key": APP_ID,
-        "X-Api-Access-Key": ACCESS_KEY,
-        "X-Api-Resource-Id": FAST_ASR_RESOURCE_ID,
-        "X-Api-Request-Id": task_id,
-        "X-Api-Sequence": "-1",
-    }
-    request_body = {
-        "user": {"uid": APP_ID},
-        "audio": {"url": audio_url},
-        "request": {
-            "model_name": "bigmodel",
-            "show_utterances": True,
-            "enable_speaker_info": True,
-            "enable_itn": True,
-            "enable_punc": True,
-            "enable_ddc": True,
-        }
-    }
-    print(f"[INFO] Fast ASR request: task_id={task_id}, url={audio_url}")
-    response = requests.post(FAST_ASR_ENDPOINT, json=request_body, headers=headers, timeout=120)
-    if response.status_code != 200:
-        raise HTTPException(500, f"fast ASR request failed: {response.text}")
-    # 检查响应头中的状态码
-    if 'X-Api-Status-Code' in response.headers:
-        status_code = response.headers['X-Api-Status-Code']
-        if status_code != '20000000':
-            error_msg = response.headers.get('X-Api-Message', 'Unknown error')
-            raise HTTPException(500, f"fast ASR API error: {error_msg}")
-    # 解析响应体
-    result_data = response.json()
-    data = result_data.get("result", {})
-    full_text = data.get("text", "")
-    raw_text = ""
-    if "utterances" in data:
-        lines = []
-        for u in data["utterances"]:
-            additions = u.get("additions", {})
-            speaker = additions.get("speaker") or additions.get("speaker_id") or u.get("speaker_id") or "未知"
-            text = u.get("text", "")
-            lines.append(f"说话人{speaker}: {text}")
-        raw_text = "\n".join(lines)
-    print(f"[INFO] Fast ASR completed: full_text_len={len(full_text)}, raw_text_len={len(raw_text)}")
-    return {"full_text": full_text, "raw_text": raw_text}
+    import dashscope
+    from qwen3_asr_toolkit.qwen3asr import QwenASR
+    from qwen3_asr_toolkit.audio_tools import load_audio, process_vad, save_audio_file, WAV_SAMPLE_RATE
+    from silero_vad import load_silero_vad
 
-def recognize_audio_with_url(audio_url: str) -> Dict[str, Any]:
-    task_id, x_tt_logid = submit_task(audio_url)
-    for i in range(60):
-        result = query_task(task_id, x_tt_logid)
-        if result and "result" in result:
-            data = result["result"]
-            full_text = data.get("text", "")
-            raw_text = ""
-            if "utterances" in data:
-                lines = []
-                for u in data["utterances"]:
-                    additions = u.get("additions", {})
-                    speaker = additions.get("speaker") or additions.get("speaker_id") or u.get("speaker_id") or "未知"
-                    text = u.get("text", "")
-                    lines.append(f"说话人{speaker}: {text}")
-                raw_text = "\n".join(lines)
-            return {"full_text": full_text, "raw_text": raw_text}
-        time.sleep(3)
-    raise HTTPException(500, "recognition timeout")
+    if not DASHSCOPE_API_KEY:
+        raise HTTPException(500, "DASHSCOPE_API_KEY 未配置")
+    dashscope.api_key = DASHSCOPE_API_KEY
+
+    qwen3asr = QwenASR(model="qwen3-asr-flash")
+
+    wav = load_audio(file_path)
+    total_duration = len(wav) / WAV_SAMPLE_RATE
+    print(f"[INFO] Qwen3-ASR loaded: duration={total_duration:.2f}s")
+
+    if total_duration >= 180:
+        print(f"[INFO] Audio > 3min, VAD segmenting...")
+        worker_vad_model = load_silero_vad(onnx=True)
+        wav_list = process_vad(wav, worker_vad_model, segment_threshold_s=120)
+        print(f"[INFO] VAD done, segments: {len(wav_list)}")
+    else:
+        wav_list = [(0, len(wav), wav)]
+
+    tmp_dir = tempfile.mkdtemp(prefix="qwen3_asr_")
+    wav_name = os.path.basename(file_path)
+    wav_path_list = []
+
+    try:
+        for idx, (_, _, wav_data) in enumerate(wav_list):
+            wav_path = os.path.join(tmp_dir, f"{wav_name}_{idx}.wav")
+            save_audio_file(wav_data, wav_path)
+            wav_path_list.append(wav_path)
+
+        results = []
+        languages = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=num_threads) as executor:
+            future_dict = {
+                executor.submit(qwen3asr.asr, wav_path, context): idx
+                for idx, wav_path in enumerate(wav_path_list)
+            }
+            for future in concurrent.futures.as_completed(future_dict):
+                idx = future_dict[future]
+                language, recog_text = future.result()
+                results.append((idx, recog_text))
+                languages.append(language)
+
+        results.sort(key=lambda x: x[0])
+        full_text = " ".join(text for _, text in results)
+        full_text = full_text.strip()
+        detected_lang = Counter(languages).most_common(1)[0][0] if languages else "zh"
+        print(f"[INFO] Qwen3-ASR completed: full_text_len={len(full_text)}, lang={detected_lang}")
+        return {"full_text": full_text, "raw_text": ""}
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
 
 def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, tos_url: str, asr_task_id: str,
                            raw_text: str = "", full_text: str = "", speaker_roles: Dict = None,

@@ -2970,7 +2970,9 @@
 
         function formatOptimizedAnswer(text) {
             if (!text) return '';
-            const textStr = String(text);
+            let textStr = String(text);
+            textStr = textStr.replace(/([^\n])【/g, '$1\n【');
+            textStr = textStr.replace(/\n{3,}/g, '\n\n');
             const lines = textStr.split('\n');
             let html = '';
             let inList = false;

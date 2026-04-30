@@ -11,4 +11,5 @@ alibabacloud-tea-openapi
 alibabacloud-tea-util
 websockets
 httpx
-pycorrector
+
+qwen3-asr-toolkit
