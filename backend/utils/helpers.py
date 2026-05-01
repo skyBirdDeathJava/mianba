@@ -2,6 +2,19 @@ import re
 import json
 
 
+def clean_asr_text(text: str) -> str:
+    """清洗 ASR 文本中的语气词、重复词"""
+    if not text:
+        return text
+    fillers = [r'\s*嗯\s*', r'\s*啊\s*', r'\s*那个\s*', r'\s*然后\s*',
+               r'\s*就是说\s*', r'\s*那个那个\s*', r'\s*其实\s*']
+    for pattern in fillers:
+        text = re.sub(pattern, ' ', text)
+    text = re.sub(r'(.)\1{2,}', r'\1', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text
+
+
 def extract_json_from_text(text: str) -> str:
     """从 LLM 响应中提取 JSON 字符串"""
     if not text:
@@ -85,23 +98,37 @@ def safe_json_loads(text: str, default=None):
     if not text:
         return default
 
-    # 尝试直接解析
+    # 尝试直接解析（strict=False 允许控制字符）
     try:
-        return json.loads(text)
+        return json.loads(text, strict=False)
     except json.JSONDecodeError:
         pass
 
     # 逐级修复尝试
     for fix_func in [_fix_control_chars_and_newlines,
+                     _fix_unescaped_quotes,
                      _fix_single_quotes,
                      _fix_trailing_commas,
                      _fix_truncated,
                      _fix_loose_triple_quotes]:
         try:
             fixed = fix_func(text)
-            return json.loads(fixed)
+            return json.loads(fixed, strict=False)
         except (json.JSONDecodeError, Exception):
             continue
+
+    # 所有修复尝试均失败，输出调试信息
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as e:
+        pos = e.pos
+        start = max(0, pos - 100)
+        end = min(len(text), pos + 100)
+        context = text[start:end]
+        print(f"[ERROR] JSON decode failed at position {pos}: {e.msg}")
+        print(f"[ERROR] Context around error: ...{repr(context)}...")
+        print(f"[ERROR] Text length={len(text)}, first 300 chars: {text[:300]}")
+        print(f"[ERROR] Last 300 chars: {text[-300:]}")
 
     return default
 
@@ -125,12 +152,54 @@ def _fix_control_chars_and_newlines(text: str) -> str:
             result.append(ch)
             continue
         if in_string and ch in '\n\r':
-            result.append(' ')
+            result.append('\\n')
             continue
         result.append(ch)
     fixed = ''.join(result)
     fixed = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', fixed)
     return fixed
+
+
+def _fix_unescaped_quotes(text: str) -> str:
+    """修复字符串值中未转义的双引号（例如中文引号嵌套）"""
+    in_string = False
+    escaped = False
+    result = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if escaped:
+            escaped = False
+            result.append(ch)
+            i += 1
+            continue
+        if ch == '\\':
+            escaped = True
+            result.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            if in_string:
+                next_char = text[i + 1] if i + 1 < len(text) else ''
+                if next_char in (',', '}', ']', ':', '\n', '\r', ' '):
+                    in_string = False
+                    result.append(ch)
+                else:
+                    result.append('\\"')
+            else:
+                in_string = True
+                result.append(ch)
+            i += 1
+            continue
+        if ch == '\n' and not in_string:
+            result.append(ch)
+            i += 1
+            continue
+        result.append(ch)
+        i += 1
+    if in_string:
+        result.append('"')
+    return ''.join(result)
 
 
 def _fix_single_quotes(text: str) -> str:

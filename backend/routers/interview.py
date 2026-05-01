@@ -3,9 +3,8 @@ from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
 from auth import get_current_user, get_current_user_optional
-from services.interview_service import recognize_audio_with_url, recognize_audio_fast, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
+from services.interview_service import recognize_audio_qwen, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
 from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
-from services.audio_text_cleaner import correct_asr_text
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
@@ -26,22 +25,6 @@ import asyncio
 
 router = APIRouter()
 
-def compress_audio(input_path: str) -> str:
-    """用 ffmpeg 压缩音频为 单声道16kHz 192kbps MP3，供豆包极速版 ASR 使用"""
-    output_path = input_path.rsplit('.', 1)[0] + '_compressed.mp3'
-    try:
-        cmd = ['ffmpeg', '-y', '-i', input_path, '-ar', '16000', '-ac', '1', '-b:a', '192k', output_path]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        if result.returncode == 0 and os.path.exists(output_path):
-            print(f"[INFO] 音频压缩成功: {output_path}")
-            return output_path
-        else:
-            print(f"[WARN] ffmpeg 压缩失败, 使用原始文件: {result.stderr[:200]}")
-            return input_path
-    except Exception as e:
-        print(f"[WARN] 音频压缩异常, 使用原始文件: {e}")
-        return input_path
-
 class FeedbackRequest(BaseModel):
     record_id: str
     qa_index: int
@@ -50,10 +33,10 @@ class FeedbackRequest(BaseModel):
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     # 1. 文件格式验证
-    allowed = [".mp3", ".m4a", ".aac", ".wav"]
+    allowed = [".mp3", ".mp4", ".m4a", ".aac", ".wav", ".amr", ".avi", ".aiff", ".flac", ".flv", ".mkv", ".mpeg", ".ogg", ".opus", ".webm", ".wma", ".wmv"]
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in allowed:
-        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV 格式")
+        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV/FLAC 等主流音频格式")
 
     # 2. 流式保存临时文件（避免内存溢出）
     unique = f"{uuid.uuid4()}{ext}"
@@ -158,26 +141,18 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
-    # 5. 通过检查后，压缩音频再上传到 TOS（上传压缩后的文件）
+    # 5. 通过检查后，上传原始音频到 TOS
     loop = asyncio.get_event_loop()
-    compressed_path = compress_audio(file_path)
-    upload_filename = os.path.splitext(file.filename)[0] + '.mp3' if compressed_path != file_path else file.filename
-    tos_key = await loop.run_in_executor(None, upload_to_tos, compressed_path, upload_filename, user["user_id"], "audio/review")
+    tos_key = await loop.run_in_executor(None, upload_to_tos, file_path, file.filename, user["user_id"], "audio/review")
     tos_url = generate_presigned_url(tos_key) if tos_key else None
-    print(f"[DEBUG] upload: tos_key={tos_key}, tos_url={tos_url}, compressed={compressed_path != file_path}")
-    # 清理压缩文件
-    if compressed_path != file_path and os.path.exists(compressed_path):
-        os.remove(compressed_path)
     if not tos_url or not tos_key:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "文件上传失败")
 
-    # 6. 调用豆包极速版 ASR 识别（一次请求返回结果，无需轮询）
+    # 6. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
     try:
-        result = await loop.run_in_executor(None, recognize_audio_fast, tos_url)
-        result["full_text"] = correct_asr_text(result.get("full_text", ""))
-        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
+        result = await loop.run_in_executor(None, recognize_audio_qwen, file_path)
         record_id = save_interview_record(
             user_id=user["user_id"],
             audio_filename=file.filename,
@@ -467,30 +442,21 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 async def _background_process(file_path: str, filename: str, extra_context: str, user_id: str, task_id: str):
     """后台处理任务"""
     try:
-        # 1. 压缩音频
-        compressed_path = compress_audio(file_path)
-        upload_filename = os.path.splitext(filename)[0] + '.mp3' if compressed_path != file_path else filename
-
-        # 2. 上传压缩后的音频到 TOS
+        # 1. 上传原始音频到 TOS
         await publish_progress(task_id, 10, "正在上传录音文件...")
         tos_key = await asyncio.get_event_loop().run_in_executor(
-            None, upload_to_tos, compressed_path, upload_filename, user_id, "audio/review"
+            None, upload_to_tos, file_path, filename, user_id, "audio/review"
         )
         tos_url = generate_presigned_url(tos_key) if tos_key else None
-        # 清理压缩文件
-        if compressed_path != file_path and os.path.exists(compressed_path):
-            os.remove(compressed_path)
         if not tos_url or not tos_key:
             await publish_progress(task_id, 0, error="文件上传失败")
             return
 
-        # 3. 豆包极速版 ASR 识别（一次请求返回结果）
+        # 3. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
         await publish_progress(task_id, 25, "正在进行语音识别...")
         result = await asyncio.get_event_loop().run_in_executor(
-            None, recognize_audio_fast, tos_url
+            None, recognize_audio_qwen, file_path
         )
-        result["full_text"] = correct_asr_text(result.get("full_text", ""))
-        result["raw_text"] = correct_asr_text(result.get("raw_text", ""))
         dialogue_text = result.get("full_text", result.get("raw_text", ""))
 
         # 3. 保存初步记录
