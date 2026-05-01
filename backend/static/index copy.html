@@ -1381,7 +1381,7 @@
                             <div class="tip-box">
                                 <span class="icon">👨‍💼</span>
                                 <div>复盘成功会扣除1次复盘次数；<strong>复盘失败不会扣减次数</strong>，请放心重试。<br>
-                                支持格式：MP3/M4A/AAC/WAV，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
+                                支持格式：MP3/M4A/AAC/WAV/FLAC/OGG/OPUS/WMA 等十几种主流音频格式，录音时长请控制在您的权益范围内（超出将无法复盘）。<br>
                                 <span style="font-size: 12px;">✨ 所有分析均由资深面试官团队完成。</span></div>
                             </div>
 
@@ -1389,9 +1389,9 @@
                                 <div>
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
-                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC/WAV)</span></div>
-                                    <div class="upload-box-desc">支持2小时以内</div>
-                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac,.wav" style="display: none;">
+                                    <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC/WAV等)</span></div>
+                                    <div class="upload-box-desc">MP3/M4A/AAC/WAV/FLAC/OGG等十几种格式</div>
+                                    <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac,.wav,.amr,.avi,.aiff,.flac,.flv,.mkv,.mpeg,.ogg,.opus,.webm,.wma,.wmv" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
                             </div>
@@ -3211,14 +3211,14 @@
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                                     <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${globalIndex}</span>
                                 </div>
-                                <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(pair.question.text)}</div>
+                                <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(getText(pair.question))}</div>
                             </div>
                             <div style="padding: 16px 20px;">
                                 <div style="margin-bottom: 12px;">
                                     <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
                                         <span style="font-size: 14px; color: #888;">你的回答</span>
                                     </div>
-                                    <div style="color: #555; line-height: 1.7; font-size: 14px; background: #f8f9fa; padding: 14px 16px; border-radius: 12px; border: 1px solid #e9ecef;">${escapeHtml(pair.answer.text) || '（未回答）'}</div>
+                                    <div style="color: #555; line-height: 1.7; font-size: 14px; background: #f8f9fa; padding: 14px 16px; border-radius: 12px; border: 1px solid #e9ecef;">${escapeHtml(getText(pair.answer)) || '（未回答）'}</div>
                                 </div>
                                 ${scoreHtml}
                                 <div style="margin-top: 16px; padding: 20px; background: linear-gradient(135deg, #f0fff4 0%, #e6f7ff 100%); border-radius: 16px; border: 1px solid #b2ebf2;">
@@ -3367,6 +3367,12 @@
             if (pageSizeSelect) pageSizeSelect.parentElement.style.display = 'flex';
         }
 
+        function getText(obj) {
+            if (!obj) return '';
+            if (typeof obj === 'string') return obj;
+            return obj.text || '';
+        }
+
         function escapeHtml(text) {
             if (!text) return '';
             if (Array.isArray(text)) text = text.join('\n');
@@ -3392,8 +3398,8 @@
                 for (const pair of analysisResult.qa_pairs || []) {
                     if (pair.optimized_answer) {
                         reportHTML += `<div style="margin-bottom: 30px;"><h3 style="color: #555; margin-top: 30px;">问题 ${idx}</h3>
-                            <p><strong>面试官问：</strong> ${pair.question.text}</p>
-                            <p><strong>你的回答：</strong> ${pair.answer.text || '（未回答）'}</p>
+                            <p><strong>面试官问：</strong> ${getText(pair.question)}</p>
+                            <p><strong>你的回答：</strong> ${getText(pair.answer) || '（未回答）'}</p>
                             <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
                                 <strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>
                                 ${pair.suggestions ? `<div style="margin-top: 8px;"><strong>💡 面试Tips：</strong>${formatSuggestions(pair.suggestions)}</div>` : ''}
@@ -3505,7 +3511,7 @@
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {
                     const suggestionsText = pair.suggestions ? `面试Tips：\n${formatSuggestionsForText(pair.suggestions)}` : '';
-                    text += `问题 ${idx}\n面试官问：${pair.question.text}\n你的回答：${pair.answer.text || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${suggestionsText}\n---\n\n`;
+                    text += `问题 ${idx}\n面试官问：${getText(pair.question)}\n你的回答：${getText(pair.answer) || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${suggestionsText}\n---\n\n`;
                     idx++;
                 }
             }

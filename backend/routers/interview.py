@@ -33,10 +33,10 @@ class FeedbackRequest(BaseModel):
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     # 1. 文件格式验证
-    allowed = [".mp3", ".m4a", ".aac", ".wav"]
+    allowed = [".mp3", ".mp4", ".m4a", ".aac", ".wav", ".amr", ".avi", ".aiff", ".flac", ".flv", ".mkv", ".mpeg", ".ogg", ".opus", ".webm", ".wma", ".wmv"]
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in allowed:
-        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV 格式")
+        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV/FLAC 等主流音频格式")
 
     # 2. 流式保存临时文件（避免内存溢出）
     unique = f"{uuid.uuid4()}{ext}"
