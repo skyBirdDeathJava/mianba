@@ -8,7 +8,7 @@ from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text, safe_json_loads
@@ -141,11 +141,11 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
-    # 5. 通过检查后，上传原始音频到 TOS
+    # 5. 通过检查后，上传原始音频到 OSS
     loop = asyncio.get_event_loop()
-    tos_key = await loop.run_in_executor(None, upload_to_tos, file_path, file.filename, user["user_id"], "audio/review")
-    tos_url = generate_presigned_url(tos_key) if tos_key else None
-    if not tos_url or not tos_key:
+    oss_key = await loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
+    oss_url = generate_presigned_url(oss_key) if oss_key else None
+    if not oss_url or not oss_key:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "文件上传失败")
@@ -157,7 +157,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             user_id=user["user_id"],
             audio_filename=file.filename,
             audio_duration=duration_min,
-            tos_url=tos_key,  # 保存 object_key，而不是签名 URL
+            oss_url=oss_key,  # 保存 object_key，而不是签名 URL
             asr_task_id="",
             raw_text=result.get("raw_text", ""),
             full_text=result.get("full_text", "")
@@ -341,7 +341,7 @@ async def get_user_feedback(user: dict = Depends(get_current_user)):
 
 
 from services.task_manager import create_task, publish_progress
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from services.quota_service import has_review_quota, check_and_deduct_review_with_level
 from services.background_service import get_active_backgrounds
 from utils.helpers import extract_json_from_text, safe_json_loads
@@ -442,13 +442,13 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 async def _background_process(file_path: str, filename: str, extra_context: str, user_id: str, task_id: str):
     """后台处理任务"""
     try:
-        # 1. 上传原始音频到 TOS
+        # 1. 上传原始音频到 OSS
         await publish_progress(task_id, 10, "正在上传录音文件...")
-        tos_key = await asyncio.get_event_loop().run_in_executor(
-            None, upload_to_tos, file_path, filename, user_id, "audio/review"
+        oss_key = await asyncio.get_event_loop().run_in_executor(
+            None, upload_to_oss, file_path, filename, user_id, "audio/review"
         )
-        tos_url = generate_presigned_url(tos_key) if tos_key else None
-        if not tos_url or not tos_key:
+        oss_url = generate_presigned_url(oss_key) if oss_key else None
+        if not oss_url or not oss_key:
             await publish_progress(task_id, 0, error="文件上传失败")
             return
 
@@ -464,7 +464,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
             user_id=user_id,
             audio_filename=filename,
             audio_duration=0,
-            tos_url=tos_key,
+            oss_url=oss_key,
             asr_task_id="",
             raw_text=result.get("raw_text", ""),
             full_text=dialogue_text

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
 from auth import get_current_user
 from services.user_service import get_user_info, update_user_profile
 from services.background_service import save_background, extract_text_from_resume
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from config import TEMP_DIR
 import os
 import uuid
@@ -33,7 +33,7 @@ async def update_profile(nickname: str = None, avatar: str = None, user: dict = 
 #     avatar_path = os.path.join(TEMP_DIR, avatar_filename)
 #     with open(avatar_path, "wb") as buffer:
 #         buffer.write(await file.read())
-#     avatar_object_key = upload_to_tos(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
+#     avatar_object_key = upload_to_oss(avatar_path, avatar_filename, user_id=user["user_id"], directory="avatar")
 #     if avatar_object_key:
 #         # 存储对象路径，而不是完整的URL
 #         update_user_profile(user["user_id"], avatar=avatar_object_key)
@@ -169,7 +169,7 @@ async def upload_background(
             doc_type=doc_type,
             original_filename=original_filename,
             file_type=file_extension,
-            tos_url="",
+            oss_url="",
             extracted_text=extracted_text
         )
         print(f"[INFO] Background saved to database, id: {background_id}")

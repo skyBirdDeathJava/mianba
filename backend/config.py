@@ -20,12 +20,19 @@ RESOURCE_ID = "volc.seedasr.auc"
 FAST_ASR_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash"
 FAST_ASR_RESOURCE_ID = "volc.bigasr.auc_turbo"
 
-# 火山 TOS
-AK = os.getenv("VOLCENGINE_TOS_AK")
-SK = os.getenv("VOLCENGINE_TOS_SK")
-BUCKET = os.getenv("VOLCENGINE_TOS_BUCKET","interview-audio-2026")
-ENDPOINT = os.getenv("VOLCENGINE_TOS_ENDPOINT", "https://tos-cn-beijing.volces.com")
-REGION = os.getenv("VOLCENGINE_TOS_REGION", "cn-beijing")
+# 阿里云 OSS
+OSS_ACCESS_KEY_ID = os.getenv("OSS_ACCESS_KEY_ID", "LTAI5tCQCvyGrbKXZvUzSuj9")
+OSS_ACCESS_KEY_SECRET = os.getenv("OSS_ACCESS_KEY_SECRET", "zmufUGiAZvd9nwN8t4QSI1GpGidA7M")
+OSS_BUCKET = os.getenv("OSS_BUCKET", "interview-review-2026")
+OSS_ENDPOINT = os.getenv("OSS_ENDPOINT", "https://oss-cn-beijing.aliyuncs.com")
+
+# 火山引擎 OCR（VisualService）
+VISUAL_AK = os.getenv("VOLCENGINE_VISUAL_AK")
+VISUAL_SK = os.getenv("VOLCENGINE_VISUAL_SK")
+
+# 火山引擎通用 AK/SK（用于 ASR/方舟等服务）
+AK = os.getenv("VOLCENGINE_ACCESS_KEY")
+SK = os.getenv("VOLCENGINE_SECRET_KEY")
 
 # 豆包大模型
 ARK_API_KEY = os.getenv("ARK_API_KEY")

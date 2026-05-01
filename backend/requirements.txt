@@ -5,6 +5,7 @@ requests
 python-multipart
 volcengine-python-sdk[ark]
 tos
+oss2
 openai
 alibabacloud-dypnsapi20170525
 alibabacloud-tea-openapi

@@ -12,7 +12,7 @@ from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, get_user_membership
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from database import get_db
 from db_operations import update, get_all, get_one
 from datetime import datetime
@@ -184,8 +184,8 @@ async def finish_mock_with_audios(
         async with aiofiles.open(temp_path, 'wb') as f:
             content = await audio.read()
             await f.write(content)
-        tos_key = upload_to_tos(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
-        audio_urls.append(generate_presigned_url(tos_key) if tos_key else None)
+        oss_key = upload_to_oss(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
+        audio_urls.append(generate_presigned_url(oss_key) if oss_key else None)
         try:
             text = recognize_audio_file(temp_path)
         except Exception as e:
@@ -302,7 +302,7 @@ async def upload_mock_video(
             await f.write(content)
 
         video_dir = "video/mock"
-        object_key = upload_to_tos(temp_path, temp_filename, user_id=user["user_id"], directory=video_dir)
+        object_key = upload_to_oss(temp_path, temp_filename, user_id=user["user_id"], directory=video_dir)
         if not object_key:
             raise HTTPException(500, "视频上传失败")
 

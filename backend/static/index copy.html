@@ -2783,59 +2783,17 @@
             }
         }
 
-        function formatSuggestions(text) {
+        function getText(obj) {
+            if (!obj) return '';
+            if (typeof obj === 'string') return obj;
+            return obj.text || '';
+        }
+
+        function escapeHtml(text) {
             if (!text) return '';
-            if (Array.isArray(text)) {
-                let html = '<ol style="margin: 8px 0 0 20px; padding-left: 24px; list-style-type: decimal;">';
-                for (const item of text) {
-                    if (item) {
-                        const itemStr = String(item);
-                        const subItems = itemStr.split('\n').filter(s => s.trim());
-                        if (subItems.length > 1) {
-                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(subItems[0])}`;
-                            html += '<ul style="margin: 4px 0 4px 20px; padding-left: 0; list-style-type: disc;">';
-                            for (let i = 1; i < subItems.length; i++) {
-                                const subLine = subItems[i].trim();
-                                if (subLine && !subLine.match(/^\d+[\.、\)]/)) {
-                                    const cleaned = subLine.replace(/^\*\s*/, '');
-                                    html += `<li style="margin-bottom: 4px; line-height: 1.5;">${escapeHtml(cleaned)}</li>`;
-                                }
-                            }
-                            html += '</ul></li>';
-                        } else {
-                            html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(itemStr)}</li>`;
-                        }
-                    }
-                }
-                html += '</ol>';
-                return html;
-            }
-            const textStr = String(text);
-            const lines = textStr.split('\n');
-            let html = '';
-            let inList = false;
-            let inSubList = false;
-            for (let line of lines) {
-                line = line.trim();
-                if (!line) continue;
-                const listMatch = line.match(/^(\d+)[\.、\)]\s*(.*)/);
-                if (listMatch) {
-                    if (inSubList) { html += '</ul>'; inSubList = false; }
-                    if (!inList) { html += '<ol style="margin: 8px 0 0 20px; padding-left: 24px; list-style-type: decimal;">'; inList = true; }
-                    html += `<li style="margin-bottom: 8px; line-height: 1.5;">${escapeHtml(listMatch[2])}`;
-                } else if (line.startsWith('*')) {
-                    if (!inSubList && inList) { html += '<ul style="margin: 4px 0 4px 20px; padding-left: 0; list-style-type: disc;">'; inSubList = true; }
-                    const cleaned = line.replace(/^\*\s*/, '');
-                    html += `<li style="margin-bottom: 4px; line-height: 1.5;">${escapeHtml(cleaned)}</li>`;
-                } else {
-                    if (inSubList) { html += '</ul>'; inSubList = false; }
-                    if (inList) { html += '</ol>'; inList = false; }
-                    html += `<p style="margin: 8px 0; line-height: 1.5;">${escapeHtml(line)}</p>`;
-                }
-            }
-            if (inSubList) html += '</ul>';
-            if (inList) html += '</ol>';
-            return html;
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         function highlightSemanticKeywords(text) {
@@ -2978,77 +2936,98 @@
             let inList = false;
             let inSection = false;
             let currentSection = '';
+            let hasSectionContent = false;
+            let sectionContentLines = [];
+            
+            function closeSection() {
+                if (inSection && currentSection) {
+                    if (hasSectionContent) {
+                        const sectionColors = {
+                            '专家评价': '#0288d1',
+                            '参考回答': '#7b1fa2'
+                        };
+                        const bgColors = {
+                            '专家评价': '#e3f2fd',
+                            '参考回答': '#f3e5f5'
+                        };
+                        const color = sectionColors[currentSection] || '#333';
+                        const bgColor = bgColors[currentSection] || '#f8f9fa';
+                        html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
+                        html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
+                        html += sectionContentLines.join('');
+                        html += '</div>';
+                    }
+                    inSection = false;
+                    hasSectionContent = false;
+                    sectionContentLines = [];
+                }
+            }
             
             for (let line of lines) {
                 line = line.trim();
-                if (!line) {
-                    html += '<br><br>';
-                    continue;
-                }
+                if (!line) continue;
                 
                 const sectionMatch = line.match(/^【([^】]+)】\s*(.*)/);
                 if (sectionMatch) {
+                    closeSection();
                     if (inList) { html += '</ul>'; inList = false; }
-                    if (inSection && currentSection) {
-                        html += '</div>';
-                    }
                     currentSection = sectionMatch[1];
                     inSection = true;
+                    hasSectionContent = false;
+                    sectionContentLines = [];
                     const sectionContent = sectionMatch[2];
-                    const sectionColors = {
-                        '专家评价': '#0288d1',
-                        '回答思路': '#388e3c',
-                        '参考回答': '#7b1fa2'
-                    };
-                    const bgColors = {
-                        '专家评价': '#e3f2fd',
-                        '回答思路': '#e8f5e9',
-                        '参考回答': '#f3e5f5'
-                    };
-                    const color = sectionColors[currentSection] || '#333';
-                    const bgColor = bgColors[currentSection] || '#f8f9fa';
-                    html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
-                    html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
                     if (sectionContent) {
+                        hasSectionContent = true;
                         const inlineListHtml = parseInlineLists(sectionContent);
                         if (inlineListHtml) {
-                            html += inlineListHtml;
+                            sectionContentLines.push(inlineListHtml);
                         } else {
-                            html += `<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`;
+                            sectionContentLines.push(`<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`);
                         }
                     }
                 } 
                 else if (line.match(/^(\d+)[\.、\)]\s*(.+)/)) {
                     const listMatch = line.match(/^(\d+)[\.、\)]\s*(.+)/);
                     if (!inList) { 
-                        html += '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'; 
+                        sectionContentLines.push('<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'); 
                         inList = true; 
                     }
-                    html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`;
+                    sectionContentLines.push(`<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`);
+                    hasSectionContent = true;
                 } 
                 else if (line.startsWith('*')) {
                     if (!inList) { 
-                        html += '<ul style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: disc;">'; 
+                        sectionContentLines.push('<ul style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: disc;">'); 
                         inList = true; 
                     }
                     const content = line.replace(/^\*\s*/, '');
-                    html += `<li style="margin-bottom: 10px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(content)}</li>`;
+                    sectionContentLines.push(`<li style="margin-bottom: 10px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(content)}</li>`);
+                    hasSectionContent = true;
                 }
                 else {
-                    if (inList) { html += '</ol>'; inList = false; }
-                    const inlineListHtml = parseInlineLists(line);
-                    if (inlineListHtml) {
-                        html += inlineListHtml;
+                    if (inSection) {
+                        if (inList) { sectionContentLines.push('</ol>'); inList = false; }
+                        const inlineListHtml = parseInlineLists(line);
+                        if (inlineListHtml) {
+                            sectionContentLines.push(inlineListHtml);
+                        } else {
+                            sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`);
+                        }
+                        hasSectionContent = true;
                     } else {
-                        html += `<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`;
+                        if (inList) { html += '</ol>'; inList = false; }
+                        const inlineListHtml = parseInlineLists(line);
+                        if (inlineListHtml) {
+                            html += inlineListHtml;
+                        } else {
+                            html += `<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`;
+                        }
                     }
                 }
             }
             
+            closeSection();
             if (inList) html += '</ol>';
-            if (inSection && currentSection) {
-                html += '</div>';
-            }
             return html;
         }
 
@@ -3227,13 +3206,6 @@
                                         <span style="font-weight: 700; color: #00897b; font-size: 16px;">专家优化建议</span>
                                     </div>
                                     <div style="line-height: 1.7; color: #333; font-size: 14px;">${formatOptimizedAnswer(pair.optimized_answer)}</div>
-                                    ${pair.suggestions ? `<div style="margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.8); border-radius: 12px; border-left: 4px solid #00bcd4; box-shadow: 0 2px 12px rgba(0,188,212,0.2);">
-                                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
-                                            <span style="font-size: 18px;">💡</span>
-                                            <span style="font-weight: 700; color: #00897b; font-size: 15px;">面试Tips</span>
-                                        </div>
-                                        ${formatSuggestions(pair.suggestions)}
-                                    </div>` : ''}
                                     <div class="feedback-buttons" style="margin-top: 18px; display: flex; gap: 12px; justify-content: flex-end;">
                                         <button class="feedback-btn useful" data-qa-index="${globalIndex-1}" data-useful="1">👍 有用</button>
                                         <button class="feedback-btn useless" data-qa-index="${globalIndex-1}" data-useful="0">👎 没用</button>
@@ -3402,7 +3374,6 @@
                             <p><strong>你的回答：</strong> ${getText(pair.answer) || '（未回答）'}</p>
                             <div style="background: #fff5f5; padding: 16px; border-radius: 8px; margin: 15px 0;">
                                 <strong>✨ 专家优化建议</strong><p>${pair.optimized_answer}</p>
-                                ${pair.suggestions ? `<div style="margin-top: 8px;"><strong>💡 面试Tips：</strong>${formatSuggestions(pair.suggestions)}</div>` : ''}
                             </div></div><hr style="margin: 20px 0; border: 1px solid #eee;">`;
                         idx++;
                     }
@@ -3457,49 +3428,6 @@
             }
         }
 
-        function formatSuggestionsForText(text) {
-            if (!text) return '';
-            if (Array.isArray(text)) {
-                let result = '';
-                for (let i = 0; i < text.length; i++) {
-                    const item = String(text[i]);
-                    const subItems = item.split('\n').filter(s => s.trim());
-                    if (subItems.length > 1) {
-                        result += `${i+1}. ${subItems[0]}\n`;
-                        for (let j = 1; j < subItems.length; j++) {
-                            const subLine = subItems[j].trim();
-                            if (subLine && !subLine.match(/^\d+[\.、\)]/)) {
-                                const cleaned = subLine.replace(/^\*\s*/, '');
-                                result += `  • ${cleaned}\n`;
-                            }
-                        }
-                    } else {
-                        result += `${i+1}. ${item}\n`;
-                    }
-                }
-                return result;
-            }
-            const textStr = String(text);
-            const lines = textStr.split('\n');
-            let result = '';
-            let listNum = 0;
-            for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed) continue;
-                const listMatch = trimmed.match(/^(\d+)[\.、\)]\s*(.*)/);
-                if (listMatch) {
-                    listNum = parseInt(listMatch[1]);
-                    result += `${listNum}. ${listMatch[2]}\n`;
-                } else if (trimmed.startsWith('*')) {
-                    const cleaned = trimmed.replace(/^\*\s*/, '');
-                    result += `  • ${cleaned}\n`;
-                } else {
-                    result += `${trimmed}\n`;
-                }
-            }
-            return result;
-        }
-
         function copyReport() {
             const canCopy = window.currentReportPermissions ? window.currentReportPermissions.can_copy : userPermissions.can_copy;
             if (!canCopy) {
@@ -3510,8 +3438,7 @@
             let idx = 1;
             for (const pair of analysisResult?.qa_pairs || []) {
                 if (pair.optimized_answer) {
-                    const suggestionsText = pair.suggestions ? `面试Tips：\n${formatSuggestionsForText(pair.suggestions)}` : '';
-                    text += `问题 ${idx}\n面试官问：${getText(pair.question)}\n你的回答：${getText(pair.answer) || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n${suggestionsText}\n---\n\n`;
+                    text += `问题 ${idx}\n面试官问：${getText(pair.question)}\n你的回答：${getText(pair.answer) || '（未回答）'}\n专家优化建议：${pair.optimized_answer}\n---\n\n`;
                     idx++;
                 }
             }

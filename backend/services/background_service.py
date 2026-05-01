@@ -44,7 +44,7 @@ def extract_text_from_resume(file_path: str, file_extension: str) -> str:
             raise HTTPException(status_code=500, detail="OCR识别失败")
     return ""
 
-def save_background(user_id: str, doc_type: str, original_filename: str, file_type: str, tos_url: str, extracted_text: str):
+def save_background(user_id: str, doc_type: str, original_filename: str, file_type: str, oss_url: str, extracted_text: str):
     background_id = str(uuid.uuid4())
     with get_db() as conn:
         if doc_type == "resume":
@@ -57,7 +57,7 @@ def save_background(user_id: str, doc_type: str, original_filename: str, file_ty
             "doc_type": doc_type,
             "original_filename": original_filename,
             "file_type": file_type,
-            "tos_url": tos_url,
+            "oss_url": oss_url,
             "extracted_text": extracted_text,
             "text_length": len(extracted_text),
             "is_active": True,

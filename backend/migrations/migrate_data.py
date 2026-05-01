@@ -309,14 +309,14 @@ def migrate_interview_records(cursor, tinydb_data):
             
             cursor.execute("""
                 INSERT INTO interview_records 
-                (record_id, user_id, audio_filename, audio_duration, tos_url, asr_task_id,
+                (record_id, user_id, audio_filename, audio_duration, oss_url, asr_task_id,
                  raw_text, full_text, speaker_roles, qa_pairs, analysis_result, status, created_at, updated_at)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON DUPLICATE KEY UPDATE
                 user_id = VALUES(user_id),
                 audio_filename = VALUES(audio_filename),
                 audio_duration = VALUES(audio_duration),
-                tos_url = VALUES(tos_url),
+                oss_url = VALUES(oss_url),
                 asr_task_id = VALUES(asr_task_id),
                 raw_text = VALUES(raw_text),
                 full_text = VALUES(full_text),
@@ -330,7 +330,7 @@ def migrate_interview_records(cursor, tinydb_data):
                 record.get("user_id"),
                 record.get("audio_filename"),
                 record.get("audio_duration"),
-                record.get("tos_url"),
+                record.get("oss_url"),
                 record.get("asr_task_id"),
                 record.get("raw_text"),
                 record.get("full_text"),
@@ -359,7 +359,7 @@ def migrate_user_backgrounds(cursor, tinydb_data):
         try:
             cursor.execute("""
                 INSERT INTO user_backgrounds 
-                (background_id, user_id, doc_type, original_filename, file_type, tos_url,
+                (background_id, user_id, doc_type, original_filename, file_type, oss_url,
                  extracted_text, text_length, is_active, created_at, updated_at)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON DUPLICATE KEY UPDATE
@@ -367,7 +367,7 @@ def migrate_user_backgrounds(cursor, tinydb_data):
                 doc_type = VALUES(doc_type),
                 original_filename = VALUES(original_filename),
                 file_type = VALUES(file_type),
-                tos_url = VALUES(tos_url),
+                oss_url = VALUES(oss_url),
                 extracted_text = VALUES(extracted_text),
                 text_length = VALUES(text_length),
                 is_active = VALUES(is_active),
@@ -378,7 +378,7 @@ def migrate_user_backgrounds(cursor, tinydb_data):
                 bg.get("doc_type"),
                 bg.get("original_filename"),
                 bg.get("file_type"),
-                bg.get("tos_url"),
+                bg.get("oss_url"),
                 bg.get("extracted_text"),
                 bg.get("text_length"),
                 bg.get("is_active", False),
