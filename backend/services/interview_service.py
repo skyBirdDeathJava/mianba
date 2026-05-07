@@ -78,7 +78,7 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = 4
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, tos_url: str, asr_task_id: str,
+def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, oss_url: str, asr_task_id: str,
                            raw_text: str = "", full_text: str = "", speaker_roles: Dict = None,
                            qa_pairs: List = None, status: str = "pending",
                            can_export: bool = False, can_copy: bool = False,
@@ -90,7 +90,7 @@ def save_interview_record(user_id: str, audio_filename: str, audio_duration: int
             "user_id": user_id,
             "audio_filename": audio_filename,
             "audio_duration": audio_duration,
-            "tos_url": tos_url,
+            "oss_url": oss_url,
             "asr_task_id": asr_task_id,
             "raw_text": raw_text,
             "full_text": full_text,
@@ -201,7 +201,6 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
 
 def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
                                 speaker_roles: Dict, qa_pairs: List,
-                                extra_context: str = "",
                                 title: str = "",
                                 summary: Dict = None,
                                 can_export: bool = False, can_copy: bool = False,
@@ -217,7 +216,7 @@ def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
             "user_id": user_id,
             "audio_filename": audio_filename,
             "audio_duration": 0,
-            "tos_url": "",
+            "oss_url": "",
             "asr_task_id": "",
             "raw_text": raw_text,
             "full_text": full_text,

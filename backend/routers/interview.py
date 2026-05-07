@@ -8,7 +8,7 @@ from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text, safe_json_loads
@@ -32,6 +32,8 @@ class FeedbackRequest(BaseModel):
 
 @router.post("/api/upload_and_recognize")
 async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    loop = asyncio.get_event_loop()
+
     # 1. 文件格式验证
     allowed = [".mp3", ".mp4", ".m4a", ".aac", ".wav", ".amr", ".avi", ".aiff", ".flac", ".flv", ".mkv", ".mpeg", ".ogg", ".opus", ".webm", ".wma", ".wmv"]
     ext = os.path.splitext(file.filename)[1].lower()
@@ -48,90 +50,60 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     except Exception as e:
         raise HTTPException(500, f"保存临时文件失败: {str(e)}")
 
-    # 3. 获取音频时长（秒）—— 多方法 fallback
+    # 3. 获取音频时长（秒）—— 多方法 fallback（异步执行）
     duration_sec = None
     error_msgs = []
 
-    # 方法1: ffprobe（最可靠）
-    try:
-        cmd = [
-            "ffprobe", "-v", "error", "-show_entries",
-            "format=duration", "-of", "default=noprint_wrappers=1:nokey=1",
-            file_path
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
-        if result.returncode == 0 and result.stdout.strip():
-            duration_sec = float(result.stdout.strip())
-            print(f"[INFO] ffprobe 获取时长成功: {duration_sec}秒")
-    except FileNotFoundError:
-        error_msgs.append("ffprobe 未安装或不在 PATH 中")
-    except Exception as e:
-        error_msgs.append(f"ffprobe 执行失败: {str(e)}")
-
-    # 方法2: mutagen 专用 MP4 解析（针对 .m4a）
-    if duration_sec is None and ext == ".m4a":
+    def _get_duration_sync(fp, fext):
+        nonlocal error_msgs
+        d = None
+        msgs = []
+        # 方法1: ffprobe
         try:
-            from mutagen.mp4 import MP4
-            audio = MP4(file_path)
-            if audio and audio.info.length:
-                duration_sec = audio.info.length
-                print(f"[INFO] mutagen.mp4 获取时长成功: {duration_sec}秒")
-            else:
-                raise ValueError("MP4 对象无时长信息")
-        except Exception as e:
-            error_msgs.append(f"mutagen.mp4 解析失败: {str(e)}")
-
-    # 方法3: mutagen 通用 File（回退）
-    if duration_sec is None:
+            cmd1 = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", fp]
+            r1 = subprocess.run(cmd1, capture_output=True, text=True, timeout=10)
+            if r1.returncode == 0 and r1.stdout.strip():
+                return float(r1.stdout.strip())
+        except:
+            msgs.append("ffprobe 不可用")
+        # 方法2: mutagen
         try:
             from mutagen import File as MutagenFile
-            audio = MutagenFile(file_path)
-            if audio and hasattr(audio.info, 'length'):
-                duration_sec = audio.info.length
-                print(f"[INFO] mutagen 通用解析成功: {duration_sec}秒")
-            else:
-                raise ValueError("通用解析无时长信息")
-        except Exception as e:
-            error_msgs.append(f"mutagen 通用解析失败: {str(e)}")
-
-    # 方法4: ffmpeg 命令行兜底（比 ffprobe 更宽松）
-    if duration_sec is None:
+            aud = MutagenFile(fp)
+            if aud and hasattr(aud.info, 'length'):
+                return aud.info.length
+        except:
+            msgs.append("mutagen 不可用")
+        # 方法3: ffmpeg 兜底
         try:
-            cmd = [
-                "ffmpeg", "-i", file_path, "-f", "null", "-"
-            ]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
-            match = re.search(r"Duration: (\d{2}):(\d{2}):(\d{2}\.\d{2})", result.stderr)
-            if match:
-                h, m, s = match.groups()
-                duration_sec = int(h) * 3600 + int(m) * 60 + float(s)
-                print(f"[INFO] ffmpeg 获取时长成功: {duration_sec}秒")
-            else:
-                raise ValueError("无法从 ffmpeg 输出解析时长")
-        except FileNotFoundError:
-            error_msgs.append("ffmpeg 未安装或不在 PATH 中")
-        except Exception as e:
-            error_msgs.append(f"ffmpeg 执行失败: {str(e)}")
+            cmd3 = ["ffmpeg", "-i", fp, "-f", "null", "-"]
+            r3 = subprocess.run(cmd3, capture_output=True, text=True, timeout=15)
+            m = re.search(r"Duration: (\d{2}):(\d{2}):(\d{2}\.\d{2})", r3.stderr)
+            if m:
+                h, mn, s = m.groups()
+                return int(h)*3600 + int(mn)*60 + float(s)
+        except:
+            msgs.append("ffmpeg 不可用")
+        error_msgs = msgs
+        return None
 
-    # 最终判断
+    duration_sec = await loop.run_in_executor(None, _get_duration_sync, file_path, ext)
     if duration_sec is None:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(
-            400,
-            detail=f"无法获取音频时长，尝试了多种方法均失败:\n" + "\n".join(error_msgs)
-        )
+        raise HTTPException(400, detail=f"无法获取音频时长:\n" + "\n".join(error_msgs))
 
-    duration_min = (int(duration_sec) + 59) // 60  # 向上取整分钟
+    duration_min = (int(duration_sec) + 59) // 60
 
     # 4. 检查用户是否有可用复盘次数以及最大时长限制
     from services.quota_service import get_user_max_review_duration, has_review_quota
-    if not has_review_quota(user["user_id"]):
+    has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
+    if not has_quota:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
 
-    max_duration = get_user_max_review_duration(user["user_id"])
+    max_duration = await loop.run_in_executor(None, get_user_max_review_duration, user["user_id"])
     if max_duration == 0:
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -141,11 +113,10 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
 
-    # 5. 通过检查后，上传原始音频到 TOS
-    loop = asyncio.get_event_loop()
-    tos_key = await loop.run_in_executor(None, upload_to_tos, file_path, file.filename, user["user_id"], "audio/review")
-    tos_url = generate_presigned_url(tos_key) if tos_key else None
-    if not tos_url or not tos_key:
+    # 5. 通过检查后，上传原始音频到 OSS
+    oss_key = await loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
+    oss_url = generate_presigned_url(oss_key) if oss_key else None
+    if not oss_url or not oss_key:
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "文件上传失败")
@@ -153,14 +124,14 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     # 6. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
     try:
         result = await loop.run_in_executor(None, recognize_audio_qwen, file_path)
-        record_id = save_interview_record(
-            user_id=user["user_id"],
-            audio_filename=file.filename,
-            audio_duration=duration_min,
-            tos_url=tos_key,  # 保存 object_key，而不是签名 URL
-            asr_task_id="",
-            raw_text=result.get("raw_text", ""),
-            full_text=result.get("full_text", "")
+        record_id = await loop.run_in_executor(None, save_interview_record,
+            user["user_id"],
+            file.filename,
+            duration_min,
+            oss_key,
+            "",
+            result.get("raw_text", ""),
+            result.get("full_text", "")
         )
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -172,17 +143,18 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
 
 @router.post("/api/analyze")
 async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
-    if not has_review_quota(user["user_id"]):
+    loop = asyncio.get_event_loop()
+    has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
+    if not has_quota:
         raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
 
-    loop = asyncio.get_event_loop()
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
     dialogue = req.dialogue_text
     if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
-    prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
+    prompt = build_analysis_prompt(dialogue, resume_text, project_text)
     try:
         result_str = await call_deepseek_v4_flash(prompt)
         json_str = extract_json_from_text(result_str)
@@ -195,7 +167,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     except Exception as e:
         raise HTTPException(500, f"复盘分析失败: {str(e)}")
 
-    success, level = check_and_deduct_review_with_level(user["user_id"])
+    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请稍后重试")
 
@@ -227,10 +199,10 @@ async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user
 
 @router.post("/api/analyze_text")
 async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current_user)):
-    if not has_review_quota(user["user_id"]):
-        raise HTTPException(402, detail="无可用复盘包，请购买")
-
     loop = asyncio.get_event_loop()
+    has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
+    if not has_quota:
+        raise HTTPException(402, detail="无可用复盘包，请购买")
 
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
@@ -240,7 +212,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     if len(dialogue_text) > 25000:
         dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
-    prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, req.extra_context)
+    prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
     try:
         result_str = await loop.run_in_executor(None, call_doubao_llm, prompt)
         json_str = extract_json_from_text(result_str)
@@ -253,7 +225,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     except Exception as e:
         raise HTTPException(500, f"分析失败: {str(e)}")
 
-    success, level = check_and_deduct_review_with_level(user["user_id"])
+    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
     if not success:
         raise HTTPException(402, detail="扣减次数失败，请重试")
 
@@ -261,7 +233,7 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     benefit_type = level if level else "basic"
 
     if req.record_id:
-        update_interview_result(
+        await loop.run_in_executor(None, lambda: update_interview_result(
             req.record_id,
             dialogue_text,
             dialogue_text,
@@ -271,22 +243,21 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
             can_export=is_premium,
             can_copy=is_premium,
             benefit_type=benefit_type
-        )
+        ))
         record_id = req.record_id
     else:
-        record_id = save_text_interview_record(
+        record_id = await loop.run_in_executor(None, lambda: save_text_interview_record(
             user_id=user["user_id"],
             raw_text=dialogue_text,
             full_text=dialogue_text,
             speaker_roles=result.get("speaker_roles", {}),
             qa_pairs=result.get("qa_pairs", []),
-            extra_context=req.extra_context,
             title=req.title,
             summary=result.get("summary") or None,
             can_export=is_premium,
             can_copy=is_premium,
             benefit_type=benefit_type
-        )
+        ))
 
     return {"success": True, "record_id": record_id, "benefit_type": benefit_type, **result}
 
@@ -341,14 +312,14 @@ async def get_user_feedback(user: dict = Depends(get_current_user)):
 
 
 from services.task_manager import create_task, publish_progress
-from services.tos_service import upload_to_tos, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url
 from services.quota_service import has_review_quota, check_and_deduct_review_with_level
 from services.background_service import get_active_backgrounds
 from utils.helpers import extract_json_from_text, safe_json_loads
 
 
 @router.post("/api/upload_and_analyze_async")
-async def upload_and_analyze_async(file: UploadFile = File(...), extra_context: str = "", user: dict = Depends(get_current_user)):
+async def upload_and_analyze_async(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     """异步上传并分析：立即返回 task_id，通过 SSE 推送进度"""
     temp_dir = TEMP_DIR
     os.makedirs(temp_dir, exist_ok=True)
@@ -362,7 +333,7 @@ async def upload_and_analyze_async(file: UploadFile = File(...), extra_context: 
     task_id = create_task()
     await publish_progress(task_id, 5, "文件已接收，开始处理...")
 
-    asyncio.create_task(_background_process(temp_path, file.filename, extra_context, user["user_id"], task_id))
+    asyncio.create_task(_background_process(temp_path, file.filename, user["user_id"], task_id))
 
     return {"success": True, "task_id": task_id, "message": "任务已提交"}
 
@@ -399,7 +370,7 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 
         # 3. LLM 分析
         await publish_progress(task_id, 30, "正在分析面试内容...")
-        prompt = build_analysis_prompt(dialogue, resume_text, project_text, req.extra_context)
+        prompt = build_analysis_prompt(dialogue, resume_text, project_text)
         result_str = await call_deepseek_llm_async(prompt)
 
         # 4. 解析结果
@@ -439,16 +410,16 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
         await publish_progress(task_id, 0, error=f"分析失败: {error_msg}")
 
 
-async def _background_process(file_path: str, filename: str, extra_context: str, user_id: str, task_id: str):
+async def _background_process(file_path: str, filename: str, user_id: str, task_id: str):
     """后台处理任务"""
     try:
-        # 1. 上传原始音频到 TOS
+        # 1. 上传原始音频到 OSS
         await publish_progress(task_id, 10, "正在上传录音文件...")
-        tos_key = await asyncio.get_event_loop().run_in_executor(
-            None, upload_to_tos, file_path, filename, user_id, "audio/review"
+        oss_key = await asyncio.get_event_loop().run_in_executor(
+            None, upload_to_oss, file_path, filename, user_id, "audio/review"
         )
-        tos_url = generate_presigned_url(tos_key) if tos_key else None
-        if not tos_url or not tos_key:
+        oss_url = generate_presigned_url(oss_key) if oss_key else None
+        if not oss_url or not oss_key:
             await publish_progress(task_id, 0, error="文件上传失败")
             return
 
@@ -464,7 +435,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
             user_id=user_id,
             audio_filename=filename,
             audio_duration=0,
-            tos_url=tos_key,
+            oss_url=oss_key,
             asr_task_id="",
             raw_text=result.get("raw_text", ""),
             full_text=dialogue_text
@@ -482,7 +453,7 @@ async def _background_process(file_path: str, filename: str, extra_context: str,
         if len(dialogue_text) > 25000:
             dialogue_text = dialogue_text[:4000] + "\n\n...(中间内容已省略，保留关键部分)...\n\n" + dialogue_text[-4000:]
 
-        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text, extra_context)
+        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
 
         await publish_progress(task_id, 60, "专家正在分析回答质量...")
         result_str = await call_deepseek_v4_flash(prompt)

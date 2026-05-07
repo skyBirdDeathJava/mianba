@@ -797,8 +797,8 @@
     <div class="navbar">
         <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
         <div class="nav-links">
-            <a href="/index copy.html">面试复盘</a>
-            <a href="/mock_interview.html">模拟面试</a>
+            <a href="/index copy.html">专家复盘</a>
+            <a href="/mock_interview.html">真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html" class="nav-btn">购买套餐</a>
             <a href="/profile.html">个人中心</a>
@@ -885,8 +885,52 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
                 </div>
+                <!-- 快速复盘 -->
+                <div class="pricing-card" data-product-id="single_30min" data-type="times" data-price="6.9" data-times="1" data-max-duration="30">
+                    <div class="package-name">快速复盘</div>
+                    <div class="package-price">¥6.9</div>
+                    <div class="package-desc">1次复盘 · 30天有效</div>
+                    <div class="unit-price">单次仅 ¥6.9</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🎙️ 1次专家复盘</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长30分钟</span></li>
+                        <li>📊 问答对提取</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF/WORD</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
+                    <button class="btn-buy" onclick="buyPackage(this)">🎯 快速拿下</button>
+                </div>
+                <!-- 标准复盘 -->
+                <div class="pricing-card" data-product-id="single_45min" data-type="times" data-price="8.9" data-times="1" data-max-duration="45">
+                    <div class="package-name">标准复盘</div>
+                    <div class="package-price">¥8.9</div>
+                    <div class="package-desc">1次复盘 · 30天有效</div>
+                    <div class="unit-price">单次仅 ¥8.9</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长45分钟</span></li>
+                        <li>📊 问答对提取</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF/WORD</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
+                    <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
+                </div>
                 <!-- 高级复盘 -->
-                <div class="pricing-card" data-product-id="single_short" data-type="times" data-price="9.9" data-times="1" data-max-duration="60">
+                <div class="pricing-card" data-product-id="single_60min" data-type="times" data-price="9.9" data-times="1" data-max-duration="60">
                     <div class="package-name">高级复盘</div>
                     <div class="package-price">¥9.9</div>
                     <div class="package-desc">1次复盘 · 30天有效</div>
@@ -907,15 +951,16 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <!-- 资深复盘 -->
-                <div class="pricing-card" data-product-id="single_long" data-type="times" data-price="12.9" data-times="1" data-max-duration="120">
-                    <div class="package-name">资深复盘</div>
+                <!-- 深度复盘 -->
+                <div class="pricing-card" data-product-id="single_90min" data-type="times" data-price="12.9" data-times="1" data-max-duration="90">
+                    <div class="popular-badge">🔥 深度优选</div>
+                    <div class="package-name">深度复盘</div>
                     <div class="package-price">¥12.9</div>
                     <div class="package-desc">1次复盘 · 30天有效</div>
                     <div class="unit-price">单次仅 ¥12.9</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
@@ -931,7 +976,7 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 精选5次包 -->
-                <div class="pricing-card" data-product-id="pack5" data-type="times" data-price="39.9" data-times="5" data-max-duration="120">
+                <div class="pricing-card" data-product-id="pack5" data-type="times" data-price="39.9" data-times="5" data-max-duration="90">
                     <div class="popular-badge">🔥 最受欢迎 · 限时热卖</div>
                     <div class="package-name">精选5次复盘</div>
                     <div class="package-price">¥39.9</div>
@@ -939,7 +984,7 @@
                     <div class="unit-price">相当于每次仅 ¥7.98</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 5次资深专家复盘</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
@@ -955,14 +1000,14 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 尊享10次包 -->
-                <div class="pricing-card" data-product-id="pack10" data-type="times" data-price="69.9" data-times="10" data-max-duration="120">
+                <div class="pricing-card" data-product-id="pack10" data-type="times" data-price="69.9" data-times="10" data-max-duration="90">
                     <div class="package-name">尊享10次复盘</div>
                     <div class="package-price">¥69.9</div>
                     <div class="package-desc">10次复盘 · 180天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.99</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 10次资深专家复盘</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
@@ -1079,7 +1124,7 @@
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>          
@@ -1097,16 +1142,16 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="89.9" data-review-times="5" data-mock-times="5">
+                <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
                     <div class="package-name">实力进阶</div>
-                    <div class="package-price">¥89.9</div>
+                    <div class="package-price">¥85.9</div>
                     <div class="package-desc">5次复盘 + 5次模拟 · 90天有效</div>
-                    <div class="unit-price">单次仅 ¥8.99</div>
+                    <div class="unit-price">单次仅 ¥8.59</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 5次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 5次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1124,15 +1169,15 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <div class="pricing-card" data-product-id="bundle_10" data-type="bundle" data-price="139.9" data-review-times="10" data-mock-times="10">
+                <div class="pricing-card" data-product-id="bundle_10" data-type="bundle" data-price="135.9" data-review-times="10" data-mock-times="10">
                     <div class="package-name">王者之路</div>
-                    <div class="package-price">¥139.9</div>
+                    <div class="package-price">¥135.9</div>
                     <div class="package-desc">10次复盘 + 10次模拟 · 180天有效</div>
-                    <div class="unit-price">单次仅 ¥7</div>
+                    <div class="unit-price">单次仅 ¥6.8</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 10次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 10次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                          <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1162,16 +1207,38 @@
                 </div>
             </div>
             <div class="pricing-grid">
-                <!-- 月度会员 -->
-                <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="59.9">
-                    <div class="package-name">面侠·月卡</div>
-                    <div class="package-price">¥59.9</div>
-                    <div class="package-desc">30天有效 · 每月4次复盘+4次模拟</div>
-                    <div class="unit-price">月均仅 ¥59.9</div>
+                <!-- 测试会员 -->
+                <div class="pricing-card" data-product-id="test_membership" data-type="membership" data-price="0.1">
+                    <div style="position: absolute; top: -8px; right: -8px; background: #ff6b6b; color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; transform: rotate(15deg);">🧪 测试商品</div>
+                    <div class="package-name">🔧 测试会员</div>
+                    <div class="package-price">¥0.1</div>
+                    <div class="package-desc">30天有效 · 复盘1次+模拟1次（与月卡权益一致）</div>
+                    <div class="unit-price">仅需 0.1 元</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每月4次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每月4次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
+                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
+                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
+                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
+                        <li>📊 问答对提取</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF/WORD</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <button class="btn-buy" onclick="buyPackage(this)">🧪 测试购买</button>
+                </div>
+                <!-- 月度会员 -->
+                <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="79.9">
+                    <div class="package-name">面侠·月卡</div>
+                    <div class="package-price">¥79.9</div>
+                    <div class="package-desc">30天有效 · 每日复盘1次+模拟1次</div>
+                    <div class="unit-price">约 ¥1/次</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1185,16 +1252,16 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 季度会员 -->
-                <div class="pricing-card" data-product-id="quarterly" data-type="membership" data-price="129.9">
+                <div class="pricing-card" data-product-id="quarterly" data-type="membership" data-price="199.9">
                     <div class="popular-badge">⭐ 热销推荐 · 限时特惠</div>
                     <div class="package-name">面师·季卡</div>
-                    <div class="package-price">¥129.9</div>
-                    <div class="package-desc">90天有效 · 每月8次复盘+8次模拟</div>
-                    <div class="unit-price">月均仅 ¥43.3</div>
+                    <div class="package-price">¥199.9</div>
+                    <div class="package-desc">90天有效 · 每日复盘1次+模拟1次</div>
+                    <div class="unit-price">约 ¥0.72/次</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每月8次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每月8次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1208,15 +1275,15 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 年度会员 -->
-                <div class="pricing-card" data-product-id="annual" data-type="membership" data-price="399">
+                <div class="pricing-card" data-product-id="annual" data-type="membership" data-price="599">
                     <div class="package-name">面尊·年卡</div>
-                    <div class="package-price">¥399</div>
-                    <div class="package-desc">365天有效 · 每月12次复盘+12次模拟</div>
-                    <div class="unit-price">月均仅 ¥33.25</div>
+                    <div class="package-price">¥599</div>
+                    <div class="package-desc">365天有效 · 每日复盘1次+模拟1次</div>
+                    <div class="unit-price">约 ¥0.55/次</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每月12次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每月12次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1231,15 +1298,15 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 终身会员 -->
-                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="899">
+                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="1499">
                     <div class="package-name">面神·终身</div>
-                    <div class="package-price">¥899</div>
-                    <div class="package-desc">永久有效 · 一次购买，终身受益</div>
-                    <div class="unit-price">日均不足 0.25 元</div>
+                    <div class="package-price">¥1499</div>
+                    <div class="package-desc">永久有效 · 每日复盘1次+模拟1次</div>
+                    <div class="unit-price">约 ¥0.41/次</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每月12次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每月12次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长120分钟</span></li>
+                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
@@ -1339,14 +1406,15 @@
             let productId = card.dataset.productId;
             let price = card.dataset.price;
             
-            // 获取数量
+            // 获取数量（会员类商品没有数量选择器，默认1）
             const quantityInput = card.querySelector('.quantity-input');
-            const quantity = parseInt(quantityInput.value) || 1;
+            const quantity = quantityInput ? (parseInt(quantityInput.value) || 1) : 1;
             
             // 计算总价
             const unitPrice = parseFloat(price);
             const totalPrice = (unitPrice * quantity).toFixed(2);
             
+            const originalText = btn.innerText;
             btn.disabled = true;
             btn.innerText = '创建订单...';
             try {
@@ -1365,12 +1433,12 @@
                 } else {
                     alert(data.message || '下单失败');
                     btn.disabled = false;
-                    btn.innerText = '🎯 拿下Offer';
+                    btn.innerText = originalText;
                 }
             } catch (error) {
                 alert('网络错误，请重试');
                 btn.disabled = false;
-                btn.innerText = '🎯 拿下Offer';
+                btn.innerText = originalText;
             }
         }
 

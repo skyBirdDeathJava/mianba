@@ -1355,6 +1355,125 @@
             max-height: 250px;
         }
     }
+
+    /* 好评如潮 */
+    .testimonials-section {
+        margin: 48px 0;
+    }
+    .testimonials-section .section-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+    .testimonials-section .section-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1a1a2e;
+    }
+    .testimonials-section .section-header .sub {
+        font-size: 14px;
+        color: #999;
+        margin-top: 6px;
+    }
+    .testimonials-track {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        overflow: hidden;
+        padding: 8px 4px;
+        position: relative;
+    }
+    .testimonials-inner {
+        display: flex;
+        gap: 20px;
+        transition: transform 0.5s ease;
+    }
+    .testimonial-card {
+        flex: 0 0 calc((100% - 40px) / 3);
+        min-width: 0;
+        background: linear-gradient(135deg, #ffffff, #fff8f8);
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid #ffe0e0;
+        box-shadow: 0 4px 16px rgba(255,107,107,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .testimonial-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(255,107,107,0.15);
+    }
+    .testimonial-card .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .testimonial-card .avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b6b, #667eea);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: white;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    .testimonial-card .user-info {
+        flex: 1;
+    }
+    .testimonial-card .user-info .name {
+        font-weight: 600;
+        font-size: 15px;
+        color: #1a1a2e;
+    }
+    .testimonial-card .user-info .meta {
+        font-size: 12px;
+        color: #999;
+    }
+    .testimonial-card .stars {
+        color: #ffb74d;
+        font-size: 14px;
+        letter-spacing: 2px;
+    }
+    .testimonial-card .comment {
+        font-size: 14px;
+        color: #444;
+        line-height: 1.7;
+        flex: 1;
+    }
+    .testimonial-card .tag {
+        display: inline-block;
+        background: linear-gradient(135deg, #fff0f0, #ffe8e8);
+        color: #ff6b6b;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+        align-self: flex-start;
+    }
+    .testimonials-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+    }
+    .testimonials-dots span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ddd;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .testimonials-dots span.active {
+        background: #ff6b6b;
+        width: 24px;
+        border-radius: 4px;
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -1365,7 +1484,7 @@
         </div>
         <div class="nav-links">
             <a href="#" id="reviewLink">专家复盘</a>
-            <a href="#" id="mockLink">模拟面试</a>
+            <a href="#" id="mockLink">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
             <a href="#" id="buyLink">购买套餐</a>
         </div>
@@ -1519,6 +1638,18 @@
         <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗面豆，连续签到额外奖励！</p>
     </div>
 
+    <!-- 好评如潮 -->
+    <div class="testimonials-section">
+        <div class="section-header">
+            <h2>💬 好评如潮</h2>
+            <div class="sub">面吧已累计帮助 <strong style="color:#ff6b6b;">1000+</strong> 求职者拿到心仪 Offer</div>
+        </div>
+        <div class="testimonials-track" id="testimonialsTrack">
+            <div class="testimonials-inner" id="testimonialsInner"></div>
+        </div>
+        <div class="testimonials-dots" id="testimonialsDots"></div>
+    </div>
+
     <div class="intro-section">
         <div class="intro-grid">
             <div class="intro-item">
@@ -1547,9 +1678,9 @@
                 <p>生成详细的面试复盘报告，包含问答详情、优化建议和改进方向，支持PDF导出</p>
             </div>
             <div class="intro-item">
-                <div class="intro-icon">👥</div>
-                <h3>社区面经共享</h3>
-                <p>查看真实面试者的完整问答，学习他人的面试技巧和经验，互补成长，共同进步</p>
+                <div class="intro-icon">🪙</div>
+                <h3>每日签到免费拿</h3>
+                <p>每日签到、邀请好友赚面豆，攒够可免费兑换专业复盘、AI模拟面试等权益，越用越划算</p>
             </div>
         </div>
     </div>
@@ -2206,7 +2337,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('modalInviteCode').textContent = data.invite_code;
-                    const link = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${data.invite_code}`;
+                    const link = `https://represents-collection-raw-york.trycloudflare.com?invite=${data.invite_code}`;
                     document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
@@ -2232,7 +2363,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${inviteCode}`;
+            const link = `https://represents-collection-raw-york.trycloudflare.com?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -2336,7 +2467,7 @@
 
 👇 点击链接领取福利
 
-https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
+https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2362,7 +2493,7 @@ https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
 
 👇 点击链接领取福利
 
-https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
+https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -2381,7 +2512,7 @@ https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}`;
+            const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
             const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
 上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
@@ -2503,6 +2634,95 @@ ${url}
             }
         });
 
+        // ====== 好评如潮 ======
+        const TESTIMONIALS = [
+            { avatar: '👩', name: '小鹿', title: '产品经理', stars: 5, tag: '⏱ 节省时间', text: '再也不用手动整理面经了！录音一传，问答对自动提取，原来半天的复盘时间，现在几分钟就能完成，节省了大量时间' },
+            { avatar: '👨', name: 'Hank', title: '后端开发', stars: 5, tag: '🎯 面试技巧提升', text: '一直有回放录音羞耻症，不敢听自己的回答。面吧直接帮我分析出回答中的逻辑漏洞和改进方向，比我自己听十遍都有用' },
+            { avatar: '👩', name: '小林', title: '前端开发', stars: 5, tag: '💪 信心倍增', text: '面试官说我回答得没有条理，面吧的优化建议直接给了我答题框架，学会"首先/其次/最后"结构后，后续面试明显顺畅多了' },
+            { avatar: '👨', name: 'Alex', title: '算法工程师', stars: 5, tag: '🔥 秋招上岸', text: '秋招面了十几家，每次都用面吧复盘，从一面挂到最终拿到大厂SP offer。复盘报告里的参考回答真的很有帮助' },
+            { avatar: '👩', name: 'Catherine', title: '数据分析师', stars: 5, tag: '🌟 专家级反馈', text: '比我花钱找的付费模拟面试质量还高，优化建议结合了我的简历背景，很有针对性，不是套话' },
+            { avatar: '👨', name: 'Tony', title: '全栈开发', stars: 5, tag: '🎤 真实演练', text: '以前自己复盘总以为掌握了，但一到真实面试就卡壳。模拟面试还原了当时的面试场景，一题一题过真实问题，通过开口表达才发现自己还差得远，练完再去面明显不一样了' },
+            { avatar: '👩', name: 'Vivian', title: 'HR转产品', stars: 4, tag: '🔄 持续进步', text: '跨行转产品经理最怕面试露怯，面吧帮我一遍遍打磨回答，每次复盘都比上一次进步，终于拿到了产品offer' },
+            { avatar: '👨', name: 'David', title: 'Java开发', stars: 5, tag: '🤖 模拟面试太真实', text: '模拟面试的问题就是从我的真实面试记录里提取的，AI面试官追问的角度和大厂面试官一模一样，练完直接去面了' },
+            { avatar: '👩', name: 'Lily', title: '测试开发', stars: 5, tag: '📊 量化表现', text: '模拟面试会通过我的语音表达量化评分，哪些地方逻辑清晰、哪些地方表述混乱一目了然，还能通过视频回放不断复盘纠正，比我自己闷头练高效太多了' },
+            { avatar: '👨', name: '老张', title: '后端开发', stars: 5, tag: '🏆 跳槽成功', text: '面吧真是个宝藏，工作经历结合复盘很专业，帮我梳理了项目亮点和表达逻辑，最终拿到涨薪30%的offer' },
+            { avatar: '👩', name: '小诗', title: '运营策划', stars: 5, tag: '💬 面试更自信', text: '以前面试总是紧张到语无伦次，面吧帮我分析出语言表达上的问题，通过模拟面试反复练习，现在面试自信多了' },
+            { avatar: '👨', name: '阿坤', title: '数据开发', stars: 5, tag: '🔁 巩固练习', text: '复盘看完优化建议以为懂了，一模拟面试才发现表达出来完全是两回事。模拟面试帮我巩固了复盘学到的技巧，通过反复演练真正内化成自己的回答能力' },
+        ];
+
+        const CARDS_PER_PAGE = 3;
+        const TOTAL_PAGES = Math.ceil(TESTIMONIALS.length / CARDS_PER_PAGE);
+        let testimonialPage = 0;
+        let testimonialTimer = null;
+
+        function renderTestimonials() {
+            const inner = document.getElementById('testimonialsInner');
+            const dots = document.getElementById('testimonialsDots');
+            if (!inner) return;
+
+            inner.innerHTML = TESTIMONIALS.map(t => {
+                const stars = '★'.repeat(t.stars) + '☆'.repeat(5 - t.stars);
+                return `
+                    <div class="testimonial-card">
+                        <div class="card-header">
+                            <div class="avatar">${t.avatar}</div>
+                            <div class="user-info">
+                                <div class="name">${t.name}</div>
+                                <div class="meta">${t.title}</div>
+                            </div>
+                            <div class="stars">${stars}</div>
+                        </div>
+                        <div class="tag">${t.tag}</div>
+                        <div class="comment">"${t.text}"</div>
+                    </div>
+                `;
+            }).join('');
+
+            dots.innerHTML = Array.from({ length: TOTAL_PAGES }, (_, i) =>
+                `<span class="${i === 0 ? 'active' : ''}" data-page="${i}"></span>`
+            ).join('');
+
+            dots.querySelectorAll('span').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const page = parseInt(dot.dataset.page);
+                    goToPage(page);
+                    resetAutoPlay();
+                });
+            });
+        }
+
+        function goToPage(page) {
+            const inner = document.getElementById('testimonialsInner');
+            const track = document.getElementById('testimonialsTrack');
+            const dots = document.getElementById('testimonialsDots');
+            if (!inner || !dots) return;
+            testimonialPage = Math.max(0, Math.min(page, TOTAL_PAGES - 1));
+            inner.style.transform = `translateX(-${testimonialPage * track.offsetWidth}px)`;
+            dots.querySelectorAll('span').forEach((dot, i) => {
+                dot.className = i === testimonialPage ? 'active' : '';
+            });
+        }
+
+        function nextPage() {
+            goToPage((testimonialPage + 1) % TOTAL_PAGES);
+        }
+
+        function resetAutoPlay() {
+            if (testimonialTimer) clearInterval(testimonialTimer);
+            testimonialTimer = setInterval(nextPage, 4000);
+        }
+
+        function initTestimonials() {
+            renderTestimonials();
+            resetAutoPlay();
+            const track = document.getElementById('testimonialsTrack');
+            if (track) {
+                track.addEventListener('mouseenter', () => { if (testimonialTimer) clearInterval(testimonialTimer); });
+                track.addEventListener('mouseleave', resetAutoPlay);
+            }
+            window.addEventListener('resize', () => goToPage(testimonialPage));
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             await updateNav();
             await fetchSignStatusAndBeans();
@@ -2543,6 +2763,7 @@ ${url}
             document.getElementById('codeLoginBtn').addEventListener('click', codeLogin);
             document.getElementById('passwordLoginBtn').addEventListener('click', passwordLogin);
             document.getElementById('registerBtn').addEventListener('click', register);
+            initTestimonials();
         });
     </script>
 </body>

@@ -6,8 +6,17 @@ from database import init_db
 from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events
 from services.ocr_service import init_visual_service
 import os
+import asyncio
+import concurrent.futures
 
 app = FastAPI()
+
+# 在应用启动时设置更大的线程池
+@app.on_event("startup")
+async def setup_executor():
+    executor = concurrent.futures.ThreadPoolExecutor(max_workers=32)
+    loop = asyncio.get_running_loop()
+    loop.set_default_executor(executor)
 
 app.add_middleware(
     CORSMiddleware,

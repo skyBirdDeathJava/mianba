@@ -551,32 +551,37 @@ def get_user_stats(user_id: str):
             t2 = time.time()
             print(f"[DEBUG] get_mysql_conn took {t2 - t1:.2f}s")
 
-            # 1. 计算优化次数 - 获取所有记录后循环计算
+            # 1. 计算复盘次数 - 统计所有复盘记录
             cursor.execute("""
-                SELECT qa_pairs FROM interview_records WHERE user_id = %s AND status = 'completed'
+                SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s
             """, [user_id])
+            total_reviews = cursor.fetchone()["cnt"]
 
-            t3 = time.time()
-            print(f"[DEBUG] fetch qa_pairs took {t3 - t2:.2f}s")
-
-            total_optimizations = 0
-            completed_records = cursor.fetchall()
-
-            for rec in completed_records:
-                qa_pairs = rec.get("qa_pairs", "[]")
-                if isinstance(qa_pairs, str):
+            # 2. 计算累计优化回答数（QA 对总数）
+            cursor.execute("""
+                SELECT qa_pairs FROM interview_records WHERE user_id = %s
+            """, [user_id])
+            total_qa_pairs = 0
+            row_count = 0
+            for rec in cursor.fetchall():
+                row_count += 1
+                qa = rec.get("qa_pairs", "[]")
+                if qa is None:
+                    continue
+                if isinstance(qa, str):
                     import json
                     try:
-                        qa_list = json.loads(qa_pairs)
-                        total_optimizations += len(qa_list)
+                        parsed = json.loads(qa)
+                        if isinstance(parsed, list):
+                            total_qa_pairs += len(parsed)
                     except:
                         pass
-                elif isinstance(qa_pairs, list):
-                    total_optimizations += len(qa_pairs)
+                elif isinstance(qa, (list, tuple)):
+                    total_qa_pairs += len(qa)
+            print(f"[DEBUG] total_qa_pairs: rows={row_count}, total={total_qa_pairs}")
+            saved_hours = round(total_qa_pairs * 0.5, 1)
 
-            saved_hours = round(total_optimizations * 0.5, 1)
-
-            # 2. 模拟面试统计
+            # 2. 模拟面试统计（已改用 mock_interview_reports 表）
             t4 = time.time()
             cursor.execute("SELECT COUNT(*) as mock_count FROM mock_interview_reports WHERE user_id = %s", [user_id])
             total_mock_simulations = cursor.fetchone()["mock_count"]
@@ -591,7 +596,7 @@ def get_user_stats(user_id: str):
             # 统计本周复盘
             cursor.execute("""
                 SELECT DATE(created_at) as dt, COUNT(*) as cnt
-                FROM interview_records WHERE user_id = %s AND status = 'completed'
+                FROM interview_records WHERE user_id = %s
                     AND created_at >= %s GROUP BY DATE(created_at)
             """, [user_id, start_of_week.isoformat()])
 
@@ -637,9 +642,11 @@ def get_user_stats(user_id: str):
         t6 = time.time()
         print(f"[DEBUG] get_user_stats total: {t6 - t1:.2f}s")
         return {
-            "total_optimizations": total_optimizations,
+            "total_optimizations": total_qa_pairs,
             "saved_hours": saved_hours,
             "total_mock_simulations": total_mock_simulations,
+            "total_reviews": total_reviews,
+            "total_qa_pairs": total_qa_pairs,
             "weekly_review": weekly_review,
             "weekly_mock": weekly_mock
         }

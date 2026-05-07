@@ -1,10 +1,15 @@
 import os
 import uuid
 from datetime import datetime
-import tos
-from config import AK, SK, BUCKET, ENDPOINT, REGION
+import oss2
+from config import OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET, OSS_ENDPOINT
 
-def upload_to_tos(file_path, original_filename, user_id=None, directory="audio"):
+def get_oss_bucket():
+    auth = oss2.Auth(OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET)
+    bucket = oss2.Bucket(auth, OSS_ENDPOINT, OSS_BUCKET)
+    return bucket
+
+def upload_to_oss(file_path, original_filename, user_id=None, directory="audio"):
     if not os.path.exists(file_path):
         print(f"[ERROR] file not found: {file_path}")
         return None
@@ -22,26 +27,20 @@ def upload_to_tos(file_path, original_filename, user_id=None, directory="audio")
     else:
         object_key = f"{directory}/{date_dir}/{timestamp}_{user_id}_{safe_name}{ext}"
     try:
-        client = tos.TosClientV2(ak=AK, sk=SK, endpoint=ENDPOINT, region=REGION)
+        bucket = get_oss_bucket()
         print(f"[INFO] uploading: {file_path} -> {object_key}")
-        result = client.put_object_from_file(BUCKET, object_key, file_path)
-        print(f"[OK] upload done, status={result.status_code}")
-        
-        return object_key  # 返回 object_key，而不是签名 URL
+        result = bucket.put_object_from_file(object_key, file_path)
+        print(f"[OK] upload done, status={result.status}")
+        return object_key
     except Exception as e:
         print(f"[ERROR] upload failed: {e}")
         return None
 
 def generate_presigned_url(object_key, expires=3600):
     try:
-        client = tos.TosClientV2(ak=AK, sk=SK, endpoint=ENDPOINT, region=REGION)
-        signed_url = client.pre_signed_url(
-            http_method=tos.HttpMethodType.Http_Method_Get,
-            bucket=BUCKET,
-            key=object_key,
-            expires=expires
-        )
-        return signed_url.signed_url
+        bucket = get_oss_bucket()
+        signed_url = bucket.sign_url('GET', object_key, expires)
+        return signed_url
     except Exception as e:
         print(f"[ERROR] generate presigned url failed: {e}")
         return None

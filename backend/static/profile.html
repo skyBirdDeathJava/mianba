@@ -637,6 +637,12 @@
             .stats-row {
                 gap: 12px;
             }
+            .trend-card > div {
+                flex-direction: column !important;
+            }
+            #achievementPanel {
+                min-width: unset !important;
+            }
         }
         .bottom-contact {
             display: flex;
@@ -1008,8 +1014,8 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <span class="nav-link" onclick="goToReview()">面试复盘</span>
-            <span class="nav-link" onclick="location.href='/mock_interview.html'">模拟面试</span>
+            <span class="nav-link" onclick="goToReview()">专家复盘</span>
+            <span class="nav-link" onclick="location.href='/mock_interview.html'">真实场景模拟</span>
             <span class="nav-link" onclick="location.href='/exchange.html'">兑换中心</span>
             <span class="nav-link" onclick="location.href='/buy.html'">购买套餐</span>
         </div>
@@ -1062,17 +1068,17 @@
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="totalOptimizations">0</div>
-                <div class="stat-label">资深面试官已为你优化回答</div>
+                <div class="stat-label">已累计优化回答</div>
                 <div style="font-size: 12px; color:#9aa0a6;">≈ 节省 <span id="savedHours">0</span> 小时</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pointsRemaining">0</div>
+                <div class="stat-label">复盘剩余次数</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="totalMockSimulations">0</div>
                 <div class="stat-label">已完成模拟面试</div>
                 <div style="font-size: 12px; color:#9aa0a6;">真实场景模拟练习</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="pointsRemaining">0</div>
-                <div class="stat-label">复盘剩余次数</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="mockInterviewTimes">0</div>
@@ -1087,7 +1093,7 @@
 
         <!-- 会员权益摘要 -->
         <div id="membershipBenefits" style="margin-top: 12px; background: #fff8f0; border-radius: 16px; padding: 12px; text-align: center; font-size: 13px;">
-            <span>✨ 升级会员可享：每周3-5次专家复盘 · 每周3-5次AI模拟 · 不限时长 · 优先处理 · 导出报告 · 无水印 · 全文复制 ✨</span>
+            <span>✨ 升级会员可享：每日1次专家复盘 · 每日1次AI模拟 · 不限时长 · 优先处理 · 导出报告 · 无水印 · 全文复制 ✨</span>
             <a href="/buy.html" style="color: #ff6b6b; margin-left: 12px; text-decoration: none; font-weight: 600;">查看会员套餐 →</a>
         </div>
 
@@ -1097,29 +1103,29 @@
                 <span class="membership-title" id="membershipTitle"></span>
                 <span class="membership-expire" id="membershipExpire"></span>
             </div>
-            <div class="progress-item" id="reviewWeeklyProgress">
-                <div class="progress-label">
-                    <span>本周复盘进度</span>
-                    <span id="reviewWeeklyUsed">0/0</span>
-                </div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" id="reviewProgressFill" style="width:0%"></div></div>
-            </div>
-            <div class="progress-item" id="mockWeeklyProgress">
-                <div class="progress-label">
-                    <span>本周模拟面试进度</span>
-                    <span id="mockWeeklyUsed">0/0</span>
-                </div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" id="mockProgressFill" style="width:0%"></div></div>
-            </div>
+            <ul class="package-features" id="membershipFeatures" style="list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;">
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">🎙️ 每日1次资深专家复盘</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">🤖 每日1次AI真实面试模拟</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">⏱️ 录音最长90分钟</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">⏰ AI模拟时长不限</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">📝 逐题评分+反馈</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">🚀 优先处理通道</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">📊 问答对提取</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">🎬 面试视频回放</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">📆 报告永久保存</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">✍️ 全文复制</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">💾 导出PDF/WORD</li>
+                 <li style="background:#f0f4ff;border-radius:20px;padding:4px 12px;font-size:12px;color:#333;">✨ 无水印</li>
+             </ul>
         </div>
 
         <!-- 次数包明细 -->
         <div class="quotas-card">
             <div class="quotas-header" id="toggleQuotasBtn">
                 <h3>📦 我的权益包</h3>
-                <span class="toggle-icon" id="toggleIcon">▼</span>
+                <span class="toggle-icon" id="toggleIcon">▲</span>
             </div>
-            <div id="quotasList" class="quotas-list">
+            <div id="quotasList" class="quotas-list open">
                 <div class="empty-state">暂无权益包，去购买套餐吧～</div>
             </div>
         </div>
@@ -1164,8 +1170,44 @@
         <!-- 本周使用趋势 -->
         <div class="trend-card" style="background: white; border-radius: 24px; padding: 20px; margin-bottom: 24px;">
             <h3 style="font-size: 16px; margin-bottom: 12px;">📊 本周使用趋势</h3>
-            <canvas id="weeklyChart" width="400" height="200" style="width:100%; max-width:500px; height:auto;"></canvas>
-            <div id="weeklyData" style="font-size: 12px; color:#9aa0a6; text-align: center; margin-top: 8px;"></div>
+            <div style="display: flex; gap: 20px; align-items: stretch;">
+                <div style="flex: 1; min-width: 0;">
+                    <canvas id="weeklyChart" width="400" height="200" style="width:100%; max-width:500px; height:auto;"></canvas>
+                    <div id="weeklyData" style="font-size: 12px; color:#9aa0a6; text-align: center; margin-top: 8px;"></div>
+                </div>
+                <div id="achievementPanel" style="min-width: 260px; display: flex; flex-direction: column; gap: 12px;">
+                    <div id="currentBadgeCard" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: 24px 20px; text-align: center; position: relative; overflow: hidden;">
+                        <div style="font-size: 52px; line-height: 1;" id="badgeIcon">🥚</div>
+                        <div style="font-size: 18px; font-weight: 700; color: #fff; margin-top: 8px;" id="badgeName">面试新手</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;" id="badgeDesc">已累计复盘 <span id="badgeOptCount">0</span> 次</div>
+                        <div id="badgeProgressSection" style="margin-top: 12px; background: rgba(255,255,255,0.15); border-radius: 20px; height: 6px; overflow: hidden;">
+                            <div id="badgeProgressFill" style="width: 0%; height: 100%; background: #fff; border-radius: 20px; transition: width 0.6s ease;"></div>
+                        </div>
+                        <div style="font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 4px;" id="badgeNextText">下一成就：<span id="badgeNextName">面试学徒</span>（<span id="badgeProgressText">0/10</span>）</div>
+                        <div style="font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 6px;">已累计优化 <span id="qaPairsCount">0</span> 个回答</div>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 16px; padding: 14px;">
+                        <div style="font-size: 13px; font-weight: 600; color: #333; margin-bottom: 10px;">🏅 已解锁成就</div>
+                        <div id="badgeList" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <span style="font-size: 13px; color: #999;">暂无</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <div style="flex: 1; background: #f0f4ff; border-radius: 14px; padding: 12px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: 700; color: #667eea;" id="totalSavedHoursDisplay">0</div>
+                            <div style="font-size: 11px; color: #888;">⏱ 节省(小时)</div>
+                        </div>
+                        <div style="flex: 1; background: #fff8e1; border-radius: 14px; padding: 12px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: 700; color: #f57c00;" id="totalMockDisplay">0</div>
+                            <div style="font-size: 11px; color: #888;">🎯 模拟面试</div>
+                        </div>
+                        <div style="flex: 1; background: #fff5f5; border-radius: 14px; padding: 12px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: 700; color: #ff6b6b;" id="totalReviewDisplay">0</div>
+                            <div style="font-size: 11px; color: #888;">📝 已优化回答</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- 选项卡 -->
@@ -1344,16 +1386,6 @@
                     document.getElementById('membershipTitle').innerHTML = `👑 ${planName}`;
                     const expireDate = data.membership.expire_at ? new Date(data.membership.expire_at).toLocaleDateString() : '永久';
                     document.getElementById('membershipExpire').innerHTML = expireDate === '永久' ? '永久有效' : `有效期至 ${expireDate}`;
-
-                    const reviewUsed = data.membership.review_used_week || 0;
-                    const reviewTotal = data.membership.review_total_week || 0;
-                    const mockUsed = data.membership.mock_used_week || 0;
-                    const mockTotal = data.membership.mock_total_week || 0;
-
-                    document.getElementById('reviewWeeklyUsed').innerText = `${reviewUsed}/${reviewTotal}`;
-                    document.getElementById('reviewProgressFill').style.width = reviewTotal ? `${(reviewUsed/reviewTotal)*100}%` : '0%';
-                    document.getElementById('mockWeeklyUsed').innerText = `${mockUsed}/${mockTotal}`;
-                    document.getElementById('mockProgressFill').style.width = mockTotal ? `${(mockUsed/mockTotal)*100}%` : '0%';
                 } else {
                     const membershipCard = document.getElementById('membershipCard');
                     if (membershipCard) membershipCard.style.display = 'none';
@@ -1369,13 +1401,88 @@
                 const res = await fetchWithAuth('/api/user/stats');
                 const data = await res.json();
                 if (data.success) {
-                    document.getElementById('totalOptimizations').innerText = data.total_optimizations || 0;
+                    document.getElementById('totalOptimizations').innerText = data.total_qa_pairs || 0;
                     document.getElementById('savedHours').innerText = data.saved_hours || 0;
                     document.getElementById('totalMockSimulations').innerText = data.total_mock_simulations || 0;
                     renderWeeklyChart(data.weekly_review || [], data.weekly_mock || []);
+
+                    const totalOpt = data.total_optimizations || 0;
+                    const savedHours = data.saved_hours || 0;
+                    const totalMock = data.total_mock_simulations || 0;
+                    const totalReviews = data.total_reviews || 0;
+                    const totalQaPairs = data.total_qa_pairs || 0;
+
+                    document.getElementById('totalAnalyzes').innerText = totalReviews;
+                    document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
+                    document.getElementById('totalMockDisplay').innerText = totalMock;
+                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('qaPairsCount').innerText = totalQaPairs;
+
+                    renderAchievementBadges(totalReviews);
                 }
             } catch (error) {
                 console.error('加载统计数据失败:', error);
+            }
+        }
+
+        const BADGE_TIERS = [
+            { id: 'egg', name: '面试新手', icon: '🥚', min: 0, max: 9, color: '#9e9e9e' },
+            { id: 'apprentice', name: '面试学徒', icon: '🌱', min: 10, max: 24, color: '#4caf50' },
+            { id: 'expert', name: '面试达人', icon: '⭐', min: 25, max: 49, color: '#2196f3' },
+            { id: 'master', name: '面试大师', icon: '🏆', min: 50, max: 99, color: '#9c27b0' },
+            { id: 'king', name: '面试王者', icon: '👑', min: 100, max: Infinity, color: '#ff6b6b' },
+        ];
+
+        function renderAchievementBadges(totalOpt) {
+            let currentBadge = BADGE_TIERS[0];
+            let nextBadge = null;
+
+            for (let i = 0; i < BADGE_TIERS.length; i++) {
+                if (totalOpt >= BADGE_TIERS[i].min) {
+                    currentBadge = BADGE_TIERS[i];
+                    nextBadge = BADGE_TIERS[i + 1] || null;
+                }
+            }
+
+            const gradientMap = {
+                'egg': 'linear-gradient(135deg, #9e9e9e 0%, #757575 100%)',
+                'apprentice': 'linear-gradient(135deg, #4caf50 0%, #2e7d32 100%)',
+                'expert': 'linear-gradient(135deg, #42a5f5 0%, #1565c0 100%)',
+                'master': 'linear-gradient(135deg, #ab47bc 0%, #6a1b9a 100%)',
+                'king': 'linear-gradient(135deg, #ff6b6b 0%, #c62828 100%)',
+            };
+
+            const card = document.getElementById('currentBadgeCard');
+            card.style.background = gradientMap[currentBadge.id] || gradientMap.egg;
+
+            document.getElementById('badgeIcon').textContent = currentBadge.icon;
+            document.getElementById('badgeName').textContent = currentBadge.name;
+            document.getElementById('badgeOptCount').textContent = totalOpt;
+
+            if (nextBadge) {
+                const progress = Math.min((totalOpt - currentBadge.min) / (nextBadge.min - currentBadge.min) * 100, 100);
+                document.getElementById('badgeProgressFill').style.width = progress + '%';
+                document.getElementById('badgeNextName').textContent = nextBadge.name;
+                document.getElementById('badgeProgressText').textContent = `${totalOpt}/${nextBadge.min}`;
+                document.getElementById('badgeProgressSection').style.display = 'block';
+                document.getElementById('badgeNextText').style.display = 'block';
+            } else {
+                document.getElementById('badgeProgressFill').style.width = '100%';
+                document.getElementById('badgeNextName').textContent = '已满级';
+                document.getElementById('badgeProgressText').textContent = `${totalOpt}（已达最高）`;
+                document.getElementById('badgeProgressSection').style.display = 'block';
+                document.getElementById('badgeNextText').style.display = 'block';
+            }
+
+            const badgeList = document.getElementById('badgeList');
+            const unlocked = BADGE_TIERS.filter(b => totalOpt >= b.min);
+            if (unlocked.length > 0) {
+                badgeList.innerHTML = unlocked.map(b => `
+                    <span style="display: inline-flex; align-items: center; gap: 4px; background: white; border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #333; box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
+                        <span style="font-size: 18px;">${b.icon}</span>
+                        <span>${b.name}</span>
+                    </span>
+                `).join('');
             }
         }
 
@@ -1384,9 +1491,11 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const width = canvas.clientWidth || 400;
-            const height = 180;
+            const panel = document.getElementById('achievementPanel');
+            const height = panel ? Math.max(panel.offsetHeight, 180) : 180;
             canvas.width = width;
             canvas.height = height;
+            canvas.style.height = height + 'px';
             ctx.clearRect(0, 0, width, height);
 
             // 创建一周的数据结构，默认值为0
@@ -1531,9 +1640,9 @@
                 ctx.fillText(`周${dayLabels[i]}`, x, height - 12);
             });
 
-            // 图例
-            const legendX = width - 100;
-            const legendY = 20;
+            // 图例（左侧，避免被曲线遮挡）
+            const legendX = 10;
+            const legendY = 10;
             ctx.strokeStyle = '#ff6b6b';
             ctx.lineWidth = 3;
             ctx.beginPath();
@@ -1547,11 +1656,11 @@
             ctx.strokeStyle = '#ffb347';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(legendX, legendY + 30);
-            ctx.lineTo(legendX + 20, legendY + 30);
+            ctx.moveTo(legendX, legendY + 25);
+            ctx.lineTo(legendX + 20, legendY + 25);
             ctx.stroke();
             ctx.fillStyle = '#333';
-            ctx.fillText('模拟', legendX + 26, legendY + 35);
+            ctx.fillText('模拟', legendX + 26, legendY + 30);
 
             // 底部汇总
             const totalReview = reviewCounts.reduce((a,b) => a+b, 0);
@@ -1569,8 +1678,62 @@
                 const data = await res.json();
                 const container = document.getElementById('quotasList');
                 if (container) {
+                    let html = '';
+
+                    // 会员信息（如果有）
+                    if (data.success && data.membership) {
+                        const m = data.membership;
+                        let planName = '';
+                        switch (m.plan_id) {
+                            case 'monthly': planName = '月卡会员'; break;
+                            case 'quarterly': planName = '季卡会员'; break;
+                            case 'annual': planName = '年卡会员'; break;
+                            case 'lifetime': planName = '终身会员'; break;
+                            default: planName = '会员';
+                        }
+                        const expireText = m.expire_at ? new Date(m.expire_at).toLocaleDateString() : '永久';
+                        html += `
+                            <div class="quota-item" style="background: linear-gradient(135deg, #fff8f0, #fff0e0); border: 1px solid #ffd699;">
+                                <div class="quota-name" style="font-size:15px;">👑 ${escapeHtml(planName)}</div>
+                                <div class="quota-detail">
+                                    <span>📅 ${expireText} 到期</span>
+                                </div>
+                                <div style="display:flex;gap:12px;margin-top:10px;">
+                                    <div style="flex:1;background:#fff;border-radius:12px;padding:10px 12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                                        <div style="font-size:20px;font-weight:700;color:#ff6b6b;">${m.review_used}/${m.review_total}</div>
+                                        <div style="font-size:11px;color:#999;margin-top:2px;">📝 已复盘次数</div>
+                                        <div style="background:#f0f0f0;border-radius:10px;height:4px;margin-top:6px;overflow:hidden;">
+                                            <div style="width:${m.review_total ? (m.review_used/m.review_total*100) : 0}%;background:linear-gradient(90deg,#ff6b6b,#ee5a24);height:100%;border-radius:10px;transition:width 0.5s;"></div>
+                                        </div>
+                                    </div>
+                                    <div style="flex:1;background:#fff;border-radius:12px;padding:10px 12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                                        <div style="font-size:20px;font-weight:700;color:#f57c00;">${m.mock_used}/${m.mock_total}</div>
+                                        <div style="font-size:11px;color:#999;margin-top:2px;">🎯 已完成模拟</div>
+                                        <div style="background:#f0f0f0;border-radius:10px;height:4px;margin-top:6px;overflow:hidden;">
+                                            <div style="width:${m.mock_total ? (m.mock_used/m.mock_total*100) : 0}%;background:linear-gradient(90deg,#f57c00,#ff9800);height:100%;border-radius:10px;transition:width 0.5s;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;border-top:1px solid #ffd699;padding-top:8px;">
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">🎙️ 每日1次复盘</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">🤖 每日1次模拟</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">⏱️ 录音最长90分钟</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">⏰ AI模拟时长不限</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">📝 逐题评分+反馈</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">🚀 优先处理</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">📊 问答对提取</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">🎬 面试视频回放</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">📆 报告永久保存</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">✍️ 全文复制</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">💾 导出PDF/WORD</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">✨ 无水印</span>
+                                </div>
+                            </div>`;
+                    }
+
+                    // 次数包明细
                     if (data.success && data.items && data.items.length > 0) {
-                        container.innerHTML = data.items.map(item => {
+                        html += data.items.map(item => {
                             let nameText = item.product_name || '次数包';
                             let timesText = '';
                             if (item.review_times > 0 && item.mock_times > 0) {
@@ -1599,6 +1762,10 @@
                                 </div>
                             `;
                         }).join('');
+                    }
+
+                    if (html) {
+                        container.innerHTML = html;
                     } else {
                         container.innerHTML = '<div class="empty-state">暂无权益包，去购买套餐吧～</div>';
                     }
@@ -1649,7 +1816,7 @@
             }
             
             const inviteCode = document.getElementById('inviteCode').textContent;
-            const inviteLink = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${inviteCode}`;
+            const inviteLink = `https://represents-collection-raw-york.trycloudflare.com?invite=${inviteCode}`;
             document.getElementById('posterInviteCode').textContent = inviteCode;
             const modal = document.getElementById('posterModal');
             const posterContainer = document.getElementById('posterContainer');
@@ -1712,7 +1879,7 @@
 
 👇 点击链接领取福利
 
-https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
+https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1731,7 +1898,7 @@ https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}`;
+            const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
             const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
 
 上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
@@ -2169,19 +2336,10 @@ ${url}
                         case 'lifetime': planName = '终身会员'; break;
                         default: planName = '面友';
                     }
-                    document.getElementById('membershipName').textContent = planName;
-                    document.getElementById('membershipExpire').textContent = `有效期至：${data.membership.expire_at || '未知'}`;
-
-                    const reviewTotal = data.membership.review_quota || 0;
-                    const mockTotal = data.membership.mock_quota || 0;
-                    const reviewUsed = data.usage?.review_used || 0;
-                    const mockUsed = data.usage?.mock_used || 0;
-                    document.getElementById('reviewTotal').textContent = reviewTotal;
-                    document.getElementById('mockTotal').textContent = mockTotal;
-                    document.getElementById('reviewWeeklyUsed').textContent = `${reviewUsed}/${reviewTotal}`;
-                    document.getElementById('reviewProgressFill').style.width = reviewTotal ? `${(reviewUsed/reviewTotal)*100}%` : '0%';
-                    document.getElementById('mockWeeklyUsed').textContent = `${mockUsed}/${mockTotal}`;
-                    document.getElementById('mockProgressFill').style.width = mockTotal ? `${(mockUsed/mockTotal)*100}%` : '0%';
+                    const membershipNameEl = document.getElementById('membershipName');
+                    if (membershipNameEl) membershipNameEl.textContent = planName;
+                    const membershipExpireEl = document.getElementById('membershipExpire');
+                    if (membershipExpireEl) membershipExpireEl.textContent = `有效期至：${data.membership.expire_at || '未知'}`;
                 } else {
                     const membershipCard = document.getElementById('membershipCard');
                     if (membershipCard) membershipCard.style.display = 'none';
@@ -2192,15 +2350,30 @@ ${url}
             if (statsRes.ok) {
                 const data = await statsRes.json();
                 if (data.success) {
-                    document.getElementById('totalOptimizations').textContent = data.total_optimizations || 0;
+                    document.getElementById('totalOptimizations').textContent = data.total_qa_pairs || 0;
                     document.getElementById('savedHours').textContent = data.saved_hours || 0;
                     document.getElementById('totalMockSimulations').textContent = data.total_mock_simulations || 0;
                     renderWeeklyChart(data.weekly_review || [], data.weekly_mock || []);
+
+                    const totalOpt = data.total_optimizations || 0;
+                    const savedHours = data.saved_hours || 0;
+                    const totalMock = data.total_mock_simulations || 0;
+                    const totalReviews = data.total_reviews || 0;
+                    const totalQaPairs = data.total_qa_pairs || 0;
+
+                    document.getElementById('totalAnalyzes').textContent = totalReviews;
+                    document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
+                    document.getElementById('totalMockDisplay').innerText = totalMock;
+                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('qaPairsCount').innerText = totalQaPairs;
+
+                    renderAchievementBadges(totalReviews);
                 }
             }
 
             // 并行加载次数包明细和收藏列表
             await Promise.all([loadQuotaItems(), loadFavorites()]);
+            loadMembershipQuotas();
 
             switchTab('favorites');
 
@@ -2288,7 +2461,7 @@ ${url}
                     <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘</div>
                     <div style="margin-top: 8px;">我的邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px;">👇 点击链接领取福利</div>
-                    <div style="margin-top: 8px; font-size: 11px;">https://universal-electronics-cheers-fleet.trycloudflare.com?invite=XXXXXX</div>
+                    <div style="margin-top: 8px; font-size: 11px;">https://represents-collection-raw-york.trycloudflare.com?invite=XXXXXX</div>
                     <div style="margin-top: 8px;">（注册时填写邀请码，双方各得1次免费专业复盘）</div>
                     <div style="margin-top: 8px;">✨让每一次面试都有回响，助你拿下心仪Offer！</div>
                 </div>
