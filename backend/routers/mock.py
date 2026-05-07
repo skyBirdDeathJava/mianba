@@ -20,6 +20,7 @@ import json
 import os
 import uuid
 import aiofiles
+import asyncio
 from config import TEMP_DIR
 
 router = APIRouter()
@@ -34,11 +35,12 @@ class AnswerRequest(BaseModel):
 
 @router.post("/api/mock/create")
 async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depends(get_current_user)):
-    if not check_and_deduct_mock(user["user_id"]):
+    loop = asyncio.get_event_loop()
+    if not await loop.run_in_executor(None, check_and_deduct_mock, user["user_id"]):
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
 
     if req.record_type == "interview":
-        record = get_interview_record(req.record_id, user["user_id"])
+        record = await loop.run_in_executor(None, get_interview_record, req.record_id, user["user_id"])
         if not record:
             raise HTTPException(404, "面试记录不存在")
         qa_pairs = record.get("qa_pairs", [])
@@ -46,7 +48,7 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
             qa_pairs = json.loads(qa_pairs)
         audio_filename = record.get("audio_filename", "面试复盘")
     elif req.record_type == "mock_report":
-        report = get_mock_report(req.record_id, user["user_id"])
+        report = await loop.run_in_executor(None, get_mock_report, req.record_id, user["user_id"])
         if not report:
             raise HTTPException(404, "模拟面试报告不存在")
         qa_pairs = report.get("qa_pairs", [])
@@ -65,8 +67,8 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
     original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-    session_id = create_mock_session(user["user_id"], original_record_id, questions, optimized_answers)
-    previous = get_previous_session(user["user_id"], original_record_id)
+    session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers)
+    previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
     return {
         "success": True,
         "session_id": session_id,
@@ -77,14 +79,16 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
 @router.get("/api/mock/session/{session_id}")
 async def get_mock_session_endpoint(session_id: str, user: dict = Depends(get_current_user)):
-    session = get_mock_session(session_id, user["user_id"])
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
     if not session:
         raise HTTPException(404, "会话不存在")
     return {"success": True, "session": session}
 
 @router.get("/api/mock/next_question/{session_id}")
 async def get_next_question(session_id: str, user: dict = Depends(get_current_user)):
-    session = get_mock_session(session_id, user["user_id"])
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
     if not session:
         raise HTTPException(404, "会话不存在")
     if session["status"] == "completed":
@@ -102,7 +106,8 @@ async def get_next_question(session_id: str, user: dict = Depends(get_current_us
 
 @router.post("/api/mock/answer")
 async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_user)):
-    session = get_mock_session(req.session_id, user["user_id"])
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, req.session_id, user["user_id"])
     if not session:
         raise HTTPException(404, "会话不存在")
     if session["status"] == "completed":
@@ -116,38 +121,42 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
         raise HTTPException(400, "所有问题已回答完毕")
 
     if req.answer == "__PROGRESS_ONLY__":
-        update_session_progress(req.session_id, current + 1)
+        await loop.run_in_executor(None, update_session_progress, req.session_id, current + 1)
         finished = (current + 1 >= len(questions))
         if finished:
-            complete_session(req.session_id, session.get("total_score", 0))
+            await loop.run_in_executor(None, complete_session, req.session_id, session.get("total_score", 0))
         return {"success": True, "finished": finished}
 
     question = questions[current]
     optimized_answer = optimized[current] if current < len(optimized) else ""
 
-    score, feedback = evaluate_answer(question, req.answer, optimized_answer)
-    save_response(req.session_id, current, req.answer, score, feedback, optimized_answer)
+    score, feedback = await loop.run_in_executor(None, evaluate_answer, question, req.answer, optimized_answer)
+    await loop.run_in_executor(None, save_response, req.session_id, current, req.answer, score, feedback, optimized_answer)
 
     new_total = session.get("total_score", 0) + score
-    update_session_progress(req.session_id, current + 1)
+    await loop.run_in_executor(None, update_session_progress, req.session_id, current + 1)
 
-    with get_db() as conn:
-        update(conn, "mock_sessions", {"total_score": new_total}, {"session_id": req.session_id})
+    current_total = new_total
+    def _update_score():
+        with get_db() as conn:
+            update(conn, "mock_sessions", {"total_score": current_total}, {"session_id": req.session_id})
+    await loop.run_in_executor(None, _update_score)
 
     finished = (current + 1 >= len(questions))
     if finished:
-        complete_session(req.session_id, new_total)
+        await loop.run_in_executor(None, complete_session, req.session_id, new_total)
         return {"success": True, "finished": True, "total_score": new_total, "score": score, "feedback": feedback}
     else:
         return {"success": True, "finished": False, "next_index": current + 1, "score": score, "feedback": feedback}
 
 @router.get("/api/mock/result/{session_id}")
 async def get_mock_result(session_id: str, user: dict = Depends(get_current_user)):
-    session = get_mock_session(session_id, user["user_id"])
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
     if not session:
         raise HTTPException(404, "会话不存在")
-    responses = get_session_responses(session_id)
-    previous = get_previous_session(user["user_id"], session["record_id"])
+    responses = await loop.run_in_executor(None, get_session_responses, session_id)
+    previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], session["record_id"])
     return {
         "success": True,
         "session": session,
@@ -161,11 +170,12 @@ async def finish_mock_with_audios(
     audio_files: List[UploadFile] = File(...),
     user: dict = Depends(get_current_user)
 ):
-    session = get_mock_session(session_id, user["user_id"])
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
     if not session:
         raise HTTPException(404, "会话不存在")
 
-    record = get_interview_record(session["record_id"])
+    record = await loop.run_in_executor(None, lambda: get_interview_record(session["record_id"]))
     if not record:
         raise HTTPException(404, "原复盘报告不存在")
 
@@ -184,10 +194,10 @@ async def finish_mock_with_audios(
         async with aiofiles.open(temp_path, 'wb') as f:
             content = await audio.read()
             await f.write(content)
-        oss_key = upload_to_oss(temp_path, f"question_{idx}.webm", user_id=user["user_id"], directory="audio/mock")
+        oss_key = await loop.run_in_executor(None, upload_to_oss, temp_path, f"question_{idx}.webm", user["user_id"], "audio/mock")
         audio_urls.append(generate_presigned_url(oss_key) if oss_key else None)
         try:
-            text = recognize_audio_file(temp_path)
+            text = await loop.run_in_executor(None, recognize_audio_file, temp_path)
         except Exception as e:
             text = "[语音识别失败]"
         finally:
@@ -196,7 +206,7 @@ async def finish_mock_with_audios(
         recognized_answers.append(text)
 
     q_items = [{"question": q, "optimized": opt} for q, opt in zip(questions, optimized_answers)]
-    scores_feedback = batch_evaluate_answers(q_items, recognized_answers)
+    scores_feedback = await batch_evaluate_answers(q_items, recognized_answers)
 
     qa_pairs = []
     total_score = 0

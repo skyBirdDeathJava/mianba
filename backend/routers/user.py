@@ -7,7 +7,7 @@ from config import TEMP_DIR
 import os
 import uuid
 import shutil
-from datetime import datetime
+from datetime import datetime, date
 
 router = APIRouter()
 
@@ -201,8 +201,30 @@ async def upload_background(
 @router.get("/api/user/quotas")
 async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
     from services.quota_service import get_user_quotas, get_user_membership
+    from services.product_service import get_membership_plan
     quotas = get_user_quotas(user["user_id"])
     membership = get_user_membership(user["user_id"])
+
+    review_total = 0
+    mock_total = 0
+    review_used_daily = 0
+    mock_used_daily = 0
+    if membership.get("plan_id"):
+        plan = get_membership_plan(membership["plan_id"])
+        if plan:
+            review_total = plan.get("review_daily", 0) or 0
+            mock_total = plan.get("mock_daily", 0) or 0
+            # 每日重置处理
+            today = datetime.now().date()
+            last_review = membership.get("last_review_date")
+            last_mock = membership.get("last_mock_date")
+            if isinstance(last_review, str):
+                last_review = date.fromisoformat(last_review)
+            if isinstance(last_mock, str):
+                last_mock = date.fromisoformat(last_mock)
+            review_used_daily = membership.get("review_used", 0) if last_review == today else 0
+            mock_used_daily = membership.get("mock_used", 0) if last_mock == today else 0
+
     return {
         "success": True,
         "review_quota": quotas["review_quota"],
@@ -212,8 +234,14 @@ async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
         "membership": {
             "plan_id": membership["plan_id"],
             "expire_at": membership["expire_at"],
-            "review_used_week": membership["review_used_week"],
-            "mock_used_week": membership["mock_used_week"]
+            "review_used": review_used_daily,
+            "mock_used": mock_used_daily,
+            "review_total": review_total,
+            "mock_total": mock_total
+        },
+        "usage": {
+            "review_used": review_used_daily,
+            "mock_used": mock_used_daily
         }
     }
 
@@ -225,13 +253,17 @@ async def get_quotas_detail(user: dict = Depends(get_current_user)):
     summary = get_user_quotas_summary(user["user_id"])
     membership = get_user_membership(user["user_id"])
 
-    review_weekly_left = 0
-    mock_weekly_left = 0
+    review_left = 0
+    mock_left = 0
+    review_total = 0
+    mock_total = 0
     if membership["plan_id"]:
         plan = get_membership_plan(membership["plan_id"])
         if plan:
-            review_weekly_left = max(0, plan["review_weekly"] - membership.get("review_used_week", 0))
-            mock_weekly_left = max(0, plan["mock_weekly"] - membership.get("mock_used_week", 0))
+            review_total = plan.get("review_daily", 0) or 0
+            mock_total = plan.get("mock_daily", 0) or 0
+            review_left = max(0, review_total - membership.get("review_used", 0))
+            mock_left = max(0, mock_total - membership.get("mock_used", 0))
 
     return {
         "success": True,
@@ -242,8 +274,10 @@ async def get_quotas_detail(user: dict = Depends(get_current_user)):
         "membership": {
             "plan_id": membership["plan_id"],
             "expire_at": membership["expire_at"],
-            "review_weekly_left": review_weekly_left,
-            "mock_weekly_left": mock_weekly_left
+            "review_left": review_left,
+            "mock_left": mock_left,
+            "review_total": review_total,
+            "mock_total": mock_total
         }
     }
 
@@ -259,10 +293,25 @@ async def get_user_permissions(user: dict = Depends(get_current_user)):
 
 @router.get("/api/user/quota_items")
 async def get_user_quota_items(user: dict = Depends(get_current_user)):
-    """获取用户的所有次数包明细（包括复盘和模拟面试）"""
-    from services.quota_service import get_user_quota_items
+    """获取用户的所有次数包明细（包括复盘和模拟面试）及会员信息"""
+    from services.quota_service import get_user_quota_items, get_user_membership
+    from services.product_service import get_membership_plan
     items = get_user_quota_items(user["user_id"])
-    return {"success": True, "items": items}
+    membership = get_user_membership(user["user_id"])
+    membership_info = None
+    if membership.get("plan_id"):
+        plan = get_membership_plan(membership["plan_id"])
+        review_total = plan.get("review_daily", 0) or 0 if plan else 0
+        mock_total = plan.get("mock_daily", 0) or 0 if plan else 0
+        membership_info = {
+            "plan_id": membership["plan_id"],
+            "expire_at": membership.get("expire_at"),
+            "review_used": membership.get("review_used", 0),
+            "mock_used": membership.get("mock_used", 0),
+            "review_total": review_total,
+            "mock_total": mock_total
+        }
+    return {"success": True, "items": items, "membership": membership_info}
 
 @router.get("/api/user/stats")
 async def get_user_stats(user: dict = Depends(get_current_user)):

@@ -201,7 +201,6 @@ def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
 
 def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
                                 speaker_roles: Dict, qa_pairs: List,
-                                extra_context: str = "",
                                 title: str = "",
                                 summary: Dict = None,
                                 can_export: bool = False, can_copy: bool = False,

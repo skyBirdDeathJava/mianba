@@ -4,11 +4,23 @@ import re
 from datetime import datetime
 from database import get_db
 from db_operations import insert, get_one, get_all
-from services.llm_service import call_doubao_llm
+from services.llm_service import deepseek_v4_client
+from config import DEEPSEEK_V4_MODEL
+from services.prompt_cache import get_cached_system_prompt
 import re
 
 # JSON 字段列表 - 这些字段从 MySQL 读取时是字符串，需要自动解析
 _JSON_FIELDS = ["qa_pairs", "audio_urls"]
+
+MOCK_EVALUATE_SYSTEM_PROMPT = """你是资深面试辅导专家。仅输出JSON，无多余文字。
+
+## 评分标准(0-10分)
+10:完美 9-8:优秀,涵盖全部要点表达清晰 7-6:良好,大部分要点略有遗漏 5-4:合格,部分要点有明显遗漏 3-0:较差,少量相关或完全偏离
+
+输出JSON数组，格式：
+[
+  {"score":8,"feedback":"整体不错","expert_evaluation":"优缺点分析，纯文本不带【】标记","interview_tips":["建议1","建议2","建议3"]}
+]"""
 
 def _parse_json_fields(report: dict) -> dict:
     """解析 MySQL JSON 字段"""
@@ -114,6 +126,9 @@ def _clean_qa_pairs(qa_pairs: list) -> list:
         if isinstance(qa, dict):
             if "optimized_answer" in qa and isinstance(qa["optimized_answer"], str):
                 qa["optimized_answer"] = _clean_text_content(qa["optimized_answer"])
+                qa["optimized_answer"] = re.sub(r'\n?【回答思路】[^【]*', '', qa["optimized_answer"]).strip()
+                qa["optimized_answer"] = re.sub(r'^【专家评价】\n【专家评价】', '【专家评价】', qa["optimized_answer"]).strip()
+                qa["optimized_answer"] = re.sub(r'\n?【面试Tips】[^【]*', '', qa["optimized_answer"]).strip()
             if "feedback" in qa and isinstance(qa["feedback"], str):
                 qa["feedback"] = _clean_text_content(qa["feedback"])
             if "suggestions" in qa:
@@ -148,53 +163,29 @@ def get_mock_report(report_id: str, user_id: str):
         
         return report
 
-def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -> list:
+async def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -> list:
+    if not deepseek_v4_client:
+        print("[WARN] DeepSeek V4 client not initialized, using fallback")
+        return _fallback_result(questions_with_optimized, user_answers)
+
     prompt_parts = []
     for i, (q_item, ans) in enumerate(zip(questions_with_optimized, user_answers)):
-        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n用户回答: {ans}")
-    combined_prompt = f"""
-你是一位资深技术面试辅导专家。请对用户的回答进行全面评估。
+        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n回答: {ans}")
+    user_prompt = f"评估以下回答：\n\n" + "\n\n".join(prompt_parts)
 
-## 评分标准（0-10分制）
-- 10分：回答完美
-- 9-8分：非常优秀，涵盖所有核心要点，表达清晰
-- 7-6分：良好，涵盖大部分要点，略有遗漏或表达不够精炼
-- 5-4分：合格，涵盖部分要点，有明显遗漏或逻辑不够清晰
-- 3-0分：较差，仅少量相关或完全偏离
-
-## 评价维度
-1. **准确性**（35%）：回答内容是否准确无误
-2. **完整性**（30%）：是否覆盖问题的核心要点
-3. **逻辑性**（20%）：表达是否有条理、逻辑清晰
-4. **表达性**（15%）：语言表达是否流畅自然
-
-## 输出要求
-每个问题的评估应包含：
-- **专家评价**：对用户原始回答进行评价，指出优缺点，语气专业但友善
-- **面试Tips**：针对用户当前回答给出具体的改进建议，帮助用户提升回答质量
-
-以下是所有问题及用户回答：
-
-{chr(10).join(prompt_parts)}
-
-请返回一个 JSON 数组，每个元素包含 score, feedback, expert_evaluation, interview_tips，格式如下：
-[
-  {{
-    "score": 整数,
-    "feedback": "简短评语（50字以内）",
-    "expert_evaluation": "专家评价内容",
-    "interview_tips": ["建议1", "建议2", "建议3"]
-  }},
-  ...
-]
-
-**注意**：
-- interview_tips 是一个字符串数组，包含3-5条具体的优化建议
-- 建议要具体、可操作，避免空泛
-- 只返回 JSON 数组，不要有其他文本
-"""
-    result = call_doubao_llm(combined_prompt)
+    get_cached_system_prompt(MOCK_EVALUATE_SYSTEM_PROMPT)
     try:
+        response = await deepseek_v4_client.chat.completions.create(
+            model=DEEPSEEK_V4_MODEL,
+            messages=[
+                {"role": "system", "content": MOCK_EVALUATE_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt}
+            ],
+            temperature=0,
+            max_tokens=4096
+        )
+        result = response.choices[0].message.content
+
         if isinstance(result, list):
             data = result
         elif isinstance(result, dict):
@@ -219,7 +210,7 @@ def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -
             data = json.loads(json_str)
             if not isinstance(data, list):
                 data = [data]
-        
+
         # 处理每个结果，添加优化回答
         processed_data = []
         for i, item in enumerate(data):
@@ -227,42 +218,62 @@ def batch_evaluate_answers(questions_with_optimized: list, user_answers: list) -
                 item['suggestions'] = item.get('interview_tips', [])
             if not isinstance(item['suggestions'], list):
                 item['suggestions'] = [str(item['suggestions'])]
-            
+
             # 获取原始参考回答
             original_optimized = questions_with_optimized[i]['optimized'] if i < len(questions_with_optimized) else ""
-            
+
             # 从原始参考回答中提取【参考回答】部分
             reference_answer = ""
             if '【参考回答】' in original_optimized:
                 parts = original_optimized.split('【参考回答】')
                 if len(parts) > 1:
                     ref_part = parts[1]
-                    # 找到下一个【作为结束
                     next_marker = ref_part.find('【')
                     if next_marker != -1:
                         reference_answer = ref_part[:next_marker].strip()
                     else:
                         reference_answer = ref_part.strip()
-            
-            # 构建优化回答（不包含面试Tips，因为suggestions会单独显示）
+            if not reference_answer:
+                print(f"[DEBUG] 参考回答为空！original_optimized=\n{original_optimized[:500]}")
+
+            # 提取原始参考回答内容构建优化回答
             expert_eval = item.get('expert_evaluation', '') or item.get('feedback', '')
-            
-            optimized_content = f"【专家评价】\n{expert_eval}\n\n【参考回答】\n{reference_answer}"
-            
+            expert_eval = re.sub(r'^【专家评价】\s*', '', expert_eval).strip()
+
+            # 提取原始参考回答内容
+            ref_content = reference_answer
+            if not ref_content and '【参考回答】' in original_optimized:
+                after_ref = original_optimized.split('【参考回答】', 1)[1]
+                next_marker = after_ref.find('【')
+                ref_content = (after_ref[:next_marker] if next_marker != -1 else after_ref).strip()
+            if not ref_content and '【专家评价】' in original_optimized:
+                # 旧版数据：没有【参考回答】标记，取【专家评价】之后全部内容
+                after_eval = original_optimized.split('【专家评价】', 1)[1] if '【专家评价】' in original_optimized else original_optimized
+                next_marker = after_eval.find('【')
+                ref_content = (after_eval[:next_marker] if next_marker != -1 else after_eval).strip()
+            if not ref_content:
+                ref_content = original_optimized[:1000]
+
+            optimized_content = f"【专家评价】\n{expert_eval}\n\n【参考回答】\n{ref_content}"
+
             item['optimized_answer'] = optimized_content
             processed_data.append(item)
-        
+
         return processed_data
     except Exception as e:
-        print(f"批量评分解析失败: {e}, raw: {result}")
-        # 出错时，我们仍然使用原始参考回答
-        fallback_data = []
-        for i, (q_item, ans) in enumerate(zip(questions_with_optimized, user_answers)):
-            original_optimized = q_item['optimized']
-            fallback_data.append({
-                "score": 5, 
-                "feedback": "评分异常，请重试", 
-                "optimized_answer": original_optimized,
-                "suggestions": []
-            })
-        return fallback_data
+        print(f"DeepSeek V4 评分失败: {e}")
+        return _fallback_result(questions_with_optimized, user_answers)
+
+
+def _fallback_result(questions_with_optimized, user_answers):
+    fallback_data = []
+    for i, (q_item, ans) in enumerate(zip(questions_with_optimized, user_answers)):
+        original_optimized = q_item['optimized']
+        cleaned = re.sub(r'\n?【回答思路】[^【]*', '', original_optimized).strip()
+        fallback_data.append({
+            "score": 5,
+            "feedback": "评分异常，请重试",
+            "optimized_answer": cleaned,
+            "suggestions": []
+        })
+    return fallback_data

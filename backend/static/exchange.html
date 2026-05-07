@@ -864,7 +864,7 @@
         </div>
         <div class="nav-links">
             <a href="/home.html" id="homeLink">首页</a>
-            <a href="/index copy.html" id="reviewLink">面试复盘</a>
+            <a href="/index copy.html" id="reviewLink">专家复盘</a>
             <a href="javascript:void(0)" id="mockLink" onclick="window.location.href='/mock_interview.html'">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink" class="nav-btn">兑换中心</a>
             <a href="/buy.html" id="buyLink">购买套餐</a>
@@ -1287,7 +1287,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${data.invite_code}`;
+                    const shareLink = `https://represents-collection-raw-york.trycloudflare.com?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -1312,7 +1312,7 @@
 
 👇 点击链接领取福利
 
-https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
+https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1334,7 +1334,7 @@ https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
 
 👇 点击链接领取福利
 
-https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
+https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
 （注册时填写邀请码，双方各得1次免费专业复盘）
 
@@ -1346,7 +1346,7 @@ https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${code}
         function generateQRCode(inviteCode) {
             const qrDiv = document.getElementById('qrCode');
             if (!inviteCode) { qrDiv.innerHTML = '<div style="color:#999;">请先登录</div>'; return; }
-            const link = `https://universal-electronics-cheers-fleet.trycloudflare.com?invite=${inviteCode}`;
+            const link = `https://represents-collection-raw-york.trycloudflare.com?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }

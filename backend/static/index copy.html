@@ -459,6 +459,101 @@
             margin: 0 auto 16px;
         }
 
+        /* 加载动画 - 全新设计 */
+        .loading-overlay {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fade-slide-in {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-icon-wrap {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading-icon-wrap .ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
+            background-size: 300% 300%;
+            animation: gradient-shift 3s ease infinite, pulse-ring 2s ease-in-out infinite;
+            opacity: 0.3;
+        }
+        .loading-icon-wrap .icon {
+            font-size: 36px;
+            z-index: 1;
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
+        .loading-dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+        .loading-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #667eea);
+            animation: pulse-dot 1.2s ease-in-out infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        .loading-tips {
+            margin-top: 20px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading-tips .tip-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.7;
+            animation: fade-slide-in 0.5s ease;
+            max-width: 360px;
+        }
+        .loading-tips .tip-text .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+        .loading-tips .tip-icon {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .loading-message {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-top: 8px;
+        }
+
         /* 进度条 */
         .progress-container {
             width: 100%;
@@ -468,28 +563,27 @@
 
         .progress-bar {
             width: 100%;
-            height: 8px;
-            background: #ffe0e0;
-            border-radius: 4px;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
             overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
         }
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
-            border-radius: 4px;
-            transition: width 0.3s ease;
+            background: linear-gradient(90deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
+            background-size: 300% 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            animation: gradient-shift 3s ease infinite;
         }
 
         .progress-text {
             margin-top: 8px;
-            font-size: 14px;
-            color: #ff6b6b;
+            font-size: 13px;
+            color: #999;
             font-weight: 500;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
         }
 
         /* 空状态 */
@@ -1097,6 +1191,64 @@
             color: #666;
             text-align: center;
         }
+
+        /* 联系客服区域（与 changelog 一致） */
+        .contact-section {
+            background: linear-gradient(135deg, #fff5f5, #fff8f8);
+            border-radius: 24px;
+            padding: 32px;
+            margin-top: 40px;
+            text-align: center;
+            border: 2px dashed #ff6b6b;
+        }
+        .contact-section h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+        }
+        .contact-section p {
+            color: #5f6368;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .contact-section .qr-codes {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .contact-section .qr-item {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .contact-section .qr-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: white;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .contact-section .qr-item img:hover {
+            transform: scale(1.05);
+        }
+        .contact-section .qr-item span {
+            display: block;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+        .contact-section .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
     /* 底部样式 */
     .site-footer {
         background: linear-gradient(135deg, #ffffff, #fff8f8);
@@ -1298,8 +1450,8 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="/index copy.html" id="reviewLink" class="nav-btn">面试复盘</a>
-            <a href="javascript:void(0)" id="mockLink" class="nav-link" data-module="mock" onclick="window.location.href='/mock_interview.html'">模拟面试</a>
+            <a href="/index copy.html" id="reviewLink" class="nav-btn">专家复盘</a>
+            <a href="javascript:void(0)" id="mockLink" class="nav-link" data-module="mock" onclick="window.location.href='/mock_interview.html'">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
             <a href="/buy.html" id="buyLink">购买套餐</a>
         </div>
@@ -1390,7 +1542,6 @@
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
                                     <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC/WAV等)</span></div>
-                                    <div class="upload-box-desc">MP3/M4A/AAC/WAV/FLAC/OGG等十几种格式</div>
                                     <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac,.wav,.amr,.avi,.aiff,.flac,.flv,.mkv,.mpeg,.ogg,.opus,.webm,.wma,.wmv" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
@@ -1419,10 +1570,8 @@
                             <div id="projectFileList" class="file-list"></div>
                         </div>
 
-                        <textarea id="extraContext" rows="2" placeholder="补充说明（可选）：例如“这个项目是我独立完成的”、“当时遇到的最大困难是...”"></textarea>
-
                         <div class="analyze-section">
-                            <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
+                                <div id="quotaWarning" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
                             <button class="analyze-btn" id="analyzeBtn" disabled onclick="submitAudioMode()">开始专家复盘 →</button>
                             <div class="info-note" id="analyzeNote">上传录音和简历后即可开始复盘</div>
                         </div>
@@ -1466,8 +1615,6 @@
                                 <div id="textProjectFileList" class="file-list"></div>
                             </div>
 
-                            <textarea id="textExtraContext" rows="2" placeholder="补充说明（可选）：例如「这个项目是我独立完成的」、「当时遇到的最大困难是...」"></textarea>
-
                             <div class="analyze-section">
                                 <div id="quotaWarningText" style="margin-bottom: 12px; text-align: center; font-size: 13px;"></div>
                                 <button class="analyze-btn" id="textAnalyzeBtn" onclick="submitTextMode()">开始专家复盘 →</button>
@@ -1476,6 +1623,8 @@
                         </div>
                     </div>
                 </div>
+
+
 
                 <!-- 复盘结果/历史报告视图 -->
                 <div class="module-card" id="resultCard" style="display: none;">
@@ -1494,13 +1643,22 @@
                     <div class="module-body">
                         <div id="loadingPanel" style="display: none;">
                             <div class="loading-overlay">
-                                <div class="spinner"></div>
-                                <div id="loadingMessage">正在准备复盘...</div>
+                                <div class="loading-icon-wrap">
+                                    <div class="ring"></div>
+                                    <div class="icon" id="loadingIcon">🧠</div>
+                                </div>
+                                <div class="loading-message" id="loadingMessage">正在准备复盘...</div>
+                                <div class="loading-dots">
+                                    <span></span><span></span><span></span>
+                                </div>
                                 <div class="progress-container">
                                     <div class="progress-bar">
                                         <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
                                     </div>
                                     <div class="progress-text" id="progressText">0%</div>
+                                </div>
+                                <div class="loading-tips">
+                                    <div class="tip-text" id="loadingTip">💡 上传的录音越长，AI分析越精准哦</div>
                                 </div>
                             </div>
                         </div>
@@ -1511,6 +1669,24 @@
                             <button class="action-btn" onclick="location.href='/mock_interview.html'">🤖 去模拟面试</button>
                             <button class="action-btn" onclick="location.href='/buy.html'">🛒 购买套餐</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 联系客服 -->
+            <div class="contact-section" id="contactSection">
+                <h3>📞 遇到问题？</h3>
+                <p>如果您在复盘过程中遇到任何解决不了的问题，<br>请通过以下方式联系我们，<span class="highlight">光速解决</span>！</p>
+                <div class="qr-codes">
+                    <div class="qr-item">
+                        <img src="/static/wechat_qr.png" alt="客服微信二维码" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                        <span>💬 扫一扫添加客服微信</span>
+                        <span style="color: #ff6b6b; font-weight: 600;">24小时在线</span>
+                    </div>
+                    <div class="qr-item">
+                        <img src="/static/group_qr.png" alt="微信群二维码" onclick="showQrCode('/static/group_qr.png', '用户交流群')">
+                        <span>👥 加入用户交流群</span>
+                        <span style="color: #ff6b6b; font-weight: 600;">与用户共同成长</span>
                     </div>
                 </div>
             </div>
@@ -1751,7 +1927,6 @@
         const resumeFileList = document.getElementById('resumeFileList');
         const projectFileList = document.getElementById('projectFileList');
         const analyzeBtn = document.getElementById('analyzeBtn');
-        const extraContext = document.getElementById('extraContext');
         const resultCard = document.getElementById('resultCard');
         const uploadCard = document.querySelector('#reviewModule > .module-card:first-child');
         const qaList = document.getElementById('qaList');
@@ -1801,7 +1976,6 @@
                 audioFileList.innerHTML = '';
                 resumeFileList.innerHTML = '';
                 renderProjectFiles();
-                extraContext.value = '';
                 checkAnalyzeReady();
             } else if (view === 'result') {
                 uploadCard.style.display = 'none';
@@ -1811,6 +1985,8 @@
                 resultCard.style.display = 'block';
                 backToNewBtn.style.display = 'inline-flex';
             }
+            const cs = document.getElementById('contactSection');
+            if (cs) cs.style.display = (view === 'result' || view === 'history') ? 'none' : 'block';
         }
         window.switchView = switchView;
 
@@ -1856,7 +2032,6 @@
         const textProjectInput = document.getElementById('textProjectInput');
         const textProjectUploadBox = document.getElementById('textProjectUploadBox');
         const textProjectFileList = document.getElementById('textProjectFileList');
-        const textExtraContext = document.getElementById('textExtraContext');
 
         textResumeUploadBox.addEventListener('click', () => textResumeInput.click());
         textResumeInput.addEventListener('change', async (e) => {
@@ -2057,7 +2232,7 @@
                 showToast('💡 提示：您的浏览器语音输入功能受限，建议使用 Chrome 或 Edge 浏览器获得完整体验');
             }
 
-            textExtraContext.addEventListener('input', () => saveTextModeData());
+            
             document.getElementById('textTitle').addEventListener('input', () => saveTextModeData());
             bindVoiceButtons();
         }
@@ -2066,7 +2241,7 @@
             const qaPairs = getQaPairs();
             const title = document.getElementById('textTitle')?.value || '';
             const extra = textExtraContext?.value || '';
-            const data = { qaPairs, title, extra };
+            const data = { qaPairs, title };
             localStorage.setItem('textModeDraft', JSON.stringify(data));
         }
 
@@ -2086,7 +2261,7 @@
                             if (titleInput) titleInput.value = data.title;
                         }
                         if (data.extra) {
-                            textExtraContext.value = data.extra;
+                            
                         }
                     }
                 } catch (e) {
@@ -2394,19 +2569,46 @@
             }
         }
 
-        function updateProgress(percent, message, estimatedSeconds = null) {
+        const LOADING_TIPS = [
+            { icon: '🧠', text: '专家正在深度分析你的回答，挖掘每一个亮点与提升空间' },
+            { icon: '🎯', text: '每次复盘都是与资深面试官的一次对话，认真对待必有收获' },
+            { icon: '📈', text: '连续复盘3次以上，面试通过率平均提升 <span class="highlight">60%</span>' },
+            { icon: '⏱', text: '上传的面试录音越完整，专家分析越精准，覆盖的问题越全面' },
+            { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿到心仪 Offer' },
+            { icon: '🌟', text: '建议结合简历背景复盘，AI会给出更贴合你的个性化建议' },
+            { icon: '⚡', text: '复盘报告永久保存，随时回顾，见证你的每一次进步' },
+        ];
+
+        let loadingTipInterval = null;
+
+        function startLoadingTips() {
+            const tipEl = document.getElementById('loadingTip');
+            const iconEl = document.getElementById('loadingIcon');
+            let idx = 1;
+            if (tipEl) tipEl.innerHTML = `${LOADING_TIPS[0].icon} ${LOADING_TIPS[0].text}`;
+            if (iconEl) iconEl.textContent = LOADING_TIPS[0].icon;
+            loadingTipInterval = setInterval(() => {
+                const tip = LOADING_TIPS[idx % LOADING_TIPS.length];
+                if (tipEl) tipEl.innerHTML = `${tip.icon} ${tip.text}`;
+                if (iconEl) iconEl.textContent = tip.icon;
+                idx++;
+            }, 4000);
+        }
+
+        function stopLoadingTips() {
+            if (loadingTipInterval) {
+                clearInterval(loadingTipInterval);
+                loadingTipInterval = null;
+            }
+        }
+
+        function updateProgress(percent, message) {
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
             const loadingMessage = document.getElementById('loadingMessage');
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
-            if (loadingMessage) {
-                let text = message;
-                if (estimatedSeconds !== null) {
-                    text += ` (预计还需 ${estimatedSeconds} 秒)`;
-                }
-                loadingMessage.textContent = text;
-            }
+            if (loadingMessage) loadingMessage.textContent = message;
         }
 
         function getFriendlyError(error) {
@@ -2633,12 +2835,15 @@
 
             resultCard.style.display = 'block';
             loadingPanel.style.display = 'block';
+            const cs = document.getElementById('contactSection');
+            if (cs) cs.style.display = 'block';
             qaList.innerHTML = '';
             analyzeBtn.disabled = true;
             currentRecordId = null;
+            startLoadingTips();
 
             try {
-                updateProgress(10, '正在上传录音文件...', 5);
+                updateProgress(10, '⏳ 正在上传录音文件...');
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
@@ -2647,7 +2852,7 @@
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
                     if (uploadProgress < 40) {
-                        updateProgress(uploadProgress, '正在上传录音文件...', Math.ceil((40 - uploadProgress) / 5));
+                        updateProgress(uploadProgress, '⏳ 疯狂上传中...');
                     }
                 }, 200);
 
@@ -2665,17 +2870,17 @@
                 const uploadData = await uploadRes.json();
                 currentRecordId = uploadData.record_id;
 
-                updateProgress(45, '正在识别语音内容...', 10);
+                updateProgress(45, '🎧 正在识别语音内容...');
                 await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '语音识别完成，正在复盘...', 15);
-                updateProgress(70, '专家正在深度复盘中...', 20);
+                updateProgress(60, '🧠 专家正在疯狂复盘你的回答...');
+                updateProgress(70, '✨ 深度分析中，挖掘每一个亮点...');
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
                     body: {
                         dialogue_text: uploadData.full_text || uploadData.raw_text,
                         record_id: currentRecordId,
-                        extra_context: extraContext.value
+                        
                     }
                 });
 
@@ -2684,9 +2889,9 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '正在生成复盘报告...', 5);
+                updateProgress(90, '📄 正在生成复盘报告...');
                 analysisResult = await analyzeRes.json();
-                updateProgress(100, '复盘完成！');
+                updateProgress(100, '🎉 复盘完成！太棒了！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 currentRecordId = analysisResult.record_id;
                 switchView('result');
@@ -2709,6 +2914,7 @@
                     </div>
                 `;
             } finally {
+                stopLoadingTips();
                 loadingPanel.style.display = 'none';
                 analyzeBtn.disabled = false;
             }
@@ -2725,16 +2931,19 @@
 
             resultCard.style.display = 'block';
             loadingPanel.style.display = 'block';
+            const cs = document.getElementById('contactSection');
+            if (cs) cs.style.display = 'block';
             qaList.innerHTML = '';
             const textAnalyzeBtn = document.getElementById('textAnalyzeBtn');
             if (textAnalyzeBtn) textAnalyzeBtn.disabled = true;
             currentRecordId = null;
+            startLoadingTips();
 
             try {
-                updateProgress(10, '正在准备复盘...');
+                updateProgress(10, '📝 正在准备复盘...');
                 const token = localStorage.getItem('token');
 
-                updateProgress(30, '专家正在深度复盘中...');
+                updateProgress(30, '🧠 专家正在疯狂复盘中...');
 
                 const title = document.getElementById('textTitle')?.value.trim() || '';
 
@@ -2742,7 +2951,7 @@
                     method: 'POST',
                     body: {
                         qa_pairs: qaPairs,
-                        extra_context: textExtraContext ? textExtraContext.value : '',
+                        
                         title: title
                     }
                 });
@@ -2752,10 +2961,10 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '正在生成复盘报告...');
+                updateProgress(90, '📄 正在生成复盘报告...');
                 analysisResult = await analyzeRes.json();
                 currentRecordId = analysisResult.record_id;
-                updateProgress(100, '复盘完成！');
+                updateProgress(100, '🎉 复盘完成！太棒了！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 switchView('result');
                 await loadHistoryDetail(currentRecordId);
@@ -2778,6 +2987,7 @@
                     </div>
                 `;
             } finally {
+                stopLoadingTips();
                 loadingPanel.style.display = 'none';
                 if (textAnalyzeBtn) textAnalyzeBtn.disabled = false;
             }

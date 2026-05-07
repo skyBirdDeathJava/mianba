@@ -148,10 +148,9 @@ def build_analysis_prompt(
     dialogue_text: str,
     resume_text: str = "",
     project_text: str = "",
-    extra_context: str = ""
 ) -> str:
     dialogue_text = clean_asr_text(dialogue_text)
-    return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'} 补充:{extra_context or '无'}\n[对话] {dialogue_text}"
+    return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[对话] {dialogue_text}"
 
 def recognize_audio_file(file_path: str) -> str:
     from services.interview_service import recognize_audio_qwen

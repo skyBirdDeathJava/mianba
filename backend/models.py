@@ -37,7 +37,6 @@ class AnalyzeRequest(BaseModel):
     record_id: Optional[str] = None
     resume_text: Optional[str] = ""
     project_text: Optional[str] = ""
-    extra_context: Optional[str] = ""
 
 class CreateOrderRequest(BaseModel):
     product_type: str  # "minutes", "times", "membership"
@@ -45,6 +44,5 @@ class CreateOrderRequest(BaseModel):
 
 class AnalyzeTextRequest(BaseModel):
     qa_pairs: List[dict]
-    extra_context: str = ""
     record_id: Optional[str] = None
     title: str = ""

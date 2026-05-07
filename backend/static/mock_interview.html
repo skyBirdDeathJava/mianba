@@ -694,6 +694,60 @@
                 max-height: 250px;
             }
         }
+
+        /* 加载动画样式 */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes fade-slide-in {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .loading-icon-wrap {
+            width: 72px; height: 72px; margin: 0 auto 20px;
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .loading-icon-wrap .ring {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
+            background-size: 300% 300%;
+            animation: gradient-shift 3s ease infinite, pulse-ring 2s ease-in-out infinite;
+            opacity: 0.25;
+        }
+        .loading-icon-wrap .icon { font-size: 32px; z-index: 1; animation: pulse-ring 2s ease-in-out infinite; }
+        .loading-dots { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+        .loading-dots span {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b, #667eea);
+            animation: pulse-dot 1.2s ease-in-out infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        .loading-message { font-size: 15px; font-weight: 600; color: #333; margin-top: 4px; }
+        .loading-tips { margin-top: 16px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+        .loading-tips .tip-text { font-size: 13px; color: #666; line-height: 1.7; animation: fade-slide-in 0.5s ease; max-width: 320px; }
+        .loading-tips .tip-text .highlight { color: #ff6b6b; font-weight: 600; }
+        .progress-bar.mock-report {
+            width: 100%; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); margin-top: 8px;
+        }
+        .progress-bar.mock-report .progress-fill {
+            height: 100%; background: linear-gradient(90deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
+            background-size: 300% 100%; border-radius: 3px; transition: width 0.5s ease;
+            animation: gradient-shift 3s ease infinite;
+        }
+        .progress-text-small { font-size: 12px; color: #999; margin-top: 4px; }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -701,7 +755,7 @@
     <div class="navbar">
         <div class="logo" onclick="location.href='/'"><img src="/static/mianbar.png" alt="面吧"></div>
         <div class="nav-links">
-            <a href="/index copy.html">面试复盘</a>
+            <a href="/index copy.html">专家复盘</a>
             <a href="/mock_interview.html" style="color:#EE5A24;">真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html">购买套餐</a>
@@ -731,7 +785,7 @@
     <div class="container" id="app">
         <div id="stepSelect" class="card">
             <div class="title">🤖 真实场景模拟面试</div>
-            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 5分钟回答，结束后生成评分与优化建议。</p>
+            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 3分钟回答，结束后生成评分与优化建议。</p>
             <div id="customSelect" class="custom-select" style="position: relative; margin-bottom: 12px;">
                 <div id="selectTrigger" style="width: 100%; padding: 14px 36px 14px 14px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; background: white; cursor: pointer; user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="toggleDropdown()">
                     <span id="selectPlaceholder" style="color: #999;">请选择一份报告，可按文件名搜索</span>
@@ -779,7 +833,7 @@
                     <div class="card-status-icon" id="networkIconInterview">📶<span class="red-dot" id="networkRedDotInterview" style="display: none;"></span></div>
                 </div>
                 <div class="progress" id="progressText">准备中...</div>
-                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每道题有1分钟思考时间，思考结束后自动开始录音；回答限时5分钟，可提前提交</div>
+                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每道题有1分钟思考时间，思考结束后自动开始录音；回答限时3分钟，可提前提交</div>
                 <div class="interviewer-box">
                     <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
                     <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
@@ -796,7 +850,7 @@
                 <div class="answer-area">
                     <div class="answer-status">
                         <span>🎙️ 你的回答</span>
-                        <span class="timer" id="timer">05:00</span>
+                        <span class="timer" id="timer">03:00</span>
                     </div>
                     <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">⏳ 思考时间: <span id="thinkTime">01:00</span>（结束后自动开始录音）</div>
                     <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
@@ -807,7 +861,7 @@
         </div>
 
         <div id="stepResult" style="display: none;" class="result-card" onselectstart="return false" oncontextmenu="return false" ondragstart="return false">
-            <div class="title">📈 面试报告 & 优化指南</div>
+            <div class="title" style="text-align: center;">📈 面试报告 & 优化指南</div>
             <p style="text-align: center; color: #666; margin-top: -10px;">文文根据你的回答给出了评分和针对性建议</p>
             <div id="resultContent"></div>
             <div style="text-align: center; margin-top: 20px;">
@@ -840,7 +894,7 @@
         let currentIndex = 0;
         let totalQuestions = 0;
         let timerInterval = null;
-        let timeLeft = 300;
+        let timeLeft = 180;
         let thinkTimerInterval = null;
         let thinkTimeLeft = 60;
         let isWaitingForNext = false;
@@ -862,6 +916,12 @@
         let deviceCheckPassed = false;
         let selectedRecordId = null;
         let selectedRecordType = null;
+
+        // 分页相关
+        let currentPage = 1;
+        let itemsPerPage = 5;
+        let allQaPairs = [];
+        let currentReportData = null;
 
         // 视频录制相关变量
         let videoRecorder = null;
@@ -1006,7 +1066,7 @@
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
                     audioRecordings = new Array(totalQuestions);
-                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，我基于大厂真实面试标准训练，能为你还原真实面试场景。本次面试将完全基于你的真实面试问题进行，每道题你有1分钟思考时间，然后请用5分钟回答。请放松，像真实面试一样自然表达即可。本次面试一共包含 ${totalQuestions} 道题目。如果你准备好了，请点击开始面试。`;
+                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，我基于大厂真实面试标准训练，能为你还原真实面试场景。本次面试将完全基于你的真实面试问题进行，每道题你有1分钟思考时间，然后请用3分钟回答。请放松，像真实面试一样自然表达即可。本次面试一共包含 ${totalQuestions} 道题目。如果你准备好了，请点击开始面试。`;
                     document.getElementById('stepSelect').style.display = 'none';
                     document.getElementById('stepIntro').style.display = 'block';
                     readyBtn.disabled = true;
@@ -1563,79 +1623,101 @@
             let inList = false;
             let inSection = false;
             let currentSection = '';
+            let hasSectionContent = false;
+            let sectionContentLines = [];
+            
+            function closeSection() {
+                if (inSection && currentSection) {
+                    if (hasSectionContent && currentSection !== '回答思路') {
+                        const sectionColors = {
+                            '专家评价': '#0288d1',
+                            '参考回答': '#7b1fa2',
+                            '亮点提升': '#e65100'
+                        };
+                        const bgColors = {
+                            '专家评价': '#e3f2fd',
+                            '参考回答': '#f3e5f5',
+                            '亮点提升': '#fff3e0'
+                        };
+                        const color = sectionColors[currentSection] || '#333';
+                        const bgColor = bgColors[currentSection] || '#f8f9fa';
+                        html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
+                        html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
+                        html += sectionContentLines.join('');
+                        html += '</div>';
+                    }
+                    inSection = false;
+                    hasSectionContent = false;
+                    sectionContentLines = [];
+                }
+            }
             
             for (let line of lines) {
                 line = line.trim();
-                if (!line) {
-                    html += '<br><br>';
-                    continue;
-                }
+                if (!line) continue;
                 
                 const sectionMatch = line.match(/^【([^】]+)】\s*(.*)/);
                 if (sectionMatch) {
+                    closeSection();
                     if (inList) { html += '</ul>'; inList = false; }
-                    if (inSection && currentSection) {
-                        html += '</div>';
-                    }
                     currentSection = sectionMatch[1];
+                    if (currentSection === '回答思路') { continue; }
                     inSection = true;
+                    hasSectionContent = false;
+                    sectionContentLines = [];
                     const sectionContent = sectionMatch[2];
-                    const sectionColors = {
-                        '专家评价': '#0288d1',
-                        '回答思路': '#388e3c',
-                        '参考回答': '#7b1fa2',
-                        '亮点提升': '#e65100'
-                    };
-                    const bgColors = {
-                        '专家评价': '#e3f2fd',
-                        '回答思路': '#e8f5e9',
-                        '参考回答': '#f3e5f5',
-                        '亮点提升': '#fff3e0'
-                    };
-                    const color = sectionColors[currentSection] || '#333';
-                    const bgColor = bgColors[currentSection] || '#f8f9fa';
-                    html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
-                    html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
                     if (sectionContent) {
+                        hasSectionContent = true;
                         const inlineListHtml = parseInlineLists(sectionContent);
                         if (inlineListHtml) {
-                            html += inlineListHtml;
+                            sectionContentLines.push(inlineListHtml);
                         } else {
-                            html += `<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`;
+                            sectionContentLines.push(`<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`);
                         }
                     }
                 } 
                 else if (line.match(/^(\d+)[\.、\)]\s*(.+)/)) {
                     const listMatch = line.match(/^(\d+)[\.、\)]\s*(.+)/);
                     if (!inList) { 
-                        html += '<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'; 
+                        sectionContentLines.push('<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'); 
                         inList = true; 
                     }
-                    html += `<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`;
+                    sectionContentLines.push(`<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`);
+                    hasSectionContent = true;
                 } 
                 else if (line.startsWith('*')) {
                     if (!inList) { 
-                        html += '<ul style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: disc;">'; 
+                        sectionContentLines.push('<ul style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: disc;">'); 
                         inList = true; 
                     }
                     const content = line.replace(/^\*\s*/, '');
-                    html += `<li style="margin-bottom: 10px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(content)}</li>`;
+                    sectionContentLines.push(`<li style="margin-bottom: 10px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(content)}</li>`);
+                    hasSectionContent = true;
                 }
                 else {
-                    if (inList) { html += '</ol>'; inList = false; }
-                    const inlineListHtml = parseInlineLists(line);
-                    if (inlineListHtml) {
-                        html += inlineListHtml;
+                    if (inSection) {
+                        if (inList) { sectionContentLines.push('</ol>'); inList = false; }
+                        const inlineListHtml = parseInlineLists(line);
+                        if (inlineListHtml) {
+                            sectionContentLines.push(inlineListHtml);
+                        } else {
+                            sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`);
+                        }
+                        hasSectionContent = true;
                     } else {
-                        html += `<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`;
+                        if (inList) { html += '</ol>'; inList = false; }
+                        const inlineListHtml = parseInlineLists(line);
+                        if (inlineListHtml) {
+                            html += inlineListHtml;
+                        } else {
+                            html += `<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`;
+                        }
                     }
                 }
             }
             
+            closeSection();
             if (inList) html += '</ol>';
-            if (inSection && currentSection) {
-                html += '</div>';
-            }
             return html;
         }
         function formatDate(dateStr) { if (!dateStr) return ''; const d = new Date(dateStr); return d.toLocaleDateString('zh-CN') + ' ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); }
@@ -1910,28 +1992,61 @@
         }
 
         async function finishInterviewAndUpload() {
-            // 停止视频录制
             stopVideoRecording();
             if (timerInterval) clearInterval(timerInterval);
             if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
+
+            const MOCK_LOADING_TIPS = [
+                { icon: '🧠', text: 'AI正在分析你的回答，挖掘每一个亮点与提升空间' },
+                { icon: '🎯', text: '每次模拟都是真实面试的预演，认真对待必有收获' },
+                { icon: '📈', text: '连续模拟3次以上，面试通过率平均提升 <span class="highlight">60%</span>' },
+                { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿到心仪 Offer' },
+                { icon: '⚡', text: '模拟报告永久保存，随时回顾，见证面试能力的提升' },
+            ];
+
             const stepInterviewCard = document.querySelector('#stepInterview .card');
             let progressContainer = document.getElementById('reportProgressContainer');
             if (!progressContainer) {
                 progressContainer = document.createElement('div');
                 progressContainer.id = 'reportProgressContainer';
-                progressContainer.style.cssText = `margin-top:24px;padding:16px;background:#f8f9fa;border-radius:16px;text-align:center;`;
+                progressContainer.style.cssText = `margin-top:24px;padding:24px;background:#fff;border-radius:20px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.04);`;
                 progressContainer.innerHTML = `
-                    <div><span>📊 正在整理您的面试回答</span> <span id="reportProgressPercent">0%</span></div>
-                    <div class="progress-bar" style="background:#e0e0e0;border-radius:20px;height:8px;margin-top:8px;"><div id="reportProgressFill" style="width:0%;height:100%;background:linear-gradient(90deg,#ff6b6b,#ee5a24);border-radius:20px;"></div></div>
-                    <p id="reportProgressMsg" style="font-size:13px;color:#666;margin-top:8px;">正在分析您的回答，请稍候...</p>
+                    <div class="loading-icon-wrap">
+                        <div class="ring"></div>
+                        <div class="icon" id="mockLoadingIcon">🧠</div>
+                    </div>
+                    <div class="loading-message" id="mockLoadingMsg">正在整理您的面试回答</div>
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="progress-bar mock-report">
+                        <div class="progress-fill" id="reportProgressFill" style="width:0%;"></div>
+                    </div>
+                    <div class="progress-text-small" id="reportProgressPercent">0%</div>
+                    <div class="loading-tips">
+                        <div class="tip-text" id="mockLoadingTip">🧠 AI正在分析你的回答，挖掘每一个亮点与提升空间</div>
+                    </div>
                 `;
                 stepInterviewCard.appendChild(progressContainer);
             } else {
+                progressContainer.style.display = 'block';
                 document.getElementById('reportProgressFill').style.width = '0%';
                 document.getElementById('reportProgressPercent').innerText = '0%';
-                progressContainer.style.display = 'block';
-                document.getElementById('reportProgressMsg').innerText = '正在分析您的回答，请稍候...';
+                const iconEl = document.getElementById('mockLoadingIcon');
+                if (iconEl) iconEl.textContent = '🧠';
             }
+
+            // 启动提示轮播
+            let mockTipIdx = 1;
+            const tipEl = document.getElementById('mockLoadingTip');
+            const iconEl = document.getElementById('mockLoadingIcon');
+            const tipInterval = setInterval(() => {
+                const tip = MOCK_LOADING_TIPS[mockTipIdx % MOCK_LOADING_TIPS.length];
+                if (tipEl) tipEl.innerHTML = `${tip.icon} ${tip.text}`;
+                if (iconEl) iconEl.textContent = tip.icon;
+                mockTipIdx++;
+            }, 4000);
+
             const formData = new FormData();
             formData.append('session_id', currentSessionId);
             const totalAudio = audioRecordings.length;
@@ -1941,20 +2056,23 @@
                 const percent = Math.round(((i + 1) / totalAudio) * 100);
                 document.getElementById('reportProgressFill').style.width = `${percent}%`;
                 document.getElementById('reportProgressPercent').innerText = `${percent}%`;
-                document.getElementById('reportProgressMsg').innerText = `正在生成报告 (${percent}%)...`;
+                document.getElementById('mockLoadingMsg').innerText = `正在生成报告 (${percent}%)...`;
                 await new Promise(r => setTimeout(r, 50));
             }
             try {
                 const res = await fetchWithAuth('/api/mock/finish_with_audios', { method: 'POST', body: formData });
                 const data = await res.json();
                 if (data.success) {
+                    clearInterval(tipInterval);
                     progressContainer.style.display = 'none';
                     if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
                     displayReport(data.report);
                 } else {
+                    clearInterval(tipInterval);
                     progressContainer.innerHTML = `<p style="color:#f44336;">生成报告失败，请重试</p><button onclick="location.reload()">重新开始</button>`;
                 }
             } catch (e) {
+                clearInterval(tipInterval);
                 progressContainer.innerHTML = `<p style="color:#f44336;">网络错误，请重试</p><button onclick="location.reload()">重新开始</button>`;
             }
         }
@@ -2008,6 +2126,10 @@
             document.getElementById('stepInterview').style.display = 'none';
             document.getElementById('stepResult').style.display = 'block';
             
+            currentReportData = report;
+            allQaPairs = report.qa_pairs || [];
+            currentPage = 1;
+            
             const percentage = (report.total_score / report.max_score * 100).toFixed(1);
             const avgScore = Math.round(parseFloat(percentage));
             
@@ -2056,91 +2178,26 @@
                         <span style="font-size: 24px;">${commentEmoji}</span>
                         <span style="font-size: 20px; font-weight: 700; color: #ffffff;">${levelLabel}</span>
                     </div>
-                    <div style="margin-top: 10px; padding: 14px 22px; background: rgba(255,255,255,0.15); border-radius: 14px; max-width: 520px; text-align: center; font-size: 15px; color: #ffffff; line-height: 1.7; backdrop-filter: blur(10px);">
+                    <div style="margin-top: 10px; padding: 14px 22px; background: rgba(255,255,255,0.15); border-radius: 14px; max-width: 520px; margin: 10px auto 0 auto; text-align: center; font-size: 15px; color: #ffffff; line-height: 1.7; backdrop-filter: blur(10px);">
                         ${comment}
                     </div>
-                    <div style="margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 12px;">
-                        <span style="color: rgba(255,255,255,0.9); font-size: 14px;">📄 ${escapeHtml(report.title)}</span>
-                        <span style="color: rgba(255,255,255,0.6); font-size: 13px;">${new Date(report.created_at).toLocaleString()}</span>
+                    <div style="margin-top: 14px; color: rgba(255,255,255,0.6); font-size: 13px;">
+                        ${new Date(report.created_at).toLocaleString()}
                     </div>
                 </div>
-                <div class="qa-list">
+                <div id="qaStats" style="margin: 16px 0; padding: 8px 12px; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
+                    <span>📊 共提取 <strong>${allQaPairs.length}</strong> 个问答对</span>
+                    <span id="pageSizeSelector"></span>
+                </div>
+                <div id="qaList"></div>
+                <div id="pagination"></div>
             `;
             
-            for (let i = 0; i < report.qa_pairs.length; i++) {
-                const qa = report.qa_pairs[i];
-                const score = qa.score;
-                
-                let scoreText = '较差';
-                let scoreColor = '#c62828';
-                if (score >= 8) { scoreText = '优秀'; scoreColor = '#2e7d32'; }
-                else if (score >= 6) { scoreText = '良好'; scoreColor = '#1565c0'; }
-                else if (score >= 4) { scoreText = '及格'; scoreColor = '#e65100'; }
-                
-                let starRating = '';
-                for (let s = 1; s <= 10; s++) starRating += s <= score ? '★' : '☆';
-                
-                let bgColor = '#ffebee';
-                if (score >= 8) bgColor = '#e8f5e9';
-                else if (score >= 6) bgColor = '#e3f2fd';
-                else if (score >= 4) bgColor = '#fff3e0';
-                
-                let suggestionsHtml = '';
-                if (qa.suggestions && ((Array.isArray(qa.suggestions) && qa.suggestions.length > 0) || (typeof qa.suggestions === 'string' && qa.suggestions.trim()))) {
-                    suggestionsHtml = `
-                        <div style="margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.8); border-radius: 12px; border-left: 4px solid #00bcd4; box-shadow: 0 2px 12px rgba(0,188,212,0.2);">
-                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
-                                <span style="font-size: 18px;">💡</span>
-                                <span style="font-weight: 700; color: #00897b; font-size: 15px;">面试Tips</span>
-                            </div>
-                            ${formatSuggestions(qa.suggestions)}
-                        </div>
-                    `;
-                }
-                
-                html += `
-                    <div class="qa-card" style="border: 1px solid #e8ecf0; border-radius: 16px; margin-bottom: 20px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
-                        <div style="background: #ffffff; padding: 16px 20px; border-bottom: 2px solid #f0f0f0;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${i+1}</span>
-                            </div>
-                            <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(qa.question.text)}</div>
-                        </div>
-                        <div style="padding: 16px 20px;">
-                            <div style="margin-bottom: 12px;">
-                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                                    <span style="font-size: 14px; color: #888;">你的回答</span>
-                                </div>
-                                <div style="color: #555; line-height: 1.7; font-size: 14px; background: #f8f9fa; padding: 14px 16px; border-radius: 12px; border: 1px solid #e9ecef;">${escapeHtml(qa.answer.text) || '（未回答）'}</div>
-                            </div>
-                            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 12px 0; padding: 12px 16px; background: ${bgColor}; border-radius: 12px;">
-                                <span style="font-size: 13px; color: #666;">评分</span>
-                                <span style="font-size: 28px; font-weight: 700; color: ${scoreColor};">${score}</span>
-                                <span style="font-size: 13px; color: #999;">/ 10</span>
-                                <span style="margin-left: auto; padding: 4px 14px; background: ${bgColor}; color: ${scoreColor}; border-radius: 20px; font-weight: 600; font-size: 13px; border: 1px solid ${scoreColor}30;">${scoreText}</span>
-                                <span style="font-size: 14px; color: #ffb74d; margin-left: 4px;">${starRating}</span>
-                            </div>
-                            <div style="margin-bottom: 12px;">
-                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-                                    <span style="font-size: 14px; color: #888;">反馈</span>
-                                </div>
-                                <div style="color: #555; line-height: 1.6; font-size: 14px; background: #e8f5e9; padding: 10px 14px; border-radius: 12px;">${escapeHtml(qa.feedback)}</div>
-                            </div>
-                            <div style="margin-top: 16px; padding: 20px; background: linear-gradient(135deg, #f0fff4 0%, #e6f7ff 100%); border-radius: 16px; border: 1px solid #b2ebf2;">
-                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
-                                    <span style="font-size: 20px;">✨</span>
-                                    <span style="font-weight: 700; color: #00897b; font-size: 16px;">专家优化建议</span>
-                                </div>
-                                <div style="line-height: 1.7; color: #333; font-size: 14px;">${formatOptimizedAnswer(qa.optimized_answer)}</div>
-                                ${suggestionsHtml}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-            
-            html += '</div>';
             resultContent.innerHTML = html;
+            createPageSizeSelector();
+            renderCurrentPage();
+            renderPagination();
+            
             speakText('面试结束，你的总分是 ' + report.total_score + ' 分，满分 ' + report.max_score + ' 分，' + levelLabel);
             
             setTimeout(() => {
@@ -2185,6 +2242,165 @@
                     }, 30000);
                 }
             }, 1000);
+        }
+
+        // ========== 分页函数 ==========
+        function renderCurrentPage() {
+            const qaList = document.getElementById('qaList');
+            if (!qaList) return;
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = Math.min(start + itemsPerPage, allQaPairs.length);
+            const pageItems = allQaPairs.slice(start, end);
+
+            if (pageItems.length === 0) {
+                qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
+                return;
+            }
+
+            let html = '<div class="qa-list">';
+            for (let i = 0; i < pageItems.length; i++) {
+                const globalIdx = start + i;
+                const qa = pageItems[i];
+                const score = qa.score;
+
+                let scoreText = '较差';
+                let scoreColor = '#c62828';
+                if (score >= 8) { scoreText = '优秀'; scoreColor = '#2e7d32'; }
+                else if (score >= 6) { scoreText = '良好'; scoreColor = '#1565c0'; }
+                else if (score >= 4) { scoreText = '及格'; scoreColor = '#e65100'; }
+
+                let starRating = '';
+                for (let s = 1; s <= 10; s++) starRating += s <= score ? '★' : '☆';
+
+                let bgColor = '#ffebee';
+                if (score >= 8) bgColor = '#e8f5e9';
+                else if (score >= 6) bgColor = '#e3f2fd';
+                else if (score >= 4) bgColor = '#fff3e0';
+
+                const tips = qa.suggestions || qa.interview_tips || [];
+                let suggestionsHtml = '';
+                if (tips && ((Array.isArray(tips) && tips.length > 0) || (typeof tips === 'string' && tips.trim()))) {
+                    suggestionsHtml = `
+                        <div style="margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.8); border-radius: 12px; border-left: 4px solid #00bcd4; box-shadow: 0 2px 12px rgba(0,188,212,0.2);">
+                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
+                                <span style="font-size: 18px;">💡</span>
+                                <span style="font-weight: 700; color: #00897b; font-size: 15px;">面试Tips</span>
+                            </div>
+                            ${formatSuggestions(tips)}
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="qa-card" style="border: 1px solid #e8ecf0; border-radius: 16px; margin-bottom: 20px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+                        <div style="background: #ffffff; padding: 16px 20px; border-bottom: 2px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${globalIdx+1}</span>
+                            </div>
+                            <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(qa.question.text)}</div>
+                        </div>
+                        <div style="padding: 16px 20px;">
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                                    <span style="font-size: 14px; color: #888;">你的回答</span>
+                                </div>
+                                <div style="color: #555; line-height: 1.7; font-size: 14px; background: #f8f9fa; padding: 14px 16px; border-radius: 12px; border: 1px solid #e9ecef;">${escapeHtml(qa.answer.text) || '（未回答）'}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 12px 0; padding: 12px 16px; background: ${bgColor}; border-radius: 12px;">
+                                <span style="font-size: 13px; color: #666;">评分</span>
+                                <span style="font-size: 28px; font-weight: 700; color: ${scoreColor};">${score}</span>
+                                <span style="font-size: 13px; color: #999;">/ 10</span>
+                                <span style="margin-left: auto; padding: 4px 14px; background: ${bgColor}; color: ${scoreColor}; border-radius: 20px; font-weight: 600; font-size: 13px; border: 1px solid ${scoreColor}30;">${scoreText}</span>
+                                <span style="font-size: 14px; color: #ffb74d; margin-left: 4px;">${starRating}</span>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                                    <span style="font-size: 14px; color: #888;">反馈</span>
+                                </div>
+                                <div style="color: #555; line-height: 1.6; font-size: 14px; background: #e8f5e9; padding: 10px 14px; border-radius: 12px;">${escapeHtml(qa.feedback)}</div>
+                            </div>
+                            <div style="margin-top: 16px; padding: 20px; background: linear-gradient(135deg, #f0fff4 0%, #e6f7ff 100%); border-radius: 16px; border: 1px solid #b2ebf2;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+                                    <span style="font-size: 20px;">✨</span>
+                                    <span style="font-weight: 700; color: #00897b; font-size: 16px;">专家优化建议</span>
+                                </div>
+                                <div style="line-height: 1.7; color: #333; font-size: 14px;">${formatOptimizedAnswer(qa.optimized_answer)}</div>
+                                ${suggestionsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            qaList.innerHTML = html;
+            // 调试：检查参考回答是否存在
+            if (qaList.innerHTML.includes('【参考回答】')) {
+                console.log('[DEBUG] 参考回答已渲染到页面');
+            } else {
+                console.warn('[DEBUG] 页面中未找到【参考回答】，data sample:', allQaPairs[0]?.optimized_answer?.slice(0, 200));
+            }
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(allQaPairs.length / itemsPerPage);
+            const paginationDiv = document.getElementById('pagination');
+            if (!paginationDiv) return;
+            if (totalPages <= 1) {
+                paginationDiv.style.display = 'none';
+                return;
+            }
+            paginationDiv.style.display = 'block';
+            paginationDiv.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0;">
+                    <button onclick="goToPage(${currentPage - 1})" 
+                            ${currentPage === 1 ? 'disabled' : ''} 
+                            style="padding: 8px 20px; border-radius: 20px; border: 1px solid #ddd; background: ${currentPage === 1 ? '#f5f5f5' : '#fff'}; color: ${currentPage === 1 ? '#bbb' : '#333'}; cursor: ${currentPage === 1 ? 'not-allowed' : 'pointer'}; font-size: 14px;">
+                        ← 上一页
+                    </button>
+                    <span style="padding: 8px 16px; background: #f0f2f5; border-radius: 20px; font-size: 14px;">
+                        第 ${currentPage} / ${totalPages} 页
+                    </span>
+                    <span style="color: #666; font-size: 13px;">
+                        共 ${allQaPairs.length} 个问答对
+                    </span>
+                    <button onclick="goToPage(${currentPage + 1})" 
+                            ${currentPage === totalPages ? 'disabled' : ''} 
+                            style="padding: 8px 20px; border-radius: 20px; border: 1px solid #ddd; background: ${currentPage === totalPages ? '#f5f5f5' : '#fff'}; color: ${currentPage === totalPages ? '#bbb' : '#333'}; cursor: ${currentPage === totalPages ? 'not-allowed' : 'pointer'}; font-size: 14px;">
+                        下一页 →
+                    </button>
+                </div>
+            `;
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.ceil(allQaPairs.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderCurrentPage();
+            renderPagination();
+            const resultCard = document.getElementById('stepResult');
+            if (resultCard) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function changePageSize() {
+            itemsPerPage = parseInt(document.getElementById('pageSizeSelect').value);
+            currentPage = 1;
+            renderCurrentPage();
+            renderPagination();
+        }
+
+        function createPageSizeSelector() {
+            const container = document.getElementById('pageSizeSelector');
+            if (!container) return;
+            container.innerHTML = `
+                <select id="pageSizeSelect" onchange="changePageSize()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid #ddd; font-size: 12px; background: #fff; cursor: pointer;">
+                    <option value="5" selected>5条/页</option>
+                    <option value="10">10条/页</option>
+                    <option value="20">20条/页</option>
+                </select>
+            `;
+            const select = document.getElementById('pageSizeSelect');
+            if (select) select.value = itemsPerPage;
         }
 
         async function loadNextQuestion() {
@@ -2233,7 +2449,7 @@
                 actionBtn.disabled = true;
                 actionBtn.textContent = '🎤 开始回答';
                 actionBtn.classList.remove('recording');
-                timerDisplay.innerHTML = '05:00';
+                timerDisplay.innerHTML = '03:00';
                 if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
 
                 console.log('[loadNextQuestion] 开始朗读问题:', data.question);
@@ -2254,7 +2470,7 @@
             }
         }
 
-        function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 300; updateTimerDisplay(); }
+        function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 180; updateTimerDisplay(); }
         function startTimer() { timerInterval = setInterval(() => { if (timeLeft <= 0) { clearInterval(timerInterval); if (isAnswering) autoSubmit(); } else { timeLeft--; updateTimerDisplay(); } }, 1000); }
         function updateTimerDisplay() { const mins = Math.floor(timeLeft / 60); const secs = timeLeft % 60; timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`; }
         async function autoSubmit() { if (!isAnswering) return; if (isRecording) stopRecordingAndSave(); else updateProgressAndNext(); }
@@ -2375,11 +2591,14 @@
         }
 
         // 点击弹窗外部关闭
-        document.getElementById('qrModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeQrModal();
-            }
-        });
+        const qrModal = document.getElementById('qrModal');
+        if (qrModal) {
+            qrModal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeQrModal();
+                }
+            });
+        }
     </script>
 
     <div class="contact-card">
