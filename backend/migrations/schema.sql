@@ -379,3 +379,19 @@ CREATE TABLE IF NOT EXISTS quiz_submissions (
     submitted_at DATETIME NOT NULL,
     INDEX idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 22. 简历评估历史记录表
+CREATE TABLE IF NOT EXISTS resume_evaluation_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    record_id VARCHAR(255) NOT NULL UNIQUE,
+    user_id VARCHAR(255) NOT NULL,
+    original_filename VARCHAR(255),
+    position_type VARCHAR(50) DEFAULT '技术开发',
+    total_score INT DEFAULT 0,
+    summary TEXT,
+    result_json LONGTEXT NOT NULL,
+    created_at DATETIME NOT NULL,
+    INDEX idx_record_id (record_id),
+    INDEX idx_user_id (user_id),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

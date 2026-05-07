@@ -104,18 +104,31 @@ def safe_json_loads(text: str, default=None):
     except json.JSONDecodeError:
         pass
 
-    # 逐级修复尝试
-    for fix_func in [_fix_control_chars_and_newlines,
-                     _fix_unescaped_quotes,
-                     _fix_single_quotes,
-                     _fix_trailing_commas,
-                     _fix_truncated,
-                     _fix_loose_triple_quotes]:
+    FIX_FUNCTIONS = [
+        _fix_control_chars_and_newlines,
+        _fix_unescaped_quotes,
+        _fix_single_quotes,
+        _fix_trailing_commas,
+        _fix_truncated,
+        _fix_loose_triple_quotes,
+        _fix_truncated_object,
+    ]
+
+    # 方案一：每个修复函数独立尝试（兼容已有调用方，如复盘、模拟面试）
+    for fix_func in FIX_FUNCTIONS:
         try:
-            fixed = fix_func(text)
-            return json.loads(fixed, strict=False)
+            return json.loads(fix_func(text), strict=False)
         except (json.JSONDecodeError, Exception):
             continue
+
+    # 方案二：链式渐进修复作为终极兜底（处理截断等需要多重修复的场景）
+    try:
+        fixed = text
+        for fix_func in FIX_FUNCTIONS:
+            fixed = fix_func(fixed)
+        return json.loads(fixed, strict=False)
+    except (json.JSONDecodeError, Exception):
+        pass
 
     # 所有修复尝试均失败，输出调试信息
     try:
@@ -217,13 +230,42 @@ def _fix_trailing_commas(text: str) -> str:
 
 
 def _fix_truncated(text: str) -> str:
-    """修复括号不平衡（被截断的情况）"""
-    diff = text.count('{') - text.count('}')
-    if diff > 0:
-        text += '}' * diff
-    diff = text.count('[') - text.count(']')
-    if diff > 0:
-        text += ']' * diff
+    """用栈式方法修复括号不平衡（被截断的情况），保证关闭顺序正确"""
+    stack = []
+    in_string = False
+    escaped = False
+    for ch in text:
+        if escaped:
+            escaped = False
+            continue
+        if ch == '\\':
+            escaped = True
+            continue
+        if ch == '"':
+            in_string = not in_string
+            continue
+        if in_string:
+            continue
+        if ch == '{':
+            stack.append('}')
+        elif ch == '[':
+            stack.append(']')
+        elif ch == '}' or ch == ']':
+            if stack and stack[-1] == ch:
+                stack.pop()
+    # stack 中剩余的字符是需要补充的关闭符（顺序正确：从内到外）
+    text += ''.join(reversed(stack))
+    return text
+
+
+def _fix_truncated_object(text: str) -> str:
+    """修复截断导致的JSON对象不完整，如 {"key"} 或 {"key"] 缺少 : value"""
+    # 匹配 {"key"} 或 {"key"] 或 {"key}} 等仅有键名没有值的对象
+    # 在键名后插入 : null
+    text = re.sub(r'\{\s*("[^"}\\]+")\s*([\]\}])', r'{\1: null\2}', text)
+    # 也处理像 "key"}} 或 "key"}] 这样的尾部情况
+    text = re.sub(r'"\s*\}\}', '": null}}', text)
+    text = re.sub(r'"\s*\]', '": null]', text)
     return text
 
 
