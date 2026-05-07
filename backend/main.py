@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from database import init_db
-from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events
+from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events, resume_analyzer
 from services.ocr_service import init_visual_service
 import os
 import asyncio
@@ -54,6 +54,7 @@ app.include_router(feedback.router)
 app.include_router(quiz.router)
 app.include_router(tts.router)
 app.include_router(events.router)
+app.include_router(resume_analyzer.router)
 
 # 静态文件（前端 HTML）
 app.mount("/static", StaticFiles(directory="static"), name="static")

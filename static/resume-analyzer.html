@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简历评估 - 面吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 48px;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .logo img {
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover img {
+            filter: brightness(1.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #FF6B6B;
+            font-weight: 600;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #EE5A24;
+            transform: translateY(-2px);
+            text-shadow: 0 2px 4px rgba(255,107,107,0.3);
+        }
+
+        .nav-links a.active {
+            color: #EE5A24;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #EE5A24, #C44536);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-menu-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 260px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            padding: 15px 0 0 0;
+        }
+
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid white;
+            z-index: 1001;
+        }
+
+        #navUser:hover + .user-dropdown {
+            display: block;
+        }
+
+        .user-dropdown:hover {
+            display: block;
+        }
+
+        .dropdown-header {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .dropdown-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .dropdown-info {
+            flex: 1;
+        }
+
+        .dropdown-nickname {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .dropdown-membership {
+            font-size: 12px;
+            color: #ff6b6b;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 10px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .dropdown-item:hover {
+            background: #f0f2f5;
+        }
+
+        .logout-btn {
+            color: #f44336;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #5f6368;
+            font-size: 18px;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,107,107,0.1);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 上传区域 */
+        .upload-area {
+            border: 2px dashed #ff6b6b;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff5f5;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #EE5A24;
+            background: #ffe8e8;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .upload-subtext {
+            color: #9aa0a6;
+            font-size: 14px;
+        }
+
+        /* 文件已选状态 */
+        .file-selected {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 20px;
+            background: #ecfdf3;
+            border-radius: 12px;
+        }
+
+        .file-selected.show {
+            display: flex;
+        }
+
+        .file-icon {
+            font-size: 32px;
+        }
+
+        .file-info {
+            text-align: left;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .file-size {
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #9aa0a6;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .clear-btn:hover {
+            color: #ff6b6b;
+        }
+
+        /* JD输入 */
+        .jd-input-container {
+            margin-top: 24px;
+        }
+
+        .jd-label {
+            display: block;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .jd-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+
+        .jd-textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        /* 按钮 */
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,107,107,0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 提示区域 */
+        .cta-section {
+            text-align: center;
+            margin-top: 40px;
+            padding: 32px;
+            background: linear-gradient(135deg, #fff5f5, #fff8f8);
+            border-radius: 24px;
+            border: 1px solid #ffe0e0;
+        }
+
+        .cta-section h3 {
+            color: #ff6b6b;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .cta-section p {
+            color: #5f6368;
+            margin-bottom: 20px;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 32px;
+            background: white;
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .cta-btn:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        /* 加载状态 */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-section.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            border: 4px solid #ffe0e0;
+            border-top-color: #ff6b6b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .loading-subtext {
+            color: #5f6368;
+        }
+
+        /* 结果页面 */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .result-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .result-icon {
+            width: 48px;
+            height: 48px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .result-date {
+            font-size: 14px;
+            color: #5f6368;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mock-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .mock-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
+
+        /* 标签页 */
+        .tabs {
+            display: inline-flex;
+            background: #fff5f5;
+            padding: 6px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #5f6368;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #ff6b6b;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-badge {
+            background: #dbfafe;
+            color: #2563eb;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        /* 两列布局 */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                padding: 15px 20px;
+            }
+            .nav-links {
+                gap: 12px;
+                font-size: 14px;
+            }
+            .main-content {
+                padding: 24px 16px;
+            }
+        }
+
+        /* 核心评价 */
+        .evaluation-box {
+            background: #ecfdf3;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .evaluation-text {
+            color: #374151;
+            line-height: 1.7;
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+
+        .score-value span {
+            font-size: 16px;
+            font-weight: 400;
+            color: #9aa0a6;
+        }
+
+        .strengths-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .strength-tag {
+            background: #ecfdf3;
+            color: #027a48;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 雷达图区域 */
+        .radar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .radar-svg text {
+            font-family: inherit;
+            fill: #5f6368;
+            font-size: 13px;
+        }
+
+        .radar-grid {
+            stroke: #e5e7eb;
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .radar-fill {
+            fill: rgba(255,107,107,0.25);
+            stroke: rgba(255,107,107,0.8);
+            stroke-width: 2;
+        }
+
+        .radar-dot {
+            fill: #ff6b6b;
+        }
+
+        .radar-label {
+            font-size: 12px;
+            fill: #5f6368;
+            text-anchor: middle;
+        }
+
+        .radar-score {
+            font-size: 14px;
+            font-weight: 700;
+            fill: #ff6b6b;
+            text-anchor: middle;
+        }
+
+        /* 维度评分条 */
+        .dimension-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .dimension-name {
+            width: 100px;
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .dimension-bar {
+            flex: 1;
+            margin: 0 16px;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .dimension-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            transition: width 1s ease;
+        }
+
+        .dimension-score-text {
+            width: 60px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        /* 改进建议 */
+        .priority-section {
+            margin-bottom: 32px;
+        }
+
+        .priority-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .priority-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .priority-count {
+            color: #5f6368;
+            font-weight: 600;
+        }
+
+        .suggestion-card {
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .suggestion-card.high {
+            background: #fff5f5;
+            border: 1px solid #fecaca;
+        }
+
+        .suggestion-card.medium {
+            background: #fffdf0;
+            border: 1px solid #fde68a;
+        }
+
+        .suggestion-card.low {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .suggestion-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .suggestion-tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .suggestion-title {
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-desc {
+            color: #374151;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .suggestion-rewrite {
+            margin-top: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            color: #c2410c;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 12px 0;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #ee5a24;
+        }
+
+        .back-container {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        /* 悬浮联系卡片 */
+        .contact-card {
+            position: fixed;
+            right: 20px;
+            bottom: 120px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,107,107,0.2);
+            transition: all 0.2s;
+        }
+
+        .contact-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .contact-card .contact-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            font-size: 16px;
+        }
+
+        .contact-card .contact-item:hover {
+            background: #fff0ef;
+        }
+
+        .contact-card .contact-item .icon {
+            font-size: 16px;
+        }
+
+        .contact-card .contact-item .text {
+            display: none;
+        }
+
+        .contact-card .contact-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            right: 44px;
+            background: #1a1a2e;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        .contact-card .contact-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-overlay .modal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+        }
+        .modal-overlay .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+        .modal-overlay .close-modal:hover { color: #333; }
+        .modal-overlay .qrcode-img {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .modal-overlay .qrcode-img img { width: 100%; height: 100%; object-fit: contain; }
+        .modal-overlay .copy-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .qr-modal.active { opacity: 1; visibility: visible; }
+        .qr-modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 90%;
+            max-height: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .qr-modal.active .qr-modal-content { transform: scale(1); }
+        .qr-modal img {
+            max-width: 300px;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .qr-modal-title { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .qr-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            padding: 8px;
+            line-height: 1;
+        }
+
+        @media (max-width: 768px) {
+            .contact-card {
+                right: 12px;
+                bottom: 80px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: auto;
+                max-width: calc(100vw - 24px);
+                gap: 4px;
+            }
+            .contact-card .contact-item::after {
+                display: none;
+            }
+        }
+
+        /* 底部样式 */
+        .site-footer {
+            background: linear-gradient(135deg, #ffffff, #fff8f8);
+            border-top: 1px solid #ffe0e0;
+            padding: 48px 48px 24px;
+            margin-top: 60px;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .footer-col h4::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col a {
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: #ff6b6b;
+        }
+
+        /* 二维码区域 */
+        .qr-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .qr-item {
+            text-align: center;
+            width: 100px;
+        }
+
+        .qr-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .qr-item img:hover {
+            transform: scale(1.02);
+        }
+
+        .qr-item span {
+            display: block;
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 8px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+            color: #333333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .footer-bottom p {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .site-footer {
+                padding: 32px 20px 20px;
+            }
+            .footer-grid {
+                gap: 28px;
+            }
+            .qr-container {
+                justify-content: flex-start;
+            }
+        }
+
+        /* 隐藏上传区域时的样式 */
+        .hide {
+            display: none !important;
+        }
+    </style>
+    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <div class="logo" onclick="location.href='/home.html'">
+            <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
+        </div>
+        <div class="nav-links">
+            <a href="/resume-analyzer.html" class="active">简历评估(免费)</a>
+            <a href="/index copy.html" class="nav-btn">专家复盘</a>
+            <a href="/mock_interview.html">真实场景模拟</a>
+            <a href="/exchange.html">兑换中心</a>
+            <a href="/buy.html">购买套餐</a>
+        </div>
+        <div class="user-info">
+            <div class="user-menu-container">
+                <div id="navUser" style="cursor: pointer;">
+                    <img class="avatar" id="navAvatar" src="/static/default_avatar.png" alt="头像" onerror="this.style.display='none'">
+                    <div class="avatar" id="navAvatarFallback" style="display: none;">U</div>
+                </div>
+                <div id="userDropdown" class="user-dropdown">
+                    <div class="dropdown-header">
+                        <img class="dropdown-avatar" id="dropdownAvatar" src="/static/default_avatar.png" alt="头像">
+                        <div class="dropdown-info">
+                            <div class="dropdown-nickname" id="dropdownNickname">可可</div>
+                            <div class="dropdown-membership" id="dropdownMembership">面友</div>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="/profile.html" class="dropdown-item">⚙️ 个人中心</a>
+                    <a href="/exchange.html" class="dropdown-item">🥜 兑换中心</a>
+                    <a href="/orders.html" class="dropdown-item">📦 我的订单</a>
+                    <a href="/buy.html" class="dropdown-item">👑 购买套餐</a>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 页面标题 -->
+        <div class="page-header">
+            <h1>📄 简历智能分析</h1>
+            <p>免费诊断你的简历，看看面试官会怎么评分</p>
+        </div>
+
+        <!-- 上传区域 -->
+        <div id="uploadSection">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>📁</span>
+                    上传你的简历
+                </h2>
+
+                <!-- 上传区域 -->
+                <div id="uploadArea" class="upload-area" onclick="document.getElementById('resumeFile').click()">
+                    <div id="uploadPlaceholder">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">点击或拖拽上传简历</div>
+                        <div class="upload-subtext">支持 PDF 格式，最大 10MB</div>
+                    </div>
+                    <div id="fileSelected" class="file-selected">
+                        <div class="file-icon">📄</div>
+                        <div class="file-info">
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                        <button class="clear-btn" onclick="event.stopPropagation(); clearFile()">×</button>
+                    </div>
+                </div>
+                <input type="file" id="resumeFile" accept=".pdf" class="hide" onchange="handleFileSelect(event)">
+
+                <!-- JD输入 -->
+                <div class="jd-input-container">
+                    <label class="jd-label">
+                        <span class="text-gray-400">(选填)</span> 粘贴目标岗位描述，获得精准匹配分析
+                    </label>
+                    <textarea id="jdText" rows="4" class="jd-textarea" placeholder="粘贴职位描述..."></textarea>
+                </div>
+
+                <!-- 开始分析按钮 -->
+                <button id="analyzeBtn" onclick="startAnalysis()" disabled class="btn-primary">
+                    开始分析
+                </button>
+            </div>
+
+            <!-- 提示区域 -->
+            <div class="cta-section">
+                <h3>💡 接下来做什么？</h3>
+                <p>"你的简历不错，但面试时如何讲好这些项目？"</p>
+                <a href="/index copy.html" class="cta-btn">
+                    <span>👉</span>
+                    立即体验专业复盘
+                </a>
+            </div>
+        </div>
+
+        <!-- 加载中 -->
+        <div id="loadingSection" class="loading-section">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在分析简历...</div>
+            <div class="loading-subtext">AI 正在仔细阅读你的简历，请稍候</div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultSection" class="result-section">
+            <!-- 顶部信息栏 -->
+            <div class="result-header">
+                <div class="result-info">
+                    <div class="result-icon">📄</div>
+                    <div>
+                        <div class="result-title" id="resultFileName">简历分析报告</div>
+                        <div class="result-date">
+                            <span>⏰</span>
+                            上传于 <span id="resultDate"></span>
+                        </div>
+                    </div>
+                </div>
+                <a href="/index copy.html" class="mock-btn">
+                    <span>⚡</span>
+                    开始模拟面试
+                </a>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="tabs">
+                <button class="tab-btn active">
+                    <span>📋</span>
+                    简历分析
+                </button>
+                <button class="tab-btn">
+                    <span>💬</span>
+                    面试记录
+                    <span class="tab-badge">2</span>
+                </button>
+            </div>
+
+            <div class="grid-2">
+                <!-- 核心评价 -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>📊</span>
+                        核心评价
+                    </h3>
+
+                    <div class="evaluation-box">
+                        <p class="evaluation-text" id="overallEvaluation">这是一份结构完整的简历，具有一定的竞争力。</p>
+                    </div>
+
+                    <div class="score-display">
+                        <div class="score-item">
+                            <div class="score-label">总分</div>
+                            <div class="score-value">
+                                <span id="totalScore">0</span><span>/100</span>
+                            </div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">分析时间</div>
+                            <div class="score-value" id="analysisTime" style="font-size: 16px;">--</div>
+                        </div>
+                    </div>
+
+                    <div style="padding: 16px; background: #ecfdf3; border-radius: 12px;">
+                        <div style="font-weight: 600; color: #374151; margin-bottom: 12px;">优势亮点</div>
+                        <div id="strengthsContainer" class="strengths-container"></div>
+                    </div>
+                </div>
+
+                <!-- 多维度评分 -->
+                <div class="card">
+                    <h3 class="card-title">
+                        <span>⭐</span>
+                        多维度评分
+                    </h3>
+
+                    <div class="radar-container">
+                        <div id="radarChart"></div>
+                    </div>
+
+                    <div id="dimensionScores"></div>
+                </div>
+            </div>
+
+            <!-- 改进建议 -->
+            <div class="card">
+                <h3 class="card-title">
+                    <span>💡</span>
+                    改进建议
+                    <span id="suggestionCount" style="color: #9aa0a6; font-weight: 500; margin-left: 8px;"></span>
+                </h3>
+
+                <!-- 高优先级 -->
+                <div id="highPrioritySection" class="priority-section">
+                    <div class="priority-header">
+                        <span class="priority-tag priority-high">高优先级</span>
+                        <span class="priority-count" id="highPriorityCount"></span>
+                    </div>
+                    <div id="highPrioritySuggestions"></div>
+                </div>
+
+                <!-- 中优先级 -->
+                <div id="mediumPrioritySection" class="priority-section">
+                    <div class="priority-header">
+                        <span class="priority-tag priority-medium">中优先级</span>
+                        <span class="priority-count" id="mediumPriorityCount"></span>
+                    </div>
+                    <div id="mediumPrioritySuggestions"></div>
+                </div>
+
+                <!-- 低优先级 -->
+                <div id="lowPrioritySection" class="priority-section">
+                    <div class="priority-header">
+                        <span class="priority-tag priority-low">低优先级</span>
+                        <span class="priority-count" id="lowPriorityCount"></span>
+                    </div>
+                    <div id="lowPrioritySuggestions"></div>
+                </div>
+            </div>
+
+            <!-- 返回按钮 -->
+            <div class="back-container">
+                <button class="back-btn" onclick="resetToUpload()">
+                    <span>←</span>
+                    分析另一份简历
+                </button>
+            </div>
+
+            <!-- 通往专业复盘的引导 -->
+            <div class="cta-section" style="margin-top:32px;">
+                <h3>💡 简历优化只是第一步</h3>
+                <p>"简历过关只是开始，面试表达才是关键。让资深面试官帮你打磨面试回答。"</p>
+                <a href="/index copy.html" class="cta-btn">
+                    <span>👉</span>
+                    立即体验专业复盘
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 悬浮联系卡片 -->
+    <div class="contact-card">
+        <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
+            <span class="icon">💬</span>
+        </div>
+        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+            <span class="icon">👥</span>
+        </div>
+        <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
+            <span class="icon">❓</span>
+        </div>
+        <div class="contact-item" data-tip="提出您的宝贵建议" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📬</span>
+        </div>
+        <div class="contact-item" data-tip="填写问卷获取面豆奖励" onclick="window.location.href='/feedback.html'">
+            <span class="icon">📝</span>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeContactModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- 底部区域 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- 产品服务 -->
+                <div class="footer-col">
+                    <h4>面吧服务</h4>
+                    <ul>
+                        <li><a href="/resume-analyzer.html">简历评估(免费)</a></li>
+                        <li><a href="/index copy.html">专家复盘</a></li>
+                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
+                        <li><a href="/exchange.html">兑换中心</a></li>
+                        <li><a href="/buy.html">购买套餐</a></li>
+                    </ul>
+                </div>
+
+                <!-- 支持与资源 -->
+                <div class="footer-col">
+                    <h4>支持资源</h4>
+                    <ul>
+                        <li><a href="/help.html">帮助中心</a></li>
+                        <li><a href="/feedback.html">意见反馈</a></li>
+                        <li><a href="/changelog.html">更新日志</a></li>
+                    </ul>
+                </div>
+
+                <!-- 实用工具 -->
+                <div class="footer-col">
+                    <h4>实用工具</h4>
+                    <ul>
+                        <li><a href="https://www.pcfreetime.com/" target="_blank" rel="noopener noreferrer">🎵 录音格式转换</a></li>
+                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    </ul>
+                </div>
+
+                <!-- 客服二维码区域 -->
+                <div class="footer-col qr-col">
+                    <h4>联系客服</h4>
+                    <div class="qr-container">
+                        <div class="qr-item" onclick="showQrCode('/static/wechat_qr.png', '客服微信')">
+                            <img src="/static/wechat_qr.png" alt="客服微信" style="cursor: pointer;">
+                            <span>💬 客服微信</span>
+                        </div>
+                        <div class="qr-item" onclick="showQrCode('/static/group_qr.png', '交流群')">
+                            <img src="/static/group_qr.png" alt="交流群" style="cursor: pointer;">
+                            <span>👥 加入群聊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 二维码放大弹窗 -->
+    <div class="qr-modal" id="qrModal">
+        <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+        <div class="qr-modal-content">
+            <h3 class="qr-modal-title" id="qrModalTitle"></h3>
+            <img id="qrModalImage" src="" alt="二维码">
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+
+        function initDragDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+            if (!uploadArea) return;
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            const events = ['dragenter', 'dragover', 'dragleave', 'drop'];
+            for (let i = 0; i < events.length; i++) {
+                uploadArea.addEventListener(events[i], preventDefaults, false);
+            }
+
+            uploadArea.addEventListener('dragenter', function() {
+                uploadArea.classList.add('dragover');
+            }, false);
+            uploadArea.addEventListener('dragover', function() {
+                uploadArea.classList.add('dragover');
+            }, false);
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            }, false);
+            uploadArea.addEventListener('drop', function(e) {
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            }, false);
+        }
+
+        document.addEventListener('DOMContentLoaded', initDragDrop);
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('请上传 PDF 格式的简历');
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                alert('文件大小不能超过 10MB');
+                return;
+            }
+            selectedFile = file;
+            document.getElementById('uploadPlaceholder').style.display = 'none';
+            document.getElementById('fileSelected').classList.add('show');
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            document.getElementById('resumeFile').value = '';
+            document.getElementById('uploadPlaceholder').style.display = 'block';
+            document.getElementById('fileSelected').classList.remove('show');
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        async function startAnalysis() {
+            if (!selectedFile) return;
+
+            document.getElementById('uploadSection').classList.add('hide');
+            document.getElementById('loadingSection').classList.add('show');
+            document.getElementById('resultSection').classList.remove('show');
+
+            const formData = new FormData();
+            formData.append('resume_file', selectedFile);
+            formData.append('jd_text', document.getElementById('jdText').value);
+
+            try {
+                const response = await fetch('/api/resume-analyzer/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showResult(result.data, selectedFile.name);
+                } else {
+                    alert('分析失败: ' + (result.detail || '未知错误'));
+                    resetToUpload();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('分析失败，请重试');
+                resetToUpload();
+            }
+        }
+
+        function showResult(data, fileName) {
+            try {
+                document.getElementById('loadingSection').classList.remove('show');
+                document.getElementById('resultSection').classList.add('show');
+
+                document.getElementById('resultFileName').textContent = fileName;
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('zh-CN') + ' ' + now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('resultDate').textContent = dateStr;
+                document.getElementById('analysisTime').textContent = dateStr;
+
+                const evaluationEl = document.getElementById('overallEvaluation');
+                if (evaluationEl) evaluationEl.textContent = data.overall_evaluation || '这是一份结构完整的简历，具有一定的竞争力。';
+
+                const scoreEl = document.getElementById('totalScore');
+                if (scoreEl) scoreEl.textContent = data.total_score || 70;
+
+                const strengthsContainer = document.getElementById('strengthsContainer');
+                if (strengthsContainer) {
+                    const strengths = Array.isArray(data.strengths) ? data.strengths : ['简历结构清晰', '技能丰富', '项目经验有亮点', '教育背景良好', '表达流畅'];
+                    let strengthHtml = '';
+                    for (let si = 0; si < strengths.length; si++) {
+                        strengthHtml += '<span class="strength-tag">' + strengths[si] + '</span>';
+                    }
+                    strengthsContainer.innerHTML = strengthHtml;
+                }
+
+                const dimensionScores = Array.isArray(data.dimension_scores) ? data.dimension_scores : [
+                    {name: '项目经验', score: 25, max_score: 40},
+                    {name: '技能匹配', score: 15, max_score: 20},
+                    {name: '内容完整性', score: 10, max_score: 15},
+                    {name: '结构清晰度', score: 12, max_score: 15},
+                    {name: '表达专业性', score: 8, max_score: 10}
+                ];
+                renderDimensionScores(dimensionScores);
+                renderSuggestions(data);
+
+                const totalSuggestions = (data.high_priority_suggestions ? data.high_priority_suggestions.length : 0) +
+                                        (data.medium_priority_suggestions ? data.medium_priority_suggestions.length : 0) +
+                                        (data.low_priority_suggestions ? data.low_priority_suggestions.length : 0);
+                const countEl = document.getElementById('suggestionCount');
+                if (countEl) countEl.textContent = '(' + totalSuggestions + ')';
+
+                setTimeout(function() {
+                    const radarData = Array.isArray(data.radar_data) ? data.radar_data : [
+                        {name: '项目经验', value: 25},
+                        {name: '技能匹配', value: 15},
+                        {name: '内容完整性', value: 10},
+                        {name: '结构清晰度', value: 12},
+                        {name: '表达专业性', value: 8}
+                    ];
+                    initRadarChart(radarData);
+                }, 200);
+            } catch (error) {
+                console.error('[ERROR] showResult failed:', error);
+            }
+        }
+
+        function initRadarChart(radarData) {
+            var container = document.getElementById('radarChart');
+            if (!container) return;
+
+            if (!Array.isArray(radarData) || radarData.length === 0) {
+                radarData = [
+                    {name: '项目经验', value: 32},
+                    {name: '技能匹配', value: 17},
+                    {name: '内容完整性', value: 12},
+                    {name: '结构清晰度', value: 13},
+                    {name: '表达专业性', value: 6}
+                ];
+            }
+
+            var maxMap = { '项目经验': 40, '技能匹配': 20, '内容完整性': 15, '结构清晰度': 15, '表达专业性': 10 };
+            var validData = [];
+            for (var i = 0; i < radarData.length; i++) {
+                var d = radarData[i];
+                if (d && d.name && typeof d.value === 'number') {
+                    validData.push(d);
+                }
+            }
+            if (validData.length === 0) return;
+
+            var cx = 140, cy = 140, outerR = 100;
+            var levels = 4;
+            var count = validData.length;
+
+            function getPoint(index, radius) {
+                var angle = -90 + index * (360 / count);
+                var rad = angle * Math.PI / 180;
+                return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
+            }
+
+            function pointsToStr(points) {
+                 var result = '';
+                 for (var k = 0; k < points.length; k++) {
+                     if (k > 0) result += ' ';
+                     result += points[k].x + ',' + points[k].y;
+                 }
+                 return result;
+             }
+
+            var svg = '<svg width="280" height="280" viewBox="0 0 280 280" class="radar-svg">';
+
+            for (var level = 1; level <= levels; level++) {
+                var r = (outerR / levels) * level;
+                var pts = [];
+                for (var j = 0; j < count; j++) {
+                    var p = getPoint(j, r);
+                    pts.push(p);
+                }
+                svg += '<polygon class="radar-grid" points="' + pointsToStr(pts) + '"/>';
+            }
+
+            for (var j = 0; j < count; j++) {
+                var p = getPoint(j, outerR);
+                svg += '<line class="radar-grid" x1="' + cx + '" y1="' + cy + '" x2="' + p.x + '" y2="' + p.y + '"/>';
+            }
+
+            var dataPts = [];
+            for (var j = 0; j < validData.length; j++) {
+                var max = maxMap[validData[j].name] || 100;
+                var ratio = validData[j].value / max;
+                var p = getPoint(j, outerR * Math.min(ratio, 1));
+                dataPts.push(p);
+            }
+            svg += '<polygon class="radar-fill" points="' + pointsToStr(dataPts) + '"/>';
+
+            for (var j = 0; j < count; j++) {
+                var lineEnd = getPoint(j, outerR);
+                var labelOffset = 18;
+                var labelP = getPoint(j, outerR + labelOffset);
+                var scoreP = getPoint(j, outerR + 35);
+
+                var max = maxMap[validData[j].name] || 100;
+                var ratio = validData[j].value / max;
+                var dotP = getPoint(j, outerR * Math.min(ratio, 1));
+
+                svg += '<circle cx="' + dotP.x + '" cy="' + dotP.y + '" r="4" class="radar-dot"/>';
+                svg += '<text x="' + labelP.x + '" y="' + labelP.y + '" class="radar-label">' + validData[j].name + '</text>';
+                svg += '<text x="' + scoreP.x + '" y="' + scoreP.y + '" class="radar-score">' + validData[j].value + '</text>';
+            }
+
+            svg += '</svg>';
+            container.innerHTML = svg;
+        }
+
+        function renderDimensionScores(dimensionScores) {
+            var container = document.getElementById('dimensionScores');
+            if (!container) return;
+
+            if (!Array.isArray(dimensionScores) || dimensionScores.length === 0) {
+                dimensionScores = [
+                    {name: '项目经验', score: 25, max_score: 40},
+                    {name: '技能匹配', score: 15, max_score: 20},
+                    {name: '内容完整性', score: 10, max_score: 15},
+                    {name: '结构清晰度', score: 12, max_score: 15},
+                    {name: '表达专业性', score: 8, max_score: 10}
+                ];
+            }
+
+            var html = '';
+            for (var i = 0; i < dimensionScores.length; i++) {
+                var d = dimensionScores[i];
+                if (!d || typeof d.score !== 'number' || typeof d.max_score !== 'number') continue;
+                var percentage = (d.score / d.max_score) * 100;
+                html += '<div class="dimension-item">';
+                html += '<div class="dimension-name">' + d.name + '</div>';
+                html += '<div class="dimension-bar"><div class="dimension-fill" style="width:' + percentage + '%"></div></div>';
+                html += '<div class="dimension-score-text">' + d.score + '/' + d.max_score + '</div>';
+                html += '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function renderSuggestions(data) {
+            var high = data.high_priority_suggestions || [];
+            var medium = data.medium_priority_suggestions || [];
+            var low = data.low_priority_suggestions || [];
+
+            var highCountEl = document.getElementById('highPriorityCount');
+            if (highCountEl) highCountEl.textContent = '(' + high.length + ')';
+            var mediumCountEl = document.getElementById('mediumPriorityCount');
+            if (mediumCountEl) mediumCountEl.textContent = '(' + medium.length + ')';
+            var lowCountEl = document.getElementById('lowPriorityCount');
+            if (lowCountEl) lowCountEl.textContent = '(' + low.length + ')';
+
+            var highSection = document.getElementById('highPrioritySection');
+            var mediumSection = document.getElementById('mediumPrioritySection');
+            var lowSection = document.getElementById('lowPrioritySection');
+
+            var highContainer = document.getElementById('highPrioritySuggestions');
+            var mediumContainer = document.getElementById('mediumPrioritySuggestions');
+            var lowContainer = document.getElementById('lowPrioritySuggestions');
+
+            function buildSuggestionHtml(suggestions, priorityClass, priorityLabel) {
+                if (!Array.isArray(suggestions) || suggestions.length === 0) return '';
+                var html = '';
+                for (var i = 0; i < suggestions.length; i++) {
+                    var s = suggestions[i];
+                    if (!s) continue;
+                    var category = s.category || '项目';
+                    var title = s.title || '改进建议';
+                    var desc = s.description || '';
+                    var rewrite = s.rewrite_example || '';
+                    html += '<div class="suggestion-card ' + priorityClass + '">';
+                    html += '<div class="suggestion-tags">';
+                    html += '<span class="suggestion-tag priority-' + priorityClass + '">' + (priorityLabel === 'high' ? '高' : priorityLabel === 'medium' ? '中' : '低') + '优先级</span>';
+                    html += '<span class="suggestion-tag" style="background: #eef2ff; color: #3730a3;">' + category + '</span>';
+                    html += '</div>';
+                    html += '<div class="suggestion-title">' + title + '</div>';
+                    html += '<div class="suggestion-desc">' + desc + '</div>';
+                    if (rewrite) html += '<div class="suggestion-rewrite">' + rewrite + '</div>';
+                    html += '</div>';
+                }
+                return html;
+            }
+
+            if (highContainer) highContainer.innerHTML = buildSuggestionHtml(high, 'high', 'high');
+            if (mediumContainer) mediumContainer.innerHTML = buildSuggestionHtml(medium, 'medium', 'medium');
+            if (lowContainer) lowContainer.innerHTML = buildSuggestionHtml(low, 'low', 'low');
+
+            if (highSection) highSection.style.display = high.length === 0 ? 'none' : 'block';
+            if (mediumSection) mediumSection.style.display = medium.length === 0 ? 'none' : 'block';
+            if (lowSection) lowSection.style.display = low.length === 0 ? 'none' : 'block';
+        }
+
+        function resetToUpload() {
+            var resultSection = document.getElementById('resultSection');
+            var loadingSection = document.getElementById('loadingSection');
+            var uploadSection = document.getElementById('uploadSection');
+            if (resultSection) resultSection.classList.remove('show');
+            if (loadingSection) loadingSection.classList.remove('show');
+            if (uploadSection) uploadSection.classList.remove('hide');
+            clearFile();
+            var jdText = document.getElementById('jdText');
+            if (jdText) jdText.value = '';
+        }
+
+        // 联系弹窗功能
+        function showContactPanel(type) {
+            var overlay = document.getElementById('modalOverlay');
+            var content = document.getElementById('modalContent');
+            var html = '';
+            if (type === 'wechat') {
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'sky2676337659\')">📋 复制微信号</button>';
+            } else if (type === 'group') {
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>';
+            }
+            content.innerHTML = html;
+            overlay.classList.add('active');
+        }
+
+        function closeContactModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        function closeModalOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeContactModal();
+            }
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('已复制：' + text);
+            }).catch(function() {
+                var textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('已复制');
+            });
+        }
+
+        // 二维码放大功能
+        function showQrCode(imgSrc, title) {
+            var modal = document.getElementById('qrModal');
+            var modalTitle = document.getElementById('qrModalTitle');
+            var modalImage = document.getElementById('qrModalImage');
+            modalTitle.textContent = title;
+            modalImage.src = imgSrc;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeQrModal() {
+            var modal = document.getElementById('qrModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -12,5 +12,6 @@ alibabacloud-tea-openapi
 alibabacloud-tea-util
 websockets
 httpx
+pdfplumber
 
 qwen3-asr-toolkit

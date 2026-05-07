@@ -30,13 +30,31 @@ def init_db():
     """初始化数据库（确保表存在即可，表结构已通过 schema.sql 创建）"""
     with get_db() as conn:
         cursor = conn.cursor()
+        # 创建简历评估历史记录表（如果不存在）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS resume_evaluation_records (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                record_id VARCHAR(255) NOT NULL UNIQUE,
+                user_id VARCHAR(255) NOT NULL,
+                original_filename VARCHAR(255),
+                position_type VARCHAR(50) DEFAULT '技术开发',
+                total_score INT DEFAULT 0,
+                summary TEXT,
+                result_json LONGTEXT NOT NULL,
+                created_at DATETIME NOT NULL,
+                INDEX idx_record_id (record_id),
+                INDEX idx_user_id (user_id),
+                INDEX idx_created_at (created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        """)
+        conn.commit()
         # 验证表是否存在
         tables = [
             "users", "user_signed_days", "products", "membership_plans",
             "user_quotas", "user_membership", "user_quota_items", "orders",
             "interview_records", "user_backgrounds", "usage_logs", "analysis_tasks",
             "favorites", "browse_history", "mock_sessions", "mock_responses",
-            "mock_interview_reports"
+            "mock_interview_reports", "resume_evaluation_records"
         ]
         print("[OK] Database initialized (MySQL)")
         # 初始化商品和套餐
