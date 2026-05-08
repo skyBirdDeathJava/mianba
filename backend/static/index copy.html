@@ -3810,28 +3810,60 @@
             showToast('已复制到剪贴板');
         }
 
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
         function showToast(message) {
-            const toast = document.createElement('div');
-            toast.style.cssText = `
-                position: fixed;
-                top: 80px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: linear-gradient(135deg, #f9a825, #f57f17);
-                color: white;
-                padding: 12px 24px;
-                border-radius: 8px;
-                z-index: 9999;
-                box-shadow: 0 4px 16px rgba(249,168,37,0.45);
-                font-size: 14px;
-            `;
-            toast.innerHTML = `${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 24px;
+                    left: 50%;
+                    transform: translateX(-50%) translateY(-120px);
+                    background: #fff8f0;
+                    border: 2px solid #ffe0b2;
+                    border-top: 4px solid #ff9800;
+                    color: #e65100;
+                    padding: 12px 20px;
+                    border-radius: 20px;
+                    font-size: 15px;
+                    z-index: 9999;
+                    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+                    box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+                    max-width: 90vw;
+                    text-align: center;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-weight: 500;
+                `;
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            toast.innerHTML = `<span style="font-size:20px;flex-shrink:0">${icon}</span><span>${message}</span>`;
+            toast.style.transform = 'translateX(-50%) translateY(-120px)';
+            toast.style.opacity = '0';
+            void toast.offsetWidth;
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            toast.style.opacity = '1';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.style.transform = 'translateX(-50%) translateY(-120px)';
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 2000);
+            }, 4000);
         }
 
         document.getElementById('downloadReportBtn')?.addEventListener('click', downloadReport);

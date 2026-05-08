@@ -216,10 +216,14 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
             }
             _insert_user(new_user)
             
-            from services.quota_service import grant_basic_review_quota
-            initial_review_quota = 1 + (1 if inviter_bonus else 0)
-            if initial_review_quota > 0:
-                grant_basic_review_quota(user_id, initial_review_quota, source="register")
+            from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+            grant_basic_review_quota(user_id, 1, source="register")
+            grant_basic_resume_eval_quota(user_id, 2, source="register")
+            if inviter_bonus:
+                _update_user(user_id, {
+                    "cocoa_beans": 10,
+                    "updated_at": datetime.now().isoformat()
+                })
             
             token = create_access_token({"sub": user_id, "username": phone})
             return {
@@ -388,6 +392,7 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 code_val = generate_unique_invite_code()
                 
                 inviter = None
+                inviter_bonus = False
                 if invite_code:
                     cursor.execute("SELECT * FROM users WHERE invite_code = %s LIMIT 1", [invite_code])
                     inviter = cursor.fetchone()
@@ -397,8 +402,10 @@ def phone_login_user(phone: str, invite_code: str = ""):
                         _update_user(inviter["user_id"], {
                             "invite_count": inviter.get("invite_count", 0) + 1,
                             "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                            "cocoa_beans": inviter.get("cocoa_beans", 0) + 10,
                             "updated_at": datetime.now().isoformat()
                         })
+                        inviter_bonus = True
                         clear_user_caches(inviter["user_id"])
                 
                 new_user = {
@@ -429,10 +436,14 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 }
                 _insert_user(new_user)
                 
-                from services.quota_service import grant_basic_review_quota
-                initial_review_quota = 1 + (1 if inviter else 0)
-                if initial_review_quota > 0:
-                    grant_basic_review_quota(user_id, initial_review_quota, source="register")
+                from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+                grant_basic_review_quota(user_id, 1, source="register")
+                grant_basic_resume_eval_quota(user_id, 2, source="register")
+                if inviter_bonus:
+                    _update_user(user_id, {
+                        "cocoa_beans": 10,
+                        "updated_at": datetime.now().isoformat()
+                    })
                 user = new_user
             
             _update_user(user_id, {

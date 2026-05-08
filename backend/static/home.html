@@ -838,15 +838,27 @@
             position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: linear-gradient(135deg, #f9a825, #f57f17);
-            color: white;
-            padding: 12px 24px;
-            border-radius: 24px;
-            font-size: 14px;
+            transform: translateX(-50%) translateY(-120px);
+            background: #fff8f0;
+            border: 2px solid #ffe0b2;
+            border-top: 4px solid #ff9800;
+            color: #e65100;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 15px;
             z-index: 3000;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 16px rgba(249,168,37,0.45);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -1559,7 +1571,7 @@
     </div>
 
     <div class="promo-section" data-aos="fade-up">
-        <h2>🎁 新用户专享：<span style="color: #EE5A24;">0元</span>体验<span style="font-weight:800;">专家</span>深度复盘 + 免费简历评估</h2>
+        <h2>🎁 新用户注册即得：<span style="color: #EE5A24;">1次</span>专家复盘<span style="font-weight:800;"> + 2次</span>简历评估</h2>
         <p>
             📌 跟着做就行：上传录音/填写面经 → 逐题深度剖析 → 个性化优化建议 → 模拟真实面试训练 → <strong>Offer到手</strong><br>
             🔥 基于大厂面试标准，针对性提升，面试一次比一次强！
@@ -1609,7 +1621,7 @@
         <div class="feature-card" id="shareCard" data-aos="fade-up" data-aos-delay="300">
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
-            <p>邀请好友注册，双方各得1次免费复盘。不限次数，邀请越多，免费复盘越多，越用越划算！</p>
+            <p>邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
         </div>
     </div>
 
@@ -1717,7 +1729,7 @@
             <div class="intro-item" data-aos="fade-left">
                 <div class="intro-icon">🪙</div>
                 <h3>每日签到免费拿</h3>
-                <p>每日签到攒面豆，做问卷赚奖励，攒够就能免费兑换专业复盘和AI模拟面试。越用越划算，面试路上不花冤枉钱</p>
+                <p>每日签到攒面豆，邀请好友，做问卷赚奖励，攒够就能免费兑换专业复盘和AI模拟面试。越用越划算，面试路上不花冤枉钱</p>
             </div>
         </div>
     </div>
@@ -1840,7 +1852,7 @@
                             📋
                         </button>
                     </div>
-                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，双方各享 1 次免费专业复盘，邀请无上限，免费无上限！</p>
+                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆，邀请无上限，福利无上限！</p>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1877,7 +1889,7 @@
                     </div>
                     <div class="input-group">
                         <label>邀请码（可选）</label>
-                        <input type="text" id="codeInviteCode" placeholder="首次注册登录填写邀请码可获取免费复盘">
+                        <input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～">
                     </div>
                     <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
                     <div class="switch-text" style="font-size: 12px; color: #999; margin-top: 12px;">
@@ -1924,7 +1936,7 @@
                     </div>
                     <div class="input-group">
                         <label>邀请码（可选）</label>
-                        <input type="text" id="regInviteCode" placeholder="输入邀请码，双方各得1次免费分析">
+                        <input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～">
                     </div>
                     <button class="submit-btn" id="registerBtn">注册</button>
                     <div class="switch-text">
@@ -2052,12 +2064,12 @@
             const phoneNumber = document.getElementById(phoneInputId);
             const btn = document.getElementById(btnId);
             if (!phoneNumber || !btn) {
-                showInfo('表单元素不存在');
+                showToast('表单元素不存在');
                 return;
             }
             const phone = phoneNumber.value.trim();
             if (!phone) {
-                showInfo('请输入手机号');
+                showToast('请输入手机号');
                 return;
             }
             const phonePattern = /^1[3-9]\d{9}$/;
@@ -2443,7 +2455,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>
                     <p style="color:#666;font-size:14px;margin-bottom:16px;">常见问题解答</p>
                     <div style="text-align:left;margin-top:12px;">
-                        <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数。</span></div>
+                        <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数或简历评估。</span></div>
                         <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 录音时长有限制吗？</strong><br><span style="color:#666;font-size:13px;">A: 不同套餐有不同的录音时长限制，月卡最长60分钟，年卡/终身最长180分钟。</span></div>
                         <div style="margin-bottom:12px;"><strong style="color:#333;">Q: 模拟面试如何进行？</strong><br><span style="color:#666;font-size:13px;">A: 选择一份报告即可开始AI模拟面试，1分钟思考+5分钟回答。</span></div>
                     </div>
@@ -2477,6 +2489,19 @@
             }
             window.location.href = url;
         }
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
         function showToast(msg) {
             let toast = document.getElementById('toast');
             if (!toast) {
@@ -2485,9 +2510,13 @@
                 toast.className = 'toast';
                 document.body.appendChild(toast);
             }
-            toast.textContent = msg;
+            const icon = getToastIcon(msg);
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
         }
         function submitFeedback() {
             const text = document.getElementById('feedbackText').value.trim();
@@ -2511,11 +2540,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -2539,11 +2569,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -2571,11 +2602,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 ${url}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {

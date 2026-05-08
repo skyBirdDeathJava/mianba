@@ -391,11 +391,12 @@
         }
         .badge {
             display: inline-block;
-            padding: 2px 8px;
-            background: #fff3e0;
-            border-radius: 20px;
+            padding: 2px 10px;
+            background: #fff;
+            border-radius: 12px;
             font-size: 11px;
-            color: #e65100;
+            color: #666;
+            border: 1px solid #eee;
         }
 
         /* 邀请卡片 */
@@ -1134,7 +1135,7 @@
         <!-- 邀请卡片 -->
         <div class="invite-card">
             <div class="invite-header">
-                <h3>🎁 邀请好友，双方各得1次免费复盘</h3>
+                <h3>🎁 邀请好友，双方都有奖励</h3>
                 <div class="invite-code-box">
                     <span id="inviteCode">加载中</span>
                     <button class="copy-btn" onclick="copyInviteCode()">📋</button>
@@ -1150,7 +1151,7 @@
                     <div class="invite-stat-value" id="inviteBonus">0</div>
                 </div>
             </div>
-            <p class="invite-tip">邀请好友注册并完成首次复盘，双方各得1次免费复盘次数，邀请越多，福利越多！</p>
+            <p class="invite-tip">邀请好友注册并填写你的邀请码，你获得 <strong>1次复盘+10面豆</strong>，好友获得 <strong>1次复盘+2次简历评估+10面豆</strong>，邀请越多福利越多！</p>
             <div id="tierRewardSection" style="margin: 16px 0; display: none;">
                 <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
                     <span>🏆 再邀请 <span id="remainingInvites">0</span> 人</span>
@@ -1737,7 +1738,9 @@
                         html += data.items.map(item => {
                             let nameText = item.product_name || '次数包';
                             let timesText = '';
-                            if (item.review_times > 0 && item.mock_times > 0) {
+                            if (item.resume_eval_times > 0) {
+                                timesText = `评估 ${item.resume_eval_times}次`;
+                            } else if (item.review_times > 0 && item.mock_times > 0) {
                                 timesText = `复盘 ${item.review_times}次 + 模拟 ${item.mock_times}次`;
                             } else if (item.review_times > 0) {
                                 timesText = `复盘 ${item.review_times}次`;
@@ -1749,7 +1752,7 @@
                             let badgesHtml = '';
                             if (item.badges && item.badges.length > 0) {
                                 const badgeHtmls = item.badges.map(b => `<span class="badge">${b}</span>`).join(' ');
-                                badgesHtml = `<div class="quota-detail" style="margin-top: 4px;">${badgeHtmls}</div>`;
+                                badgesHtml = `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;border-top:1px solid #f0f0f0;padding-top:8px;">${badgeHtmls}</div>`;
                             }
                             return `
                                 <div class="quota-item">
@@ -1880,11 +1883,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -1912,11 +1916,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 ${url}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {
@@ -2465,10 +2470,11 @@
                     <div style="margin-top: 8px;">📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！</div>
                     <div style="margin-top: 8px;">🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理！</div>
                     <div style="margin-top: 8px;">⚡ 极速复盘 — 原来花半天，现在几分钟搞定🚀</div>
-                    <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘！</div>
+                    <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）</div>
+                    <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
                     <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px; font-size: 11px;">https://represents-collection-raw-york.trycloudflare.com?invite=XXXXXX</div>
-                    <div style="margin-top: 8px;">📌 注册时填邀请码，你我各得1次免费复盘 ❤️</div>
+                    <div style="margin-top: 8px;">📌 填我的邀请码注册，你得1次复盘+2次评估+10面豆 ❤️</div>
                     <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>
                 <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">

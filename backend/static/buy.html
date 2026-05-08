@@ -568,15 +568,27 @@
             position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: #333;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 24px;
-            font-size: 14px;
+            transform: translateX(-50%) translateY(-120px);
+            background: #fff8f0;
+            border: 2px solid #ffe0b2;
+            border-top: 4px solid #ff9800;
+            color: #e65100;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 15px;
             z-index: 3000;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -846,6 +858,181 @@
             max-height: 250px;
         }
     }
+
+    /* ===== 实时购买浮窗 ===== */
+    .live-notification {
+        position: fixed;
+        bottom: 100px;
+        left: 24px;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(12px);
+        border: 1px solid #ffe0b2;
+        border-radius: 16px;
+        padding: 12px 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 320px;
+        font-size: 13px;
+        color: #333;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+    }
+    .live-notification.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+    .live-info { line-height: 1.4; }
+    .live-name { font-weight: 600; color: #e65100; }
+    .live-action { color: #666; }
+    .live-product { color: #ff6b6b; font-weight: 600; }
+
+    /* ===== 套餐对比横条 ===== */
+    .compare-bar {
+        background: white;
+        border-radius: 20px;
+        padding: 16px 20px;
+        margin-bottom: 32px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        border: 1px solid #f0f0f0;
+    }
+    .compare-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+    .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 8px;
+    }
+    .compare-item {
+        text-align: center;
+        padding: 12px 6px;
+        border-radius: 14px;
+        background: #fff5f5;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid #ffe0e0;
+    }
+    .compare-item:hover {
+        background: #ffe8e8;
+        transform: translateY(-2px);
+    }
+    .compare-item.highlight {
+        background: linear-gradient(135deg, #fff0e0, #ffdbdb);
+        border: 1px solid #ffb3b3;
+    }
+    .compare-item-name {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+    }
+    .compare-item-price {
+        font-size: 18px;
+        font-weight: 800;
+        color: #ff6b6b;
+    }
+    .compare-item-unit {
+        font-size: 11px;
+        color: #2e7d32;
+        font-weight: 600;
+    }
+    .compare-item-save {
+        font-size: 10px;
+        color: #ff6b6b;
+        font-weight: 600;
+        background: #fff0e0;
+        border-radius: 8px;
+        padding: 1px 6px;
+        display: inline-block;
+        margin-top: 2px;
+    }
+    .compare-item-label {
+        font-size: 10px;
+        color: #999;
+        margin-top: 2px;
+    }
+    @media (max-width: 768px) {
+        .live-notification { left: 12px; bottom: 80px; max-width: 260px; font-size: 12px; padding: 10px 14px; }
+        .compare-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    }
+
+    /* 关闭确认弹窗 */
+    .close-confirm-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 10001;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .close-confirm-box {
+        background: white;
+        border-radius: 20px;
+        padding: 28px 24px;
+        max-width: 340px;
+        width: 85%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        animation: confirmPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes confirmPop {
+        0% { transform: scale(0.8); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .confirm-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #e65100;
+        margin-bottom: 8px;
+    }
+    .confirm-desc {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 6px;
+    }
+    .confirm-price {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ff6b6b;
+        margin: 12px 0;
+    }
+    .confirm-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .confirm-btn-leave {
+        background: #f5f5f5;
+        color: #999;
+        border: none;
+        padding: 12px;
+        border-radius: 40px;
+        font-size: 15px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .confirm-btn-pay {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 40px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -896,6 +1083,47 @@
                 <span>🤖 AI面试官逐题实战</span>
                 <span class="hero-divider">|</span>
                 <span>💬 好评如潮 · 98%用户推荐</span>
+            </div>
+        </div>
+
+        <!-- 今日限时倒计时 -->
+        <div style="text-align:center;margin-bottom:16px;">
+            <span style="display:inline-block;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:white;padding:8px 20px;border-radius:40px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.3);">
+                🔥 今日限时特惠 · 距离今日结束还剩 <span id="countdown" style="font-size:18px;font-weight:800;">--:--:--</span>
+            </span>
+        </div>
+
+        <!-- 套餐对比横条 -->
+        <div class="compare-bar">
+            <div class="compare-title">💡 复盘套餐对比 · 买越多省越多</div>
+            <div class="compare-grid">
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=\\'single_30min\\']').scrollIntoView({behavior:'smooth',block:'center'});this.closest('.compare-bar').style.display='none'">
+                    <div class="compare-item-name">单次体验</div>
+                    <div class="compare-item-price">¥12.9</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-label">1次深度复盘</div>
+                </div>
+                <div class="compare-item highlight" onclick="document.querySelector('[data-product-id=\\'pack5\\']').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">精选5次复盘</div>
+                    <div class="compare-item-price">¥7.98</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-save">省¥24.6</div>
+                    <div class="compare-item-label">🔥 最受欢迎</div>
+                </div>
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=\\'pack10\\']').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">尊享10次复盘</div>
+                    <div class="compare-item-price">¥7.99</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-save">省¥59.1</div>
+                    <div class="compare-item-label">量大管饱</div>
+                </div>
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=\\'monthly\\']').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">月卡会员</div>
+                    <div class="compare-item-price">¥79.9</div>
+                    <div class="compare-item-unit">/月</div>
+                    <div class="compare-item-save">每天都能用</div>
+                    <div class="compare-item-label">👑 不限次数</div>
+                </div>
             </div>
         </div>
 
@@ -956,7 +1184,7 @@
                     <div class="package-desc">1次复盘 · 30天有效</div>
                     <div class="unit-price">单次仅 ¥6.9</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次专家复盘</span></li>
+                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
                         <li><span class="premium-feature">⏱️ 录音时长最长30分钟</span></li>
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
@@ -1536,6 +1764,9 @@
             const originalText = btn.innerText;
             btn.disabled = true;
             btn.innerText = '创建订单...';
+            // 记录最后一次点击的按钮，供弹窗关闭时恢复
+            window._lastBuyBtn = btn;
+            window._lastBuyBtnText = originalText;
             try {
                 const res = await fetchWithAuth('/api/create_order', {
                     method: 'POST',
@@ -1561,6 +1792,47 @@
             }
         }
 
+        function showCloseConfirm(el) {
+            const modal = el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            // 从弹窗中获取价格
+            const priceEl = modal.querySelector('.payment-modal-price');
+            const priceText = priceEl ? priceEl.textContent : '';
+            
+            // 创建确认遮罩
+            const confirmOverlay = document.createElement('div');
+            confirmOverlay.className = 'close-confirm-overlay';
+            confirmOverlay.innerHTML = `
+                <div class="close-confirm-box">
+                    <div class="confirm-title">💸 确定要放弃吗？</div>
+                    <div class="confirm-desc">优惠即将到期，现在下单享限时特惠价</div>
+                    <div class="confirm-price">${priceText}</div>
+                    <div class="confirm-btns">
+                        <button class="confirm-btn-pay" onclick="this.closest('.close-confirm-overlay').remove()">💪 继续支付</button>
+                        <button class="confirm-btn-leave" onclick="closePaymentModal(this)">确定离开</button>
+                    </div>
+                </div>
+            `;
+            modal.appendChild(confirmOverlay);
+        }
+
+        function closePaymentModal(el) {
+            const confirmOverlay = el.closest('.close-confirm-overlay');
+            const modal = confirmOverlay ? confirmOverlay.closest('.payment-modal-overlay') : el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            // 恢复按钮状态
+            if (window._lastBuyBtn) {
+                window._lastBuyBtn.disabled = false;
+                window._lastBuyBtn.innerText = window._lastBuyBtnText || '🎯 拿下Offer';
+            }
+            // 清理定时器
+            const timerId = modal._intervalId;
+            if (timerId) clearInterval(timerId);
+            const pollId = modal._pollId;
+            if (pollId) clearInterval(pollId);
+            modal.remove();
+        }
+
         function showPaymentModal(orderId, payUrl, price, productType, productId, quantity = 1) {
             let currentPayType = 'wxpay';
             let currentPayUrl = payUrl;
@@ -1572,9 +1844,10 @@
             modal.className = 'payment-modal-overlay';
             modal.innerHTML = `
                 <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow-y: auto;">
-                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;">
+                        <span onclick="showCloseConfirm(this)" style="position: absolute; top: 12px; right: 16px; font-size: 22px; color: #999; cursor: pointer; line-height: 1;">&times;</span>
                         <h2 style="margin-bottom: 20px;" id="payTypeTitle">微信支付</h2>
-                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;">¥${price}</p>
+                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;" class="payment-modal-price">¥${price}</p>
                         <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;" id="qrcodeContainer">
                             <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" id="qrcodeImg">
                         </div>
@@ -1604,6 +1877,7 @@
                     tipEl.innerHTML = '<span style="color:#f44336;">二维码已过期</span>';
                 }
             }, 1000);
+            modal._intervalId = intervalId;
 
             async function switchPayType() {
                 currentPayType = currentPayType === 'wxpay' ? 'alipay' : 'wxpay';
@@ -1643,6 +1917,7 @@
                             }
                         }, 1000);
                         pollInterval = setInterval(pollOrderStatus, 3000);
+                        modal._pollId = pollInterval;
                     } else alert(data.message || '创建订单失败');
                 } catch(e) { alert('网络错误'); }
             }
@@ -1696,6 +1971,7 @@
                 } catch(e) { console.error(e); }
             }
             pollInterval = setInterval(pollOrderStatus, 3000);
+            modal._pollId = pollInterval;
         }
 
         async function updateDropdownUser() {
@@ -1738,16 +2014,7 @@
             if (el) el.textContent = buyerCount.toLocaleString();
             localStorage.setItem('buyerCount', buyerCount);
         }
-        function simulateBuyerGrowth() {
-            if (Math.random() < 0.4) {
-                buyerCount += 1;
-                updateBuyerCount();
-            }
-            const nextDelay = (Math.floor(Math.random() * 180) + 120) * 1000;
-            setTimeout(simulateBuyerGrowth, nextDelay);
-        }
         updateBuyerCount();
-        setTimeout(simulateBuyerGrowth, (Math.floor(Math.random() * 180) + 120) * 1000);
     </script>
 
     <!-- 底部区域 -->
@@ -1813,6 +2080,15 @@
         </div>
     </div>
 
+    <!-- 实时购买浮窗 -->
+    <div class="live-notification" id="liveNotif">
+        <div class="live-info">
+            <span class="live-name" id="liveName">某某</span>
+            <span class="live-action">刚刚购买了</span>
+            <span class="live-product" id="liveProduct">套餐</span>
+        </div>
+    </div>
+
     <div class="contact-card">
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
@@ -1863,7 +2139,7 @@
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>' +
                     '<p style="color:#666;font-size:14px;margin-bottom:16px;">常见问题解答</p>' +
                     '<div style="text-align:left;margin-top:12px;">' +
-                    '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数。</span></div>' +
+                    '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数或简历评估。</span></div>' +
                     '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 录音时长有限制吗？</strong><br><span style="color:#666;font-size:13px;">A: 不同套餐有不同的录音时长限制，月卡最长60分钟，年卡/终身最长180分钟。</span></div>' +
                     '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 模拟面试如何进行？</strong><br><span style="color:#666;font-size:13px;">A: 选择一份报告即可开始AI模拟面试，1分钟思考+5分钟回答。</span></div>' +
                     '</div>' +
@@ -1889,6 +2165,19 @@
                 showToast('已复制');
             });
         }
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
         function showToast(msg) {
             let toast = document.getElementById('toast');
             if (!toast) {
@@ -1897,9 +2186,13 @@
                 toast.className = 'toast';
                 document.body.appendChild(toast);
             }
-            toast.textContent = msg;
+            const icon = getToastIcon(msg);
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
         }
         function submitFeedback() {
             const text = document.getElementById('feedbackText').value.trim();
@@ -1935,6 +2228,78 @@
                 closeQrModal();
             }
         });
+
+        // ===== 实时购买浮窗 =====
+        const nicknames = [
+            "爱喝奶茶的猫", "正在找工作中…", "Offer到手就改名",
+            "面试小白求带", "等等等offer", "今天也不想上班",
+            "卷王本卷", "简历已投100+", "面经收割机",
+            "HR快看看我", "打工人冲鸭", "这个坑我占了",
+            "上岸ing", "offer快来鸭", "面试必胜客",
+            "不想再面试了", "大厂等我", "今天也要加油鸭",
+            "Recruiter看看我", "躺平但没完全躺"
+        ];
+        const products = [
+            { name: "快速复盘" },
+            { name: "深度复盘" },
+            { name: "精选5次复盘" },
+            { name: "尊享10次复盘" },
+            { name: "月卡会员" },
+            { name: "模拟面试体验" },
+            { name: "进阶5次模拟" },
+            { name: "复盘+模拟组合包" }
+        ];
+        
+        function showLiveNotification() {
+            const el = document.getElementById('liveNotif');
+            if (!el) { setTimeout(showLiveNotification, 1000); return; }
+            const nameEl = document.getElementById('liveName');
+            const productEl = document.getElementById('liveProduct');
+            
+            const nick = nicknames[Math.floor(Math.random() * nicknames.length)];
+            const prod = products[Math.floor(Math.random() * products.length)];
+            const timeAgo = '刚刚';
+            
+            nameEl.textContent = nick;
+            productEl.textContent = prod.name;
+            el.querySelector('.live-action').textContent = `${timeAgo}购买了`;
+            
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            
+            clearTimeout(el._hideTimer);
+            el._hideTimer = setTimeout(() => el.classList.remove('show'), 5000);
+            
+            // 联动买家数 +1
+            let bc = parseInt(localStorage.getItem('buyerCount')) || 1086;
+            bc += 1;
+            localStorage.setItem('buyerCount', bc);
+            const bcEl = document.getElementById('buyerCount');
+            if (bcEl) bcEl.textContent = bc.toLocaleString();
+            
+            // 随机 3~6 分钟后显示下一条
+            setTimeout(showLiveNotification, Math.floor(Math.random() * 180000) + 180000);
+        }
+        // 页面加载后 3 秒先显示第一条
+        setTimeout(showLiveNotification, 3000);
+
+        // ===== 今日限时倒计时（每日重置） =====
+        function updateCountdown() {
+            const el = document.getElementById('countdown');
+            if (!el) return;
+            const now = new Date();
+            const end = new Date(now);
+            end.setHours(24, 0, 0, 0);
+            const diff = end - now;
+            if (diff <= 0) { el.textContent = '00:00:00'; return; }
+            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+            el.textContent = `${h}:${m}:${s}`;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
     </script>
 </body>
 </html>

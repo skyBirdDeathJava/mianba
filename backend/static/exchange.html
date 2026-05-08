@@ -894,7 +894,7 @@
 
     <div class="hero">
         <h1>🥜 面豆兑换 · <span>免费换权益</span></h1>
-        <p>签到、填写问卷均可获得面豆，轻松兑换专业服务。<br>已有 <strong id="heroBeans" style="color: #FF6B6B;">0</strong> 颗面豆，快去<span style="color: #FF6B6B; cursor: pointer;" onclick="location.href='/home.html'">赚取更多</span>！</p>
+        <p>签到、邀请好友、填写问卷均可获得面豆，轻松兑换专业服务。<br>已有 <strong id="heroBeans" style="color: #FF6B6B;">0</strong> 颗面豆，快去<span style="color: #FF6B6B; cursor: pointer;" onclick="location.href='/home.html'">赚取更多</span>！</p>
     </div>
 
     <div class="balance-section">
@@ -906,6 +906,7 @@
         <div class="get-beans-links">
             <a href="/home.html#signin">📅 每日签到</a> +5颗 ·
             <a href="/feedback.html">📝 填写问卷</a> +10颗/人 ·
+            <a href="/profile.html#invite">👥 邀请好友</a> +10颗/人 ·
             <a href="/buy.html">🛒 购买套餐</a>
         </div>
     </div>
@@ -933,6 +934,16 @@
                 <div class="exchange-item-benefit">✔️ 包含回答录音 + 智能评分 + 视频回放</div>
                 <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗100面豆）</button>
             </div>
+            <div class="exchange-item">
+                <div class="exchange-item-icon">📄</div>
+                <div class="exchange-item-title">简历评估</div>
+                <div class="exchange-item-desc">
+                    上传简历智能诊断，对标大厂标准逐项打分，从格式到内容给出改进方向
+                </div>
+                <div class="exchange-item-price">20 面豆</div>
+                <div class="exchange-item-benefit">✔️ 每日签到攒面豆轻松兑换</div>
+                <button class="exchange-btn" onclick="exchange('resume_eval')">立即兑换（消耗20面豆）</button>
+            </div>
         </div>
     </div>
 
@@ -942,8 +953,9 @@
             <span id="explainArrow">▼</span>
         </div>
         <div id="explainContent" class="explain-content">
-            <p>• <strong>专业面试复盘：</strong> 兑换后，前往“面试复盘”页面，上传录音或填写面经即可使用，有效期30天。</p>
-            <p>• <strong>AI 模拟面试：</strong> 兑换后，在“真实场景模拟”页面选择复盘报告开始面试，可享受1次完整模拟训练。</p>
+            <p>• <strong>专业面试复盘：</strong> 兑换后，前往「面试复盘」页面，上传录音或填写面经即可使用，有效期30天。</p>
+            <p>• <strong>AI 模拟面试：</strong> 兑换后，在「真实场景模拟」页面选择复盘报告开始面试，可享受1次完整模拟训练。</p>
+            <p>• <strong>简历评估：</strong> 兑换后，前往「简历评估」页面上传简历即可使用，有效期30天。</p>
         </div>
     </div>
 
@@ -1103,6 +1115,10 @@
                 endpoint = '/api/exchange/mock';
                 cost = 100;
                 confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次AI模拟面试吗？深度还原真实场景，AI面试官一对一专项训练。`;
+            } else if (type === 'resume_eval') {
+                endpoint = '/api/exchange/resume_eval';
+                cost = 20;
+                confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次简历评估吗？对标大厂标准逐项诊断简历短板。`;
             } else {
                 return;
             }
@@ -1236,8 +1252,8 @@
 
     <!-- 邀请奖励区（优化版） -->
     <div class="invite-tip">
-        <h3>🎁 邀请好友，双方各得 <span style="color: #ff6b6b;">1次免费复盘</span></h3>
-        <p style="margin-bottom: 16px;">邀请好友注册并完成首次复盘，双方各得1次免费复盘次数，邀请无上限，免费无上限！</p>
+        <h3>🎁 邀请好友，双方都有 <span style="color: #ff6b6b;">丰厚奖励</span></h3>
+        <p style="margin-bottom: 16px;">邀请好友注册，填写你的邀请码，你获得<strong>1次复盘+10面豆</strong>，好友获得<strong>1次复盘+2次简历评估+10面豆</strong>，邀请无上限，福利无上限！</p>
         <div class="invite-code" id="inviteCodeDisplay">
             <span id="inviteCode">加载中...</span>
             <button class="copy-btn" onclick="copyInviteCode()">📋</button>
@@ -1312,11 +1328,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));
@@ -1336,11 +1353,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 新用户专享：0元体验专业复盘！
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));

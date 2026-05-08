@@ -254,17 +254,34 @@
         .result-card { background: #ffffff; border-radius: 24px; padding: 24px; margin-top: 24px; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
         .toast-msg {
             position: fixed;
-            bottom: 30px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 40px;
-            font-size: 14px;
+            transform: translateX(-50%) translateY(-120px);
+            background: #fff8f0;
+            border: 2px solid #ffe0b2;
+            border-top: 4px solid #ff9800;
+            color: #e65100;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-size: 15px;
             z-index: 2000;
-            white-space: nowrap;
-            animation: fadeOut 2s forwards;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            opacity: 0;
+        }
+        .toast-msg .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
         .volume-indicator { width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 8px; overflow: hidden; }
         .volume-level { width: 0%; height: 100%; background: #ff6b6b; transition: width 0.05s; }
@@ -1535,12 +1552,34 @@
                 if (dropdown) dropdown.style.display = 'none';
             }
         });
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
         function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'toast-msg';
-            toast.innerText = message;
-            document.body.appendChild(toast);
-            setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast-msg';
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
         }
         function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
