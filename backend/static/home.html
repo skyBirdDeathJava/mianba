@@ -839,14 +839,14 @@
             top: 24px;
             left: 50%;
             transform: translateX(-50%) translateY(-100px);
-            background: #333;
+            background: linear-gradient(135deg, #f9a825, #f57f17);
             color: white;
             padding: 12px 24px;
             border-radius: 24px;
             font-size: 14px;
             z-index: 3000;
             transition: transform 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 16px rgba(249,168,37,0.45);
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -928,14 +928,21 @@
 
         @keyframes float {
             0% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+            25% { transform: translateY(-4px); }
+            50% { transform: translateY(-6px); }
+            75% { transform: translateY(-4px); }
             100% { transform: translateY(0px); }
         }
-        .feature-card {
-            animation: float 4s ease-in-out infinite;
+        .feature-card.aos-animate {
+            animation: float 7s ease-in-out infinite;
         }
-        .feature-card:nth-child(2) { animation-delay: 0.5s; }
-        .feature-card:nth-child(3) { animation-delay: 1s; }
+        .feature-card.aos-animate:nth-child(2) { animation-delay: 0.5s; }
+        .feature-card.aos-animate:nth-child(3) { animation-delay: 1s; }
+        .feature-card.aos-animate:nth-child(4) { animation-delay: 1.5s; }
+        /* 悬停时暂停浮动动画，避免与hover动画冲突 */
+        .feature-card:hover {
+            animation-play-state: paused;
+        }
 
         @media (max-width: 768px) {
             .navbar { padding: 15px 20px; }
@@ -991,39 +998,59 @@
         }
         .modal-left {
             flex: 1;
-            background: white;
+            background: #ffffff;
             padding: 40px 32px;
-            color: #333;
+            color: #1a1a2e;
             display: flex;
             flex-direction: column;
             justify-content: center;
             position: relative;
             overflow: hidden;
-            border-right: 1px solid #f0f0f0;
+            border-right: none;
         }
         .modal-left::before {
-            content: "🎤📄✨";
+            content: "";
             position: absolute;
-            bottom: 20px;
-            right: 20px;
-            font-size: 80px;
-            opacity: 0.05;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
             pointer-events: none;
+        }
+        .modal-left::after {
+            content: "🎤";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 100px;
+            opacity: 0.15;
+            animation: float-left 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes float-left {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
         }
         .left-brand {
             display: flex;
             flex-direction: column;
             align-items: center;
             margin-bottom: 32px;
+            background: white;
+            padding: 24px 32px;
+            border-radius: 24px;
         }
         .left-title {
             font-size: 32px;
             font-weight: 800;
             margin-bottom: 16px;
-            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            color: #EE5A24;
             transition: all 0.3s ease;
             display: inline-block;
         }
@@ -1048,14 +1075,14 @@
             font-weight: 600;
             line-height: 1.3;
             margin-bottom: 16px;
-            color: #FF6B6B;
+            color: #EE5A24;
             text-align: center;
         }
         .left-desc {
             font-size: 14px;
             line-height: 1.5;
             margin-bottom: 32px;
-            color: #5f6368;
+            color: #666;
             text-align: center;
         }
         .modal-right {
@@ -1475,6 +1502,7 @@
         border-radius: 4px;
     }
     </style>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
@@ -1483,7 +1511,7 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="/resume-analyzer.html">简历评估</a>
+            <a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')">简历评估</a>
             <a href="#" id="reviewLink">专家复盘</a>
             <a href="#" id="mockLink">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
@@ -1517,53 +1545,85 @@
 
     <div class="hero">
         <div class="hero-bg"></div>
-        <h1>面试复盘，<span style="background: linear-gradient(135deg, #FF6B6B, #EE5A24); -webkit-background-clip: text; background-clip: text; color: transparent;">资深面试官一对一深度解析</span></h1>
-        <p>上传面试录音或面经，资深专家深度解析；基于复盘报告的AI面试官真实场景模拟，一对一实战训练，让你面试能力快速提升。</p>
+        <h1>面了一次没下文？<span style="background: linear-gradient(135deg, #FF6B6B, #EE5A24); -webkit-background-clip: text; background-clip: text; color: transparent;">让资深面试官替你复盘</span></h1>
+        <p>
+            ⚡ 上传录音或面经，自动提取问答对，半天复盘 → <strong>几分钟搞定</strong><br>
+            🎯 深挖每道题的回答漏洞，给参考回答 + 优化思路，照着改面试通过率翻倍<br>
+            🤖 基于复盘报告进行AI模拟面试，还原真实面试节奏，开口练到条件反射<br>
+            🚀 <strong>下一次面试，直接拿Offer！</strong>
+        </p>
         <div class="hero-buttons">
             <button class="btn-primary" id="startBtn">🎙️ 免费专家复盘</button>
-            <button class="btn-outline" id="learnMoreBtn">👨‍🏫 了解专家服务</button>
+            <button class="btn-outline" id="learnMoreBtn">了解面吧服务</button>
         </div>
     </div>
 
-    <div class="promo-section">
-        <h2>🎁 新用户专享：<span style="color: #EE5A24;">0元</span>体验<span style="font-weight:800;">资深专家</span>深度复盘</h2>
-        <p>📌 上传录音/填写面经 → 专家级分析 → 个性化优化建议 → 模拟实战 → 斩获Offer！基于大厂面试标准，针对性提升。</p>
+    <div class="promo-section" data-aos="fade-up">
+        <h2>🎁 新用户专享：<span style="color: #EE5A24;">0元</span>体验<span style="font-weight:800;">专家</span>深度复盘 + 免费简历评估</h2>
+        <p>
+            📌 跟着做就行：上传录音/填写面经 → 逐题深度剖析 → 个性化优化建议 → 模拟真实面试训练 → <strong>Offer到手</strong><br>
+            🔥 基于大厂面试标准，针对性提升，面试一次比一次强！
+        </p>
+    </div>
+
+    <div class="signin-section" id="signinSection" data-aos="fade-up">
+        <div class="signin-header">
+            <h2><span>📅</span> 每日签到</h2>
+            <span id="signedDaysDisplay" style="color: #ff6b6b; font-weight: 600; display: none;">已签到 <span id="signedDaysCount">0</span> 天</span>
+            <button class="signin-btn" id="signinBtn">立即签到</button>
+            <button class="calendar-toggle" id="calendarToggle" style="background: none; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 4px; display: none;">
+                <span>日历</span>
+                <span id="calendarArrow">▼</span>
+            </button>
+        </div>
+        <div class="calendar-wrapper" id="calendarWrapper" style="display: none;">
+            <div class="calendar-nav">
+                <button class="month-nav" id="prevMonthBtn">◀</button>
+                <span class="current-month" id="currentMonthYear"></span>
+                <button class="month-nav" id="nextMonthBtn">▶</button>
+            </div>
+            <div class="calendar-weekdays">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="calendarDays" class="calendar-days"></div>
+        </div>
+        <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗面豆，连续签到额外奖励！</p>
     </div>
 
     <div class="features">
-        <div class="feature-card" id="reviewCard">
+        <div class="feature-card" id="resumeCard" data-aos="fade-up" data-aos-delay="0">
+            <div class="feature-icon">📄</div>
+            <h3>简历评估</h3>
+            <p>智能诊断简历短板，对标大厂筛选标准逐项打分，从格式到内容给出改进方向，让HR一眼就想约你面试</p>
+        </div>
+        <div class="feature-card" id="reviewCard" data-aos="fade-up" data-aos-delay="100">
             <div class="feature-icon">🎙️</div>
             <h3>专家级复盘</h3>
-            <p>由资深面试专家团队打造的智能分析系统，深度解析你的面试回答，输出可执行的优化方案</p>
+            <p>上传录音或面经，自动提取问答对逐题拆解，精准定位回答漏洞，给参考回答 + 优化方向，下次面试不再踩坑</p>
         </div>
-        <div class="feature-card" id="mockCard">
+        <div class="feature-card" id="mockCard" data-aos="fade-up" data-aos-delay="200">
             <div class="feature-icon">🤖</div>
             <h3>真实场景模拟</h3>
-            <p>基于你的复盘报告，AI面试官还原真实面试对话，一对一专项练习，让你提前适应面试节奏</p>
+            <p>基于你的复盘报告，AI面试官1:1还原真实面试节奏，逐题追问带你开口实战，练到不卡壳不怯场</p>
         </div>
-        <div class="feature-card" id="exchangeCard">
-            <div class="feature-icon">🥜</div>
-            <h3>面豆兑换</h3>
-            <p>签到、分享、邀请好友赚面豆，免费兑换专业复盘、AI模拟面试等权益</p>
-        </div>
-        <div class="feature-card" id="shareCard">
+        <div class="feature-card" id="shareCard" data-aos="fade-up" data-aos-delay="300">
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
-            <p>邀请好友注册，双方各得1次免费复盘，邀请无上限，免费无上限！</p>
+            <p>邀请好友注册，双方各得1次免费复盘。不限次数，邀请越多，免费复盘越多，越用越划算！</p>
         </div>
     </div>
 
-    <div class="expert-section">
+    <div class="expert-section" data-aos="fade-up">
         <h2>👨‍💼 我们的专家团队</h2>
-        <p>团队成员来自阿里、腾讯、字节等一线互联网公司，拥有10年以上技术面试经验，累计辅导5000+求职者成功入职。</p>
+        <p>团队成员来自阿里、腾讯、字节等一线互联网大厂，人均10年以上面试官经验，深谙各厂选人标准和面试套路。已累计帮助<strong style="color:#EE5A24;">1000+</strong>求职者通过面试、拿到心仪Offer，深知面试官最看重什么、最反感什么。</p>
         <div class="stats-container">
             <div class="stat-item">
                 <div class="stat-number">10+</div>
                 <div class="stat-label">年面试官经验</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">5000+</div>
-                <div class="stat-label">学员成功案例</div>
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">学员成功上岸</div>
             </div>
             <div class="stat-item">
                 <div class="stat-number">98%</div>
@@ -1571,14 +1631,14 @@
             </div>
             <div class="stat-item">
                 <div class="stat-number">100%</div>
-                <div class="stat-label">还原真实面试问题</div>
+                <div class="stat-label">还原真实面试场景</div>
             </div>
         </div>
     </div>
 
-    <div class="target-audience">
+    <div class="target-audience" data-aos="fade-up">
         <h2>🎯 谁在用面吧？</h2>
-        <p class="audience-subtitle">无论你是面试新手还是资深求职者，面吧都能帮你查漏补缺</p>
+        <p class="audience-subtitle">不管你是应届小白还是跳槽老手，面吧都能帮你找到面试中的盲区和提升空间，面试一次进步一次</p>
         <div class="audience-grid">
             <div class="audience-item">
                 <div class="audience-icon">👨‍💻</div>
@@ -1611,36 +1671,12 @@
                 <div class="audience-desc">社招面试复盘</div>
             </div>
         </div>
-        <p class="audience-note">📌 不限岗位，不限行业 —— 只要有面试经历，面吧就能帮你深度复盘，提升面试表现。</p>
+        <p class="audience-note">📌 不限岗位 · 不限行业 · 只要有面试经历，面吧就能帮你深度复盘，每一次复盘都比上一次更接近Offer</p>
         <a href="/index copy.html" class="audience-cta">🎙️ 立即开始你的第一次复盘</a>
     </div>
 
-    <div class="signin-section" id="signinSection">
-        <div class="signin-header">
-            <h2><span>📅</span> 每日签到</h2>
-            <span id="signedDaysDisplay" style="color: #ff6b6b; font-weight: 600; display: none;">已签到 <span id="signedDaysCount">0</span> 天</span>
-            <button class="signin-btn" id="signinBtn">立即签到</button>
-            <button class="calendar-toggle" id="calendarToggle" style="background: none; border: 1px solid #ff6b6b; color: #ff6b6b; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 4px; display: none;">
-                <span>日历</span>
-                <span id="calendarArrow">▼</span>
-            </button>
-        </div>
-        <div class="calendar-wrapper" id="calendarWrapper" style="display: none;">
-            <div class="calendar-nav">
-                <button class="month-nav" id="prevMonthBtn">◀</button>
-                <span class="current-month" id="currentMonthYear"></span>
-                <button class="month-nav" id="nextMonthBtn">▶</button>
-            </div>
-            <div class="calendar-weekdays">
-                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-            </div>
-            <div id="calendarDays" class="calendar-days"></div>
-        </div>
-        <p style="margin-top: 20px; color: #666; font-size: 14px;">签到获得 5 颗面豆，连续签到额外奖励！</p>
-    </div>
-
     <!-- 好评如潮 -->
-    <div class="testimonials-section">
+    <div class="testimonials-section" data-aos="fade-up">
         <div class="section-header">
             <h2>💬 好评如潮</h2>
             <div class="sub">面吧已累计帮助 <strong style="color:#ff6b6b;">1000+</strong> 求职者拿到心仪 Offer</div>
@@ -1651,37 +1687,37 @@
         <div class="testimonials-dots" id="testimonialsDots"></div>
     </div>
 
-    <div class="intro-section">
+    <div class="intro-section" id="introSection" data-aos="fade-up">
         <div class="intro-grid">
-            <div class="intro-item">
+            <div class="intro-item" data-aos="fade-right">
                 <div class="intro-icon">🎤</div>
                 <h3>专家级录音分析</h3>
-                <p>上传面试录音，资深面试官逻辑拆解，自动提取问答对，告别手动整理</p>
+                <p>上传面试录音，系统自动提取问答对并逐题拆解，精准定位你的回答漏洞和表述问题，告别"自我感觉良好"的复盘盲区</p>
             </div>
-            <div class="intro-item">
+            <div class="intro-item" data-aos="fade-left">
                 <div class="intro-icon">✨</div>
                 <h3>专家级优化建议</h3>
-                <p>基于你的简历和项目经历，生成个性化回答优化，提升面试通过率</p>
+                <p>结合你的简历和项目经历，生成针对性优化方案和参考回答，不套模板、不灌鸡汤，照着改就能看到效果</p>
             </div>
-            <div class="intro-item">
+            <div class="intro-item" data-aos="fade-right">
                 <div class="intro-icon">🤖</div>
                 <h3>真实面试场景还原</h3>
-                <p>AI面试官根据你的复盘报告，逐题追问，深度还原真实面试对话，演练巩固，从容应对</p>
+                <p>AI面试官根据你的复盘报告逐题追问，完全还原面试对话节奏，开口实战练到不卡壳，面试时从容应对</p>
             </div>
-            <div class="intro-item">
+            <div class="intro-item" data-aos="fade-left">
                 <div class="intro-icon">🔒</div>
                 <h3>专家级隐私保障</h3>
-                <p>录音文件加密存储，仅你可见，放心使用</p>
+                <p>录音文件全程加密存储，仅你本人可见。面试复盘数据严格保密，绝不泄露，放心使用</p>
             </div>
-            <div class="intro-item">
-                <div class="intro-icon">📋</div>
-                <h3>专业复盘报告</h3>
-                <p>生成详细的面试复盘报告，包含问答详情、优化建议和改进方向，支持PDF导出</p>
+            <div class="intro-item" data-aos="fade-right">
+                <div class="intro-icon">📄</div>
+                <h3>简历评估</h3>
+                <p>智能诊断简历短板，对标大厂筛选标准，从格式到内容逐项评分，给出可执行的改进方案，让HR第一眼就注意到你</p>
             </div>
-            <div class="intro-item">
+            <div class="intro-item" data-aos="fade-left">
                 <div class="intro-icon">🪙</div>
                 <h3>每日签到免费拿</h3>
-                <p>每日签到、邀请好友赚面豆，攒够可免费兑换专业复盘、AI模拟面试等权益，越用越划算</p>
+                <p>每日签到攒面豆，做问卷赚奖励，攒够就能免费兑换专业复盘和AI模拟面试。越用越划算，面试路上不花冤枉钱</p>
             </div>
         </div>
     </div>
@@ -1694,7 +1730,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
-                        <li><a href="/resume-analyzer.html">简历评估</a></li>
+                        <li><a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>
@@ -1824,7 +1860,7 @@
                     </div>
                 </div>
                 <div class="left-quote">让每一次面试<br>都有回响</div>
-                <div class="left-desc">资深面试官团队深度复盘，个性化优化建议，真实面试场景还原，助你拿下理想 Offer</div>
+                <div class="left-desc"></div>
             </div>
             <div class="modal-right">
                 <div id="codeLoginForm">
@@ -2397,7 +2433,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码" style="width:100%;height:100%;object-fit:contain;"></div>
                     <p style="color:#666;font-size:14px;margin:12px 0;">复制微信号添加客服</p>
-                    <button onclick="copyToClipboard('sky2676337659')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>`;
+                    <button onclick="copyToClipboard('mianbar_skybird')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>
@@ -2433,6 +2469,14 @@
                 showToast('已复制');
             });
         }
+        function checkLoginAndGo(url) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showToast('请先登录后再使用简历评估功能');
+                return;
+            }
+            window.location.href = url;
+        }
         function showToast(msg) {
             let toast = document.getElementById('toast');
             if (!toast) {
@@ -2457,21 +2501,23 @@
         function copyInviteCode() {
             const code = document.getElementById('modalInviteCode').textContent;
             if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
                     showInfo('邀请文案已复制，快去分享给好友吧！');
                 }).catch(err => {
@@ -2483,21 +2529,23 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
         function copyShareLink() {
             const code = document.getElementById('modalInviteCode').textContent;
             if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
                     showInfo('邀请文案已复制，快去分享给好友吧！');
                 }).catch(err => {
@@ -2513,21 +2561,23 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
                 return;
             }
             const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
-            const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+            const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 ${url}
 
-${url}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
@@ -2636,18 +2686,18 @@ ${url}
 
         // ====== 好评如潮 ======
         const TESTIMONIALS = [
-            { avatar: '👩', name: '小鹿', title: '产品经理', stars: 5, tag: '⏱ 节省时间', text: '再也不用手动整理面经了！录音一传，问答对自动提取，原来半天的复盘时间，现在几分钟就能完成，节省了大量时间' },
-            { avatar: '👨', name: 'Hank', title: '后端开发', stars: 5, tag: '🎯 面试技巧提升', text: '一直有回放录音羞耻症，不敢听自己的回答。面吧直接帮我分析出回答中的逻辑漏洞和改进方向，比我自己听十遍都有用' },
-            { avatar: '👩', name: '小林', title: '前端开发', stars: 5, tag: '💪 信心倍增', text: '面试官说我回答得没有条理，面吧的优化建议直接给了我答题框架，学会"首先/其次/最后"结构后，后续面试明显顺畅多了' },
-            { avatar: '👨', name: 'Alex', title: '算法工程师', stars: 5, tag: '🔥 秋招上岸', text: '秋招面了十几家，每次都用面吧复盘，从一面挂到最终拿到大厂SP offer。复盘报告里的参考回答真的很有帮助' },
-            { avatar: '👩', name: 'Catherine', title: '数据分析师', stars: 5, tag: '🌟 专家级反馈', text: '比我花钱找的付费模拟面试质量还高，优化建议结合了我的简历背景，很有针对性，不是套话' },
-            { avatar: '👨', name: 'Tony', title: '全栈开发', stars: 5, tag: '🎤 真实演练', text: '以前自己复盘总以为掌握了，但一到真实面试就卡壳。模拟面试还原了当时的面试场景，一题一题过真实问题，通过开口表达才发现自己还差得远，练完再去面明显不一样了' },
-            { avatar: '👩', name: 'Vivian', title: 'HR转产品', stars: 4, tag: '🔄 持续进步', text: '跨行转产品经理最怕面试露怯，面吧帮我一遍遍打磨回答，每次复盘都比上一次进步，终于拿到了产品offer' },
-            { avatar: '👨', name: 'David', title: 'Java开发', stars: 5, tag: '🤖 模拟面试太真实', text: '模拟面试的问题就是从我的真实面试记录里提取的，AI面试官追问的角度和大厂面试官一模一样，练完直接去面了' },
-            { avatar: '👩', name: 'Lily', title: '测试开发', stars: 5, tag: '📊 量化表现', text: '模拟面试会通过我的语音表达量化评分，哪些地方逻辑清晰、哪些地方表述混乱一目了然，还能通过视频回放不断复盘纠正，比我自己闷头练高效太多了' },
-            { avatar: '👨', name: '老张', title: '后端开发', stars: 5, tag: '🏆 跳槽成功', text: '面吧真是个宝藏，工作经历结合复盘很专业，帮我梳理了项目亮点和表达逻辑，最终拿到涨薪30%的offer' },
-            { avatar: '👩', name: '小诗', title: '运营策划', stars: 5, tag: '💬 面试更自信', text: '以前面试总是紧张到语无伦次，面吧帮我分析出语言表达上的问题，通过模拟面试反复练习，现在面试自信多了' },
-            { avatar: '👨', name: '阿坤', title: '数据开发', stars: 5, tag: '🔁 巩固练习', text: '复盘看完优化建议以为懂了，一模拟面试才发现表达出来完全是两回事。模拟面试帮我巩固了复盘学到的技巧，通过反复演练真正内化成自己的回答能力' },
+            { avatar: '👩', name: '草莓奶盖', title: '产品经理', stars: 5, tag: '⏱ 节省时间', text: '再也不用手动整理面经了！录音一传，问答对自动提取，原来半天的复盘时间，现在几分钟就能完成，节省了大量时间' },
+            { avatar: '👨', name: 'kaka', title: '后端开发', stars: 5, tag: '🎯 面试技巧提升', text: '一直有回放录音羞耻症，不敢听自己的回答。面吧直接帮我分析出回答中的逻辑漏洞和改进方向，比我自己听十遍都有用' },
+            { avatar: '👩', name: '不吃香菜', title: '前端开发', stars: 5, tag: '💪 信心倍增', text: '面试官说我回答得没有条理，面吧的优化建议直接给了我答题框架，学会"首先/其次/最后"结构后，后续面试明显顺畅多了' },
+            { avatar: '👨', name: '风不止', title: '算法工程师', stars: 5, tag: '🔥 秋招上岸', text: '秋招面了十几家，每次都用面吧复盘，从一面挂到最终拿到大厂SP offer。复盘报告里的参考回答真的很有帮助' },
+            { avatar: '👩', name: '奶茶三分糖', title: '数据分析师', stars: 5, tag: '🌟 专家级反馈', text: '比我花钱找的付费模拟面试质量还高，优化建议结合了我的简历背景，很有针对性，不是套话' },
+            { avatar: '👨', name: '叫汤姆的狗', title: '全栈开发', stars: 5, tag: '🎤 真实演练', text: '以前自己复盘总以为掌握了，但一到真实面试就卡壳。模拟面试还原了当时的面试场景，一题一题过真实问题，通过开口表达才发现自己还差得远，练完再去面明显不一样了' },
+            { avatar: '👩', name: '易玺烊光', title: 'HR转产品', stars: 4, tag: '🔄 持续进步', text: '跨行转产品经理最怕面试露怯，面吧帮我一遍遍打磨回答，每次复盘都比上一次进步，终于拿到了产品offer' },
+            { avatar: '👨', name: '好想睡觉', title: 'Java开发', stars: 5, tag: '🤖 模拟面试太真实', text: '模拟面试的问题就是从我的真实面试记录里提取的，AI面试官追问的角度和大厂面试官一模一样，练完直接去面了' },
+            { avatar: '👩', name: '小鱼干', title: '测试开发', stars: 5, tag: '📊 量化表现', text: '模拟面试会通过我的语音表达量化评分，哪些地方逻辑清晰、哪些地方表述混乱一目了然，还能通过视频回放不断复盘纠正，比我自己闷头练高效太多了' },
+            { avatar: '👨', name: '黑猫警长🐱执法中', title: '后端开发', stars: 5, tag: '🏆 跳槽成功', text: '面吧真是个宝藏，工作经历结合复盘很专业，不仅梳理了表达逻辑，还给了参考回答，最终拿到涨薪30%的offer' },
+            { avatar: '👩', name: '可可', title: '运营策划', stars: 5, tag: '💬 面试更自信', text: '以前面试总是紧张到语无伦次，面吧帮我分析出语言表达上的问题，通过模拟面试反复练习，现在面试自信多了' },
+            { avatar: '👨', name: 'shallow', title: '数据开发', stars: 5, tag: '🔁 巩固练习', text: '复盘看完优化建议以为懂了，一模拟面试才发现表达出来完全是两回事。模拟面试帮我巩固了复盘学到的技巧，通过反复演练真正内化成自己的回答能力' },
         ];
 
         const CARDS_PER_PAGE = 3;
@@ -2736,12 +2786,12 @@ ${url}
             document.getElementById('exchangeLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
             document.getElementById('startBtn').addEventListener('click', goToReview);
             document.getElementById('learnMoreBtn').addEventListener('click', () => {
-                document.querySelector('.expert-section').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('introSection').scrollIntoView({ behavior: 'smooth' });
             });
             document.getElementById('signinBtn').addEventListener('click', doSign);
             document.getElementById('prevMonthBtn').addEventListener('click', prevMonth);
             document.getElementById('nextMonthBtn').addEventListener('click', nextMonth);
-            document.getElementById('exchangeCard').addEventListener('click', async () => { const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
+            document.getElementById('resumeCard').addEventListener('click', async () => { const isValid = await verifyToken(); if (isValid) { window.location.href = '/resume-analyzer.html'; } else { showInfo('请先登录'); openAuthModal(); } });
             document.getElementById('calendarToggle').addEventListener('click', () => {
                 const wrapper = document.getElementById('calendarWrapper');
                 const arrow = document.getElementById('calendarArrow');
@@ -2764,6 +2814,16 @@ ${url}
             document.getElementById('passwordLoginBtn').addEventListener('click', passwordLogin);
             document.getElementById('registerBtn').addEventListener('click', register);
             initTestimonials();
+        });
+    </script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 80,
+            disable: 'mobile'
         });
     </script>
 </body>

@@ -894,7 +894,7 @@
 
     <div class="hero">
         <h1>🥜 面豆兑换 · <span>免费换权益</span></h1>
-        <p>签到、邀请好友、分享均可获得面豆，轻松兑换专业服务。<br>已有 <strong id="heroBeans" style="color: #FF6B6B;">0</strong> 颗面豆，快去<span style="color: #FF6B6B; cursor: pointer;" onclick="location.href='/home.html'">赚取更多</span>！</p>
+        <p>签到、填写问卷均可获得面豆，轻松兑换专业服务。<br>已有 <strong id="heroBeans" style="color: #FF6B6B;">0</strong> 颗面豆，快去<span style="color: #FF6B6B; cursor: pointer;" onclick="location.href='/home.html'">赚取更多</span>！</p>
     </div>
 
     <div class="balance-section">
@@ -905,7 +905,7 @@
         <div class="balance-label">颗面豆</div>
         <div class="get-beans-links">
             <a href="/home.html#signin">📅 每日签到</a> +5颗 ·
-            <a href="/feedback.html">📝 问卷调研</a> +10颗/人 ·
+            <a href="/feedback.html">📝 填写问卷</a> +10颗/人 ·
             <a href="/buy.html">🛒 购买套餐</a>
         </div>
     </div>
@@ -920,18 +920,18 @@
                     上传面试录音或填写面经，资深面试官团队深度分析，输出优化建议 + 可执行方案
                 </div>
                 <div class="exchange-item-price">50 面豆</div>
-                <div class="exchange-item-benefit">✔️ 已帮助3000+用户提升面试通过率</div>
+                <div class="exchange-item-benefit">✔️ 已帮助1000+用户提升面试通过率</div>
                 <button class="exchange-btn" onclick="exchange('analysis')">立即兑换（消耗50面豆）</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">🤖</div>
                 <div class="exchange-item-title">AI 模拟面试</div>
                 <div class="exchange-item-desc">
-                    基于你的复盘报告，AI面试官还原真实面试对话，逐题追问，结束后生成评分 + 优化建议
+                    基于你的复盘报告，AI面试官还原真实面试对话，逐题追问，结束后生成评分 + 提升指南
                 </div>
-                <div class="exchange-item-price">5 面豆</div>
-                <div class="exchange-item-benefit">✔️ 包含思考时间 + 回答录音 + 智能评分</div>
-                <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗5面豆）</button>
+                <div class="exchange-item-price">100 面豆</div>
+                <div class="exchange-item-benefit">✔️ 包含回答录音 + 智能评分 + 视频回放</div>
+                <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗100面豆）</button>
             </div>
         </div>
     </div>
@@ -942,8 +942,8 @@
             <span id="explainArrow">▼</span>
         </div>
         <div id="explainContent" class="explain-content">
-            <p>• <strong>专业面试复盘：</strong> 兑换后，前往“面试复盘”页面，上传录音或填写面经即可使用，权益长期有效（不消耗次数包）。</p>
-            <p>• <strong>AI 模拟面试：</strong> 兑换后，在“模拟面试”页面选择复盘报告开始面试，可享受1次完整模拟训练。</p>
+            <p>• <strong>专业面试复盘：</strong> 兑换后，前往“面试复盘”页面，上传录音或填写面经即可使用，有效期30天。</p>
+            <p>• <strong>AI 模拟面试：</strong> 兑换后，在“真实场景模拟”页面选择复盘报告开始面试，可享受1次完整模拟训练。</p>
         </div>
     </div>
 
@@ -1101,7 +1101,7 @@
                 confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次专业面试复盘吗？`;
             } else if (type === 'mock') {
                 endpoint = '/api/exchange/mock';
-                cost = 5;
+                cost = 100;
                 confirmMsg = `确定消耗 ${cost} 颗面豆兑换 1 次AI模拟面试吗？深度还原真实场景，AI面试官一对一专项训练。`;
             } else {
                 return;
@@ -1174,7 +1174,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -1302,21 +1302,23 @@
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').innerText;
             if (code && code !== '加载中...' && code !== '获取失败') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));
             }
         }
@@ -1324,21 +1326,23 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
         function copyShareLink() {
             const code = document.getElementById('inviteCode').innerText;
             if (code && code !== '加载中...' && code !== '获取失败') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));
             }
         }
@@ -1373,6 +1377,7 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>

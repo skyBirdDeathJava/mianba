@@ -173,6 +173,25 @@
             font-size: 18px;
             color: #5f6368;
         }
+        .hero-sub {
+            font-size: 16px !important;
+            color: #666 !important;
+            margin-top: 4px;
+        }
+        .hero-trust {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #5f6368;
+            flex-wrap: wrap;
+        }
+        .hero-divider {
+            color: #ddd;
+            font-size: 14px;
+        }
 
         /* 剩余次数卡片（增加紧迫感） */
         .stats-summary {
@@ -263,6 +282,41 @@
         .package-name { font-size: 24px; font-weight: 700; margin-bottom: 8px; text-align: center; }
         .package-price { font-size: 42px; font-weight: 800; color: #ff6b6b; margin-bottom: 8px; text-align: center; }
         .package-price small { font-size: 16px; font-weight: 500; }
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .price-row .package-price {
+            margin-bottom: 0;
+        }
+        .original-price {
+            font-size: 18px;
+            color: #bbb;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+        .discount-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-left: 2px;
+        }
+        .price-revert-note {
+            text-align: center;
+            font-size: 11px;
+            color: #ff6b6b;
+            font-weight: 500;
+            margin-top: 2px;
+            margin-bottom: 8px;
+        }
         .package-desc {
             color: #666;
             margin-bottom: 20px;
@@ -380,6 +434,8 @@
         @media (max-width: 768px) {
             .navbar { padding: 15px 20px; }
             .hero-title h1 { font-size: 28px; }
+            .hero-trust { font-size: 12px; gap: 6px; }
+            .hero-divider { display: none; }
             .stats-summary { flex-direction: column; align-items: stretch; }
             .stat-item { justify-content: space-between; }
             .pricing-grid { gap: 20px; }
@@ -832,8 +888,15 @@
     <div class="container">
         <!-- 激励主标题 -->
         <div class="hero-title">
-            <h1>🚀 面试进阶套餐</h1>
-            <p>选择你的进阶方案，开启Offer之路</p>
+            <h1><span style="background: none; background-clip: unset; color: #1a1a2e; -webkit-background-clip: unset;">🚀</span> 面试进阶套餐</h1>
+            <p class="hero-sub">🔥 已有 <strong id="buyerCount" style="color:#ff6b6b;">1,086</strong> 人选择面吧套餐，每一次复盘都离 Offer 更近一步</p>
+            <div class="hero-trust">
+                <span>🎙️ 面试录音深度复盘</span>
+                <span class="hero-divider">|</span>
+                <span>🤖 AI面试官逐题实战</span>
+                <span class="hero-divider">|</span>
+                <span>💬 好评如潮 · 98%用户推荐</span>
+            </div>
         </div>
 
         <!-- 剩余次数卡片 - 增加紧迫感 -->
@@ -980,7 +1043,12 @@
                 <div class="pricing-card" data-product-id="pack5" data-type="times" data-price="39.9" data-times="5" data-max-duration="90">
                     <div class="popular-badge">🔥 最受欢迎 · 限时热卖</div>
                     <div class="package-name">精选5次复盘</div>
-                    <div class="package-price">¥39.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥39.9</div>
+                        <span class="original-price">¥64.5</span>
+                        <span class="discount-tag">省¥24.6</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次复盘 · 90天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.98</div>
                     <ul class="package-features">
@@ -1003,7 +1071,12 @@
                 <!-- 尊享10次包 -->
                 <div class="pricing-card" data-product-id="pack10" data-type="times" data-price="69.9" data-times="10" data-max-duration="90">
                     <div class="package-name">尊享10次复盘</div>
-                    <div class="package-price">¥69.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥69.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥59.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次复盘 · 180天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.99</div>
                     <ul class="package-features">
@@ -1061,7 +1134,12 @@
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
                     <div class="popular-badge">🔥 高性价比 · 限时热卖</div>
                     <div class="package-name">进阶5次模拟</div>
-                    <div class="package-price">¥49.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥49.9</div>
+                        <span class="original-price">¥64.5</span>
+                        <span class="discount-tag">省¥14.6</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次模拟 · 90天有效</div>
                     <div class="unit-price">相当于每次仅 ¥9.98</div>
                     <ul class="package-features">
@@ -1084,7 +1162,12 @@
                 </div>
                 <div class="pricing-card" data-product-id="mock_pack10" data-type="mock" data-price="79.9" data-times="10">
                     <div class="package-name">精英10次模拟</div>
-                    <div class="package-price">¥79.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥79.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥49.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次模拟 · 180天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.99</div>
                     <ul class="package-features">
@@ -1119,9 +1202,14 @@
             <div class="pricing-grid">
                 <div class="pricing-card" data-product-id="bundle_1" data-type="bundle" data-price="19.9" data-review-times="1" data-mock-times="1">
                     <div class="package-name">初试锋芒</div>
-                    <div class="package-price">¥19.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥19.9</div>
+                        <span class="original-price">¥25.8</span>
+                        <span class="discount-tag">省¥5.9</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">1次复盘 + 1次模拟 · 30天有效</div>
-                    <div class="unit-price">组合价更省</div>
+                    <div class="unit-price">单次仅 ¥9.9</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
@@ -1146,7 +1234,12 @@
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
                     <div class="package-name">实力进阶</div>
-                    <div class="package-price">¥85.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥85.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥43.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次复盘 + 5次模拟 · 90天有效</div>
                     <div class="unit-price">单次仅 ¥8.59</div>
                     <ul class="package-features">
@@ -1172,7 +1265,12 @@
                 </div>
                 <div class="pricing-card" data-product-id="bundle_10" data-type="bundle" data-price="135.9" data-review-times="10" data-mock-times="10">
                     <div class="package-name">王者之路</div>
-                    <div class="package-price">¥135.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥135.9</div>
+                        <span class="original-price">¥258</span>
+                        <span class="discount-tag">省¥122.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次复盘 + 10次模拟 · 180天有效</div>
                     <div class="unit-price">单次仅 ¥6.8</div>
                     <ul class="package-features">
@@ -1233,9 +1331,14 @@
                 <!-- 月度会员 -->
                 <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="79.9">
                     <div class="package-name">面侠·月卡</div>
-                    <div class="package-price">¥79.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥79.9</div>
+                        <span class="original-price">¥99.9</span>
+                        <span class="discount-tag">省¥20.0</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">30天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥1/次</div>
+                    <div class="unit-price">约 ¥1.33/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1256,9 +1359,14 @@
                 <div class="pricing-card" data-product-id="quarterly" data-type="membership" data-price="199.9">
                     <div class="popular-badge">⭐ 热销推荐 · 限时特惠</div>
                     <div class="package-name">面师·季卡</div>
-                    <div class="package-price">¥199.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥199.9</div>
+                        <span class="original-price">¥299.7</span>
+                        <span class="discount-tag">省¥99.8</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">90天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.72/次</div>
+                    <div class="unit-price">约 ¥1.11/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1278,9 +1386,14 @@
                 <!-- 年度会员 -->
                 <div class="pricing-card" data-product-id="annual" data-type="membership" data-price="599">
                     <div class="package-name">面尊·年卡</div>
-                    <div class="package-price">¥599</div>
+                    <div class="price-row">
+                        <div class="package-price">¥599</div>
+                        <span class="original-price">¥1198.8</span>
+                        <span class="discount-tag">省¥599.8</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">365天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.55/次</div>
+                    <div class="unit-price">约 ¥0.82/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1299,11 +1412,16 @@
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 终身会员 -->
-                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="1499">
+                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="1999">
                     <div class="package-name">面神·终身</div>
-                    <div class="package-price">¥1499</div>
+                    <div class="price-row">
+                        <div class="package-price">¥1999</div>
+                        <span class="original-price">¥3594</span>
+                        <span class="discount-tag">省¥1595</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">永久有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.41/次</div>
+                    <div class="unit-price">约 ¥0.55/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1570,6 +1688,8 @@
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         modal.remove();
+                        buyerCount += 1;
+                        updateBuyerCount();
                         alert('支付成功！');
                         location.reload();
                     }
@@ -1611,6 +1731,23 @@
             }
         }
         init();
+
+        let buyerCount = parseInt(localStorage.getItem('buyerCount')) || 1086;
+        function updateBuyerCount() {
+            const el = document.getElementById('buyerCount');
+            if (el) el.textContent = buyerCount.toLocaleString();
+            localStorage.setItem('buyerCount', buyerCount);
+        }
+        function simulateBuyerGrowth() {
+            if (Math.random() < 0.4) {
+                buyerCount += 1;
+                updateBuyerCount();
+            }
+            const nextDelay = (Math.floor(Math.random() * 180) + 120) * 1000;
+            setTimeout(simulateBuyerGrowth, nextDelay);
+        }
+        updateBuyerCount();
+        setTimeout(simulateBuyerGrowth, (Math.floor(Math.random() * 180) + 120) * 1000);
     </script>
 
     <!-- 底部区域 -->
@@ -1621,6 +1758,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>
@@ -1715,7 +1853,7 @@
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>' +
                     '<div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码" style="width:100%;height:100%;object-fit:contain;"></div>' +
                     '<p style="color:#666;font-size:14px;margin:12px 0;">复制微信号添加客服</p>' +
-                    '<button onclick="copyToClipboard(\'sky2676337659\')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>';
+                    '<button onclick="copyToClipboard(\'mianbar_skybird\')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>';
             } else if (type === 'group') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>' +
                     '<div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>' +

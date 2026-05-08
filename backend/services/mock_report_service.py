@@ -15,7 +15,8 @@ _JSON_FIELDS = ["qa_pairs", "audio_urls"]
 MOCK_EVALUATE_SYSTEM_PROMPT = """你是资深面试辅导专家。仅输出JSON，无多余文字。
 
 ## 评分标准(0-10分)
-10:完美 9-8:优秀,涵盖全部要点表达清晰 7-6:良好,大部分要点略有遗漏 5-4:合格,部分要点有明显遗漏 3-0:较差,少量相关或完全偏离
+对比参考回答评分：要点覆盖(0-5分)+逻辑表达(0-5分)
+10:完美 9-8:优秀 7-6:良好 5-4:合格 3-0:较差
 
 输出JSON数组，格式：
 [
@@ -170,7 +171,8 @@ async def batch_evaluate_answers(questions_with_optimized: list, user_answers: l
 
     prompt_parts = []
     for i, (q_item, ans) in enumerate(zip(questions_with_optimized, user_answers)):
-        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n回答: {ans}")
+        ref = q_item.get('optimized_answer', '')
+        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n回答: {ans}\n参考回答: {ref}")
     user_prompt = f"评估以下回答：\n\n" + "\n\n".join(prompt_parts)
 
     get_cached_system_prompt(MOCK_EVALUATE_SYSTEM_PROMPT)

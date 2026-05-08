@@ -169,10 +169,16 @@
         }
         .filter-tabs {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
             gap: 12px;
             margin-bottom: 24px;
             border-bottom: 1px solid #e8ecf0;
             padding-bottom: 8px;
+        }
+        .filter-tabs-left {
+            display: flex;
+            gap: 12px;
         }
         .filter-tab {
             padding: 6px 16px;
@@ -185,6 +191,17 @@
         .filter-tab.active {
             background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             color: white;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .action-btn:hover {
+            background: #e4e6e9;
         }
         .order-card {
             background: white;
@@ -716,9 +733,11 @@
     <div class="container">
         <div class="page-title">📦 我的订单</div>
         <div class="filter-tabs" id="filterTabs">
-            <div class="filter-tab active" data-status="all">全部</div>
-            <div class="filter-tab" data-status="pending">待支付</div>
-            <div class="filter-tab" data-status="paid">已支付</div>
+            <div class="filter-tabs-left">
+                <div class="filter-tab active" data-status="all">全部</div>
+                <div class="filter-tab" data-status="pending">待支付</div>
+                <div class="filter-tab" data-status="paid">已支付</div>
+            </div>
         </div>
         <div id="orderList"></div>
     </div>
@@ -726,6 +745,8 @@
     <script>
         let allOrders = [];
         let currentFilter = 'all';
+        let currentPage = 1;
+        let itemsPerPage = 5;
 
         // 认证检查
         function checkAuth() {
@@ -933,8 +954,18 @@
             pollInterval = setInterval(pollOrderStatus, 3000);
         }
 
+        // 渲染当前页的订单
+        function renderCurrentPage() {
+            const filtered = getFilteredOrders();
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageOrders = filtered.slice(start, end);
+            renderOrders(pageOrders, filtered.length);
+            renderPagination();
+        }
+
         // 渲染订单列表
-        function renderOrders(orders) {
+        function renderOrders(orders, totalCount) {
             const container = document.getElementById('orderList');
             if (!orders || orders.length === 0) {
                 container.innerHTML = '<div class="empty-state">暂无订单记录</div>';
@@ -1012,6 +1043,90 @@
             });
         }
 
+        // 渲染分页
+        function renderPagination() {
+            const filtered = getFilteredOrders();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (totalPages <= 1) {
+                const existingPagination = document.getElementById('pagination');
+                if (existingPagination) existingPagination.style.display = 'none';
+                return;
+            }
+            let paginationHtml = `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0;">
+                    <button onclick="goToPage(${currentPage - 1})" 
+                            ${currentPage === 1 ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === 1 ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        ← 上一页
+                    </button>
+                    <span style="padding: 8px 16px; background: #f0f2f5; border-radius: 20px; font-size: 14px;">
+                        第 ${currentPage} / ${totalPages} 页
+                    </span>
+                    <span style="color: #666; font-size: 13px;">
+                        共 ${filtered.length} 个订单
+                    </span>
+                    <button onclick="goToPage(${currentPage + 1})" 
+                            ${currentPage === totalPages ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === totalPages ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        下一页 →
+                    </button>
+                </div>
+            `;
+            const existingPagination = document.getElementById('pagination');
+            if (existingPagination) {
+                existingPagination.innerHTML = paginationHtml;
+                existingPagination.style.display = 'block';
+            } else {
+                const paginationDiv = document.createElement('div');
+                paginationDiv.id = 'pagination';
+                paginationDiv.innerHTML = paginationHtml;
+                document.getElementById('orderList').parentNode.appendChild(paginationDiv);
+            }
+        }
+
+        function goToPage(page) {
+            const filtered = getFilteredOrders();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderCurrentPage();
+            document.querySelector('.page-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function changePageSize() {
+            itemsPerPage = parseInt(document.getElementById('pageSizeSelect').value);
+            currentPage = 1;
+            renderCurrentPage();
+        }
+
+        function createPageSizeSelector() {
+            const selectorHtml = `
+                <div id="pageSizeSelector" style="display: flex; align-items: center; gap: 8px;">
+                    <select id="pageSizeSelect" onchange="changePageSize()" class="action-btn" style="padding: 6px 12px;">
+                        <option value="5" selected>每页5条</option>
+                        <option value="10">每页10条</option>
+                        <option value="20">每页20条</option>
+                    </select>
+                </div>
+            `;
+            const filterTabs = document.getElementById('filterTabs');
+            if (filterTabs && !document.getElementById('pageSizeSelector')) {
+                const selectorDiv = document.createElement('div');
+                selectorDiv.innerHTML = selectorHtml;
+                filterTabs.appendChild(selectorDiv);
+            }
+        }
+
+        function getFilteredOrders() {
+            let filtered = allOrders;
+            if (currentFilter === 'pending') {
+                filtered = allOrders.filter(o => o.status === 'pending');
+            } else if (currentFilter === 'paid') {
+                filtered = allOrders.filter(o => o.status === 'paid');
+            }
+            return filtered;
+        }
+
         function copyOrderNo(orderId) {
             navigator.clipboard.writeText(orderId).then(() => {
                 const toast = document.createElement('div');
@@ -1047,13 +1162,9 @@
         }
 
         function applyFilter() {
-            let filtered = allOrders;
-            if (currentFilter === 'pending') {
-                filtered = allOrders.filter(o => o.status === 'pending');
-            } else if (currentFilter === 'paid') {
-                filtered = allOrders.filter(o => o.status === 'paid');
-            }
-            renderOrders(filtered);
+            currentPage = 1;
+            renderCurrentPage();
+            createPageSizeSelector();
         }
 
         function initFilterTabs() {
@@ -1087,7 +1198,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -1155,6 +1266,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>

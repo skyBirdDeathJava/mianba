@@ -1870,21 +1870,23 @@
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').innerText;
             if (code && code !== '加载中...' && code !== '获取失败') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
                     showInfo('邀请文案已复制，快去分享给好友吧！');
                 }).catch(() => {
@@ -1900,21 +1902,23 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
                 return;
             }
             const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
-            const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+            const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🔥 新用户专享：0元体验专业复盘！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 ${url}
 
-${url}
+📌 注册时填邀请码 ${code} ，你和我各得 1次免费专业复盘 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
@@ -2457,14 +2461,15 @@ ${url}
                     <div id="posterInviteCode" style="font-size: 32px; font-weight: bold; letter-spacing: 4px;">XXXXXX</div>
                 </div>
                 <div style="text-align: left; font-size: 13px; opacity: 0.9; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">
-                    <div>🎁兄弟/姐妹，我用的面试复盘神器推荐给你！</div>
-                    <div style="margin-top: 8px;">上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。</div>
-                    <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘</div>
-                    <div style="margin-top: 8px;">我的邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
-                    <div style="margin-top: 8px;">👇 点击链接领取福利</div>
+                    <div>🎁 兄弟/姐妹，这个面试神器真的绝了！</div>
+                    <div style="margin-top: 8px;">📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！</div>
+                    <div style="margin-top: 8px;">🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理！</div>
+                    <div style="margin-top: 8px;">⚡ 极速复盘 — 原来花半天，现在几分钟搞定🚀</div>
+                    <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘！</div>
+                    <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px; font-size: 11px;">https://represents-collection-raw-york.trycloudflare.com?invite=XXXXXX</div>
-                    <div style="margin-top: 8px;">（注册时填写邀请码，双方各得1次免费专业复盘）</div>
-                    <div style="margin-top: 8px;">✨让每一次面试都有回响，助你拿下心仪Offer！</div>
+                    <div style="margin-top: 8px;">📌 注册时填邀请码，你我各得1次免费复盘 ❤️</div>
+                    <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>
                 <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">
                     长按识别二维码或输入邀请码注册
@@ -2574,7 +2579,7 @@ ${url}
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>

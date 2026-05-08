@@ -459,131 +459,208 @@
             margin: 0 auto 16px;
         }
 
-        /* 加载动画 - 全新设计 */
+        /* 加载动画 - 全新升级 */
         .loading-overlay {
             text-align: center;
             padding: 60px 40px;
+            position: relative;
+        }
+        .loading-overlay::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,107,107,0.08) 0%, transparent 70%);
+            pointer-events: none;
         }
 
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.7; }
-            50% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.7; }
-        }
-        @keyframes pulse-dot {
+        @keyframes spin-slow { to { transform: rotate(360deg); } }
+        @keyframes spin-reverse { to { transform: rotate(-360deg); } }
+        @keyframes float-y {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+            50% { transform: translateY(-8px); }
         }
-        @keyframes gradient-shift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        @keyframes breathe-icon {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
         }
         @keyframes fade-slide-in {
-            0% { opacity: 0; transform: translateY(10px); }
+            0% { opacity: 0; transform: translateY(12px); }
             100% { opacity: 1; transform: translateY(0); }
         }
+        @keyframes ring-expand {
+            0% { transform: scale(0.8); opacity: 0.6; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
 
-        .loading-icon-wrap {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 24px;
+        .loading-spinner-wrap {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 28px;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .loading-icon-wrap .ring {
+        .loading-spinner-wrap .ring-outer {
             position: absolute;
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: linear-gradient(135deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
-            background-size: 300% 300%;
-            animation: gradient-shift 3s ease infinite, pulse-ring 2s ease-in-out infinite;
-            opacity: 0.3;
+            border: 3px solid transparent;
+            border-top-color: #ff6b6b;
+            border-right-color: #f97316;
+            animation: spin-slow 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
-        .loading-icon-wrap .icon {
-            font-size: 36px;
+        .loading-spinner-wrap .ring-mid {
+            position: absolute;
+            width: 78%;
+            height: 78%;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            border-bottom-color: #667eea;
+            border-left-color: #764ba2;
+            animation: spin-reverse 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-spinner-wrap .ring-inner {
+            position: absolute;
+            width: 56%;
+            height: 56%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #ff6b6b;
+            border-left-color: #667eea;
+            animation: spin-slow 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-spinner-wrap .icon-center {
+            font-size: 32px;
             z-index: 1;
-            animation: pulse-ring 2s ease-in-out infinite;
+            animation: breathe-icon 2s ease-in-out infinite;
+            filter: drop-shadow(0 2px 8px rgba(255,107,107,0.3));
         }
+        .loading-spinner-wrap .ring-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(255,107,107,0.3);
+            animation: ring-expand 2s ease-out infinite;
+        }
+        .loading-spinner-wrap .ring-pulse:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .loading-message {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+        .loading-sub-message {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
         .loading-dots {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             justify-content: center;
             margin: 16px 0;
         }
         .loading-dots span {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ff6b6b, #667eea);
-            animation: pulse-dot 1.2s ease-in-out infinite;
+            animation: float-y 1.2s ease-in-out infinite;
         }
-        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-        .loading-tips {
-            margin-top: 20px;
-            min-height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .loading-tips .tip-text {
-            font-size: 14px;
-            color: #666;
-            line-height: 1.7;
-            animation: fade-slide-in 0.5s ease;
-            max-width: 360px;
-        }
-        .loading-tips .tip-text .highlight {
-            color: #ff6b6b;
-            font-weight: 600;
-        }
-        .loading-tips .tip-icon {
-            margin-right: 8px;
-            font-size: 18px;
-        }
-
-        .loading-message {
-            font-size: 16px;
-            font-weight: 600;
-            color: #333;
-            margin-top: 8px;
-        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
 
         /* 进度条 */
         .progress-container {
             width: 100%;
-            max-width: 300px;
-            margin: 20px auto 0;
+            max-width: 280px;
+            margin: 16px auto 0;
         }
-
         .progress-bar {
             width: 100%;
-            height: 6px;
+            height: 4px;
             background: #f0f0f0;
-            border-radius: 3px;
+            border-radius: 4px;
             overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
         }
-
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
-            background-size: 300% 100%;
-            border-radius: 3px;
-            transition: width 0.5s ease;
-            animation: gradient-shift 3s ease infinite;
+            background: linear-gradient(90deg, #ff6b6b, #f97316, #667eea, #764ba2, #ff6b6b);
+            background-size: 200% 100%;
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: shimmer 2s linear infinite;
+            position: relative;
         }
-
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s linear infinite;
+        }
         .progress-text {
             margin-top: 8px;
-            font-size: 13px;
-            color: #999;
+            font-size: 12px;
+            color: #bbb;
             font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 加载提示 */
+        .loading-tips {
+            margin-top: 24px;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loading-tips .tip-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            animation: fade-slide-in 0.5s ease;
+            border: 1px solid transparent;
+            max-width: 400px;
+            transition: background 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .loading-tips .tip-card .tip-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .loading-tips .tip-card .tip-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .loading-tips .tip-card .tip-text .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
         }
 
         /* 空状态 */
@@ -1450,7 +1527,7 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="/resume-analyzer.html">简历评估</a>
+            <a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')" id="resumeLink">简历评估</a>
             <a href="/index copy.html" id="reviewLink" class="nav-btn">专家复盘</a>
             <a href="javascript:void(0)" id="mockLink" class="nav-link" data-module="mock" onclick="window.location.href='/mock_interview.html'">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
@@ -1490,7 +1567,7 @@
                     <span>🎙️</span> 上传新面试
                 </div>
                 <div class="quick-action" onclick="window.location.href='/mock_interview.html'">
-                    <span>🤖</span> 真实场景模拟（基于复盘报告）
+                    <span>🤖</span> 真实场景模拟
                 </div>
                 <div class="quota-info">
                     <div class="quota-label">剩余复盘次数</div>
@@ -1543,6 +1620,7 @@
                                     <div class="upload-box" id="audioUploadBox">
                                     <div class="upload-box-icon">🎤</div>
                                     <div class="upload-box-title">上传面试录音 <span style="font-size: 12px; color:#9aa0a6;">(MP3/M4A/AAC/WAV等)</span></div>
+                                    <div class="upload-box-desc">必填，智能提取问答对</div>
                                     <input type="file" id="audioInput" accept=".mp3,.mp4,.m4a,.aac,.wav,.amr,.avi,.aiff,.flac,.flv,.mkv,.mpeg,.ogg,.opus,.webm,.wma,.wmv" style="display: none;">
                                 </div>
                                 <div id="audioFileList" class="file-list"></div>
@@ -1565,8 +1643,8 @@
                             <div class="upload-box" id="projectUploadBox" style="border: 2px dashed #d9d9d9;">
                                 <div class="upload-box-icon">💼</div>
                                 <div class="upload-box-title">工作/实习/项目经历（选填）</div>
-                                <div class="upload-box-desc">支持：PDF / 图片 / TXT，提升复盘精准度</div>
-                                <input type="file" id="projectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
+                                <div class="upload-box-desc">支持：DOCX/图片/TXT，提升复盘精准度<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1500 字以内</span></div>
+                                <input type="file" id="projectInput" multiple accept=".docx,.jpg,.jpeg,.png,.txt" style="display: none;">
                             </div>
                             <div id="projectFileList" class="file-list"></div>
                         </div>
@@ -1609,9 +1687,9 @@
                             <div style="margin-top: 16px;">
                                 <div class="upload-box" id="textProjectUploadBox" style="border: 2px dashed #d9d9d9;">
                                     <div class="upload-box-icon">💼</div>
-                                    <div class="upload-box-title">补充工作//实习/项目经历（选填）<span style="font-size: 12px; color:#9aa0a6;">（让建议更精准）</span></div>
-                                    <div class="upload-box-desc">支持 PDF/图片/TXT</div>
-                                    <input type="file" id="textProjectInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt" style="display: none;">
+                                    <div class="upload-box-title">补充工作/实习/项目经历（选填）</div>
+                                <div class="upload-box-desc">支持 DOCX/图片/TXT<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1500 字以内</span></div>
+                                <input type="file" id="textProjectInput" multiple accept=".docx,.jpg,.jpeg,.png,.txt" style="display: none;">
                                 </div>
                                 <div id="textProjectFileList" class="file-list"></div>
                             </div>
@@ -1644,11 +1722,16 @@
                     <div class="module-body">
                         <div id="loadingPanel" style="display: none;">
                             <div class="loading-overlay">
-                                <div class="loading-icon-wrap">
-                                    <div class="ring"></div>
-                                    <div class="icon" id="loadingIcon">🧠</div>
+                                <div class="loading-spinner-wrap">
+                                    <div class="ring-pulse"></div>
+                                    <div class="ring-pulse"></div>
+                                    <div class="ring-outer"></div>
+                                    <div class="ring-mid"></div>
+                                    <div class="ring-inner"></div>
+                                    <div class="icon-center" id="loadingIcon">🧠</div>
                                 </div>
                                 <div class="loading-message" id="loadingMessage">正在准备复盘...</div>
+                                <div class="loading-sub-message" id="loadingSubMessage">正在深度分析你的面试表现</div>
                                 <div class="loading-dots">
                                     <span></span><span></span><span></span>
                                 </div>
@@ -1659,7 +1742,10 @@
                                     <div class="progress-text" id="progressText">0%</div>
                                 </div>
                                 <div class="loading-tips">
-                                    <div class="tip-text" id="loadingTip">💡 上传的录音越长，AI分析越精准哦</div>
+                                    <div class="tip-card" id="loadingTip">
+                                        <span class="tip-icon">💡</span>
+                                        <span class="tip-text">上传的录音越长，专家分析越精准哦</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1729,6 +1815,15 @@
     </div>
 
     <script>
+        function checkLoginAndGo(url) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showToast('请先登录后再使用简历评估功能');
+                return;
+            }
+            window.location.href = url;
+        }
+
         // 认证检查
         function checkAuth() {
             const token = localStorage.getItem('token');
@@ -2020,11 +2115,18 @@
         projectInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             for (const file of files) {
+                // 校验单个文件大小不超过 2MB
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast(`文件 ${file.name} 超过 2MB 限制，请压缩后重新上传`);
+                    continue;
+                }
                 projectFiles.push(file);
                 renderProjectFiles();
                 await uploadProjectFile(file);
                 checkAnalyzeReady();
             }
+            // 清空 input 以允许重复选择相同文件
+            e.target.value = '';
         });
 
         const textResumeInput = document.getElementById('textResumeInput');
@@ -2047,11 +2149,18 @@
         textProjectInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             for (const file of files) {
+                // 校验单个文件大小不超过 2MB
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast(`文件 ${file.name} 超过 2MB 限制，请压缩后重新上传`);
+                    continue;
+                }
                 textProjectFiles.push(file);
                 renderTextProjectFiles();
                 await uploadProjectFile(file);
                 checkTextAnalyzeReady();
             }
+            // 清空 input 以允许重复选择相同文件
+            e.target.value = '';
         });
 
         function renderTextProjectFiles() {
@@ -2353,7 +2462,7 @@
             recognition.onerror = (event) => {
                 console.error('语音识别错误', event.error);
                 if (event.error === 'network') {
-                    showToast('网络错误，语音识别可能受限，建议使用 Chrome 或 Edge 浏览器以获得最佳体验');
+                    showToast('⚠️ 语音识别可能受限，建议使用 Chrome 或 Edge 浏览器以获得最佳体验');
                 } else {
                     showToast('识别失败，请重试');
                 }
@@ -2571,26 +2680,46 @@
         }
 
         const LOADING_TIPS = [
-            { icon: '🧠', text: '专家正在深度分析你的回答，挖掘每一个亮点与提升空间' },
-            { icon: '🎯', text: '每次复盘都是与资深面试官的一次对话，认真对待必有收获' },
-            { icon: '📈', text: '连续复盘3次以上，面试通过率平均提升 <span class="highlight">60%</span>' },
-            { icon: '⏱', text: '上传的面试录音越完整，专家分析越精准，覆盖的问题越全面' },
-            { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿到心仪 Offer' },
-            { icon: '🌟', text: '建议结合简历背景复盘，AI会给出更贴合你的个性化建议' },
-            { icon: '⚡', text: '复盘报告永久保存，随时回顾，见证你的每一次进步' },
+            { icon: '🧠', text: '专家正在深度分析你的回答，挖掘每一个亮点与提升空间', shadow: 'rgba(102,126,234,0.4)', bg: 'linear-gradient(135deg, #f0f4ff, #e8eeff)' },
+            { icon: '🎯', text: '每次复盘都是与资深面试官的一次对话，认真对待必有收获', shadow: 'rgba(255,107,107,0.4)', bg: 'linear-gradient(135deg, #fff0f0, #ffe8e8)' },
+            { icon: '📈', text: '连续复盘3次以上，面试通过率平均提升 <span class="highlight">60%</span>', shadow: 'rgba(76,175,80,0.4)', bg: 'linear-gradient(135deg, #f0faf0, #e8f5e9)' },
+            { icon: '⏱', text: '上传的面试录音越完整，专家分析越精准，覆盖的问题越全面', shadow: 'rgba(33,150,243,0.4)', bg: 'linear-gradient(135deg, #f0f7ff, #e3f2fd)' },
+            { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿到心仪 Offer', shadow: 'rgba(255,152,0,0.4)', bg: 'linear-gradient(135deg, #fff8f0, #fff3e0)' },
+            { icon: '🌟', text: '建议结合简历背景复盘，专家会给出更贴合你的个性化建议', shadow: 'rgba(255,215,0,0.4)', bg: 'linear-gradient(135deg, #fffdf0, #fff8e1)' },
+            { icon: '⚡', text: '复盘报告永久保存，随时回顾，见证你的每一次进步', shadow: 'rgba(255,235,59,0.4)', bg: 'linear-gradient(135deg, #fffff0, #fffde7)' },
         ];
 
         let loadingTipInterval = null;
 
+        function applyTipStyle(tipCard, tip) {
+            if (!tipCard) return;
+            tipCard.style.background = tip.bg;
+            tipCard.style.borderColor = 'transparent';
+            tipCard.style.boxShadow = `0 4px 16px ${tip.shadow}`;
+        }
+
         function startLoadingTips() {
-            const tipEl = document.getElementById('loadingTip');
+            const tipCard = document.getElementById('loadingTip');
+            const tipIcon = tipCard?.querySelector('.tip-icon');
+            const tipText = tipCard?.querySelector('.tip-text');
             const iconEl = document.getElementById('loadingIcon');
             let idx = 1;
-            if (tipEl) tipEl.innerHTML = `${LOADING_TIPS[0].icon} ${LOADING_TIPS[0].text}`;
+            if (tipIcon && tipText) {
+                tipIcon.textContent = LOADING_TIPS[0].icon;
+                tipText.innerHTML = LOADING_TIPS[0].text;
+                applyTipStyle(tipCard, LOADING_TIPS[0]);
+            }
             if (iconEl) iconEl.textContent = LOADING_TIPS[0].icon;
             loadingTipInterval = setInterval(() => {
                 const tip = LOADING_TIPS[idx % LOADING_TIPS.length];
-                if (tipEl) tipEl.innerHTML = `${tip.icon} ${tip.text}`;
+                if (tipIcon && tipText) {
+                    tipIcon.textContent = tip.icon;
+                    tipText.innerHTML = tip.text;
+                    applyTipStyle(tipCard, tip);
+                    tipCard.style.animation = 'none';
+                    tipCard.offsetHeight;
+                    tipCard.style.animation = 'fade-slide-in 0.5s ease';
+                }
                 if (iconEl) iconEl.textContent = tip.icon;
                 idx++;
             }, 4000);
@@ -2607,9 +2736,24 @@
             const progressFill = document.getElementById('progressFill');
             const progressText = document.getElementById('progressText');
             const loadingMessage = document.getElementById('loadingMessage');
+            const loadingSubMessage = document.getElementById('loadingSubMessage');
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
             if (loadingMessage) loadingMessage.textContent = message;
+            if (loadingSubMessage) {
+                loadingSubMessage.style.animation = 'none';
+                loadingSubMessage.offsetHeight;
+                loadingSubMessage.style.animation = 'fade-slide-in 0.5s ease';
+            }
+            if (percent < 30) {
+                if (loadingSubMessage) loadingSubMessage.textContent = '🔍 让我康康你都说了些啥...';
+            } else if (percent < 60) {
+                if (loadingSubMessage) loadingSubMessage.textContent = '✍️ 逐题打分中，下手有点狠别介意哈...';
+            } else if (percent < 90) {
+                if (loadingSubMessage) loadingSubMessage.textContent = '💡 给你薅点干货优化建议，马上出炉！';
+            } else {
+                if (loadingSubMessage) loadingSubMessage.textContent = '🎉 完工！来看看你的专属复盘报告吧～';
+            }
         }
 
         function getFriendlyError(error) {
@@ -2680,8 +2824,6 @@
                                 onclick="event.stopPropagation(); toggleFavorite('${record.record_id}', -1, this)">
                             🤍
                         </button>
-                        ${record.can_export ? `<button class="btn-icon" onclick="event.stopPropagation(); downloadReportById('${record.record_id}')">📥</button>` : ''}
-                        ${record.can_copy ? `<button class="btn-icon" onclick="event.stopPropagation(); copyReportById('${record.record_id}')">📋</button>` : ''}
                         <button class="btn-icon" onclick="event.stopPropagation(); deleteHistoryRecord('${record.record_id}')">🗑️</button>
                     </div>
                 `;
@@ -2844,7 +2986,7 @@
             startLoadingTips();
 
             try {
-                updateProgress(10, '⏳ 正在上传录音文件...');
+                updateProgress(10, '📤 正在把录音扔给专家...');
                 const token = localStorage.getItem('token');
                 const audioFormData = new FormData();
                 audioFormData.append('file', audioFile);
@@ -2853,7 +2995,7 @@
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
                     if (uploadProgress < 40) {
-                        updateProgress(uploadProgress, '⏳ 疯狂上传中...');
+                        updateProgress(uploadProgress, '🚀 咻～ 传输中，已使出吃奶的力气！');
                     }
                 }, 200);
 
@@ -2871,10 +3013,10 @@
                 const uploadData = await uploadRes.json();
                 currentRecordId = uploadData.record_id;
 
-                updateProgress(45, '🎧 正在识别语音内容...');
+                updateProgress(45, '🎧 竖起耳朵听你在说啥...');
                 await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '🧠 专家正在疯狂复盘你的回答...');
-                updateProgress(70, '✨ 深度分析中，挖掘每一个亮点...');
+                updateProgress(60, '🧠 专家疯狂分析中，你的回答无处遁形！');
+                updateProgress(70, '✨ 挖到宝了！正在提炼优化建议...');
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -2890,9 +3032,9 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '📄 正在生成复盘报告...');
+                updateProgress(90, '📄 正在排版你的专属复盘报告...');
                 analysisResult = await analyzeRes.json();
-                updateProgress(100, '🎉 复盘完成！太棒了！');
+                updateProgress(100, '🎉 搞定！你的复盘报告热乎出炉啦！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 currentRecordId = analysisResult.record_id;
                 switchView('result');
@@ -3155,10 +3297,12 @@
                     if (hasSectionContent) {
                         const sectionColors = {
                             '专家评价': '#0288d1',
+                            '回答思路': '#2e7d32',
                             '参考回答': '#7b1fa2'
                         };
                         const bgColors = {
                             '专家评价': '#e3f2fd',
+                            '回答思路': '#e8f5e9',
                             '参考回答': '#f3e5f5'
                         };
                         const color = sectionColors[currentSection] || '#333';
@@ -3199,12 +3343,18 @@
                 } 
                 else if (line.match(/^(\d+)[\.、\)]\s*(.+)/)) {
                     const listMatch = line.match(/^(\d+)[\.、\)]\s*(.+)/);
-                    if (!inList) { 
-                        sectionContentLines.push('<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'); 
-                        inList = true; 
+                    if (currentSection === '参考回答') {
+                        const cleanContent = listMatch[2].replace(/\d+[\.、\)]\s*/g, '');
+                        sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(cleanContent)}</p>`);
+                        hasSectionContent = true;
+                    } else {
+                        if (!inList) { 
+                            sectionContentLines.push('<ol style="margin: 12px 0 12px 32px; padding-left: 0; list-style-type: decimal;">'); 
+                            inList = true; 
+                        }
+                        sectionContentLines.push(`<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`);
+                        hasSectionContent = true;
                     }
-                    sectionContentLines.push(`<li style="margin-bottom: 12px; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(listMatch[2])}</li>`);
-                    hasSectionContent = true;
                 } 
                 else if (line.startsWith('*')) {
                     if (!inList) { 
@@ -3248,7 +3398,7 @@
                 return;
             }
             allQaPairs = data.qa_pairs;
-            totalQaCount = data.qa_pairs.length;
+            totalQaCount = data.qa_pairs.filter(p => p.optimized_answer).length;
             currentPage = 1;
             const exportBtn = document.getElementById('downloadReportBtn');
             const copyBtn = document.getElementById('copyReportBtn');
@@ -3362,18 +3512,21 @@
         }
 
         function renderCurrentPage() {
+            const displayPairs = allQaPairs.filter(p => p.optimized_answer);
             const start = (currentPage - 1) * itemsPerPage;
-            const end = Math.min(start + itemsPerPage, totalQaCount);
-            const pageItems = allQaPairs.slice(start, end);
+            const end = Math.min(start + itemsPerPage, displayPairs.length);
+            const pageItems = displayPairs.slice(start, end);
             if (pageItems.length === 0) {
                 qaList.innerHTML = '<div class="empty-state">暂无问答数据</div>';
                 return;
             }
             let html = '';
+            let displayIndex = 0;
             for (let i = 0; i < pageItems.length; i++) {
                 const pair = pageItems[i];
                 const globalIndex = start + i + 1;
                 if (pair.optimized_answer) {
+                    displayIndex++;
                     let scoreHtml = '';
                     if (typeof pair.score === 'number') {
                         let scoreClass = 'score-low';
@@ -3399,7 +3552,7 @@
                         <div class="qa-item" id="qa-${globalIndex}" style="border: 1px solid #e8ecf0; border-radius: 16px; margin-bottom: 20px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
                             <div style="background: #ffffff; padding: 16px 20px; border-bottom: 2px solid #f0f0f0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${globalIndex}</span>
+                                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${displayIndex}</span>
                                 </div>
                                 <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(getText(pair.question))}</div>
                             </div>
@@ -3664,15 +3817,15 @@
                 top: 80px;
                 left: 50%;
                 transform: translateX(-50%);
-                background: linear-gradient(135deg, #4caf50, #45a049);
+                background: linear-gradient(135deg, #f9a825, #f57f17);
                 color: white;
                 padding: 12px 24px;
                 border-radius: 8px;
                 z-index: 9999;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                box-shadow: 0 4px 16px rgba(249,168,37,0.45);
                 font-size: 14px;
             `;
-            toast.innerHTML = `✅ ${message}`;
+            toast.innerHTML = `${message}`;
             document.body.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -3736,7 +3889,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
-                        <li><a href="/resume-analyzer.html">简历评估</a></li>
+                        <li><a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>
@@ -3800,7 +3953,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>

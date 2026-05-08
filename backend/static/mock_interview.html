@@ -4,17 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>真实场景模拟面试 - 面吧</title>
-    <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
-    <script>
-        var vConsole = new VConsole();
-        console.log('vConsole 已启动');
-    </script>
+    <!-- vConsole 仅在开发环境使用
+    <!-- <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
+    <!-- <script>
+    <!--     var vConsole = new VConsole();
+    <!--     console.log('vConsole 已启动');
+    <!-- </script> -->
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* 性能优化：减少重绘重排 */
+        html { will-change: auto; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
             min-height: 100vh;
+            /* 性能优化：使用GPU加速 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
         .navbar {
             display: flex;
@@ -27,12 +33,27 @@
             top: 0;
             z-index: 100;
             box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            /* 性能优化 */
+            will-change: transform;
+            transform: translateZ(0);
         }
         .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #ff6b6b, #ee5a24); -webkit-background-clip: text; background-clip: text; color: transparent; cursor: pointer; display: flex; align-items: center; gap: 12px; }
         .logo img { height: 40px; }
         .nav-links { display: flex; gap: 32px; align-items: center; }
         .nav-links a { text-decoration: none; color: #FF6B6B; font-weight: 600; font-size: 18px; transition: all 0.2s; }
         .nav-links a:hover { color: #EE5A24; transform: translateY(-2px); }
+        .nav-links a.active {
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+        .nav-links a.active:hover {
+            background: linear-gradient(135deg, #EE5A24, #C44536);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
         .user-menu-container { position: relative; display: inline-block; }
         .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; cursor: pointer; }
         .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; padding: 15px 0 0 0; }
@@ -749,7 +770,6 @@
         }
         .progress-text-small { font-size: 12px; color: #999; margin-top: 4px; }
     </style>
-    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
     <div class="navbar">
@@ -757,10 +777,9 @@
         <div class="nav-links">
             <a href="/resume-analyzer.html">简历评估</a>
             <a href="/index copy.html">专家复盘</a>
-            <a href="/mock_interview.html" style="color:#EE5A24;">真实场景模拟</a>
+            <a href="/mock_interview.html" class="active">真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html">购买套餐</a>
-            <a href="/profile.html">个人中心</a>
         </div>
         <div class="user-menu-container">
             <img class="avatar" id="navUser" src="/static/default_avatar.png" alt="头像">
@@ -786,7 +805,7 @@
     <div class="container" id="app">
         <div id="stepSelect" class="card">
             <div class="title">🤖 真实场景模拟面试</div>
-            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 3分钟回答，结束后生成评分与优化建议。</p>
+            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">你的专属AI面试官文文已就位，文文将基于你的复盘报告逐题追问。帮助你在实战中训练表达、打磨话术，把每个回答都练到位。每道题包含1分钟思考 + 3分钟回答，结束后生成评分与提升指南，并自动保存面试视频。</p>
             <div id="customSelect" class="custom-select" style="position: relative; margin-bottom: 12px;">
                 <div id="selectTrigger" style="width: 100%; padding: 14px 36px 14px 14px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; background: white; cursor: pointer; user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="toggleDropdown()">
                     <span id="selectPlaceholder" style="color: #999;">请选择一份报告，可按文件名搜索</span>
@@ -800,7 +819,17 @@
             </div>
             <select id="recordSelect" style="display: none;"></select>
             <button id="startMockBtn" class="btn-start">开始模拟面试</button>
-            <div id="mockReportsList" style="max-height: 200px; overflow-y: auto; margin-top: 16px; border-radius: 12px; border: 1px solid #eee;"></div>
+        </div>
+
+        <div id="mockReportsList" style="background: white; border-radius: 32px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.05);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div style="font-size: 18px; font-weight: 700; color: #333;">📋 历史模拟报告</div>
+                <div style="position: relative; width: 240px;">
+                    <input type="text" id="mockSearchInput" placeholder="搜索报告名称..." oninput="filterMockReports()" style="width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 13px; outline: none; background: #f8f9fa; transition: all 0.2s;" onfocus="this.style.borderColor='#ff6b6b'; this.style.background='#fff'" onblur="this.style.borderColor='#e0e0e0'; this.style.background='#f8f9fa'">
+                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px;">🔍</span>
+                </div>
+            </div>
+            <div id="mockReportsListInner" style="max-height: 320px; overflow-y: auto;"></div>
         </div>
 
         <div id="stepIntro" style="display: none;">
@@ -834,7 +863,7 @@
                     <div class="card-status-icon" id="networkIconInterview">📶<span class="red-dot" id="networkRedDotInterview" style="display: none;"></span></div>
                 </div>
                 <div class="progress" id="progressText">准备中...</div>
-                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每道题有1分钟思考时间，思考结束后自动开始录音；回答限时3分钟，可提前提交</div>
+                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每轮：1分钟思考梳理 → 3分钟限时作答，思考结束后自动开始录音，可提前提交</div>
                 <div class="interviewer-box">
                     <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
                     <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
@@ -929,40 +958,54 @@
         let recordedVideoChunks = [];
         let isVideoRecording = false;
 
-        // DOM 元素
-        const actionBtn = document.getElementById('actionBtn');
-        const readyBtn = document.getElementById('readyBtn');
-        const startMockBtn = document.getElementById('startMockBtn');
-        const recordSelect = document.getElementById('recordSelect');
-        const progressText = document.getElementById('progressText');
-        const timerDisplay = document.getElementById('timer');
-        const resultContent = document.getElementById('resultContent');
-        const newMockBtn = document.getElementById('newMockBtn');
-        const volumeIndicator = document.getElementById('volumeIndicator');
-        const volumeLevel = document.getElementById('volumeLevel');
-        const introSpeechBubble = document.getElementById('introSpeechBubble');
-        const introBubbleText = document.getElementById('introBubbleText');
-        const introTypingDots = introSpeechBubble?.querySelector('.typing-dots');
-        const interviewSpeechBubble = document.getElementById('interviewSpeechBubble');
-        const interviewBubbleText = document.getElementById('interviewBubbleText');
-        const interviewTypingDots = interviewSpeechBubble?.querySelector('.typing-dots');
-        const interviewerAvatar = document.querySelector('#stepInterview .interviewer-avatar');
-        const introAvatar = document.querySelector('#stepIntro .interviewer-avatar');
-        const listeningHint = document.getElementById('listeningHint');
-        const thinkTimerContainer = document.getElementById('thinkTimerContainer');
-        const thinkTimeSpan = document.getElementById('thinkTime');
-        const cameraRedDotIntro = document.getElementById('cameraRedDotIntro');
-        const micRedDotIntro = document.getElementById('micRedDotIntro');
-        const networkRedDotIntro = document.getElementById('networkRedDotIntro');
-        const cameraRedDotInterview = document.getElementById('cameraRedDotInterview');
-        const micRedDotInterview = document.getElementById('micRedDotInterview');
-        const networkRedDotInterview = document.getElementById('networkRedDotInterview');
-        const deviceModal = document.getElementById('deviceModal');
-        const cameraStatusText = document.getElementById('cameraStatusText');
-        const micStatusText = document.getElementById('micStatusText');
-        const networkStatusText = document.getElementById('networkStatusText');
-        const enterInterviewBtn = document.getElementById('enterInterviewBtn');
-        const retryDeviceBtn = document.getElementById('retryDeviceBtn');
+        // DOM 元素（延迟初始化）
+        let actionBtn, readyBtn, startMockBtn, recordSelect, progressText, timerDisplay;
+        let resultContent, newMockBtn, volumeIndicator, volumeLevel;
+        let introSpeechBubble, introBubbleText, introTypingDots;
+        let interviewSpeechBubble, interviewBubbleText, interviewTypingDots;
+        let interviewerAvatar, introAvatar, listeningHint;
+        let thinkTimerContainer, thinkTimeSpan;
+        let cameraRedDotIntro, micRedDotIntro, networkRedDotIntro;
+        let cameraRedDotInterview, micRedDotInterview, networkRedDotInterview;
+        let deviceModal, cameraStatusText, micStatusText, networkStatusText;
+        let enterInterviewBtn, retryDeviceBtn;
+
+        // 初始化 DOM 元素
+        function initDOMElements() {
+            actionBtn = document.getElementById('actionBtn');
+            readyBtn = document.getElementById('readyBtn');
+            startMockBtn = document.getElementById('startMockBtn');
+            recordSelect = document.getElementById('recordSelect');
+            progressText = document.getElementById('progressText');
+            timerDisplay = document.getElementById('timer');
+            resultContent = document.getElementById('resultContent');
+            newMockBtn = document.getElementById('newMockBtn');
+            volumeIndicator = document.getElementById('volumeIndicator');
+            volumeLevel = document.getElementById('volumeLevel');
+            introSpeechBubble = document.getElementById('introSpeechBubble');
+            introBubbleText = document.getElementById('introBubbleText');
+            introTypingDots = introSpeechBubble?.querySelector('.typing-dots');
+            interviewSpeechBubble = document.getElementById('interviewSpeechBubble');
+            interviewBubbleText = document.getElementById('interviewBubbleText');
+            interviewTypingDots = interviewSpeechBubble?.querySelector('.typing-dots');
+            interviewerAvatar = document.querySelector('#stepInterview .interviewer-avatar');
+            introAvatar = document.querySelector('#stepIntro .interviewer-avatar');
+            listeningHint = document.getElementById('listeningHint');
+            thinkTimerContainer = document.getElementById('thinkTimerContainer');
+            thinkTimeSpan = document.getElementById('thinkTime');
+            cameraRedDotIntro = document.getElementById('cameraRedDotIntro');
+            micRedDotIntro = document.getElementById('micRedDotIntro');
+            networkRedDotIntro = document.getElementById('networkRedDotIntro');
+            cameraRedDotInterview = document.getElementById('cameraRedDotInterview');
+            micRedDotInterview = document.getElementById('micRedDotInterview');
+            networkRedDotInterview = document.getElementById('networkRedDotInterview');
+            deviceModal = document.getElementById('deviceModal');
+            cameraStatusText = document.getElementById('cameraStatusText');
+            micStatusText = document.getElementById('micStatusText');
+            networkStatusText = document.getElementById('networkStatusText');
+            enterInterviewBtn = document.getElementById('enterInterviewBtn');
+            retryDeviceBtn = document.getElementById('retryDeviceBtn');
+        }
 
         function getActiveSpeechBubble() {
             if (document.getElementById('stepInterview').style.display !== 'none') {
@@ -1379,21 +1422,10 @@
                 const mockRes = await fetchWithAuth('/api/mock/reports');
                 const mockData = await mockRes.json();
                 const select = document.getElementById('recordSelect');
-                const mockListContainer = document.getElementById('mockReportsList');
                 select.innerHTML = '<option value="">请选择...</option>';
                 selectOptionsData = [];
-                if (mockData.success && mockData.reports && mockData.reports.length) {
-                    mockListContainer.innerHTML = '<div style="padding: 8px 12px; font-size: 13px; color: #666; border-bottom: 1px solid #eee;">历史模拟报告（点击查看详情）</div>' + 
-                        mockData.reports.map(report => {
-                            const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
-                            return `<div class="history-item" onclick="location.href='/mock_interview.html?report_id=${report.report_id}'" style="cursor: pointer; padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
-                                <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
-                                <div style="color: #ff6b6b; font-size: 20px;">›</div>
-                            </div>`;
-                        }).join('');
-                } else {
-                    mockListContainer.innerHTML = '';
-                }
+                mockReportsData = mockData.success && mockData.reports ? mockData.reports : [];
+                renderMockReports(mockReportsData);
                 if (interviewData.success && interviewData.records.length) {
                     for (const record of interviewData.records) {
                         const option = document.createElement('option');
@@ -1418,6 +1450,34 @@
             } catch (e) { console.error(e); }
         }
         let selectOptionsData = [];
+        let mockReportsData = [];
+
+        function renderMockReports(reports) {
+            const container = document.getElementById('mockReportsListInner');
+            if (!reports.length) {
+                container.innerHTML = '<div style="padding: 40px 12px; text-align: center; color: #999; font-size: 14px;">📭 暂无模拟报告</div>';
+                return;
+            }
+            container.innerHTML = reports.map(report => {
+                const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
+                return `<div class="history-item" onclick="location.href='/mock_interview.html?report_id=${report.report_id}'" style="cursor: pointer; padding: 14px 12px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='transparent'">
+                    <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
+                    <div style="color: #ff6b6b; font-size: 20px;">›</div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterMockReports() {
+            const keyword = document.getElementById('mockSearchInput').value.trim().toLowerCase();
+            if (!keyword) {
+                renderMockReports(mockReportsData);
+                return;
+            }
+            const filtered = mockReportsData.filter(report =>
+                report.title.toLowerCase().includes(keyword)
+            );
+            renderMockReports(filtered);
+        }
         function renderSelectOptions(filter = '') {
             const optionsContainer = document.getElementById('selectOptions');
             const select = document.getElementById('recordSelect');
@@ -2508,36 +2568,87 @@
             await loadNextQuestion();
         }
 
-        startMockBtn.addEventListener('click', async () => {
-            const selectedValue = recordSelect.value;
-            if (!selectedValue || selectedValue === '') { showToast('请选择一份面试报告'); return; }
-            try {
-                const parsed = JSON.parse(selectedValue);
-                selectedRecordId = parsed.id;
-                selectedRecordType = parsed.type;
-            } catch (e) {
-                selectedRecordId = selectedValue;
-                selectedRecordType = 'interview';
-            }
-            deviceModal.style.display = 'flex';
-            await performDeviceCheck();
-        });
-        retryDeviceBtn.addEventListener('click', async () => { await performDeviceCheck(); });
-        enterInterviewBtn.addEventListener('click', enterInterview);
-        readyBtn.addEventListener('click', startInterview);
-        actionBtn.addEventListener('click', onActionButtonClick);
-        newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
-        window.addEventListener('online', () => checkNetwork());
-        window.addEventListener('offline', () => checkNetwork());
-
         function logout() { localStorage.removeItem('token'); window.location.href = '/home.html'; }
 
-        if (checkAuth()) {
-            updateUserDropdown();
-            if (!checkAndLoadMockReport()) {
-                loadRecords();
+        // DOM 加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化 DOM 元素
+            initDOMElements();
+
+            // 绑定事件监听器
+            if (startMockBtn) {
+                startMockBtn.addEventListener('click', async () => {
+                    const selectedValue = recordSelect.value;
+                    if (!selectedValue || selectedValue === '') { showToast('请选择一份面试报告'); return; }
+                    try {
+                        const parsed = JSON.parse(selectedValue);
+                        selectedRecordId = parsed.id;
+                        selectedRecordType = parsed.type;
+                    } catch (e) {
+                        selectedRecordId = selectedValue;
+                        selectedRecordType = 'interview';
+                    }
+                    if (deviceModal) deviceModal.style.display = 'flex';
+                    await performDeviceCheck();
+                });
             }
-        }
+
+            if (retryDeviceBtn) {
+                retryDeviceBtn.addEventListener('click', async () => { await performDeviceCheck(); });
+            }
+
+            if (enterInterviewBtn) {
+                enterInterviewBtn.addEventListener('click', enterInterview);
+            }
+
+            if (readyBtn) {
+                readyBtn.addEventListener('click', startInterview);
+            }
+
+            if (actionBtn) {
+                actionBtn.addEventListener('click', onActionButtonClick);
+            }
+
+            if (newMockBtn) {
+                newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
+            }
+
+            window.addEventListener('online', () => checkNetwork());
+            window.addEventListener('offline', () => checkNetwork());
+
+            // 点击弹窗外部关闭
+            const qrModal = document.getElementById('qrModal');
+            if (qrModal) {
+                qrModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeQrModal();
+                    }
+                });
+            }
+
+            // 延迟加载 Crisp 聊天脚本（不阻塞页面）
+            setTimeout(function() {
+                window.$crisp = [];
+                window.CRISP_WEBSITE_ID = "7caa60b3-a34e-49aa-a091-832abce03dca";
+                (function() {
+                    d = document;
+                    s = d.createElement("script");
+                    s.src = "https://client.crisp.chat/l.js";
+                    s.async = 1;
+                    d.getElementsByTagName("head")[0].appendChild(s);
+                })();
+            }, 2000);
+
+            // 延迟加载业务逻辑
+            setTimeout(function() {
+                if (checkAuth()) {
+                    updateUserDropdown();
+                    if (!checkAndLoadMockReport()) {
+                        loadRecords();
+                    }
+                }
+            }, 100);
+        });
 
         function showContactPanel(type) {
             const overlay = document.getElementById('modalOverlay');
@@ -2547,7 +2658,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -2590,16 +2701,6 @@
         function closeQrModal() {
             document.getElementById('qrModal').classList.remove('active');
         }
-
-        // 点击弹窗外部关闭
-        const qrModal = document.getElementById('qrModal');
-        if (qrModal) {
-            qrModal.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    closeQrModal();
-                }
-            });
-        }
     </script>
 
     <div class="contact-card">
@@ -2635,6 +2736,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>

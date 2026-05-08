@@ -34,14 +34,15 @@ except ImportError:
 # 系统提示词（固定规则，可被 API 前缀缓存命中）
 SYSTEM_PROMPT_WITH_RULES = """你是资深面试专家。仅输出JSON，无多余文字。
 
-规则：1.识别说话人角色(面试官/候选人) 2.提取问答对，包含提取每个问号（含“吧/吗/呢”及“要问的”）3.对候选人回答评分(0-100)，权重：准确性35%|完整性30%|逻辑性20%|表达性15%。
+规则：1.识别说话人角色(面试官/候选人) 2.提取问答对，包含提取每个问号（含"吧/吗/呢"及"要问的"）3.先构思理想回答框架，对比候选人回答评分(0-100)：要点覆盖40分(全36-40/多28-35/半16-27/少0-15)+逻辑表达60分(优50-60/中35-49/差15-34/乱0-14)。
 
 JSON格式：
-{"speaker_roles":{},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题"},"answer":{"speaker":"说话人1","text":"回答"},"answer_type":"candidate","score":85,"optimized_answer":"【专家评价】...\n\n【参考回答】..."}],"summary":{"strengths":[],"improvements":[]}}
+{"speaker_roles":{},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题"},"answer":{"speaker":"说话人1","text":"回答"},"answer_type":"candidate","score":85,"optimized_answer":"【专家评价】...\n\n【回答思路】...\n\n【参考回答】..."}],"summary":{"strengths":[],"improvements":[]}}
 
-optimized_answer包含两段，用\\n\\n换行分隔：
+optimized_answer包含三段，用\n\n换行分隔：
 【专家评价】评原回答优缺点,指出差距。
-【参考回答】总分总，开头"好的面试官..."，结尾总结，用首先/其次/最后，避免1.2.，结合用户背景口语化有深度。调节字数：问题越复杂字数越多，越简单字数越少。
+【回答思路】分点罗列回答思路，150字以内。
+【参考回答】结合用户背景的自然口语回答，用户可直接模仿。开头"好的面试官..."，用首先/其次/最后串联，自然流畅，禁用分点、数字序号及"第一第二第三"等结构词。字数调节：问题越复杂越多，越简单越少。
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。宁多勿漏。"""
 
@@ -114,7 +115,7 @@ async def call_deepseek_v4_flash(prompt: str) -> str:
                 {"role": "user", "content": prompt}
             ],
             temperature=0,
-            max_tokens=48000,
+            max_tokens=50000,
             stop=["\n\n"]
         )
         full_content = response.choices[0].message.content or ""

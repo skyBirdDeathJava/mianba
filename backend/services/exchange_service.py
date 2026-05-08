@@ -28,15 +28,15 @@ def exchange_analysis(user_id: str) -> dict:
         }
 
 def exchange_mock(user_id: str) -> dict:
-    """用5面豆兑换1次AI模拟面试"""
+    """用100面豆兑换1次AI模拟面试"""
     with get_db() as conn:
         user = get_one(conn, "users", {"user_id": user_id})
         if not user:
             return {"success": False, "message": "用户不存在"}
         beans = user.get("cocoa_beans", 0)
-        if beans < 5:
-            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要5颗"}
-        new_beans = beans - 5
+        if beans < 100:
+            return {"success": False, "message": f"面豆不足，当前{beans}颗，需要100颗"}
+        new_beans = beans - 100
         update(conn, "users", {
             "cocoa_beans": new_beans,
             "updated_at": datetime.now().isoformat()

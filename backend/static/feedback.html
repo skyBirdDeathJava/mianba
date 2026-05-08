@@ -20,29 +20,6 @@
             margin: 0 auto;
             padding: 40px 24px;
         }
-        /* 返回按钮 */
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            padding: 10px 20px;
-            border-radius: 24px;
-            margin-bottom: 24px;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
-        }
-        .back-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
-        }
-        .back-link:active {
-            transform: translateY(0);
-        }
         /* 反馈卡片 */
         .feedback-card {
             background: white;
@@ -663,7 +640,7 @@
         .nav-btn:hover { background: linear-gradient(135deg, #EE5A24, #C44536); transform: translateY(-2px); }
         .user-menu-container { position: relative; display: inline-block; }
         .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
-        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; overflow: hidden; padding: 15px 0 0 0; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; padding: 15px 0 0 0; }
         .user-dropdown::before {
             content: '';
             position: absolute;
@@ -899,7 +876,6 @@
             <a href="#" id="mockLink">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
             <a href="#" id="buyLink">购买套餐</a>
-            <a href="/profile.html">个人中心</a>
         </div>
         <div class="user-info">
             <div class="user-menu-container">
@@ -928,8 +904,6 @@
     </div>
 
 <div class="container">
-    <a href="/" class="back-link">← 返回首页</a>
-
     <div class="feedback-card">
         <div class="feedback-header">
             <h1>📣 意见反馈</h1>
@@ -1427,6 +1401,16 @@
         }
     }
 
+    function goToBuy() {
+        const isValid = hasToken();
+        if (isValid) {
+            window.location.href = '/buy.html';
+        } else {
+            alert('还未登录，请先登录！');
+            openAuthModal();
+        }
+    }
+
     document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
     document.getElementById('feedbackForm').addEventListener('submit', submitFeedback);
@@ -1528,6 +1512,7 @@
         await loadFeedbacks();
         document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
         document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
+        document.getElementById('buyLink').addEventListener('click', (e) => { e.preventDefault(); goToBuy(); });
     });
 
     function showContactPanel(type) {
@@ -1538,7 +1523,7 @@
             html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                 <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                 <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
         } else if (type === 'group') {
             html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                 <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -1631,6 +1616,7 @@
             <div class="footer-col">
                 <h4>面吧服务</h4>
                 <ul>
+                    <li><a href="/resume-analyzer.html">简历评估</a></li>
                     <li><a href="/index copy.html">专家复盘</a></li>
                     <li><a href="/mock_interview.html">真实场景模拟</a></li>
                     <li><a href="/exchange.html">兑换中心</a></li>

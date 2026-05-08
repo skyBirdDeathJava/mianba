@@ -8,11 +8,30 @@ from datetime import datetime
 import uuid
 from services.ocr_service import get_visual_service
 from fastapi import HTTPException
+try:
+    from docx import Document
+except ImportError:
+    Document = None
 
 def extract_text_from_resume(file_path: str, file_extension: str) -> str:
     if file_extension == '.txt':
         with open(file_path, 'r', encoding='utf-8') as f:
             return f.read()
+    elif file_extension == '.docx':
+        if Document is None:
+            raise HTTPException(status_code=500, detail="python-docx未安装，无法处理DOCX文件")
+        try:
+            doc = Document(file_path)
+            full_text = []
+            for para in doc.paragraphs:
+                full_text.append(para.text)
+            for table in doc.tables:
+                for row in table.rows:
+                    for cell in row.cells:
+                        full_text.append(cell.text)
+            return '\n'.join(full_text)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"DOCX文件读取失败: {str(e)}")
     elif file_extension in ['.jpg', '.jpeg', '.png', '.pdf']:
         visual_service = get_visual_service()
         if visual_service is None:
