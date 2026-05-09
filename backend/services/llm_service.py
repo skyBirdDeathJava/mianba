@@ -156,4 +156,7 @@ def build_analysis_prompt(
 def recognize_audio_file(file_path: str) -> str:
     from services.interview_service import recognize_audio_qwen
     result = recognize_audio_qwen(file_path)
-    return result.get("full_text", "")
+    text = result.get("full_text", "")
+    if not text or not text.strip():
+        return "[未识别到语音]"
+    return text

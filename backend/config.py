@@ -5,6 +5,12 @@ load_dotenv()
 
 # JWT
 SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
+
+# AES-256-GCM 手机号加密密钥（生产环境务必修改）
+ENCRYPTION_KEY = os.getenv("PHONE_ENCRYPTION_KEY", "mianba-phone-encryption-key-2026")
+
+# 作者手机号（用于后台回复权限校验）
+AUTHOR_PHONE = os.getenv("AUTHOR_PHONE", "18114721865")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 

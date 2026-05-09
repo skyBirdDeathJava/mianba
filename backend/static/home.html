@@ -838,27 +838,29 @@
             position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) translateY(-120px);
-            background: #fff8f0;
-            border: 2px solid #ffe0b2;
-            border-top: 4px solid #ff9800;
-            color: #e65100;
-            padding: 12px 20px;
-            border-radius: 20px;
-            font-size: 15px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-size: 14px;
             z-index: 3000;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
             max-width: 90vw;
             text-align: center;
             display: flex;
             align-items: center;
             gap: 10px;
             font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
         }
         .toast-icon {
-            font-size: 20px;
+            font-size: 18px;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -1523,7 +1525,7 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')">简历评估</a>
+            <a href="javascript:void(0)" onclick="requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a>
             <a href="#" id="reviewLink">专家复盘</a>
             <a href="#" id="mockLink">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
@@ -1742,11 +1744,11 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
-                        <li><a href="javascript:void(0)" onclick="checkLoginAndGo('/resume-analyzer.html')">简历评估</a></li>
-                        <li><a href="/index copy.html">专家复盘</a></li>
-                        <li><a href="/mock_interview.html">真实场景模拟</a></li>
-                        <li><a href="/exchange.html">兑换中心</a></li>
-                        <li><a href="/buy.html">购买套餐</a></li>
+                        <li><a href="javascript:void(0)" onclick="requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a></li>
+                        <li><a href="javascript:void(0)" onclick="requireLogin('/index copy.html', '先登录一下，开启你的专属复盘～')">专家复盘</a></li>
+                        <li><a href="javascript:void(0)" onclick="requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～')">真实场景模拟</a></li>
+                        <li><a href="javascript:void(0)" onclick="requireLogin('/exchange.html', '登录后就能兑换好礼啦～')">兑换中心</a></li>
+                        <li><a href="javascript:void(0)" onclick="requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～')">购买套餐</a></li>
                     </ul>
                 </div>
 
@@ -2064,12 +2066,12 @@
             const phoneNumber = document.getElementById(phoneInputId);
             const btn = document.getElementById(btnId);
             if (!phoneNumber || !btn) {
-                showToast('表单元素不存在');
+                showInfo('表单元素不存在');
                 return;
             }
             const phone = phoneNumber.value.trim();
             if (!phone) {
-                showToast('请输入手机号');
+                showInfo('请输入手机号');
                 return;
             }
             const phonePattern = /^1[3-9]\d{9}$/;
@@ -2478,21 +2480,21 @@
         }
         function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
-                showToast('已复制');
+                showInfo('已复制');
             });
         }
-        function checkLoginAndGo(url) {
-            const token = localStorage.getItem('token');
-            if (!token) {
-                showToast('请先登录后再使用简历评估功能');
-                return;
+        function requireLogin(url, msg) {
+            if (hasToken()) {
+                window.location.href = url;
+            } else {
+                showInfo(msg);
+                openAuthModal();
             }
-            window.location.href = url;
         }
         function getToastIcon(msg) {
             if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
             if (/失败|错误|网络/.test(msg)) return '⚠️';
-            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/登录/.test(msg)) return '🔒';
             if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
             if (/加载/.test(msg)) return '⏳';
             if (/最多只能/.test(msg)) return '📊';
@@ -2501,6 +2503,18 @@
             if (/浏览器/.test(msg)) return '💡';
             if (/正在/.test(msg)) return '⏳';
             return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
         }
         function showToast(msg) {
             let toast = document.getElementById('toast');
@@ -2511,20 +2525,37 @@
                 document.body.appendChild(toast);
             }
             const icon = getToastIcon(msg);
+            const type = getToastType(msg);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
             toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
             toast.classList.remove('show');
             void toast.offsetWidth;
             toast.classList.add('show');
             clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
         function submitFeedback() {
             const text = document.getElementById('feedbackText').value.trim();
             if (!text) {
-                alert('请输入反馈内容');
+                showInfo('请输入反馈内容');
                 return;
             }
-            alert('感谢您的反馈！');
+            showInfo('感谢您的反馈！');
             closeContactModal();
         }
         function copyInviteCode() {
@@ -2630,65 +2661,92 @@
                     showInfo('分享内容已复制到剪贴板');
                 }).catch(err => {
                     console.error('复制失败:', err);
-                    alert('请手动复制分享内容:\n\n' + shareText);
+                    showInfo('请手动复制分享内容');
                 });
             } else {
-                alert('请手动复制分享内容:\n\n' + shareText);
+                showInfo('请手动复制分享内容');
             }
         }
+        function getInfoIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '🎉';
+        }
         function showInfo(message) {
+            const icon = getInfoIcon(message);
+            const type = getToastType(message);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
             const infoBox = document.createElement('div');
             infoBox.style.cssText = `
                 position: fixed;
-                top: 50px;
+                top: 24px;
                 left: 50%;
-                transform: translateX(-50%);
-                background: white;
-                color: #333;
-                padding: 16px 24px;
-                border-radius: 12px;
-                box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-                z-index: 1000;
+                transform: translateX(-50%) translateY(-80px);
+                background: #ffffff;
+                color: ${textColors[type] || '#333'};
+                padding: 10px 22px;
+                border-radius: 14px;
+                border-left: 3px solid ${borderColors[type] || '#ccc'};
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+                z-index: 10000;
                 display: flex;
                 align-items: center;
-                gap: 12px;
-                animation: slideDown 0.3s ease-out;
-                border: 2px solid #ffcc00;
+                gap: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.01em;
+                transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                white-space: nowrap;
             `;
+            requestAnimationFrame(() => {
+                infoBox.style.transform = 'translateX(-50%) translateY(0)';
+            });
             const style = document.createElement('style');
             style.textContent = `
-                @keyframes slideDown {
-                    from { transform: translate(-50%, -50px); opacity: 0; }
-                    to { transform: translate(-50%, 0); opacity: 1; }
+                @keyframes infoFadeOut {
+                    from { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    to { transform: translateX(-50%) translateY(-20px); opacity: 0; }
                 }
             `;
             document.head.appendChild(style);
-            infoBox.innerHTML = `<span style="font-size: 20px;">🎉</span><span style="font-weight: 500;">${message}</span>`;
+            infoBox.innerHTML = `<span style="font-size: 17px; flex-shrink: 0;">${icon}</span><span>${message}</span>`;
             document.body.appendChild(infoBox);
             setTimeout(() => {
-                infoBox.style.animation = 'slideDown 0.3s ease-out reverse';
+                infoBox.style.animation = 'infoFadeOut 0.3s ease-out forwards';
                 setTimeout(() => {
-                    document.body.removeChild(infoBox);
+                    if (infoBox.parentNode) {
+                        document.body.removeChild(infoBox);
+                    }
                     document.head.removeChild(style);
                 }, 300);
-            }, 3000);
+            }, 2500);
         }
 
-        async function goToReview() {
-            const isValid = await verifyToken();
-            if (isValid) {
-                window.location.href = '/index copy.html';
-            } else {
-                showInfo('还未登录，请先登录！');
-            }
+        function goToReview() {
+            requireLogin('/index copy.html', '先登录一下，开启你的专属复盘～');
         }
         function goToMock() {
-            const isValid = hasToken();
-            if (isValid) {
-                window.location.href = '/mock_interview.html';
-            } else {
-                showInfo('还未登录，请先登录！');
-            }
+            requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～');
         }
 
         // 二维码放大功能
@@ -2814,8 +2872,8 @@
             document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
             document.getElementById('mockCard').addEventListener('click', goToMock);
             document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
-            document.getElementById('buyLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/buy.html'; } else { showInfo('请先登录'); openAuthModal(); } });
-            document.getElementById('exchangeLink').addEventListener('click', async (e) => { e.preventDefault(); const isValid = await verifyToken(); if (isValid) { window.location.href = '/exchange.html'; } else { showInfo('请先登录'); openAuthModal(); } });
+            document.getElementById('buyLink').addEventListener('click', (e) => { e.preventDefault(); requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～'); });
+            document.getElementById('exchangeLink').addEventListener('click', (e) => { e.preventDefault(); requireLogin('/exchange.html', '登录后就能兑换好礼啦～'); });
             document.getElementById('startBtn').addEventListener('click', goToReview);
             document.getElementById('learnMoreBtn').addEventListener('click', () => {
                 document.getElementById('introSection').scrollIntoView({ behavior: 'smooth' });
@@ -2823,7 +2881,7 @@
             document.getElementById('signinBtn').addEventListener('click', doSign);
             document.getElementById('prevMonthBtn').addEventListener('click', prevMonth);
             document.getElementById('nextMonthBtn').addEventListener('click', nextMonth);
-            document.getElementById('resumeCard').addEventListener('click', async () => { const isValid = await verifyToken(); if (isValid) { window.location.href = '/resume-analyzer.html'; } else { showInfo('请先登录'); openAuthModal(); } });
+            document.getElementById('resumeCard').addEventListener('click', () => { requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～'); });
             document.getElementById('calendarToggle').addEventListener('click', () => {
                 const wrapper = document.getElementById('calendarWrapper');
                 const arrow = document.getElementById('calendarArrow');

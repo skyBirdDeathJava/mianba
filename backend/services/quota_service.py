@@ -498,26 +498,31 @@ def get_user_max_mock_duration(user_id: str) -> int:
                 if isinstance(expire_date, str):
                     expire_date = datetime.fromisoformat(expire_date)
                 if expire_date >= datetime.now():
-                    return 0
+                    plan = get_membership_plan(m["plan_id"])
+                    if plan:
+                        return plan.get("max_duration", 0)
             except:
                 pass
         else:
-            return 0
-    
+            plan = get_membership_plan(m["plan_id"])
+            if plan:
+                return plan.get("max_duration", 0)
+
     with get_db() as conn:
         now = datetime.now()
-        premium_items = get_all(conn, "user_quota_items",
-                                 condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                 condition_values=[user_id, "mock", "premium", now])
-        if premium_items:
-            return 0
-        
+
         basic_items = get_all(conn, "user_quota_items",
                               condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                               condition_values=[user_id, "mock", "basic", now])
         if basic_items:
             return 45
-    
+
+        premium_items = get_all(conn, "user_quota_items",
+                                 condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                 condition_values=[user_id, "mock", "premium", now])
+        if premium_items:
+            return 0
+
     return 0
 
 def get_product_by_order(order_id: str):
@@ -745,7 +750,7 @@ def get_user_quota_items(user_id: str):
                     badges.append("📆 报告永久保存")
                     if is_premium:
                         badges.append("✍️ 全文复制")
-                        badges.append("💾 导出PDF/WORD")
+                        badges.append("💾 导出PDF")
                         badges.append("✨ 无水印")
                         badges.append("🚀 优先处理")
                 

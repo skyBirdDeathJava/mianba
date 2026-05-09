@@ -151,7 +151,7 @@ def get_interview_record(record_id: str, user_id: str = None):
                     record["summary"] = {}
         return record
 
-def get_interview_records(user_id: str, limit: int = 10) -> List[Dict]:
+def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
     """获取用户的历史面试记录"""
     try:
         print(f"[INFO] Getting interview records for user {user_id}")

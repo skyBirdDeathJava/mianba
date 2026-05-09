@@ -365,7 +365,7 @@ async def analyze_resume(
 @router.get("/history")
 async def get_history_list(
     page: int = 1,
-    page_size: int = 20,
+    page_size: int = 999,
     user: dict = Depends(get_current_user_optional)
 ):
     """获取历史评估记录列表"""

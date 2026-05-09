@@ -373,19 +373,38 @@
             font-size: 14px;
         }
 
-        .info-message {
+        .toast {
             position: fixed;
-            top: 20px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.8);
-            color: white;
-            padding: 12px 24px;
-            border-radius: 40px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
             font-size: 14px;
             z-index: 1000;
-            display: none;
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
             white-space: nowrap;
+            opacity: 0;
+        }
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         @media (max-width: 768px) {
@@ -406,7 +425,7 @@
             .exchange-items {
                 grid-template-columns: 1fr;
             }
-            .info-message {
+            .toast {
                 white-space: normal;
                 text-align: center;
                 width: 90%;
@@ -961,7 +980,6 @@
 
 
 
-    <div class="info-message" id="infoMessage"></div>
 
     <script>
         function hasToken() {
@@ -981,13 +999,63 @@
             }
         }
 
-        function showInfo(message) {
-            const info = document.getElementById('infoMessage');
-            info.textContent = message;
-            info.style.display = 'block';
-            setTimeout(() => {
-                info.style.display = 'none';
-            }, 3000);
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
+        }
+        function showToast(message) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            const type = getToastType(message);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
 
         function logout() {
@@ -1099,7 +1167,7 @@
 
         async function exchange(type) {
             if (!hasToken()) {
-                showInfo('请先登录');
+                showToast('请先登录');
                 window.location.href = '/home.html';
                 return;
             }
@@ -1123,7 +1191,7 @@
                 return;
             }
             if (currentBeans < cost) {
-                showInfo(`面豆不足，还差 ${cost - currentBeans} 颗。点击“赚取更多”获取面豆`);
+                showToast(`面豆不足，还差 ${cost - currentBeans} 颗。点击“赚取更多”获取面豆`);
                 return;
             }
             showConfirmDialog(confirmMsg, async (confirmed) => {
@@ -1136,14 +1204,14 @@
                     });
                     const data = await res.json();
                     if (data.success) {
-                        showInfo(data.message);
-                        await loadUserInfo(); // 刷新余额
+                        showToast(data.message);
+                        await loadUserInfo();
                     } else {
-                        showInfo(data.detail || data.message || '兑换失败');
+                        showToast(data.detail || data.message || '兑换失败');
                     }
                 } catch (error) {
                     console.error('兑换失败:', error);
-                    showInfo('网络错误，请重试');
+                    showToast('网络错误，请重试');
                 }
             });
         }
@@ -1336,7 +1404,7 @@
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
-                navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));
+                navigator.clipboard.writeText(shareText).then(() => showToast('邀请文案已复制，快去分享给好友吧！')).catch(() => showToast('复制失败，请手动复制'));
             }
         }
 
@@ -1361,7 +1429,7 @@
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
-                navigator.clipboard.writeText(shareText).then(() => showInfo('邀请文案已复制，快去分享给好友吧！')).catch(() => showInfo('复制失败，请手动复制'));
+                navigator.clipboard.writeText(shareText).then(() => showToast('邀请文案已复制，快去分享给好友吧！')).catch(() => showToast('复制失败，请手动复制'));
             }
         }
 
@@ -1373,13 +1441,6 @@
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }
 
-        function showInfo(message) {
-            const infoBox = document.createElement('div');
-            infoBox.style.cssText = `position:fixed; top:80px; left:50%; transform:translateX(-50%); background:white; color:#333; padding:10px 20px; border-radius:40px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:10000; font-size:14px;`;
-            infoBox.innerText = message;
-            document.body.appendChild(infoBox);
-            setTimeout(() => infoBox.remove(), 2000);
-        }
 
         // 初始化
         if (checkAuth()) {

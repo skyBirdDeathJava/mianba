@@ -342,27 +342,29 @@
             position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) translateY(-120px);
-            background: #fff8f0;
-            border: 2px solid #ffe0b2;
-            border-top: 4px solid #ff9800;
-            color: #e65100;
-            padding: 12px 20px;
-            border-radius: 20px;
-            font-size: 15px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-size: 14px;
             z-index: 1000;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
             max-width: 90vw;
             text-align: center;
             display: flex;
             align-items: center;
             gap: 10px;
             font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
         }
         .toast-icon {
-            font-size: 20px;
+            font-size: 18px;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -917,7 +919,7 @@
 <div class="container">
     <div class="feedback-card">
         <div class="feedback-header">
-            <h1>📣 意见反馈</h1>
+            <h1><span style="background:none;-webkit-background-clip:unset;background-clip:unset;color:initial;">📣</span> 意见反馈</h1>
             <div class="sub">你的每一条建议，都是我们进步的动力</div>
             <div class="welcome-note">
                 <span class="icon">💡</span>
@@ -952,7 +954,7 @@
     <!-- 有奖问卷卡片 -->
     <div class="feedback-card" id="quizCard">
         <div class="feedback-header">
-            <h1>🎁 面吧用户调研 · 填问卷即送10面豆奖励</h1>
+            <h1><span style="background:none;-webkit-background-clip:unset;background-clip:unset;color:initial;">🎁</span> 面吧用户调研 · 填问卷即送10面豆奖励</h1>
             <div class="sub">感谢你使用面吧！为了给你带来更好的面试复盘体验，我们准备了这份30秒小问卷。认真填写后即可获得10颗面豆奖励，将在5分钟内自动发放到你的账户。你的每一次点击，都是我们进步的动力～</div>
         </div>
         <div class="form-section">
@@ -1088,7 +1090,7 @@
     function getToastIcon(msg) {
         if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
         if (/失败|错误|网络/.test(msg)) return '⚠️';
-        if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+        if (/登录/.test(msg)) return '🔒';
         if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
         if (/加载/.test(msg)) return '⏳';
         if (/最多只能/.test(msg)) return '📊';
@@ -1097,6 +1099,18 @@
         if (/浏览器/.test(msg)) return '💡';
         if (/正在/.test(msg)) return '⏳';
         return '💬';
+    }
+    function getToastType(msg) {
+        if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+        if (/失败|错误|网络/.test(msg)) return 'error';
+        if (/登录/.test(msg)) return 'warning';
+        if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+        if (/加载|正在/.test(msg)) return 'info';
+        if (/最多只能/.test(msg)) return 'warning';
+        if (/录音|麦克风|语音/.test(msg)) return 'info';
+        if (/文件|上传/.test(msg)) return 'info';
+        if (/浏览器/.test(msg)) return 'info';
+        return 'info';
     }
     function showToast(msg) {
         let toast = document.getElementById('toast');
@@ -1107,12 +1121,29 @@
             document.body.appendChild(toast);
         }
         const icon = getToastIcon(msg);
+        const type = getToastType(msg);
+        const textColors = {
+            success: '#16a34a',
+            error: '#dc2626',
+            warning: '#d97706',
+            info: '#ea580c'
+        };
+        const borderColors = {
+            success: '#4ade80',
+            error: '#f87171',
+            warning: '#fbbf24',
+            info: '#fb923c'
+        };
+        toast.style.color = textColors[type] || '#333';
+        toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
         toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
         toast.classList.remove('show');
         void toast.offsetWidth;
         toast.classList.add('show');
         clearTimeout(toast._timer);
-        toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
+        toast._timer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3500);
     }
 
     function formatDate(iso) {
@@ -1140,7 +1171,7 @@
     let currentPage = 1;
     const pageSize = 8;
 
-    // 检查当前用户是否是作者（18114721865）
+    // 检查当前用户是否是作者
     async function checkIsAuthor() {
         const token = localStorage.getItem('token');
         if (!token) {
@@ -1153,7 +1184,7 @@
             });
             const data = await res.json();
             if (data.success && data.user) {
-                isAuthorUser = (data.user.phone_raw === "18114721865");
+                isAuthorUser = data.user.is_author === true;
                 return isAuthorUser;
             }
         } catch (err) {

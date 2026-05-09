@@ -47,16 +47,13 @@ async def periodic_cleanup():
     from datetime import datetime
     while True:
         now = datetime.now()
-        # 计算到下一个凌晨3点的时间
-        next_run = now.replace(hour=3, minute=0, second=0, microsecond=0)
-        if now >= next_run:
-            next_run = next_run.replace(day=next_run.day + 1)
+        next_run = now.replace(hour=now.hour + 1, minute=0, second=0, microsecond=0)
+        next_run = next_run.replace(day=now.day if next_run.hour > now.hour else now.day + 1)
         wait_seconds = (next_run - now).total_seconds()
         await asyncio.sleep(wait_seconds)
         
         try:
             _clean_expired_items()
-            # 同时清理已过期的会员
             with get_db() as conn:
                 expired_members = get_all(conn, "user_membership",
                     condition_expr="expire_at IS NOT NULL AND expire_at <= %s AND status = 'active'",

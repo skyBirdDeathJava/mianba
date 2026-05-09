@@ -1305,6 +1305,7 @@
                     </h2>
                     <span id="historyToggle" class="history-toggle">&#9660;</span>
                 </div>
+                <input type="text" id="historySearch" placeholder="🔍 搜索文件名..." style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:20px; margin:12px 0; display:none;" oninput="filterHistory()">
                 <div id="historyList" class="history-list" style="display:none;"></div>
                 <div id="historyEmpty" class="history-empty" style="display:none;">
                     <div style="color:#999;padding:20px;text-align:center;">暂无历史评估记录</div>
@@ -1949,11 +1950,15 @@
             return !!getAuthToken();
         }
 
+        var allResumeHistoryRecords = [];
+
         function toggleHistory() {
             var list = document.getElementById('historyList');
             var toggle = document.getElementById('historyToggle');
+            var search = document.getElementById('historySearch');
             var isOpen = list.style.display !== 'none';
             list.style.display = isOpen ? 'none' : 'block';
+            search.style.display = isOpen ? 'none' : 'block';
             toggle.classList.toggle('open', !isOpen);
             if (!isOpen) loadHistoryList();
         }
@@ -1968,9 +1973,10 @@
             document.getElementById('historyEmpty').style.display = 'none';
             document.getElementById('historyLoading').style.display = 'block';
             document.getElementById('historyList').innerHTML = '';
+            document.getElementById('historySearch').style.display = 'none';
 
             try {
-                var resp = await fetch('/api/resume-analyzer/history?page=1&page_size=20', {
+                var resp = await fetch('/api/resume-analyzer/history', {
                     headers: {'Authorization': 'Bearer ' + token}
                 });
                 var result = await resp.json();
@@ -1987,21 +1993,10 @@
                         return;
                     }
 
-                    var html = '';
-                    for (var i = 0; i < records.length; i++) {
-                        var r = records[i];
-                        var dateStr = r.created_at || '';
-                        html += '<div class="history-item" data-record-id="' + r.record_id + '">';
-                        html += '<div class="history-item-left" onclick="loadHistoryRecord(\'' + r.record_id + '\')">';
-                        html += '<div class="history-item-score">' + (r.total_score || 0) + '</div>';
-                        html += '<div class="history-item-info">';
-                        html += '<div class="history-item-name">' + (r.original_filename || '简历评估') + '</div>';
-                        html += '<div class="history-item-meta">' + dateStr + ' <span class="history-item-type">' + (r.position_type || '') + '</span></div>';
-                        html += '</div></div>';
-                        html += '<div class="history-item-del" onclick="event.stopPropagation(); deleteHistoryRecord(\'' + r.record_id + '\')" title="删除">&times;</div>';
-                        html += '</div>';
-                    }
-                    document.getElementById('historyList').innerHTML = html;
+                    allResumeHistoryRecords = records;
+                    document.getElementById('historySearch').style.display = '';
+                    document.getElementById('historySearch').value = '';
+                    renderResumeHistory(records);
                 } else {
                     document.getElementById('historyEmpty').style.display = 'block';
                 }
@@ -2010,6 +2005,36 @@
                 document.getElementById('historyEmpty').style.display = 'block';
                 console.error('Failed to load history:', e);
             }
+        }
+
+        function renderResumeHistory(records) {
+            var html = '';
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                var dateStr = r.created_at || '';
+                html += '<div class="history-item" data-record-id="' + r.record_id + '">';
+                html += '<div class="history-item-left" onclick="loadHistoryRecord(\'' + r.record_id + '\')">';
+                html += '<div class="history-item-score">' + (r.total_score || 0) + '</div>';
+                html += '<div class="history-item-info">';
+                html += '<div class="history-item-name">' + (r.original_filename || '简历评估') + '</div>';
+                html += '<div class="history-item-meta">' + dateStr + ' <span class="history-item-type">' + (r.position_type || '') + '</span></div>';
+                html += '</div></div>';
+                html += '<div class="history-item-del" onclick="event.stopPropagation(); deleteHistoryRecord(\'' + r.record_id + '\')" title="删除">&times;</div>';
+                html += '</div>';
+            }
+            document.getElementById('historyList').innerHTML = html;
+        }
+
+        function filterHistory() {
+            var keyword = document.getElementById('historySearch').value.trim().toLowerCase();
+            if (!keyword) {
+                renderResumeHistory(allResumeHistoryRecords);
+                return;
+            }
+            var filtered = allResumeHistoryRecords.filter(function(r) {
+                return (r.original_filename || '').toLowerCase().includes(keyword);
+            });
+            renderResumeHistory(filtered);
         }
 
         async function loadHistoryRecord(recordId) {

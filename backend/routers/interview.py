@@ -195,7 +195,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     return {"success": True, "record_id": req.record_id, "benefit_type": benefit_type, **result}
 
 @router.get("/api/interview/list")
-async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user)):
+async def list_interviews(limit: int = 999, user: dict = Depends(get_current_user)):
     records = get_interview_records(user["user_id"], limit)
     return {"success": True, "records": records}
 

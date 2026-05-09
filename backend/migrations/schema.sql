@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255),
     nickname VARCHAR(255),
     avatar TEXT,
-    phone VARCHAR(20),
+    phone VARCHAR(512),
+    phone_hash VARCHAR(64),
     email VARCHAR(255),
     membership_type VARCHAR(50) DEFAULT 'free',
     membership_expire_at DATETIME,
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_user_id (user_id),
     INDEX idx_username (username),
     INDEX idx_phone (phone),
+    INDEX idx_phone_hash (phone_hash),
     INDEX idx_invite_code (invite_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

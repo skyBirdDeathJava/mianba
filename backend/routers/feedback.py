@@ -9,6 +9,8 @@ from mysql_config import MYSQL_CONFIG
 import os
 import pymysql
 from pymysql.cursors import DictCursor
+from utils.crypto_utils import decrypt_phone
+from config import AUTHOR_PHONE
 
 def get_mysql_conn():
     return pymysql.connect(**MYSQL_CONFIG)
@@ -109,7 +111,13 @@ async def reply_feedback(req: FeedbackReply, user: dict = Depends(get_current_us
     finally:
         conn.close()
 
-    if not current_user or current_user.get("phone") != "18114721865":
+    if not current_user or not current_user.get("phone"):
+        raise HTTPException(403, "只有作者可以回复")
+    try:
+        stored_phone = decrypt_phone(current_user["phone"])
+    except Exception:
+        stored_phone = current_user.get("phone", "")
+    if stored_phone != AUTHOR_PHONE:
         raise HTTPException(403, "只有作者可以回复")
 
     # 直接用MySQL连接更新

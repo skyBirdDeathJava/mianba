@@ -61,7 +61,7 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
         })
     return report_id
 
-def get_user_mock_reports(user_id: str, limit=20):
+def get_user_mock_reports(user_id: str, limit=999):
     with get_db() as conn:
         results = get_all(conn, "mock_interview_reports", {"user_id": user_id})
         for r in results:
@@ -261,6 +261,9 @@ async def batch_evaluate_answers(questions_with_optimized: list, user_answers: l
             item['optimized_answer'] = optimized_content
             processed_data.append(item)
 
+        if not processed_data:
+            print("[WARN] batch_evaluate_answers: DeepSeek 返回空数组, 使用兜底结果")
+            return _fallback_result(questions_with_optimized, user_answers)
         return processed_data
     except Exception as e:
         print(f"DeepSeek V4 评分失败: {e}")
@@ -273,7 +276,7 @@ def _fallback_result(questions_with_optimized, user_answers):
         original_optimized = q_item['optimized']
         cleaned = re.sub(r'\n?【回答思路】[^【]*', '', original_optimized).strip()
         fallback_data.append({
-            "score": 5,
+            "score": 0,
             "feedback": "评分异常，请重试",
             "optimized_answer": cleaned,
             "suggestions": []

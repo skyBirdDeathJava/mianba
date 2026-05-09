@@ -6,10 +6,11 @@ from routers.history import is_member_active
 from services.mock_service import (
     create_mock_session, get_mock_session, update_session_progress,
     save_response, complete_session, get_session_responses, evaluate_answer,
-    get_previous_session
+    get_previous_session, start_mock_session, get_session_time_status,
+    check_session_time_expired
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock, get_user_membership
+from services.quota_service import check_and_deduct_mock, get_user_membership, get_user_max_mock_duration
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_oss, generate_presigned_url
@@ -67,12 +68,14 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
     original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-    session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers)
+    max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"])
+    session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
     previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
     return {
         "success": True,
         "session_id": session_id,
         "total_questions": len(questions),
+        "max_duration": max_duration,
         "previous_score": previous.get("total_score") if previous else None,
         "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
     }
@@ -85,6 +88,26 @@ async def get_mock_session_endpoint(session_id: str, user: dict = Depends(get_cu
         raise HTTPException(404, "会话不存在")
     return {"success": True, "session": session}
 
+@router.post("/api/mock/start/{session_id}")
+async def start_mock_session_endpoint(session_id: str, user: dict = Depends(get_current_user)):
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    if session["status"] == "completed":
+        raise HTTPException(400, "面试已完成")
+    success = await loop.run_in_executor(None, start_mock_session, session_id, user["user_id"])
+    if not success:
+        raise HTTPException(500, "启动面试失败")
+    time_status = await loop.run_in_executor(None, get_session_time_status, session_id, user["user_id"])
+    return {"success": True, "time_status": time_status}
+
+@router.get("/api/mock/time_status/{session_id}")
+async def get_mock_time_status(session_id: str, user: dict = Depends(get_current_user)):
+    loop = asyncio.get_event_loop()
+    time_status = await loop.run_in_executor(None, get_session_time_status, session_id, user["user_id"])
+    return {"success": True, "time_status": time_status}
+
 @router.get("/api/mock/next_question/{session_id}")
 async def get_next_question(session_id: str, user: dict = Depends(get_current_user)):
     loop = asyncio.get_event_loop()
@@ -93,6 +116,12 @@ async def get_next_question(session_id: str, user: dict = Depends(get_current_us
         raise HTTPException(404, "会话不存在")
     if session["status"] == "completed":
         raise HTTPException(400, "面试已完成")
+
+    expired = await loop.run_in_executor(None, check_session_time_expired, session_id, user["user_id"])
+    if expired:
+        total_score = session.get("total_score", 0)
+        complete_session(session_id, total_score)
+        return {"success": True, "finished": True, "time_ended": True, "total_score": total_score}
 
     current = session["current_index"]
     questions = session["questions"]
@@ -113,6 +142,8 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
     if session["status"] == "completed":
         raise HTTPException(400, "面试已完成")
 
+    expired = await loop.run_in_executor(None, check_session_time_expired, req.session_id, user["user_id"])
+
     current = session["current_index"]
     questions = session["questions"]
     optimized = session.get("optimized_answers", [])
@@ -122,10 +153,10 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
 
     if req.answer == "__PROGRESS_ONLY__":
         await loop.run_in_executor(None, update_session_progress, req.session_id, current + 1)
-        finished = (current + 1 >= len(questions))
+        finished = (current + 1 >= len(questions)) or expired
         if finished:
             await loop.run_in_executor(None, complete_session, req.session_id, session.get("total_score", 0))
-        return {"success": True, "finished": finished}
+        return {"success": True, "finished": finished, "time_ended": expired}
 
     question = questions[current]
     optimized_answer = optimized[current] if current < len(optimized) else ""
@@ -142,10 +173,10 @@ async def submit_answer(req: AnswerRequest, user: dict = Depends(get_current_use
             update(conn, "mock_sessions", {"total_score": current_total}, {"session_id": req.session_id})
     await loop.run_in_executor(None, _update_score)
 
-    finished = (current + 1 >= len(questions))
+    finished = (current + 1 >= len(questions)) or expired
     if finished:
         await loop.run_in_executor(None, complete_session, req.session_id, new_total)
-        return {"success": True, "finished": True, "total_score": new_total, "score": score, "feedback": feedback}
+        return {"success": True, "finished": True, "total_score": new_total, "score": score, "feedback": feedback, "time_ended": expired}
     else:
         return {"success": True, "finished": False, "next_index": current + 1, "score": score, "feedback": feedback}
 
