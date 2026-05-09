@@ -4,17 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>真实场景模拟面试 - 面吧</title>
-    <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
-    <script>
-        var vConsole = new VConsole();
-        console.log('vConsole 已启动');
-    </script>
+    <!-- vConsole 仅在开发环境使用
+    <!-- <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
+    <!-- <script>
+    <!--     var vConsole = new VConsole();
+    <!--     console.log('vConsole 已启动');
+    <!-- </script> -->
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* 性能优化：减少重绘重排 */
+        html { will-change: auto; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
             min-height: 100vh;
+            /* 性能优化：使用GPU加速 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
         .navbar {
             display: flex;
@@ -27,12 +33,27 @@
             top: 0;
             z-index: 100;
             box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            /* 性能优化 */
+            will-change: transform;
+            transform: translateZ(0);
         }
         .logo { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #ff6b6b, #ee5a24); -webkit-background-clip: text; background-clip: text; color: transparent; cursor: pointer; display: flex; align-items: center; gap: 12px; }
         .logo img { height: 40px; }
         .nav-links { display: flex; gap: 32px; align-items: center; }
         .nav-links a { text-decoration: none; color: #FF6B6B; font-weight: 600; font-size: 18px; transition: all 0.2s; }
         .nav-links a:hover { color: #EE5A24; transform: translateY(-2px); }
+        .nav-links a.active {
+            background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 40px;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+        .nav-links a.active:hover {
+            background: linear-gradient(135deg, #EE5A24, #C44536);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
+        }
         .user-menu-container { position: relative; display: inline-block; }
         .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; cursor: pointer; }
         .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; padding: 15px 0 0 0; }
@@ -233,17 +254,36 @@
         .result-card { background: #ffffff; border-radius: 24px; padding: 24px; margin-top: 24px; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
         .toast-msg {
             position: fixed;
-            bottom: 30px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.7);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 40px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
             font-size: 14px;
             z-index: 2000;
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
             white-space: nowrap;
-            animation: fadeOut 2s forwards;
+            opacity: 0;
+        }
+        .toast-msg .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
         .volume-indicator { width: 100%; height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 8px; overflow: hidden; }
         .volume-level { width: 0%; height: 100%; background: #ff6b6b; transition: width 0.05s; }
@@ -695,61 +735,139 @@
             }
         }
 
-        /* 加载动画样式 */
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.7; }
-            50% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.7; }
-        }
-        @keyframes pulse-dot {
+        /* ===== 加载动画样式（升级版：三层旋转圆环+脉冲+渐变进度条） ===== */
+        @keyframes spin-slow { to { transform: rotate(360deg); } }
+        @keyframes spin-reverse { to { transform: rotate(-360deg); } }
+        @keyframes float-y {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+            50% { transform: translateY(-8px); }
         }
-        @keyframes gradient-shift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        @keyframes breathe-icon {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
         }
         @keyframes fade-slide-in {
-            0% { opacity: 0; transform: translateY(10px); }
+            0% { opacity: 0; transform: translateY(12px); }
             100% { opacity: 1; transform: translateY(0); }
         }
-        .loading-icon-wrap {
-            width: 72px; height: 72px; margin: 0 auto 20px;
+        @keyframes ring-expand {
+            0% { transform: scale(0.8); opacity: 0.6; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .loading-spinner-wrap {
+            width: 96px; height: 96px; margin: 0 auto 28px;
             position: relative; display: flex; align-items: center; justify-content: center;
         }
-        .loading-icon-wrap .ring {
+        .loading-spinner-wrap .ring-outer {
             position: absolute; width: 100%; height: 100%; border-radius: 50%;
-            background: linear-gradient(135deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
-            background-size: 300% 300%;
-            animation: gradient-shift 3s ease infinite, pulse-ring 2s ease-in-out infinite;
-            opacity: 0.25;
+            border: 3px solid transparent; border-top-color: #ff6b6b; border-right-color: #f97316;
+            animation: spin-slow 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
-        .loading-icon-wrap .icon { font-size: 32px; z-index: 1; animation: pulse-ring 2s ease-in-out infinite; }
-        .loading-dots { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+        .loading-spinner-wrap .ring-mid {
+            position: absolute; width: 78%; height: 78%; border-radius: 50%;
+            border: 2.5px solid transparent; border-bottom-color: #667eea; border-left-color: #764ba2;
+            animation: spin-reverse 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-spinner-wrap .ring-inner {
+            position: absolute; width: 56%; height: 56%; border-radius: 50%;
+            border: 2px solid transparent; border-top-color: #ff6b6b; border-left-color: #667eea;
+            animation: spin-slow 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-spinner-wrap .icon-center {
+            font-size: 32px; z-index: 1;
+            animation: breathe-icon 2s ease-in-out infinite;
+            filter: drop-shadow(0 2px 8px rgba(255,107,107,0.3));
+        }
+        .loading-spinner-wrap .ring-pulse {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            border: 2px solid rgba(255,107,107,0.3);
+            animation: ring-expand 2s ease-out infinite;
+        }
+        .loading-spinner-wrap .ring-pulse:nth-child(2) { animation-delay: 1s; }
+        .loading-message { font-size: 18px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; letter-spacing: 0.3px; }
+        .loading-sub-message { font-size: 13px; color: #999; margin-bottom: 20px; font-weight: 400; }
+        .loading-dots { display: flex; gap: 6px; justify-content: center; margin: 16px 0; }
         .loading-dots span {
             width: 8px; height: 8px; border-radius: 50%;
             background: linear-gradient(135deg, #ff6b6b, #667eea);
-            animation: pulse-dot 1.2s ease-in-out infinite;
+            animation: float-y 1.2s ease-in-out infinite;
         }
-        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-        .loading-message { font-size: 15px; font-weight: 600; color: #333; margin-top: 4px; }
-        .loading-tips { margin-top: 16px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
-        .loading-tips .tip-text { font-size: 13px; color: #666; line-height: 1.7; animation: fade-slide-in 0.5s ease; max-width: 320px; }
-        .loading-tips .tip-text .highlight { color: #ff6b6b; font-weight: 600; }
-        .progress-bar.mock-report {
-            width: 100%; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.06); margin-top: 8px;
+        .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+        .progress-container { width: 100%; max-width: 280px; margin: 16px auto 0; }
+        .progress-bar { width: 100%; height: 4px; background: #f0f0f0; border-radius: 4px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.04); }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #f97316, #667eea, #764ba2, #ff6b6b);
+            background-size: 200% 100%; border-radius: 4px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: shimmer 2s linear infinite; position: relative;
         }
-        .progress-bar.mock-report .progress-fill {
-            height: 100%; background: linear-gradient(90deg, #ff6b6b, #667eea, #764ba2, #ff6b6b);
-            background-size: 300% 100%; border-radius: 3px; transition: width 0.5s ease;
-            animation: gradient-shift 3s ease infinite;
+        .progress-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s linear infinite;
         }
-        .progress-text-small { font-size: 12px; color: #999; margin-top: 4px; }
+        .progress-text { margin-top: 8px; font-size: 12px; color: #bbb; font-weight: 500; font-variant-numeric: tabular-nums; }
+        .loading-tips { margin-top: 24px; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+        .loading-tips .tip-card {
+            background: #f8f9fa; border-radius: 12px; padding: 14px 20px;
+            display: inline-flex; align-items: center; gap: 10px;
+            animation: fade-slide-in 0.5s ease; border: 1px solid transparent;
+            max-width: 400px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .loading-tips .tip-card .tip-icon { font-size: 20px; flex-shrink: 0; }
+        .loading-tips .tip-card .tip-text { font-size: 13px; color: #666; line-height: 1.6; }
+        .loading-tips .tip-card .tip-text .highlight { color: #ff6b6b; font-weight: 600; }
+
+        .interview-timer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #fff5f5, #fff0f0);
+            border-radius: 20px;
+            margin: 4px auto 12px;
+            width: fit-content;
+            border: 1px solid #ffe0e0;
+            font-size: 13px;
+            color: #666;
+        }
+        .interview-timer-bar .timer-icon { font-size: 16px; }
+        .interview-timer-bar .timer-value {
+            font-weight: 700;
+            font-size: 16px;
+            font-variant-numeric: tabular-nums;
+            min-width: 60px;
+            text-align: center;
+        }
+        .interview-timer-bar.warning-5 {
+            background: linear-gradient(135deg, #fff8e1, #fff3cd);
+            border-color: #ffc107;
+            color: #856404;
+        }
+        .interview-timer-bar.warning-5 .timer-value { color: #e65100; }
+        .interview-timer-bar.warning-1 {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border-color: #ef5350;
+            color: #b71c1c;
+            animation: timer-pulse 1s ease-in-out infinite;
+        }
+        .interview-timer-bar.warning-1 .timer-value { color: #c62828; }
+        .interview-timer-bar.expired {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border-color: #d32f2f;
+            color: #b71c1c;
+        }
+        @keyframes timer-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
     </style>
-    <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
     <div class="navbar">
@@ -757,10 +875,9 @@
         <div class="nav-links">
             <a href="/resume-analyzer.html">简历评估</a>
             <a href="/index copy.html">专家复盘</a>
-            <a href="/mock_interview.html" style="color:#EE5A24;">真实场景模拟</a>
+            <a href="/mock_interview.html" class="active">真实场景模拟</a>
             <a href="/exchange.html">兑换中心</a>
             <a href="/buy.html">购买套餐</a>
-            <a href="/profile.html">个人中心</a>
         </div>
         <div class="user-menu-container">
             <img class="avatar" id="navUser" src="/static/default_avatar.png" alt="头像">
@@ -786,7 +903,7 @@
     <div class="container" id="app">
         <div id="stepSelect" class="card">
             <div class="title">🤖 真实场景模拟面试</div>
-            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">基于你的复盘报告，AI面试官文文（大厂资深面试官）还原真实面试对话，逐题追问，专项提升。<br>每道题包含1分钟思考 + 3分钟回答，结束后生成评分与优化建议。</p>
+            <p style="margin-bottom: 20px; text-align: center; color: #5f6368;">你的专属AI面试官文文已就位，文文将基于你的复盘报告逐题追问。帮助你在实战中训练表达、打磨话术，把每个回答都练到位。每道题包含1分钟思考 + 3分钟回答，结束后生成评分与提升指南，并自动保存面试视频。</p>
             <div id="customSelect" class="custom-select" style="position: relative; margin-bottom: 12px;">
                 <div id="selectTrigger" style="width: 100%; padding: 14px 36px 14px 14px; border: 1px solid #ddd; border-radius: 40px; font-size: 14px; background: white; cursor: pointer; user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="toggleDropdown()">
                     <span id="selectPlaceholder" style="color: #999;">请选择一份报告，可按文件名搜索</span>
@@ -800,7 +917,17 @@
             </div>
             <select id="recordSelect" style="display: none;"></select>
             <button id="startMockBtn" class="btn-start">开始模拟面试</button>
-            <div id="mockReportsList" style="max-height: 200px; overflow-y: auto; margin-top: 16px; border-radius: 12px; border: 1px solid #eee;"></div>
+
+            <div id="mockReportsList" style="background: white; border-radius: 32px; padding: 32px; margin-top: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.05);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                    <div style="font-size: 18px; font-weight: 700; color: #333;">📋 历史模拟报告 <span style="font-size:12px;font-weight:400;color:#999;">点击查看报告详情</span></div>
+                    <div style="position: relative; width: 240px;">
+                        <input type="text" id="mockSearchInput" placeholder="搜索报告名称..." oninput="filterMockReports()" style="width: 100%; padding: 8px 12px 8px 32px; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 13px; outline: none; background: #f8f9fa; transition: all 0.2s;" onfocus="this.style.borderColor='#ff6b6b'; this.style.background='#fff'" onblur="this.style.borderColor='#e0e0e0'; this.style.background='#f8f9fa'">
+                        <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #999; font-size: 14px;">🔍</span>
+                    </div>
+                </div>
+                <div id="mockReportsListInner" style="max-height: 320px; overflow-y: auto;"></div>
+            </div>
         </div>
 
         <div id="stepIntro" style="display: none;">
@@ -834,7 +961,12 @@
                     <div class="card-status-icon" id="networkIconInterview">📶<span class="red-dot" id="networkRedDotInterview" style="display: none;"></span></div>
                 </div>
                 <div class="progress" id="progressText">准备中...</div>
-                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每道题有1分钟思考时间，思考结束后自动开始录音；回答限时3分钟，可提前提交</div>
+                <div id="interviewTimer" class="interview-timer-bar" style="display:none;">
+                    <span class="timer-icon">⏱️</span>
+                    <span>面试剩余</span>
+                    <span class="timer-value" id="interviewTimerValue">--:--</span>
+                </div>
+                <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每轮：1分钟思考梳理 → 3分钟限时作答，思考结束后自动开始录音，可提前提交</div>
                 <div class="interviewer-box">
                     <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
                     <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
@@ -856,14 +988,14 @@
                     <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">⏳ 思考时间: <span id="thinkTime">01:00</span>（结束后自动开始录音）</div>
                     <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
                     <div class="volume-indicator" id="volumeIndicator" style="display: none;"><div class="volume-level" id="volumeLevel"></div></div>
-                    <div style="font-size: 12px; color: #999; margin-top: 8px;">🎙️ 点击开始回答，请用中文完整表达，AI将根据你的回答评分并给出优化建议</div>
+                    <div style="font-size: 12px; color: #999; margin-top: 8px;">🎙️ 点击开始回答，请用中文完整表达，资深面试官将综合评分并通过专家视角梳理提升路径与改进关键</div>
                 </div>
             </div>
         </div>
 
         <div id="stepResult" style="display: none;" class="result-card" onselectstart="return false" oncontextmenu="return false" ondragstart="return false">
             <div class="title" style="text-align: center;">📈 面试报告 & 优化指南</div>
-            <p style="text-align: center; color: #666; margin-top: -10px;">文文根据你的回答给出了评分和针对性建议</p>
+            <p style="text-align: center; color: #666; margin-top: -10px;">资深面试官根据你的回答给出了评分和针对性建议</p>
             <div id="resultContent"></div>
             <div style="text-align: center; margin-top: 20px;">
                 <button id="newMockBtn" class="btn-start" style="display: inline-block; width: auto; padding: 12px 28px;">再次模拟</button>
@@ -929,40 +1061,63 @@
         let recordedVideoChunks = [];
         let isVideoRecording = false;
 
-        // DOM 元素
-        const actionBtn = document.getElementById('actionBtn');
-        const readyBtn = document.getElementById('readyBtn');
-        const startMockBtn = document.getElementById('startMockBtn');
-        const recordSelect = document.getElementById('recordSelect');
-        const progressText = document.getElementById('progressText');
-        const timerDisplay = document.getElementById('timer');
-        const resultContent = document.getElementById('resultContent');
-        const newMockBtn = document.getElementById('newMockBtn');
-        const volumeIndicator = document.getElementById('volumeIndicator');
-        const volumeLevel = document.getElementById('volumeLevel');
-        const introSpeechBubble = document.getElementById('introSpeechBubble');
-        const introBubbleText = document.getElementById('introBubbleText');
-        const introTypingDots = introSpeechBubble?.querySelector('.typing-dots');
-        const interviewSpeechBubble = document.getElementById('interviewSpeechBubble');
-        const interviewBubbleText = document.getElementById('interviewBubbleText');
-        const interviewTypingDots = interviewSpeechBubble?.querySelector('.typing-dots');
-        const interviewerAvatar = document.querySelector('#stepInterview .interviewer-avatar');
-        const introAvatar = document.querySelector('#stepIntro .interviewer-avatar');
-        const listeningHint = document.getElementById('listeningHint');
-        const thinkTimerContainer = document.getElementById('thinkTimerContainer');
-        const thinkTimeSpan = document.getElementById('thinkTime');
-        const cameraRedDotIntro = document.getElementById('cameraRedDotIntro');
-        const micRedDotIntro = document.getElementById('micRedDotIntro');
-        const networkRedDotIntro = document.getElementById('networkRedDotIntro');
-        const cameraRedDotInterview = document.getElementById('cameraRedDotInterview');
-        const micRedDotInterview = document.getElementById('micRedDotInterview');
-        const networkRedDotInterview = document.getElementById('networkRedDotInterview');
-        const deviceModal = document.getElementById('deviceModal');
-        const cameraStatusText = document.getElementById('cameraStatusText');
-        const micStatusText = document.getElementById('micStatusText');
-        const networkStatusText = document.getElementById('networkStatusText');
-        const enterInterviewBtn = document.getElementById('enterInterviewBtn');
-        const retryDeviceBtn = document.getElementById('retryDeviceBtn');
+        // 面试全局计时相关
+        let interviewMaxDuration = 0;
+        let interviewRemainingSeconds = 0;
+        let interviewTimerInterval = null;
+        let interviewWarning5Shown = false;
+        let interviewWarning1Shown = false;
+        let isTimeExpired = false;
+        let isFinishing = false;
+
+        // DOM 元素（延迟初始化）
+        let actionBtn, readyBtn, startMockBtn, recordSelect, progressText, timerDisplay;
+        let resultContent, newMockBtn, volumeIndicator, volumeLevel;
+        let introSpeechBubble, introBubbleText, introTypingDots;
+        let interviewSpeechBubble, interviewBubbleText, interviewTypingDots;
+        let interviewerAvatar, introAvatar, listeningHint;
+        let thinkTimerContainer, thinkTimeSpan;
+        let cameraRedDotIntro, micRedDotIntro, networkRedDotIntro;
+        let cameraRedDotInterview, micRedDotInterview, networkRedDotInterview;
+        let deviceModal, cameraStatusText, micStatusText, networkStatusText;
+        let enterInterviewBtn, retryDeviceBtn;
+
+        // 初始化 DOM 元素
+        function initDOMElements() {
+            actionBtn = document.getElementById('actionBtn');
+            readyBtn = document.getElementById('readyBtn');
+            startMockBtn = document.getElementById('startMockBtn');
+            recordSelect = document.getElementById('recordSelect');
+            progressText = document.getElementById('progressText');
+            timerDisplay = document.getElementById('timer');
+            resultContent = document.getElementById('resultContent');
+            newMockBtn = document.getElementById('newMockBtn');
+            volumeIndicator = document.getElementById('volumeIndicator');
+            volumeLevel = document.getElementById('volumeLevel');
+            introSpeechBubble = document.getElementById('introSpeechBubble');
+            introBubbleText = document.getElementById('introBubbleText');
+            introTypingDots = introSpeechBubble?.querySelector('.typing-dots');
+            interviewSpeechBubble = document.getElementById('interviewSpeechBubble');
+            interviewBubbleText = document.getElementById('interviewBubbleText');
+            interviewTypingDots = interviewSpeechBubble?.querySelector('.typing-dots');
+            interviewerAvatar = document.querySelector('#stepInterview .interviewer-avatar');
+            introAvatar = document.querySelector('#stepIntro .interviewer-avatar');
+            listeningHint = document.getElementById('listeningHint');
+            thinkTimerContainer = document.getElementById('thinkTimerContainer');
+            thinkTimeSpan = document.getElementById('thinkTime');
+            cameraRedDotIntro = document.getElementById('cameraRedDotIntro');
+            micRedDotIntro = document.getElementById('micRedDotIntro');
+            networkRedDotIntro = document.getElementById('networkRedDotIntro');
+            cameraRedDotInterview = document.getElementById('cameraRedDotInterview');
+            micRedDotInterview = document.getElementById('micRedDotInterview');
+            networkRedDotInterview = document.getElementById('networkRedDotInterview');
+            deviceModal = document.getElementById('deviceModal');
+            cameraStatusText = document.getElementById('cameraStatusText');
+            micStatusText = document.getElementById('micStatusText');
+            networkStatusText = document.getElementById('networkStatusText');
+            enterInterviewBtn = document.getElementById('enterInterviewBtn');
+            retryDeviceBtn = document.getElementById('retryDeviceBtn');
+        }
 
         function getActiveSpeechBubble() {
             if (document.getElementById('stepInterview').style.display !== 'none') {
@@ -1066,13 +1221,22 @@
                 if (data.success) {
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
+                    interviewMaxDuration = data.max_duration || 0;
                     audioRecordings = new Array(totalQuestions);
-                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，我基于大厂真实面试标准训练，能为你还原真实面试场景。本次面试将完全基于你的真实面试问题进行，每道题你有1分钟思考时间，然后请用3分钟回答。请放松，像真实面试一样自然表达即可。本次面试一共包含 ${totalQuestions} 道题目。如果你准备好了，请点击开始面试。`;
-                    document.getElementById('stepSelect').style.display = 'none';
-                    document.getElementById('stepIntro').style.display = 'block';
-                    readyBtn.disabled = true;
-                    unlockAudio();
-                    await speakText(openingText, true);
+                    const openingText = `你好，欢迎参加今天的模拟面试。我是你的AI面试官文文，我基于大厂真实面试标准训练，能为你还原真实面试场景。本次面试将完全基于你的真实面试问题进行，每道题你有1分钟思考时间，然后请用3分钟回答。请放松，像真实面试一样自然表达即可。本次面试一共包含 ${totalQuestions} 道题目。`;
+                    if (interviewMaxDuration > 0) {
+                        document.getElementById('stepSelect').style.display = 'none';
+                        document.getElementById('stepIntro').style.display = 'block';
+                        readyBtn.disabled = true;
+                        unlockAudio();
+                        await speakText(openingText + `本次面试时长限制为 ${interviewMaxDuration} 分钟，请合理安排时间。如果你准备好了，请点击开始面试。`, true);
+                    } else {
+                        document.getElementById('stepSelect').style.display = 'none';
+                        document.getElementById('stepIntro').style.display = 'block';
+                        readyBtn.disabled = true;
+                        unlockAudio();
+                        await speakText(openingText + `如果你准备好了，请点击开始面试。`, true);
+                    }
                     isOpeningSpoken = true;
                     readyBtn.disabled = false;
                 } else { showToast(data.detail || '创建模拟面试失败'); }
@@ -1374,26 +1538,15 @@
 
         async function loadRecords() {
             try {
-                const interviewRes = await fetchWithAuth('/api/interview/list?limit=20');
+                const interviewRes = await fetchWithAuth('/api/interview/list');
                 const interviewData = await interviewRes.json();
                 const mockRes = await fetchWithAuth('/api/mock/reports');
                 const mockData = await mockRes.json();
                 const select = document.getElementById('recordSelect');
-                const mockListContainer = document.getElementById('mockReportsList');
                 select.innerHTML = '<option value="">请选择...</option>';
                 selectOptionsData = [];
-                if (mockData.success && mockData.reports && mockData.reports.length) {
-                    mockListContainer.innerHTML = '<div style="padding: 8px 12px; font-size: 13px; color: #666; border-bottom: 1px solid #eee;">历史模拟报告（点击查看详情）</div>' + 
-                        mockData.reports.map(report => {
-                            const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
-                            return `<div class="history-item" onclick="location.href='/mock_interview.html?report_id=${report.report_id}'" style="cursor: pointer; padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
-                                <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
-                                <div style="color: #ff6b6b; font-size: 20px;">›</div>
-                            </div>`;
-                        }).join('');
-                } else {
-                    mockListContainer.innerHTML = '';
-                }
+                mockReportsData = mockData.success && mockData.reports ? mockData.reports : [];
+                renderMockReports(mockReportsData);
                 if (interviewData.success && interviewData.records.length) {
                     for (const record of interviewData.records) {
                         const option = document.createElement('option');
@@ -1403,21 +1556,39 @@
                         selectOptionsData.push({ value: option.value, text: option.textContent });
                     }
                 }
-                if (mockData.success && mockData.reports && mockData.reports.length) {
-                    for (const report of mockData.reports) {
-                        const option = document.createElement('option');
-                        option.value = JSON.stringify({ id: report.report_id, type: 'mock_report' });
-                        const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
-                        option.textContent = `🤖 模拟：${report.title} (${qaCount}个问答)`;
-                        select.appendChild(option);
-                        selectOptionsData.push({ value: option.value, text: option.textContent });
-                    }
-                }
                 if (select.options.length === 1) select.innerHTML = '<option>暂无可用报告，请先完成一次面试复盘或模拟面试</option>';
                 renderSelectOptions();
             } catch (e) { console.error(e); }
         }
         let selectOptionsData = [];
+        let mockReportsData = [];
+
+        function renderMockReports(reports) {
+            const container = document.getElementById('mockReportsListInner');
+            if (!reports.length) {
+                container.innerHTML = '<div style="padding: 40px 12px; text-align: center; color: #999; font-size: 14px;">📭 暂无模拟报告</div>';
+                return;
+            }
+            container.innerHTML = reports.map(report => {
+                const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
+                return `<div style="padding: 14px 12px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="loadMockReportDetail('${report.report_id}')">
+                    <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
+                    <div style="color: #ff6b6b; font-size: 20px;">›</div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterMockReports() {
+            const keyword = document.getElementById('mockSearchInput').value.trim().toLowerCase();
+            if (!keyword) {
+                renderMockReports(mockReportsData);
+                return;
+            }
+            const filtered = mockReportsData.filter(report =>
+                report.title.toLowerCase().includes(keyword)
+            );
+            renderMockReports(filtered);
+        }
         function renderSelectOptions(filter = '') {
             const optionsContainer = document.getElementById('selectOptions');
             const select = document.getElementById('recordSelect');
@@ -1475,12 +1646,63 @@
                 if (dropdown) dropdown.style.display = 'none';
             }
         });
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
+        }
         function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'toast-msg';
-            toast.innerText = message;
-            document.body.appendChild(toast);
-            setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2000);
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast-msg';
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            const type = getToastType(message);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
         function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
@@ -1723,16 +1945,6 @@
         }
         function formatDate(dateStr) { if (!dateStr) return ''; const d = new Date(dateStr); return d.toLocaleDateString('zh-CN') + ' ' + d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }); }
         function checkAndLoadMockReport() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const reportId = urlParams.get('report_id');
-            if (reportId) {
-                document.getElementById('stepSelect').style.display = 'none';
-                document.getElementById('stepIntro').style.display = 'none';
-                document.getElementById('stepInterview').style.display = 'none';
-                document.getElementById('stepResult').style.display = 'block';
-                loadMockReportDetail(reportId);
-                return true;
-            }
             return false;
         }
         async function loadMockReportDetail(reportId) {
@@ -1993,16 +2205,20 @@
         }
 
         async function finishInterviewAndUpload() {
+            if (isFinishing) return;
+            isFinishing = true;
             stopVideoRecording();
+            stopInterviewTimer();
             if (timerInterval) clearInterval(timerInterval);
+            if (thinkTimerInterval) clearInterval(thinkTimerInterval);
             if (interviewerAvatar) interviewerAvatar.classList.add('thinking');
 
             const MOCK_LOADING_TIPS = [
-                { icon: '🧠', text: 'AI正在分析你的回答，挖掘每一个亮点与提升空间' },
-                { icon: '🎯', text: '每次模拟都是真实面试的预演，认真对待必有收获' },
-                { icon: '📈', text: '连续模拟3次以上，面试通过率平均提升 <span class="highlight">60%</span>' },
-                { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿到心仪 Offer' },
-                { icon: '⚡', text: '模拟报告永久保存，随时回顾，见证面试能力的提升' },
+                { icon: '🧠', text: '疯狂分析你的回答中，感觉你这次要拿高分了！', shadow: 'rgba(102,126,234,0.4)', bg: 'linear-gradient(135deg, #f0f4ff, #e8eeff)' },
+                { icon: '🎯', text: '每次模拟都是真实面试的预演，认真对待必有收获鸭🦆', shadow: 'rgba(255,107,107,0.4)', bg: 'linear-gradient(135deg, #fff0f0, #ffe8e8)' },
+                { icon: '📈', text: '连续模拟3次以上，面试通过率平均提升 <span class="highlight">60%</span>', shadow: 'rgba(76,175,80,0.4)', bg: 'linear-gradient(135deg, #f0faf0, #e8f5e9)' },
+                { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿下心仪 Offer 啦🎉', shadow: 'rgba(255,152,0,0.4)', bg: 'linear-gradient(135deg, #fff8f0, #fff3e0)' },
+                { icon: '⚡', text: '模拟报告永久保存，随时回顾，看看自己进步有多大👀', shadow: 'rgba(255,235,59,0.4)', bg: 'linear-gradient(135deg, #fffff0, #fffde7)' },
             ];
 
             const stepInterviewCard = document.querySelector('#stepInterview .card');
@@ -2012,20 +2228,30 @@
                 progressContainer.id = 'reportProgressContainer';
                 progressContainer.style.cssText = `margin-top:24px;padding:24px;background:#fff;border-radius:20px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.04);`;
                 progressContainer.innerHTML = `
-                    <div class="loading-icon-wrap">
-                        <div class="ring"></div>
-                        <div class="icon" id="mockLoadingIcon">🧠</div>
+                    <div class="loading-spinner-wrap">
+                        <div class="ring-pulse"></div>
+                        <div class="ring-pulse"></div>
+                        <div class="ring-outer"></div>
+                        <div class="ring-mid"></div>
+                        <div class="ring-inner"></div>
+                        <div class="icon-center" id="mockLoadingIcon">🧠</div>
                     </div>
-                    <div class="loading-message" id="mockLoadingMsg">正在整理您的面试回答</div>
+                    <div class="loading-message" id="mockLoadingMsg">正在整理你的面试回答...</div>
+                    <div class="loading-sub-message" id="mockLoadingSubMsg">让我康康你答得怎么样</div>
                     <div class="loading-dots">
                         <span></span><span></span><span></span>
                     </div>
-                    <div class="progress-bar mock-report">
-                        <div class="progress-fill" id="reportProgressFill" style="width:0%;"></div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reportProgressFill" style="width:0%;"></div>
+                        </div>
+                        <div class="progress-text" id="reportProgressPercent">0%</div>
                     </div>
-                    <div class="progress-text-small" id="reportProgressPercent">0%</div>
                     <div class="loading-tips">
-                        <div class="tip-text" id="mockLoadingTip">🧠 AI正在分析你的回答，挖掘每一个亮点与提升空间</div>
+                        <div class="tip-card" id="mockLoadingTip">
+                            <span class="tip-icon">🧠</span>
+                            <span class="tip-text">疯狂分析你的回答中，感觉你这次要拿高分了！</span>
+                        </div>
                     </div>
                 `;
                 stepInterviewCard.appendChild(progressContainer);
@@ -2037,16 +2263,50 @@
                 if (iconEl) iconEl.textContent = '🧠';
             }
 
-            // 启动提示轮播
+            function applyMockTipStyle(tipCard, tip) {
+                if (!tipCard) return;
+                tipCard.style.background = tip.bg;
+                tipCard.style.borderColor = 'transparent';
+                tipCard.style.boxShadow = `0 4px 16px ${tip.shadow}`;
+            }
+
             let mockTipIdx = 1;
-            const tipEl = document.getElementById('mockLoadingTip');
+            const tipCard = document.getElementById('mockLoadingTip');
+            const tipIcon = tipCard?.querySelector('.tip-icon');
+            const tipText = tipCard?.querySelector('.tip-text');
             const iconEl = document.getElementById('mockLoadingIcon');
+            if (tipIcon && tipText) {
+                tipIcon.textContent = MOCK_LOADING_TIPS[0].icon;
+                tipText.innerHTML = MOCK_LOADING_TIPS[0].text;
+                applyMockTipStyle(tipCard, MOCK_LOADING_TIPS[0]);
+            }
+            if (iconEl) iconEl.textContent = MOCK_LOADING_TIPS[0].icon;
             const tipInterval = setInterval(() => {
                 const tip = MOCK_LOADING_TIPS[mockTipIdx % MOCK_LOADING_TIPS.length];
-                if (tipEl) tipEl.innerHTML = `${tip.icon} ${tip.text}`;
+                if (tipIcon && tipText) {
+                    tipIcon.textContent = tip.icon;
+                    tipText.innerHTML = tip.text;
+                    applyMockTipStyle(tipCard, tip);
+                }
                 if (iconEl) iconEl.textContent = tip.icon;
                 mockTipIdx++;
             }, 4000);
+
+            function mockUpdateProgress(percent, message, subMessage) {
+                const fill = document.getElementById('reportProgressFill');
+                const pct = document.getElementById('reportProgressPercent');
+                const msg = document.getElementById('mockLoadingMsg');
+                const sub = document.getElementById('mockLoadingSubMsg');
+                if (fill) fill.style.width = `${percent}%`;
+                if (pct) pct.textContent = `${percent}%`;
+                if (msg) msg.textContent = message;
+                if (sub) {
+                    sub.style.animation = 'none';
+                    sub.offsetHeight;
+                    sub.style.animation = 'fade-slide-in 0.5s ease';
+                    sub.textContent = subMessage;
+                }
+            }
 
             const formData = new FormData();
             formData.append('session_id', currentSessionId);
@@ -2054,25 +2314,44 @@
             for (let i = 0; i < totalAudio; i++) {
                 if (audioRecordings[i]) formData.append('audio_files', audioRecordings[i], `question_${i}.webm`);
                 else formData.append('audio_files', new Blob(), `empty_${i}.webm`);
-                const percent = Math.round(((i + 1) / totalAudio) * 100);
-                document.getElementById('reportProgressFill').style.width = `${percent}%`;
-                document.getElementById('reportProgressPercent').innerText = `${percent}%`;
-                document.getElementById('mockLoadingMsg').innerText = `正在生成报告 (${percent}%)...`;
-                await new Promise(r => setTimeout(r, 50));
             }
+
+            mockUpdateProgress(8, '📤 正在上传你的回答...', '网速不错，嗖嗖的～');
+
+            let simProgress = 8;
+            let simTarget = 95;
+            let simTimer = setInterval(() => {
+                if (simProgress < simTarget) {
+                    simProgress += Math.floor(Math.random() * 4) + 2;
+                    if (simProgress > simTarget) simProgress = simTarget;
+                    let msg = '';
+                    let subMsg = '';
+                    if (simProgress < 25) { msg = '📤 正在上传你的回答...'; subMsg = '网速不错，嗖嗖的～'; }
+                    else if (simProgress < 50) { msg = '🧠 AI正在疯狂分析中...'; subMsg = '让我康康你答得怎么样'; }
+                    else if (simProgress < 75) { msg = '✨ 挖到宝了！提炼精华中...'; subMsg = '每条回答都有提升空间哦'; }
+                    else { msg = '📄 排版你的专属模拟报告...'; subMsg = '马上出炉，再等一小下下～'; }
+                    mockUpdateProgress(simProgress, msg, subMsg);
+                }
+            }, 1200);
+
             try {
                 const res = await fetchWithAuth('/api/mock/finish_with_audios', { method: 'POST', body: formData });
+                clearInterval(simTimer);
                 const data = await res.json();
                 if (data.success) {
                     clearInterval(tipInterval);
+                    mockUpdateProgress(100, '🎉 搞定！报告出炉啦～', '来看看你的表现吧！');
+                    await new Promise(r => setTimeout(r, 400));
                     progressContainer.style.display = 'none';
                     if (interviewerAvatar) interviewerAvatar.classList.remove('thinking');
                     displayReport(data.report);
                 } else {
+                    clearInterval(simTimer);
                     clearInterval(tipInterval);
                     progressContainer.innerHTML = `<p style="color:#f44336;">生成报告失败，请重试</p><button onclick="location.reload()">重新开始</button>`;
                 }
             } catch (e) {
+                clearInterval(simTimer);
                 clearInterval(tipInterval);
                 progressContainer.innerHTML = `<p style="color:#f44336;">网络错误，请重试</p><button onclick="location.reload()">重新开始</button>`;
             }
@@ -2477,6 +2756,10 @@
         async function autoSubmit() { if (!isAnswering) return; if (isRecording) stopRecordingAndSave(); else updateProgressAndNext(); }
 
         function onActionButtonClick() {
+            if (isTimeExpired) {
+                showToast('面试时间已结束');
+                return;
+            }
             if (!isAnswering && !isThinking) {
                 showToast('请等待面试官提问后再回答');
                 return;
@@ -2492,6 +2775,84 @@
             }
         }
 
+        function initInterviewTimer() {
+            const timerBar = document.getElementById('interviewTimer');
+            if (interviewMaxDuration <= 0) {
+                timerBar.style.display = 'none';
+                return;
+            }
+            interviewRemainingSeconds = interviewMaxDuration * 60;
+            interviewWarning5Shown = false;
+            interviewWarning1Shown = false;
+            isTimeExpired = false;
+            timerBar.style.display = 'flex';
+            timerBar.className = 'interview-timer-bar';
+            updateInterviewTimerDisplay();
+
+            if (interviewTimerInterval) clearInterval(interviewTimerInterval);
+            interviewTimerInterval = setInterval(() => {
+                if (isTimeExpired) return;
+                interviewRemainingSeconds--;
+                if (interviewRemainingSeconds <= 0) {
+                     interviewRemainingSeconds = 0;
+                     isTimeExpired = true;
+                     clearInterval(interviewTimerInterval);
+                     interviewTimerInterval = null;
+                     timerBar.className = 'interview-timer-bar expired';
+                     document.getElementById('interviewTimerValue').textContent = '00:00';
+                     showToast('⏰ 面试时间已到，正在结束面试...');
+                      if (isRecording && audioChunks.length > 0 && currentIndex >= 0 && currentIndex < totalQuestions) {
+                          try {
+                              const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                              audioRecordings[currentIndex] = blob;
+                          } catch(e) {}
+                          audioChunks = [];
+                          isRecording = false;
+                          stopVolumeMeter();
+                          if (mediaRecorder) {
+                              mediaRecorder.onstop = null;
+                              try { mediaRecorder.stream?.getTracks().forEach(t => t.stop()); } catch(e) {}
+                              mediaRecorder = null;
+                          }
+                          if (mediaStream) {
+                              try { mediaStream.getTracks().forEach(t => t.stop()); } catch(e) {}
+                              mediaStream = null;
+                          }
+                          if (listeningHint) listeningHint.style.display = 'none';
+                          if (window._hintInterval) clearInterval(window._hintInterval);
+                          actionBtn.textContent = '🎤 开始回答';
+                          actionBtn.classList.remove('recording');
+                     }
+                     finishInterviewAndUpload();
+                     return;
+                 }
+                if (interviewRemainingSeconds <= 60 && !interviewWarning1Shown) {
+                    interviewWarning1Shown = true;
+                    timerBar.className = 'interview-timer-bar warning-1';
+                    showToast('⏰ 面试剩余不到1分钟，请尽快完成当前回答');
+                } else if (interviewRemainingSeconds <= 300 && !interviewWarning5Shown) {
+                    interviewWarning5Shown = true;
+                    timerBar.className = 'interview-timer-bar warning-5';
+                    showToast('⏰ 面试剩余5分钟，请注意合理安排时间');
+                }
+                updateInterviewTimerDisplay();
+            }, 1000);
+        }
+
+        function stopInterviewTimer() {
+            if (interviewTimerInterval) {
+                clearInterval(interviewTimerInterval);
+                interviewTimerInterval = null;
+            }
+        }
+
+        function updateInterviewTimerDisplay() {
+            const mins = Math.floor(interviewRemainingSeconds / 60);
+            const secs = interviewRemainingSeconds % 60;
+            document.getElementById('interviewTimerValue').textContent =
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
         async function startInterview() {
             if (!isOpeningSpoken) { showToast('请等待面试官说完开场白'); return; }
             document.getElementById('stepIntro').style.display = 'none';
@@ -2502,42 +2863,96 @@
                     container.innerHTML = `<video autoplay muted playsinline></video>`;
                     container.querySelector('video').srcObject = videoStream;
                 }
-                // 开始录制视频
                 startVideoRecording(videoStream);
             }
+            try {
+                await fetchWithAuth(`/api/mock/start/${currentSessionId}`, { method: 'POST' });
+            } catch (e) { console.warn('start session failed:', e); }
+            initInterviewTimer();
             await loadNextQuestion();
         }
 
-        startMockBtn.addEventListener('click', async () => {
-            const selectedValue = recordSelect.value;
-            if (!selectedValue || selectedValue === '') { showToast('请选择一份面试报告'); return; }
-            try {
-                const parsed = JSON.parse(selectedValue);
-                selectedRecordId = parsed.id;
-                selectedRecordType = parsed.type;
-            } catch (e) {
-                selectedRecordId = selectedValue;
-                selectedRecordType = 'interview';
-            }
-            deviceModal.style.display = 'flex';
-            await performDeviceCheck();
-        });
-        retryDeviceBtn.addEventListener('click', async () => { await performDeviceCheck(); });
-        enterInterviewBtn.addEventListener('click', enterInterview);
-        readyBtn.addEventListener('click', startInterview);
-        actionBtn.addEventListener('click', onActionButtonClick);
-        newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
-        window.addEventListener('online', () => checkNetwork());
-        window.addEventListener('offline', () => checkNetwork());
-
         function logout() { localStorage.removeItem('token'); window.location.href = '/home.html'; }
 
-        if (checkAuth()) {
-            updateUserDropdown();
-            if (!checkAndLoadMockReport()) {
-                loadRecords();
+        // DOM 加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化 DOM 元素
+            initDOMElements();
+
+            // 绑定事件监听器
+            if (startMockBtn) {
+                startMockBtn.addEventListener('click', async () => {
+                    const selectedValue = recordSelect.value;
+                    if (!selectedValue || selectedValue === '') { showToast('请选择一份面试报告'); return; }
+                    try {
+                        const parsed = JSON.parse(selectedValue);
+                        selectedRecordId = parsed.id;
+                        selectedRecordType = parsed.type;
+                    } catch (e) {
+                        selectedRecordId = selectedValue;
+                        selectedRecordType = 'interview';
+                    }
+                    if (deviceModal) deviceModal.style.display = 'flex';
+                    await performDeviceCheck();
+                });
             }
-        }
+
+            if (retryDeviceBtn) {
+                retryDeviceBtn.addEventListener('click', async () => { await performDeviceCheck(); });
+            }
+
+            if (enterInterviewBtn) {
+                enterInterviewBtn.addEventListener('click', enterInterview);
+            }
+
+            if (readyBtn) {
+                readyBtn.addEventListener('click', startInterview);
+            }
+
+            if (actionBtn) {
+                actionBtn.addEventListener('click', onActionButtonClick);
+            }
+
+            if (newMockBtn) {
+                newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
+            }
+
+            window.addEventListener('online', () => checkNetwork());
+            window.addEventListener('offline', () => checkNetwork());
+
+            // 点击弹窗外部关闭
+            const qrModal = document.getElementById('qrModal');
+            if (qrModal) {
+                qrModal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeQrModal();
+                    }
+                });
+            }
+
+            // 延迟加载 Crisp 聊天脚本（不阻塞页面）
+            setTimeout(function() {
+                window.$crisp = [];
+                window.CRISP_WEBSITE_ID = "7caa60b3-a34e-49aa-a091-832abce03dca";
+                (function() {
+                    d = document;
+                    s = d.createElement("script");
+                    s.src = "https://client.crisp.chat/l.js";
+                    s.async = 1;
+                    d.getElementsByTagName("head")[0].appendChild(s);
+                })();
+            }, 2000);
+
+            // 延迟加载业务逻辑
+            setTimeout(function() {
+                if (checkAuth()) {
+                    updateUserDropdown();
+                    if (!checkAndLoadMockReport()) {
+                        loadRecords();
+                    }
+                }
+            }, 100);
+        });
 
         function showContactPanel(type) {
             const overlay = document.getElementById('modalOverlay');
@@ -2547,7 +2962,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -2590,16 +3005,6 @@
         function closeQrModal() {
             document.getElementById('qrModal').classList.remove('active');
         }
-
-        // 点击弹窗外部关闭
-        const qrModal = document.getElementById('qrModal');
-        if (qrModal) {
-            qrModal.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    closeQrModal();
-                }
-            });
-        }
     </script>
 
     <div class="contact-card">
@@ -2635,6 +3040,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>

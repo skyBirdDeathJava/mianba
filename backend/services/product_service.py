@@ -20,7 +20,7 @@ PRODUCTS_DATA = [
     {"product_id": "monthly", "name": "面侠·月卡", "type": "membership", "price": 79.9, "plan_id": "monthly"},
     {"product_id": "quarterly", "name": "面师·季卡", "type": "membership", "price": 199.9, "plan_id": "quarterly"},
     {"product_id": "annual", "name": "面尊·年卡", "type": "membership", "price": 599, "plan_id": "annual"},
-    {"product_id": "lifetime", "name": "面神·终身", "type": "membership", "price": 1499, "plan_id": "lifetime"},
+    {"product_id": "lifetime", "name": "面神·终身", "type": "membership", "price": 1999, "plan_id": "lifetime"},
     {"product_id": "test_membership", "name": "测试会员", "type": "membership", "price": 0.1, "plan_id": "monthly"},
 ]
 
@@ -96,7 +96,7 @@ def init_products_and_plans():
             cursor.execute("UPDATE products SET price = 79.9 WHERE product_id = 'monthly' AND price != 79.9")
             cursor.execute("UPDATE products SET price = 199.9 WHERE product_id = 'quarterly' AND price != 199.9")
             cursor.execute("UPDATE products SET price = 599 WHERE product_id = 'annual' AND price != 599")
-            cursor.execute("UPDATE products SET price = 1499 WHERE product_id = 'lifetime' AND price != 1499")
+            cursor.execute("UPDATE products SET price = 1999 WHERE product_id = 'lifetime' AND price != 1999")
             cursor.execute("UPDATE products SET price = 85.9 WHERE product_id = 'bundle_5' AND price != 85.9")
             cursor.execute("UPDATE products SET price = 135.9 WHERE product_id = 'bundle_10' AND price != 135.9")
             conn.commit()

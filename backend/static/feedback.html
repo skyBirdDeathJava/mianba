@@ -20,29 +20,6 @@
             margin: 0 auto;
             padding: 40px 24px;
         }
-        /* 返回按钮 */
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            padding: 10px 20px;
-            border-radius: 24px;
-            margin-bottom: 24px;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
-        }
-        .back-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(255,107,107,0.4);
-        }
-        .back-link:active {
-            transform: translateY(0);
-        }
         /* 反馈卡片 */
         .feedback-card {
             background: white;
@@ -363,21 +340,34 @@
         }
         .toast {
             position: fixed;
-            bottom: 30px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: #1a1a2e;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 48px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
             font-size: 14px;
             z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            animation: fadeUp 0.3s ease forwards;
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
         }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
         }
         @media (max-width: 1024px) {
             .feedback-list { grid-template-columns: repeat(3, 1fr); padding: 20px 20px; }
@@ -663,7 +653,7 @@
         .nav-btn:hover { background: linear-gradient(135deg, #EE5A24, #C44536); transform: translateY(-2px); }
         .user-menu-container { position: relative; display: inline-block; }
         .avatar { width: 40px; height: 40px; background: linear-gradient(135deg, #ff6b6b, #ee5a24); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; }
-        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; overflow: hidden; padding: 15px 0 0 0; }
+        .user-dropdown { position: absolute; top: 50px; right: 0; width: 260px; background: white; border-radius: 16px; box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), 0 10px 30px rgba(0,0,0,0.1); z-index: 1000; display: none; padding: 15px 0 0 0; }
         .user-dropdown::before {
             content: '';
             position: absolute;
@@ -899,7 +889,6 @@
             <a href="#" id="mockLink">真实场景模拟</a>
             <a href="/exchange.html" id="exchangeLink">兑换中心</a>
             <a href="#" id="buyLink">购买套餐</a>
-            <a href="/profile.html">个人中心</a>
         </div>
         <div class="user-info">
             <div class="user-menu-container">
@@ -928,11 +917,9 @@
     </div>
 
 <div class="container">
-    <a href="/" class="back-link">← 返回首页</a>
-
     <div class="feedback-card">
         <div class="feedback-header">
-            <h1>📣 意见反馈</h1>
+            <h1><span style="background:none;-webkit-background-clip:unset;background-clip:unset;color:initial;">📣</span> 意见反馈</h1>
             <div class="sub">你的每一条建议，都是我们进步的动力</div>
             <div class="welcome-note">
                 <span class="icon">💡</span>
@@ -967,7 +954,7 @@
     <!-- 有奖问卷卡片 -->
     <div class="feedback-card" id="quizCard">
         <div class="feedback-header">
-            <h1>🎁 面吧用户调研 · 填问卷即送10面豆奖励</h1>
+            <h1><span style="background:none;-webkit-background-clip:unset;background-clip:unset;color:initial;">🎁</span> 面吧用户调研 · 填问卷即送10面豆奖励</h1>
             <div class="sub">感谢你使用面吧！为了给你带来更好的面试复盘体验，我们准备了这份30秒小问卷。认真填写后即可获得10颗面豆奖励，将在5分钟内自动发放到你的账户。你的每一次点击，都是我们进步的动力～</div>
         </div>
         <div class="form-section">
@@ -1100,12 +1087,63 @@
     let isAuthorUser = false; // 记录当前用户是否是作者
     let currentReplyFeedbackId = null; // 记录当前要回复的反馈ID
 
+    function getToastIcon(msg) {
+        if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+        if (/失败|错误|网络/.test(msg)) return '⚠️';
+        if (/登录/.test(msg)) return '🔒';
+        if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+        if (/加载/.test(msg)) return '⏳';
+        if (/最多只能/.test(msg)) return '📊';
+        if (/录音|麦克风|语音/.test(msg)) return '🎤';
+        if (/文件|上传/.test(msg)) return '📁';
+        if (/浏览器/.test(msg)) return '💡';
+        if (/正在/.test(msg)) return '⏳';
+        return '💬';
+    }
+    function getToastType(msg) {
+        if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+        if (/失败|错误|网络/.test(msg)) return 'error';
+        if (/登录/.test(msg)) return 'warning';
+        if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+        if (/加载|正在/.test(msg)) return 'info';
+        if (/最多只能/.test(msg)) return 'warning';
+        if (/录音|麦克风|语音/.test(msg)) return 'info';
+        if (/文件|上传/.test(msg)) return 'info';
+        if (/浏览器/.test(msg)) return 'info';
+        return 'info';
+    }
     function showToast(msg) {
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.textContent = msg;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2500);
+        let toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        const icon = getToastIcon(msg);
+        const type = getToastType(msg);
+        const textColors = {
+            success: '#16a34a',
+            error: '#dc2626',
+            warning: '#d97706',
+            info: '#ea580c'
+        };
+        const borderColors = {
+            success: '#4ade80',
+            error: '#f87171',
+            warning: '#fbbf24',
+            info: '#fb923c'
+        };
+        toast.style.color = textColors[type] || '#333';
+        toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+        toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+        toast.classList.remove('show');
+        void toast.offsetWidth;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3500);
     }
 
     function formatDate(iso) {
@@ -1133,7 +1171,7 @@
     let currentPage = 1;
     const pageSize = 8;
 
-    // 检查当前用户是否是作者（18114721865）
+    // 检查当前用户是否是作者
     async function checkIsAuthor() {
         const token = localStorage.getItem('token');
         if (!token) {
@@ -1146,7 +1184,7 @@
             });
             const data = await res.json();
             if (data.success && data.user) {
-                isAuthorUser = (data.user.phone_raw === "18114721865");
+                isAuthorUser = data.user.is_author === true;
                 return isAuthorUser;
             }
         } catch (err) {
@@ -1427,6 +1465,16 @@
         }
     }
 
+    function goToBuy() {
+        const isValid = hasToken();
+        if (isValid) {
+            window.location.href = '/buy.html';
+        } else {
+            alert('还未登录，请先登录！');
+            openAuthModal();
+        }
+    }
+
     document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
     document.getElementById('feedbackForm').addEventListener('submit', submitFeedback);
@@ -1528,6 +1576,7 @@
         await loadFeedbacks();
         document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
         document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
+        document.getElementById('buyLink').addEventListener('click', (e) => { e.preventDefault(); goToBuy(); });
     });
 
     function showContactPanel(type) {
@@ -1538,7 +1587,7 @@
             html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                 <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                 <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
         } else if (type === 'group') {
             html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                 <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -1631,6 +1680,7 @@
             <div class="footer-col">
                 <h4>面吧服务</h4>
                 <ul>
+                    <li><a href="/resume-analyzer.html">简历评估</a></li>
                     <li><a href="/index copy.html">专家复盘</a></li>
                     <li><a href="/mock_interview.html">真实场景模拟</a></li>
                     <li><a href="/exchange.html">兑换中心</a></li>

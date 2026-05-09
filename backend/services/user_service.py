@@ -7,10 +7,11 @@ from mysql_config import MYSQL_CONFIG
 from pymysql.cursors import DictCursor
 import pymysql
 from auth import hash_password, create_access_token, verify_password
-from config import ACCESS_TOKEN_EXPIRE_MINUTES
+from config import ACCESS_TOKEN_EXPIRE_MINUTES, AUTHOR_PHONE
 from services.quota_service import get_user_quotas, get_user_membership, update_user_quotas
 from functools import lru_cache
 import time
+from utils.crypto_utils import encrypt_phone, decrypt_phone, hash_phone
 
 # 缓存装饰器 - 带TTL的缓存
 def ttl_cache(ttl_seconds=30):
@@ -158,7 +159,9 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
     conn = get_mysql_conn()
     try:
         with conn.cursor(DictCursor) as cursor:
-            cursor.execute("SELECT * FROM users WHERE phone = %s LIMIT 1", [phone])
+            phone_encrypted = encrypt_phone(phone)
+            phone_hashed = hash_phone(phone)
+            cursor.execute("SELECT * FROM users WHERE phone_hash = %s LIMIT 1", [phone_hashed])
             existing = cursor.fetchone()
             if existing:
                 raise HTTPException(400, "该手机号已注册")
@@ -194,7 +197,8 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
                 "password_hash": hashed_pwd,
                 "nickname": nickname,
                 "avatar": "",
-                "phone": phone,
+                "phone": phone_encrypted,
+                "phone_hash": phone_hashed,
                 "email": "",
                 "membership_type": "free",
                 "membership_expire_at": None,
@@ -216,10 +220,14 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
             }
             _insert_user(new_user)
             
-            from services.quota_service import grant_basic_review_quota
-            initial_review_quota = 1 + (1 if inviter_bonus else 0)
-            if initial_review_quota > 0:
-                grant_basic_review_quota(user_id, initial_review_quota, source="register")
+            from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+            grant_basic_review_quota(user_id, 1, source="register")
+            grant_basic_resume_eval_quota(user_id, 2, source="register")
+            if inviter_bonus:
+                _update_user(user_id, {
+                    "cocoa_beans": 10,
+                    "updated_at": datetime.now().isoformat()
+                })
             
             token = create_access_token({"sub": user_id, "username": phone})
             return {
@@ -239,7 +247,8 @@ def login_user(phone: str, password: str):
     conn = get_mysql_conn()
     try:
         with conn.cursor(DictCursor) as cursor:
-            cursor.execute("SELECT * FROM users WHERE phone = %s LIMIT 1", [phone])
+            phone_hashed = hash_phone(phone)
+            cursor.execute("SELECT * FROM users WHERE phone_hash = %s LIMIT 1", [phone_hashed])
             user = cursor.fetchone()
             if not user:
                 raise HTTPException(400, "手机号或密码错误")
@@ -281,21 +290,40 @@ def get_user_info(user_id: str):
                 return None
             quotas = get_user_quotas(user_id)
             membership = get_user_membership(user_id)
-            phone = user.get("phone", "")
-            masked_phone = phone[:3] + "****" + phone[-4:] if phone and len(phone) == 11 else phone
+            encrypted_phone = user.get("phone", "")
+            phone = ""
+            try:
+                phone = decrypt_phone(encrypted_phone) if encrypted_phone else ""
+            except Exception:
+                phone = encrypted_phone
+            masked_phone = phone[:3] + "****" + phone[-4:] if phone and len(phone) == 11 else (phone or "")
             
             cursor.execute("SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND status = 'completed'", [user_id])
             total_analyzes = cursor.fetchone()["cnt"]
+
+            # 实时判断会员是否已过期
+            membership_type = user.get("membership_type", "free")
+            membership_plan = membership.get("plan_id")
+            if membership_type != "free" and membership_plan:
+                expire_at = membership.get("expire_at")
+                if expire_at:
+                    try:
+                        if isinstance(expire_at, str):
+                            expire_at = datetime.fromisoformat(expire_at.replace("Z", "+00:00"))
+                        if expire_at < datetime.now():
+                            membership_type = "free"
+                            membership_plan = None
+                    except Exception:
+                        pass
             
             return {
                 "user_id": user.get("user_id"),
                 "username": user.get("username"),
                 "nickname": user.get("nickname", user.get("username")),
                 "phone": masked_phone,
-                "phone_raw": phone,
                 "has_password": bool(user.get("password_hash")),
                 "avatar": user.get("avatar", ""),
-                "membership_type": user.get("membership_type", "free"),
+                "membership_type": membership_type,
                 "total_analyzes": total_analyzes,
                 "total_audio_seconds": user.get("usage_audio_seconds", 0),
                 "created_at": user.get("created_at"),
@@ -308,8 +336,9 @@ def get_user_info(user_id: str):
                 "consecutive_days": user.get("consecutive_days", 0),
                 "review_quota": quotas["review_quota"],
                 "mock_quota": quotas["mock_quota"],
-                "membership_plan": membership["plan_id"],
-                "membership_expire_at": membership["expire_at"]
+                "membership_plan": membership_plan,
+                "membership_expire_at": membership["expire_at"],
+                "is_author": phone == AUTHOR_PHONE
             }
     finally:
         conn.close()
@@ -370,7 +399,9 @@ def phone_login_user(phone: str, invite_code: str = ""):
     conn = get_mysql_conn()
     try:
         with conn.cursor(DictCursor) as cursor:
-            cursor.execute("SELECT * FROM users WHERE phone = %s LIMIT 1", [phone])
+            phone_encrypted = encrypt_phone(phone)
+            phone_hashed = hash_phone(phone)
+            cursor.execute("SELECT * FROM users WHERE phone_hash = %s LIMIT 1", [phone_hashed])
             user = cursor.fetchone()
             
             if user:
@@ -388,6 +419,7 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 code_val = generate_unique_invite_code()
                 
                 inviter = None
+                inviter_bonus = False
                 if invite_code:
                     cursor.execute("SELECT * FROM users WHERE invite_code = %s LIMIT 1", [invite_code])
                     inviter = cursor.fetchone()
@@ -397,8 +429,10 @@ def phone_login_user(phone: str, invite_code: str = ""):
                         _update_user(inviter["user_id"], {
                             "invite_count": inviter.get("invite_count", 0) + 1,
                             "invite_bonus": inviter.get("invite_bonus", 0) + 1,
+                            "cocoa_beans": inviter.get("cocoa_beans", 0) + 10,
                             "updated_at": datetime.now().isoformat()
                         })
+                        inviter_bonus = True
                         clear_user_caches(inviter["user_id"])
                 
                 new_user = {
@@ -407,7 +441,8 @@ def phone_login_user(phone: str, invite_code: str = ""):
                     "password_hash": None,
                     "nickname": nickname,
                     "avatar": "",
-                    "phone": phone,
+                    "phone": phone_encrypted,
+                    "phone_hash": phone_hashed,
                     "email": "",
                     "membership_type": "free",
                     "membership_expire_at": None,
@@ -429,10 +464,14 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 }
                 _insert_user(new_user)
                 
-                from services.quota_service import grant_basic_review_quota
-                initial_review_quota = 1 + (1 if inviter else 0)
-                if initial_review_quota > 0:
-                    grant_basic_review_quota(user_id, initial_review_quota, source="register")
+                from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+                grant_basic_review_quota(user_id, 1, source="register")
+                grant_basic_resume_eval_quota(user_id, 2, source="register")
+                if inviter_bonus:
+                    _update_user(user_id, {
+                        "cocoa_beans": 10,
+                        "updated_at": datetime.now().isoformat()
+                    })
                 user = new_user
             
             _update_user(user_id, {
@@ -483,9 +522,10 @@ def send_password_reset_code(user_id: str):
             user = cursor.fetchone()
             if not user:
                 raise HTTPException(404, "用户不存在")
-            phone = user.get("phone")
-            if not phone:
+            encrypted_phone = user.get("phone")
+            if not encrypted_phone:
                 raise HTTPException(400, "用户未绑定手机号")
+            phone = decrypt_phone(encrypted_phone)
             from services.sms_auth_service import send_sms_verify_code
             success = send_sms_verify_code(phone)
             if not success:
@@ -502,9 +542,10 @@ def reset_password_user(user_id: str, code: str, password: str):
             user = cursor.fetchone()
             if not user:
                 raise HTTPException(404, "用户不存在")
-            phone = user.get("phone")
-            if not phone:
+            encrypted_phone = user.get("phone")
+            if not encrypted_phone:
                 raise HTTPException(400, "用户未绑定手机号")
+            phone = decrypt_phone(encrypted_phone)
             from services.sms_auth_service import check_sms_verify_code
             if not check_sms_verify_code(phone, code):
                 raise HTTPException(400, "验证码错误或已过期")

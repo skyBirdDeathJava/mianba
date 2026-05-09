@@ -68,6 +68,7 @@ def get_user_quotas_summary(user_id: str) -> dict:
         
         review_total = 0
         mock_total = 0
+        resume_eval_total = 0
         review_premium = 0
         review_basic = 0
         mock_premium = 0
@@ -98,10 +99,13 @@ def get_user_quotas_summary(user_id: str) -> dict:
                     mock_premium += rec["remaining"]
                 else:
                     mock_basic += rec["remaining"]
+            elif rec["quota_type"] == "resume_eval":
+                resume_eval_total += rec["remaining"]
         
         return {
             "review_total": review_total,
             "mock_total": mock_total,
+            "resume_eval_total": resume_eval_total,
             "review_premium": review_premium,
             "review_basic": review_basic,
             "mock_premium": mock_premium,
@@ -254,6 +258,8 @@ def has_quota(user_id: str, quota_type: str) -> bool:
     summary = get_user_quotas_summary(user_id)
     if quota_type == "review":
         return summary.get("review_total", 0) > 0
+    elif quota_type == "resume_eval":
+        return summary.get("resume_eval_total", 0) > 0
     else:
         return summary.get("mock_total", 0) > 0
 
@@ -265,7 +271,8 @@ def get_user_quotas(user_id: str):
         "review_quota": summary.get("review_total", 0),
         "review_quota_expire": None,
         "mock_quota": summary.get("mock_total", 0),
-        "mock_quota_expire": None
+        "mock_quota_expire": None,
+        "resume_eval_quota": summary.get("resume_eval_total", 0)
     }
 
 def update_user_quotas(user_id: str, review_delta=0, mock_delta=0, review_expire=None, mock_expire=None):
@@ -395,6 +402,9 @@ def check_and_deduct_mock(user_id: str) -> bool:
         return True
     return consume_membership_quota(user_id, "mock")
 
+def check_and_deduct_resume_eval(user_id: str) -> bool:
+    return deduct_quota(user_id, "resume_eval", 1)
+
 def has_review_quota(user_id: str) -> bool:
     m = get_user_membership(user_id)
     if m.get("plan_id"):
@@ -488,26 +498,31 @@ def get_user_max_mock_duration(user_id: str) -> int:
                 if isinstance(expire_date, str):
                     expire_date = datetime.fromisoformat(expire_date)
                 if expire_date >= datetime.now():
-                    return 0
+                    plan = get_membership_plan(m["plan_id"])
+                    if plan:
+                        return plan.get("max_duration", 0)
             except:
                 pass
         else:
-            return 0
-    
+            plan = get_membership_plan(m["plan_id"])
+            if plan:
+                return plan.get("max_duration", 0)
+
     with get_db() as conn:
         now = datetime.now()
-        premium_items = get_all(conn, "user_quota_items",
-                                 condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                 condition_values=[user_id, "mock", "premium", now])
-        if premium_items:
-            return 0
-        
+
         basic_items = get_all(conn, "user_quota_items",
                               condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                               condition_values=[user_id, "mock", "basic", now])
         if basic_items:
             return 45
-    
+
+        premium_items = get_all(conn, "user_quota_items",
+                                 condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                 condition_values=[user_id, "mock", "premium", now])
+        if premium_items:
+            return 0
+
     return 0
 
 def get_product_by_order(order_id: str):
@@ -522,6 +537,9 @@ def grant_basic_review_quota(user_id: str, amount: int, source: str = "register"
 
 def grant_basic_mock_quota(user_id: str, amount: int, source: str = "exchange"):
     add_quota(user_id, "mock", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=45, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
+
+def grant_basic_resume_eval_quota(user_id: str, amount: int, source: str = "register"):
+    add_quota(user_id, "resume_eval", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=None, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
 def grant_premium_review_quota(user_id: str, amount: int, expires_days: int = None, source: str = "purchase", order_id: str = None, max_duration: int = None, product_id: str = None):
     add_quota(user_id, "review", amount, expires_days=expires_days, source=source, order_id=order_id, level=PREMIUM_ATTR["level"], priority=PREMIUM_ATTR["priority"], max_duration=max_duration, can_export=True, no_watermark=True, copy_allowed=True, history_keep_months=12, product_id=product_id)
@@ -637,13 +655,33 @@ def get_user_quota_items(user_id: str):
                 
                 if not product_name:
                     if source == "register":
-                        product_name = "注册赠送 标准复盘" if quota_type == "review" else "注册赠送 标准模拟"
+                        if quota_type == "review":
+                            product_name = "注册赠送 快速复盘"
+                        elif quota_type == "resume_eval":
+                            product_name = "注册赠送 简历评估"
+                        else:
+                            product_name = "注册赠送 标准模拟"
                     elif source == "invite":
-                        product_name = "邀请奖励 标准复盘" if quota_type == "review" else "邀请奖励 标准模拟"
+                        if quota_type == "review":
+                            product_name = "邀请奖励 快速复盘"
+                        elif quota_type == "resume_eval":
+                            product_name = "邀请奖励 简历评估"
+                        else:
+                            product_name = "邀请奖励 标准模拟"
                     elif source == "exchange":
-                        product_name = "兑换 标准复盘" if quota_type == "review" else "兑换 标准模拟"
+                        if quota_type == "review":
+                            product_name = "兑换 快速复盘"
+                        elif quota_type == "resume_eval":
+                            product_name = "兑换 简历评估"
+                        else:
+                            product_name = "兑换 标准模拟"
                     else:
-                        product_name = "标准复盘" if quota_type == "review" else "标准模拟"
+                        if quota_type == "review":
+                            product_name = "快速复盘"
+                        elif quota_type == "resume_eval":
+                            product_name = "简历评估"
+                        else:
+                            product_name = "标准模拟"
                 
                 expires_at = rec.get("expires_at")
                 if expires_at and hasattr(expires_at, "isoformat"):
@@ -657,6 +695,7 @@ def get_user_quota_items(user_id: str):
                     "max_duration": max_duration,
                     "review_times": 0,
                     "mock_times": 0,
+                    "resume_eval_times": 0,
                     "expires_at": expires_at,
                     "can_export": rec.get("can_export", False),
                     "no_watermark": rec.get("no_watermark", False),
@@ -667,6 +706,8 @@ def get_user_quota_items(user_id: str):
             
             if quota_type == "review":
                 package_map[key]["review_times"] += rec.get("remaining", 0)
+            elif quota_type == "resume_eval":
+                package_map[key]["resume_eval_times"] = package_map[key].get("resume_eval_times", 0) + rec.get("remaining", 0)
             else:
                 package_map[key]["mock_times"] += rec.get("remaining", 0)
         
@@ -679,6 +720,8 @@ def get_user_quota_items(user_id: str):
                     duration_text = "录音时长最长30分钟/次"
                 elif pkg["mock_times"] > 0:
                     duration_text = "时长最长45分钟/次"
+                elif pkg["resume_eval_times"] > 0:
+                    duration_text = ""
             else:
                 if pkg["review_times"] > 0:
                     duration_text = f"录音时长最长{max_dur if max_dur else 120}分钟/次"
@@ -686,14 +729,33 @@ def get_user_quota_items(user_id: str):
                     duration_text = "时长不限"
             
             badges = []
-            if pkg["can_export"]:
-                badges.append("可导出报告")
-            if pkg["no_watermark"]:
-                badges.append("无水印")
-            if pkg["copy_allowed"]:
-                badges.append("可全文复制")
-            if pkg["priority"]:
-                badges.append("优先处理")
+            
+            # 只有购买的次数包才展示权益标签，免费/兑换/赠送的不展示
+            if pkg["product_id"]:
+                is_premium = pkg["level"] == "premium"
+                has_review = pkg["review_times"] > 0
+                has_mock = pkg["mock_times"] > 0
+                has_resume = pkg["resume_eval_times"] > 0
+                
+                if has_review:
+                    badges.append("🎙️ 资深专家复盘")
+                    badges.append(f"⏱️ 录音最长{max_dur if max_dur else 30}分钟")
+                    badges.append("📊 问答对提取")
+                if has_mock:
+                    badges.append("🤖 AI真实面试模拟")
+                    badges.append("⏰ AI模拟时长不限")
+                    badges.append("📝 逐题评分+反馈")
+                    badges.append("🎬 面试视频回放")
+                if not has_resume:
+                    badges.append("📆 报告永久保存")
+                    if is_premium:
+                        badges.append("✍️ 全文复制")
+                        badges.append("💾 导出PDF")
+                        badges.append("✨ 无水印")
+                        badges.append("🚀 优先处理")
+                
+                if has_resume:
+                    badges = []
             
             result.append({
                 "product_id": pkg["product_id"],
@@ -702,6 +764,7 @@ def get_user_quota_items(user_id: str):
                 "level": pkg["level"],
                 "review_times": pkg["review_times"],
                 "mock_times": pkg["mock_times"],
+                "resume_eval_times": pkg["resume_eval_times"],
                 "duration_text": duration_text,
                 "expires_at": pkg["expires_at"],
                 "badges": badges

@@ -151,6 +151,8 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
+    if len(project_text) > 1500:
+        project_text = project_text[:1500] + "\n\n...(项目内容已省略)...\n\n"
     dialogue = req.dialogue_text
     if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
@@ -193,7 +195,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     return {"success": True, "record_id": req.record_id, "benefit_type": benefit_type, **result}
 
 @router.get("/api/interview/list")
-async def list_interviews(limit: int = 10, user: dict = Depends(get_current_user)):
+async def list_interviews(limit: int = 999, user: dict = Depends(get_current_user)):
     records = get_interview_records(user["user_id"], limit)
     return {"success": True, "records": records}
 
@@ -207,6 +209,8 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
+    if len(project_text) > 1500:
+        project_text = project_text[:1500] + "\n\n...(项目内容已省略)...\n\n"
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
     if len(dialogue_text) > 25000:

@@ -15,7 +15,8 @@ _JSON_FIELDS = ["qa_pairs", "audio_urls"]
 MOCK_EVALUATE_SYSTEM_PROMPT = """你是资深面试辅导专家。仅输出JSON，无多余文字。
 
 ## 评分标准(0-10分)
-10:完美 9-8:优秀,涵盖全部要点表达清晰 7-6:良好,大部分要点略有遗漏 5-4:合格,部分要点有明显遗漏 3-0:较差,少量相关或完全偏离
+对比参考回答评分：要点覆盖(0-5分)+逻辑表达(0-5分)
+10:完美 9-8:优秀 7-6:良好 5-4:合格 3-0:较差
 
 输出JSON数组，格式：
 [
@@ -60,7 +61,7 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
         })
     return report_id
 
-def get_user_mock_reports(user_id: str, limit=20):
+def get_user_mock_reports(user_id: str, limit=999):
     with get_db() as conn:
         results = get_all(conn, "mock_interview_reports", {"user_id": user_id})
         for r in results:
@@ -170,7 +171,8 @@ async def batch_evaluate_answers(questions_with_optimized: list, user_answers: l
 
     prompt_parts = []
     for i, (q_item, ans) in enumerate(zip(questions_with_optimized, user_answers)):
-        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n回答: {ans}")
+        ref = q_item.get('optimized_answer', '')
+        prompt_parts.append(f"问题{i+1}: {q_item['question']}\n回答: {ans}\n参考回答: {ref}")
     user_prompt = f"评估以下回答：\n\n" + "\n\n".join(prompt_parts)
 
     get_cached_system_prompt(MOCK_EVALUATE_SYSTEM_PROMPT)
@@ -259,6 +261,9 @@ async def batch_evaluate_answers(questions_with_optimized: list, user_answers: l
             item['optimized_answer'] = optimized_content
             processed_data.append(item)
 
+        if not processed_data:
+            print("[WARN] batch_evaluate_answers: DeepSeek 返回空数组, 使用兜底结果")
+            return _fallback_result(questions_with_optimized, user_answers)
         return processed_data
     except Exception as e:
         print(f"DeepSeek V4 评分失败: {e}")
@@ -271,7 +276,7 @@ def _fallback_result(questions_with_optimized, user_answers):
         original_optimized = q_item['optimized']
         cleaned = re.sub(r'\n?【回答思路】[^【]*', '', original_optimized).strip()
         fallback_data.append({
-            "score": 5,
+            "score": 0,
             "feedback": "评分异常，请重试",
             "optimized_answer": cleaned,
             "suggestions": []

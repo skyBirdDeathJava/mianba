@@ -40,6 +40,35 @@ init_visual_service()
 from services.user_service import fill_missing_invite_codes
 fill_missing_invite_codes()
 
+# 启动定时清理任务（每天凌晨3点清理过期配额和会员）
+async def periodic_cleanup():
+    from services.quota_service import _clean_expired_items
+    from db_operations import get_db, update, get_all
+    from datetime import datetime
+    while True:
+        now = datetime.now()
+        next_run = now.replace(hour=now.hour + 1, minute=0, second=0, microsecond=0)
+        next_run = next_run.replace(day=now.day if next_run.hour > now.hour else now.day + 1)
+        wait_seconds = (next_run - now).total_seconds()
+        await asyncio.sleep(wait_seconds)
+        
+        try:
+            _clean_expired_items()
+            with get_db() as conn:
+                expired_members = get_all(conn, "user_membership",
+                    condition_expr="expire_at IS NOT NULL AND expire_at <= %s AND status = 'active'",
+                    condition_values=[datetime.now()])
+                for m in expired_members:
+                    update(conn, "user_membership", {"status": "expired"}, {"id": m["id"]})
+                    update(conn, "users", {"membership_type": "free"}, {"user_id": m["user_id"]})
+            print(f"[定时清理] {datetime.now().strftime('%Y-%m-%d %H:%M')} 清理完成")
+        except Exception as e:
+            print(f"[定时清理] 出错: {e}")
+
+@app.on_event("startup")
+async def start_cleanup_task():
+    asyncio.create_task(periodic_cleanup())
+
 # 注册路由
 app.include_router(auth.router)
 app.include_router(user.router)

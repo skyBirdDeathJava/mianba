@@ -4,6 +4,7 @@ from datetime import datetime
 from database import get_db
 from db_operations import insert, update, get_one, get_all
 from services.llm_service import call_doubao_llm
+from services.quota_service import get_user_max_mock_duration
 
 # JSON 字段列表
 _JSON_FIELDS = ["questions", "optimized_answers", "config"]
@@ -27,8 +28,9 @@ def _format_datetime_fields(session: dict) -> dict:
                 session[key] = value.isoformat()
     return session
 
-def create_mock_session(user_id: str, record_id: str, questions: list, optimized_answers: list = None):
+def create_mock_session(user_id: str, record_id: str, questions: list, optimized_answers: list = None, max_duration: int = 0):
     session_id = str(uuid.uuid4())
+    config = {"max_duration": max_duration}
     with get_db() as conn:
         insert(conn, "mock_sessions", {
             "session_id": session_id,
@@ -40,6 +42,7 @@ def create_mock_session(user_id: str, record_id: str, questions: list, optimized
             "status": "pending",
             "current_index": 0,
             "total_score": 0,
+            "config": config,
             "created_at": datetime.now(),
             "completed_at": None
         })
@@ -119,3 +122,70 @@ def get_previous_session(user_id: str, record_id: str):
             _format_datetime_fields(results[0])
             return results[0]
     return None
+
+def start_mock_session(session_id: str, user_id: str):
+    """记录面试实际开始时间"""
+    now = datetime.now()
+    with get_db() as conn:
+        session = get_one(conn, "mock_sessions",
+                          condition_expr="session_id = %s AND user_id = %s",
+                          condition_values=[session_id, user_id])
+        if not session:
+            return False
+        config = session.get("config")
+        if isinstance(config, str):
+            try:
+                config = json.loads(config)
+            except:
+                config = {}
+        elif config is None:
+            config = {}
+        config["started_at"] = now.isoformat()
+        update(conn, "mock_sessions", {
+            "config": config,
+            "status": "in_progress",
+            "updated_at": now
+        }, {"session_id": session_id, "user_id": user_id})
+    return True
+
+def get_session_time_status(session_id: str, user_id: str):
+    """获取面试剩余时间状态"""
+    session = get_mock_session(session_id, user_id)
+    if not session:
+        return {"limited": False, "remaining_seconds": 0, "expired": False}
+    config = session.get("config", {})
+    if isinstance(config, str):
+        try:
+            config = json.loads(config)
+        except:
+            config = {}
+    max_duration = config.get("max_duration", 0)
+    started_at_str = config.get("started_at")
+    
+    if max_duration <= 0:
+        return {"limited": False, "remaining_seconds": -1, "expired": False, "max_duration": 0}
+    
+    if not started_at_str:
+        return {"limited": True, "remaining_seconds": max_duration * 60, "expired": False, "max_duration": max_duration}
+    
+    try:
+        started_at = datetime.fromisoformat(started_at_str)
+    except:
+        return {"limited": True, "remaining_seconds": max_duration * 60, "expired": False, "max_duration": max_duration}
+    
+    elapsed = (datetime.now() - started_at).total_seconds()
+    remaining = max(0, max_duration * 60 - elapsed)
+    expired = remaining <= 0
+    
+    return {
+        "limited": True,
+        "remaining_seconds": int(remaining),
+        "expired": expired,
+        "max_duration": max_duration,
+        "elapsed_seconds": int(elapsed)
+    }
+
+def check_session_time_expired(session_id: str, user_id: str) -> bool:
+    """检查面试是否超时"""
+    status = get_session_time_status(session_id, user_id)
+    return status.get("expired", False)

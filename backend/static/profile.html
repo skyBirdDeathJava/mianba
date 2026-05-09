@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -391,11 +391,12 @@
         }
         .badge {
             display: inline-block;
-            padding: 2px 8px;
-            background: #fff3e0;
-            border-radius: 20px;
+            padding: 2px 10px;
+            background: #fff;
+            border-radius: 12px;
             font-size: 11px;
-            color: #e65100;
+            color: #666;
+            border: 1px solid #eee;
         }
 
         /* 邀请卡片 */
@@ -1005,6 +1006,39 @@
                 max-height: 250px;
             }
         }
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-size: 14px;
+            z-index: 10000;
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0;
+        }
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -1134,7 +1168,7 @@
         <!-- 邀请卡片 -->
         <div class="invite-card">
             <div class="invite-header">
-                <h3>🎁 邀请好友，双方各得1次免费复盘</h3>
+                <h3>🎁 邀请好友，双方都有奖励</h3>
                 <div class="invite-code-box">
                     <span id="inviteCode">加载中</span>
                     <button class="copy-btn" onclick="copyInviteCode()">📋</button>
@@ -1150,7 +1184,7 @@
                     <div class="invite-stat-value" id="inviteBonus">0</div>
                 </div>
             </div>
-            <p class="invite-tip">邀请好友注册并完成首次复盘，双方各得1次免费复盘次数，邀请越多，福利越多！</p>
+            <p class="invite-tip">邀请好友注册并填写你的邀请码，你获得 <strong>1次复盘+10面豆</strong>，好友获得 <strong>1次复盘+2次简历评估+10面豆</strong>，邀请越多福利越多！</p>
             <div id="tierRewardSection" style="margin: 16px 0; display: none;">
                 <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
                     <span>🏆 再邀请 <span id="remainingInvites">0</span> 人</span>
@@ -1726,7 +1760,7 @@
                                     <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">🎬 面试视频回放</span>
                                     <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">📆 报告永久保存</span>
                                     <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">✍️ 全文复制</span>
-                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">💾 导出PDF/WORD</span>
+                                    <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">💾 导出PDF</span>
                                     <span style="background:#fff;border-radius:12px;padding:2px 8px;font-size:11px;color:#666;">✨ 无水印</span>
                                 </div>
                             </div>`;
@@ -1737,7 +1771,9 @@
                         html += data.items.map(item => {
                             let nameText = item.product_name || '次数包';
                             let timesText = '';
-                            if (item.review_times > 0 && item.mock_times > 0) {
+                            if (item.resume_eval_times > 0) {
+                                timesText = `评估 ${item.resume_eval_times}次`;
+                            } else if (item.review_times > 0 && item.mock_times > 0) {
                                 timesText = `复盘 ${item.review_times}次 + 模拟 ${item.mock_times}次`;
                             } else if (item.review_times > 0) {
                                 timesText = `复盘 ${item.review_times}次`;
@@ -1749,7 +1785,7 @@
                             let badgesHtml = '';
                             if (item.badges && item.badges.length > 0) {
                                 const badgeHtmls = item.badges.map(b => `<span class="badge">${b}</span>`).join(' ');
-                                badgesHtml = `<div class="quota-detail" style="margin-top: 4px;">${badgeHtmls}</div>`;
+                                badgesHtml = `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;border-top:1px solid #f0f0f0;padding-top:8px;">${badgeHtmls}</div>`;
                             }
                             return `
                                 <div class="quota-item">
@@ -1870,25 +1906,28 @@
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').innerText;
             if (code && code !== '加载中...' && code !== '获取失败') {
-                const shareText = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
 
-https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
-                    showInfo('邀请文案已复制，快去分享给好友吧！');
+                    showToast('邀请文案已复制，快去分享给好友吧！');
                 }).catch(() => {
-                    showInfo('复制失败，请手动复制');
+                    showToast('复制失败，请手动复制');
                 });
             }
         }
@@ -1896,25 +1935,28 @@ https://represents-collection-raw-york.trycloudflare.com?invite=${code}
         function shareInvite() {
             const code = document.getElementById('inviteCode').innerText;
             if (!code || code === '加载中...' || code === '获取失败') {
-                showInfo('请先登录获取邀请码');
+                showToast('请先登录获取邀请码');
                 return;
             }
             const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
-            const text = `🎁兄弟/姐妹，我用的面试复盘神器推荐给你！
+            const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。
+还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
-🔥 新用户专享：0元体验专业复盘
+📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
+🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
+⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
+💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
+🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-我的邀请码：${code}
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接领取福利
+👇 点击链接立即领取 ${url}
 
-${url}
+📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
-（注册时填写邀请码，双方各得1次免费专业复盘）
-
-✨让每一次面试都有回响，助你拿下心仪Offer！`;
+✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
@@ -1933,13 +1975,13 @@ ${url}
             const shareText = `${text}`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(shareText).then(() => {
-                    showInfo('分享内容已复制到剪贴板，快去粘贴给好友吧！');
+                    showToast('分享内容已复制到剪贴板，快去粘贴给好友吧！');
                 }).catch(err => {
                     console.error('复制失败:', err);
-                    showInfo('复制失败，请手动复制');
+                    showToast('复制失败，请手动复制');
                 });
             } else {
-                showInfo('请手动复制：' + shareText);
+                showToast('请手动复制：' + shareText);
             }
         }
 
@@ -1973,20 +2015,20 @@ ${url}
                     currentUser.nickname = newNickname;
                     updateUI();
                     closeModal();
-                    showInfo('昵称修改成功');
+                    showToast('昵称修改成功');
                 } else {
-                    showInfo(data.message || '修改失败');
+                    showToast(data.message || '修改失败');
                 }
             } catch (error) {
                 console.error('保存失败:', error);
-                showInfo('网络错误');
+                showToast('网络错误');
             }
         }
 
         async function savePassword() {
             const newPassword = document.getElementById('editPasswordInput').value;
             if (!newPassword || newPassword.length < 6) {
-                showInfo('密码至少6位');
+                showToast('密码至少6位');
                 return;
             }
             try {
@@ -1999,13 +2041,13 @@ ${url}
                     currentUser.has_password = true;
                     updateUI();
                     closeModal();
-                    showInfo('密码设置成功');
+                    showToast('密码设置成功');
                 } else {
-                    showInfo(data.message || '密码设置失败');
+                    showToast(data.message || '密码设置失败');
                 }
             } catch (error) {
                 console.error('保存失败:', error);
-                showInfo('网络错误');
+                showToast('网络错误');
             }
         }
 
@@ -2062,9 +2104,9 @@ ${url}
                 const res = await fetchWithAuth('/api/password/reset/send_code', { method: 'POST' });
                 const data = await res.json();
                 if (data.success) {
-                    showInfo('验证码已发送');
+                    showToast('验证码已发送');
                 } else {
-                    showInfo(data.message || '发送失败');
+                    showToast(data.message || '发送失败');
                     resetCodeCountdown = 0;
                     btn.textContent = '获取验证码';
                     btn.disabled = false;
@@ -2073,7 +2115,7 @@ ${url}
                 }
             } catch (error) {
                 console.error('发送验证码失败:', error);
-                showInfo('网络错误');
+                showToast('网络错误');
                 resetCodeCountdown = 0;
                 btn.textContent = '获取验证码';
                 btn.disabled = false;
@@ -2087,11 +2129,11 @@ ${url}
             const password = document.getElementById('resetPasswordInput').value;
 
             if (!code) {
-                showInfo('请输入验证码');
+                showToast('请输入验证码');
                 return;
             }
             if (!password || password.length < 6) {
-                showInfo('密码至少6位');
+                showToast('密码至少6位');
                 return;
             }
 
@@ -2103,13 +2145,13 @@ ${url}
                 const data = await res.json();
                 if (data.success) {
                     closeResetPasswordModal();
-                    showInfo('密码重置成功');
+                    showToast('密码重置成功');
                 } else {
-                    showInfo(data.message || '重置失败');
+                    showToast(data.message || '重置失败');
                 }
             } catch (error) {
                 console.error('重置密码失败:', error);
-                showInfo('网络错误');
+                showToast('网络错误');
             }
         }
 
@@ -2240,38 +2282,63 @@ ${url}
             return div.innerHTML;
         }
 
-        function showInfo(message) {
-            const infoBox = document.createElement('div');
-            infoBox.style.cssText = `
-                position: fixed;
-                top: 50px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: white;
-                color: #333;
-                padding: 12px 20px;
-                border-radius: 12px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-                z-index: 10000;
-                font-size: 12px;
-                text-align: center;
-                animation: slideDown 0.3s ease-out;
-                border: 1px solid #e0e0e0;
-            `;
-            const style = document.createElement('style');
-            style.textContent = `@keyframes slideDown{from{transform:translate(-50%,-30px);opacity:0;}to{transform:translate(-50%,0);opacity:1;}}`;
-            document.head.appendChild(style);
-            infoBox.textContent = message;
-            document.body.appendChild(infoBox);
-            setTimeout(() => {
-                infoBox.style.opacity = '0';
-                infoBox.style.transform = 'translate(-50%, -30px)';
-                infoBox.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                setTimeout(() => {
-                    document.body.removeChild(infoBox);
-                    document.head.removeChild(style);
-                }, 300);
-            }, 2000);
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
+        }
+        function showToast(message) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast';
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            const type = getToastType(message);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
 
         function logout() {
@@ -2457,14 +2524,16 @@ ${url}
                     <div id="posterInviteCode" style="font-size: 32px; font-weight: bold; letter-spacing: 4px;">XXXXXX</div>
                 </div>
                 <div style="text-align: left; font-size: 13px; opacity: 0.9; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">
-                    <div>🎁兄弟/姐妹，我用的面试复盘神器推荐给你！</div>
-                    <div style="margin-top: 8px;">上传面试录音或面经，资深面试官帮你逐题优化，还能模拟真实面试。</div>
-                    <div style="margin-top: 8px;">🔥 新用户专享：0元体验专业复盘</div>
-                    <div style="margin-top: 8px;">我的邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
-                    <div style="margin-top: 8px;">👇 点击链接领取福利</div>
+                    <div>🎁 兄弟/姐妹，这个面试神器真的绝了！</div>
+                    <div style="margin-top: 8px;">📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！</div>
+                    <div style="margin-top: 8px;">🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理！</div>
+                    <div style="margin-top: 8px;">⚡ 极速复盘 — 原来花半天，现在几分钟搞定🚀</div>
+                    <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）</div>
+                    <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
+                    <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px; font-size: 11px;">https://represents-collection-raw-york.trycloudflare.com?invite=XXXXXX</div>
-                    <div style="margin-top: 8px;">（注册时填写邀请码，双方各得1次免费专业复盘）</div>
-                    <div style="margin-top: 8px;">✨让每一次面试都有回响，助你拿下心仪Offer！</div>
+                    <div style="margin-top: 8px;">📌 填我的邀请码注册，你得1次复盘+2次评估+10面豆 ❤️</div>
+                    <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>
                 <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">
                     长按识别二维码或输入邀请码注册
@@ -2574,7 +2643,7 @@ ${url}
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>

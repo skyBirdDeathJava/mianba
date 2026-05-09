@@ -173,6 +173,25 @@
             font-size: 18px;
             color: #5f6368;
         }
+        .hero-sub {
+            font-size: 16px !important;
+            color: #666 !important;
+            margin-top: 4px;
+        }
+        .hero-trust {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #5f6368;
+            flex-wrap: wrap;
+        }
+        .hero-divider {
+            color: #ddd;
+            font-size: 14px;
+        }
 
         /* 剩余次数卡片（增加紧迫感） */
         .stats-summary {
@@ -263,6 +282,41 @@
         .package-name { font-size: 24px; font-weight: 700; margin-bottom: 8px; text-align: center; }
         .package-price { font-size: 42px; font-weight: 800; color: #ff6b6b; margin-bottom: 8px; text-align: center; }
         .package-price small { font-size: 16px; font-weight: 500; }
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .price-row .package-price {
+            margin-bottom: 0;
+        }
+        .original-price {
+            font-size: 18px;
+            color: #bbb;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+        .discount-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-left: 2px;
+        }
+        .price-revert-note {
+            text-align: center;
+            font-size: 11px;
+            color: #ff6b6b;
+            font-weight: 500;
+            margin-top: 2px;
+            margin-bottom: 8px;
+        }
         .package-desc {
             color: #666;
             margin-bottom: 20px;
@@ -380,6 +434,8 @@
         @media (max-width: 768px) {
             .navbar { padding: 15px 20px; }
             .hero-title h1 { font-size: 28px; }
+            .hero-trust { font-size: 12px; gap: 6px; }
+            .hero-divider { display: none; }
             .stats-summary { flex-direction: column; align-items: stretch; }
             .stat-item { justify-content: space-between; }
             .pricing-grid { gap: 20px; }
@@ -512,15 +568,29 @@
             position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            background: #333;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 24px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
             font-size: 14px;
             z-index: 3000;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
@@ -790,6 +860,181 @@
             max-height: 250px;
         }
     }
+
+    /* ===== 实时购买浮窗 ===== */
+    .live-notification {
+        position: fixed;
+        bottom: 100px;
+        left: 24px;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(12px);
+        border: 1px solid #ffe0b2;
+        border-radius: 16px;
+        padding: 12px 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 320px;
+        font-size: 13px;
+        color: #333;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+    }
+    .live-notification.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+    .live-info { line-height: 1.4; }
+    .live-name { font-weight: 600; color: #e65100; }
+    .live-action { color: #666; }
+    .live-product { color: #ff6b6b; font-weight: 600; }
+
+    /* ===== 套餐对比横条 ===== */
+    .compare-bar {
+        background: white;
+        border-radius: 20px;
+        padding: 16px 20px;
+        margin-bottom: 32px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        border: 1px solid #f0f0f0;
+    }
+    .compare-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+    .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 8px;
+    }
+    .compare-item {
+        text-align: center;
+        padding: 12px 6px;
+        border-radius: 14px;
+        background: #fff5f5;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid #ffe0e0;
+    }
+    .compare-item:hover {
+        background: #ffe8e8;
+        transform: translateY(-2px);
+    }
+    .compare-item.highlight {
+        background: linear-gradient(135deg, #fff0e0, #ffdbdb);
+        border: 1px solid #ffb3b3;
+    }
+    .compare-item-name {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 4px;
+    }
+    .compare-item-price {
+        font-size: 18px;
+        font-weight: 800;
+        color: #ff6b6b;
+    }
+    .compare-item-unit {
+        font-size: 11px;
+        color: #2e7d32;
+        font-weight: 600;
+    }
+    .compare-item-save {
+        font-size: 10px;
+        color: #ff6b6b;
+        font-weight: 600;
+        background: #fff0e0;
+        border-radius: 8px;
+        padding: 1px 6px;
+        display: inline-block;
+        margin-top: 2px;
+    }
+    .compare-item-label {
+        font-size: 10px;
+        color: #999;
+        margin-top: 2px;
+    }
+    @media (max-width: 768px) {
+        .live-notification { left: 12px; bottom: 80px; max-width: 260px; font-size: 12px; padding: 10px 14px; }
+        .compare-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    }
+
+    /* 关闭确认弹窗 */
+    .close-confirm-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 10001;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .close-confirm-box {
+        background: white;
+        border-radius: 20px;
+        padding: 28px 24px;
+        max-width: 340px;
+        width: 85%;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        animation: confirmPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes confirmPop {
+        0% { transform: scale(0.8); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .confirm-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #e65100;
+        margin-bottom: 8px;
+    }
+    .confirm-desc {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 6px;
+    }
+    .confirm-price {
+        font-size: 28px;
+        font-weight: 800;
+        color: #ff6b6b;
+        margin: 12px 0;
+    }
+    .confirm-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .confirm-btn-leave {
+        background: #f5f5f5;
+        color: #999;
+        border: none;
+        padding: 12px;
+        border-radius: 40px;
+        font-size: 15px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .confirm-btn-pay {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 40px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -832,8 +1077,56 @@
     <div class="container">
         <!-- 激励主标题 -->
         <div class="hero-title">
-            <h1>🚀 面试进阶套餐</h1>
-            <p>选择你的进阶方案，开启Offer之路</p>
+            <h1><span style="background: none; background-clip: unset; color: #1a1a2e; -webkit-background-clip: unset;">🚀</span> 面试进阶套餐</h1>
+            <p class="hero-sub">🔥 已有 <strong id="buyerCount" style="color:#ff6b6b;">1,086</strong> 人选择面吧套餐，每一次复盘都离 Offer 更近一步</p>
+            <div class="hero-trust">
+                <span>🎙️ 面试录音深度复盘</span>
+                <span class="hero-divider">|</span>
+                <span>🤖 AI面试官逐题实战</span>
+                <span class="hero-divider">|</span>
+                <span>💬 好评如潮 · 98%用户推荐</span>
+            </div>
+        </div>
+
+        <!-- 今日限时倒计时 -->
+        <div style="text-align:center;margin-bottom:16px;">
+            <span style="display:inline-block;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:white;padding:8px 20px;border-radius:40px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.3);">
+                🔥 今日限时特惠 · 距离今日结束还剩 <span id="countdown" style="font-size:18px;font-weight:800;">--:--:--</span>
+            </span>
+        </div>
+
+        <!-- 套餐对比横条 -->
+        <div class="compare-bar">
+            <div class="compare-title">💡 复盘套餐对比 · 买越多省越多</div>
+            <div class="compare-grid">
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=single_30min]').scrollIntoView({behavior:'smooth',block:'center'});this.closest('.compare-bar').style.display='none'">
+                    <div class="compare-item-name">单次体验</div>
+                    <div class="compare-item-price">¥12.9</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-label">1次深度复盘</div>
+                </div>
+                <div class="compare-item highlight" onclick="document.querySelector('[data-product-id=pack5]').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">精选5次复盘</div>
+                    <div class="compare-item-price">¥7.98</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-save">省¥24.6</div>
+                    <div class="compare-item-label">🔥 最受欢迎</div>
+                </div>
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=pack10]').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">尊享10次复盘</div>
+                    <div class="compare-item-price">¥7.99</div>
+                    <div class="compare-item-unit">/次</div>
+                    <div class="compare-item-save">省¥59.1</div>
+                    <div class="compare-item-label">量大管饱</div>
+                </div>
+                <div class="compare-item" onclick="document.querySelector('[data-product-id=monthly]').scrollIntoView({behavior:'smooth',block:'center'});">
+                    <div class="compare-item-name">月卡会员</div>
+                    <div class="compare-item-price">¥79.9</div>
+                    <div class="compare-item-unit">/月</div>
+                    <div class="compare-item-save">每天都能用</div>
+                    <div class="compare-item-label">👑 不限次数</div>
+                </div>
+            </div>
         </div>
 
         <!-- 剩余次数卡片 - 增加紧迫感 -->
@@ -876,7 +1169,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -893,12 +1186,12 @@
                     <div class="package-desc">1次复盘 · 30天有效</div>
                     <div class="unit-price">单次仅 ¥6.9</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次专家复盘</span></li>
+                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
                         <li><span class="premium-feature">⏱️ 录音时长最长30分钟</span></li>
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -920,7 +1213,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -942,7 +1235,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -966,7 +1259,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -980,7 +1273,12 @@
                 <div class="pricing-card" data-product-id="pack5" data-type="times" data-price="39.9" data-times="5" data-max-duration="90">
                     <div class="popular-badge">🔥 最受欢迎 · 限时热卖</div>
                     <div class="package-name">精选5次复盘</div>
-                    <div class="package-price">¥39.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥39.9</div>
+                        <span class="original-price">¥64.5</span>
+                        <span class="discount-tag">省¥24.6</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次复盘 · 90天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.98</div>
                     <ul class="package-features">
@@ -990,7 +1288,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1003,7 +1301,12 @@
                 <!-- 尊享10次包 -->
                 <div class="pricing-card" data-product-id="pack10" data-type="times" data-price="69.9" data-times="10" data-max-duration="90">
                     <div class="package-name">尊享10次复盘</div>
-                    <div class="package-price">¥69.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥69.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥59.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次复盘 · 180天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.99</div>
                     <ul class="package-features">
@@ -1013,7 +1316,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1048,7 +1351,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1061,7 +1364,12 @@
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
                     <div class="popular-badge">🔥 高性价比 · 限时热卖</div>
                     <div class="package-name">进阶5次模拟</div>
-                    <div class="package-price">¥49.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥49.9</div>
+                        <span class="original-price">¥64.5</span>
+                        <span class="discount-tag">省¥14.6</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次模拟 · 90天有效</div>
                     <div class="unit-price">相当于每次仅 ¥9.98</div>
                     <ul class="package-features">
@@ -1072,7 +1380,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1084,7 +1392,12 @@
                 </div>
                 <div class="pricing-card" data-product-id="mock_pack10" data-type="mock" data-price="79.9" data-times="10">
                     <div class="package-name">精英10次模拟</div>
-                    <div class="package-price">¥79.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥79.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥49.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次模拟 · 180天有效</div>
                     <div class="unit-price">相当于每次仅 ¥7.99</div>
                     <ul class="package-features">
@@ -1095,7 +1408,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1119,9 +1432,14 @@
             <div class="pricing-grid">
                 <div class="pricing-card" data-product-id="bundle_1" data-type="bundle" data-price="19.9" data-review-times="1" data-mock-times="1">
                     <div class="package-name">初试锋芒</div>
-                    <div class="package-price">¥19.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥19.9</div>
+                        <span class="original-price">¥25.8</span>
+                        <span class="discount-tag">省¥5.9</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">1次复盘 + 1次模拟 · 30天有效</div>
-                    <div class="unit-price">组合价更省</div>
+                    <div class="unit-price">单次仅 ¥9.9</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
@@ -1133,7 +1451,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1146,7 +1464,12 @@
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
                     <div class="package-name">实力进阶</div>
-                    <div class="package-price">¥85.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥85.9</div>
+                        <span class="original-price">¥129</span>
+                        <span class="discount-tag">省¥43.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">5次复盘 + 5次模拟 · 90天有效</div>
                     <div class="unit-price">单次仅 ¥8.59</div>
                     <ul class="package-features">
@@ -1160,7 +1483,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1172,7 +1495,12 @@
                 </div>
                 <div class="pricing-card" data-product-id="bundle_10" data-type="bundle" data-price="135.9" data-review-times="10" data-mock-times="10">
                     <div class="package-name">王者之路</div>
-                    <div class="package-price">¥135.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥135.9</div>
+                        <span class="original-price">¥258</span>
+                        <span class="discount-tag">省¥122.1</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">10次复盘 + 10次模拟 · 180天有效</div>
                     <div class="unit-price">单次仅 ¥6.8</div>
                     <ul class="package-features">
@@ -1186,7 +1514,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <div class="quantity-selector">
@@ -1225,7 +1553,7 @@
                         <li>📊 问答对提取</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <button class="btn-buy" onclick="buyPackage(this)">🧪 测试购买</button>
@@ -1233,9 +1561,14 @@
                 <!-- 月度会员 -->
                 <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="79.9">
                     <div class="package-name">面侠·月卡</div>
-                    <div class="package-price">¥79.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥79.9</div>
+                        <span class="original-price">¥99.9</span>
+                        <span class="discount-tag">省¥20.0</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">30天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥1/次</div>
+                    <div class="unit-price">约 ¥1.33/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1247,7 +1580,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
@@ -1256,9 +1589,14 @@
                 <div class="pricing-card" data-product-id="quarterly" data-type="membership" data-price="199.9">
                     <div class="popular-badge">⭐ 热销推荐 · 限时特惠</div>
                     <div class="package-name">面师·季卡</div>
-                    <div class="package-price">¥199.9</div>
+                    <div class="price-row">
+                        <div class="package-price">¥199.9</div>
+                        <span class="original-price">¥299.7</span>
+                        <span class="discount-tag">省¥99.8</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">90天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.72/次</div>
+                    <div class="unit-price">约 ¥1.11/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1270,7 +1608,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
@@ -1278,9 +1616,14 @@
                 <!-- 年度会员 -->
                 <div class="pricing-card" data-product-id="annual" data-type="membership" data-price="599">
                     <div class="package-name">面尊·年卡</div>
-                    <div class="package-price">¥599</div>
+                    <div class="price-row">
+                        <div class="package-price">¥599</div>
+                        <span class="original-price">¥1198.8</span>
+                        <span class="discount-tag">省¥599.8</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">365天有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.55/次</div>
+                    <div class="unit-price">约 ¥0.82/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1293,17 +1636,22 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
                 <!-- 终身会员 -->
-                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="1499">
+                <div class="pricing-card" data-product-id="lifetime" data-type="membership" data-price="1999">
                     <div class="package-name">面神·终身</div>
-                    <div class="package-price">¥1499</div>
+                    <div class="price-row">
+                        <div class="package-price">¥1999</div>
+                        <span class="original-price">¥3594</span>
+                        <span class="discount-tag">省¥1595</span>
+                    </div>
+                    <div class="price-revert-note">⏰ 优惠即将到期，过后恢复原价</div>
                     <div class="package-desc">永久有效 · 每日复盘1次+模拟1次</div>
-                    <div class="unit-price">约 ¥0.41/次</div>
+                    <div class="unit-price">约 ¥0.55/次</div>
                     <ul class="package-features">
                         <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
                         <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
@@ -1317,7 +1665,7 @@
                         <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF/WORD</li>
+                        <li>💾 导出PDF</li>
                         <li>✨ 无水印</li>
                     </ul>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
@@ -1418,6 +1766,9 @@
             const originalText = btn.innerText;
             btn.disabled = true;
             btn.innerText = '创建订单...';
+            // 记录最后一次点击的按钮，供弹窗关闭时恢复
+            window._lastBuyBtn = btn;
+            window._lastBuyBtnText = originalText;
             try {
                 const res = await fetchWithAuth('/api/create_order', {
                     method: 'POST',
@@ -1443,6 +1794,47 @@
             }
         }
 
+        function showCloseConfirm(el) {
+            const modal = el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            // 从弹窗中获取价格
+            const priceEl = modal.querySelector('.payment-modal-price');
+            const priceText = priceEl ? priceEl.textContent : '';
+            
+            // 创建确认遮罩
+            const confirmOverlay = document.createElement('div');
+            confirmOverlay.className = 'close-confirm-overlay';
+            confirmOverlay.innerHTML = `
+                <div class="close-confirm-box">
+                    <div class="confirm-title">💸 确定要放弃吗？</div>
+                    <div class="confirm-desc">优惠即将到期，现在下单享限时特惠价</div>
+                    <div class="confirm-price">${priceText}</div>
+                    <div class="confirm-btns">
+                        <button class="confirm-btn-pay" onclick="this.closest('.close-confirm-overlay').remove()">💪 继续支付</button>
+                        <button class="confirm-btn-leave" onclick="closePaymentModal(this)">确定离开</button>
+                    </div>
+                </div>
+            `;
+            modal.appendChild(confirmOverlay);
+        }
+
+        function closePaymentModal(el) {
+            const confirmOverlay = el.closest('.close-confirm-overlay');
+            const modal = confirmOverlay ? confirmOverlay.closest('.payment-modal-overlay') : el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            // 恢复按钮状态
+            if (window._lastBuyBtn) {
+                window._lastBuyBtn.disabled = false;
+                window._lastBuyBtn.innerText = window._lastBuyBtnText || '🎯 拿下Offer';
+            }
+            // 清理定时器
+            const timerId = modal._intervalId;
+            if (timerId) clearInterval(timerId);
+            const pollId = modal._pollId;
+            if (pollId) clearInterval(pollId);
+            modal.remove();
+        }
+
         function showPaymentModal(orderId, payUrl, price, productType, productId, quantity = 1) {
             let currentPayType = 'wxpay';
             let currentPayUrl = payUrl;
@@ -1454,9 +1846,10 @@
             modal.className = 'payment-modal-overlay';
             modal.innerHTML = `
                 <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow-y: auto;">
-                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;">
+                        <span onclick="showCloseConfirm(this)" style="position: absolute; top: 12px; right: 16px; font-size: 22px; color: #999; cursor: pointer; line-height: 1;">&times;</span>
                         <h2 style="margin-bottom: 20px;" id="payTypeTitle">微信支付</h2>
-                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;">¥${price}</p>
+                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;" class="payment-modal-price">¥${price}</p>
                         <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;" id="qrcodeContainer">
                             <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" id="qrcodeImg">
                         </div>
@@ -1486,6 +1879,7 @@
                     tipEl.innerHTML = '<span style="color:#f44336;">二维码已过期</span>';
                 }
             }, 1000);
+            modal._intervalId = intervalId;
 
             async function switchPayType() {
                 currentPayType = currentPayType === 'wxpay' ? 'alipay' : 'wxpay';
@@ -1525,6 +1919,7 @@
                             }
                         }, 1000);
                         pollInterval = setInterval(pollOrderStatus, 3000);
+                        modal._pollId = pollInterval;
                     } else alert(data.message || '创建订单失败');
                 } catch(e) { alert('网络错误'); }
             }
@@ -1570,12 +1965,15 @@
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         modal.remove();
+                        buyerCount += 1;
+                        updateBuyerCount();
                         alert('支付成功！');
                         location.reload();
                     }
                 } catch(e) { console.error(e); }
             }
             pollInterval = setInterval(pollOrderStatus, 3000);
+            modal._pollId = pollInterval;
         }
 
         async function updateDropdownUser() {
@@ -1611,6 +2009,14 @@
             }
         }
         init();
+
+        let buyerCount = parseInt(localStorage.getItem('buyerCount')) || 1086;
+        function updateBuyerCount() {
+            const el = document.getElementById('buyerCount');
+            if (el) el.textContent = buyerCount.toLocaleString();
+            localStorage.setItem('buyerCount', buyerCount);
+        }
+        updateBuyerCount();
     </script>
 
     <!-- 底部区域 -->
@@ -1621,6 +2027,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>
@@ -1675,6 +2082,15 @@
         </div>
     </div>
 
+    <!-- 实时购买浮窗 -->
+    <div class="live-notification" id="liveNotif">
+        <div class="live-info">
+            <span class="live-name" id="liveName">某某</span>
+            <span class="live-action">刚刚购买了</span>
+            <span class="live-product" id="liveProduct">套餐</span>
+        </div>
+    </div>
+
     <div class="contact-card">
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
@@ -1715,7 +2131,7 @@
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>' +
                     '<div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码" style="width:100%;height:100%;object-fit:contain;"></div>' +
                     '<p style="color:#666;font-size:14px;margin:12px 0;">复制微信号添加客服</p>' +
-                    '<button onclick="copyToClipboard(\'sky2676337659\')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>';
+                    '<button onclick="copyToClipboard(\'mianbar_skybird\')" style="background:#ff6b6b;color:white;border:none;padding:10px 24px;border-radius:20px;cursor:pointer;">复制微信号</button>';
             } else if (type === 'group') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>' +
                     '<div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>' +
@@ -1725,7 +2141,7 @@
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>' +
                     '<p style="color:#666;font-size:14px;margin-bottom:16px;">常见问题解答</p>' +
                     '<div style="text-align:left;margin-top:12px;">' +
-                    '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数。</span></div>' +
+                    '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 如何获得免费复盘次数？</strong><br><span style="color:#666;font-size:13px;">A: 每日签到、邀请好友注册可获得面豆，攒够可兑换复盘次数或简历评估。</span></div>' +
                     '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 录音时长有限制吗？</strong><br><span style="color:#666;font-size:13px;">A: 不同套餐有不同的录音时长限制，月卡最长60分钟，年卡/终身最长180分钟。</span></div>' +
                     '<div style="margin-bottom:12px;"><strong style="color:#333;">Q: 模拟面试如何进行？</strong><br><span style="color:#666;font-size:13px;">A: 选择一份报告即可开始AI模拟面试，1分钟思考+5分钟回答。</span></div>' +
                     '</div>' +
@@ -1751,6 +2167,31 @@
                 showToast('已复制');
             });
         }
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
+        }
         function showToast(msg) {
             let toast = document.getElementById('toast');
             if (!toast) {
@@ -1759,9 +2200,30 @@
                 toast.className = 'toast';
                 document.body.appendChild(toast);
             }
-            toast.textContent = msg;
+            const icon = getToastIcon(msg);
+            const type = getToastType(msg);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2000);
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
         function submitFeedback() {
             const text = document.getElementById('feedbackText').value.trim();
@@ -1797,6 +2259,135 @@
                 closeQrModal();
             }
         });
+
+        // ===== 实时购买浮窗 =====
+        const liveNames = [
+            "爱喝奶茶的猫", "正在找工作中…", "Offer到手就改名",
+            "面试小白求带", "等等等offer", "今天也不想上班",
+            "卷王本卷", "简历已投100+", "面经收割机",
+            "HR快看看我", "打工人冲鸭", "这个坑我占了",
+            "上岸ing", "offer快来鸭", "面试必胜客",
+            "不想再面试了", "大厂等我", "今天也要加油鸭",
+            "Recruiter看看我", "躺平但没完全躺",
+            "努力攒面豆", "字节等我", "阿里我来了",
+            "腾讯期待ing", "面霸养成中", "菜鸟想起飞",
+            "Offer收割机", "面试一次过", "不想当咸鱼",
+            "冲就完了", "好运来来来", "拿下大厂SP",
+            "许愿神仙Offer", "每天进步一点点", "复盘上瘾",
+            "牛客常驻选手", "刷题到天明", "面经收藏家",
+            "周周有面试", "这周能上岸", "Offer快来碗里",
+            "拒绝焦虑", "好好准备面试", "下次一定过",
+            "社恐面试中", "假装很淡定", "其实很紧张",
+            "背完八股就去", "算法还没刷完", "项目深挖中",
+            "模拟面试ing", "录音复盘选手"
+        ];
+        const liveProducts = [
+            { name: "快速复盘" },
+            { name: "标准复盘" },
+            { name: "高级复盘" },
+            { name: "深度复盘" },
+            { name: "精选5次复盘" },
+            { name: "尊享10次复盘" },
+            { name: "模拟体验" },
+            { name: "进阶5次模拟" },
+            { name: "精英10次模拟" },
+            { name: "初试锋芒组合包" },
+            { name: "实力进阶组合包" },
+            { name: "王者之路组合包" },
+            { name: "面侠·月卡" },
+            { name: "面师·季卡" },
+            { name: "面尊·年卡" },
+            { name: "面神·终身" },
+            { name: "简历评估服务" },
+            { name: "专家复盘" }
+        ];
+        // 记录已展示过的组合，避免重复
+        const shownCombos = new Set();
+        
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+        
+        function initShuffledCombos() {
+            const shuffledNames = shuffleArray([...liveNames]);
+            const shuffledProducts = shuffleArray([...liveProducts]);
+            const total = Math.min(shuffledNames.length * shuffledProducts.length, 200);
+            const combos = [];
+            // 先确保每个名字和每个商品至少配对一次（尽可能）
+            for (let round = 0; round < 3 && combos.length < total; round++) {
+                for (const n of shuffledNames) {
+                    for (const p of shuffledProducts) {
+                        const key = `${n}_${p.name}`;
+                        if (!shownCombos.has(key) && combos.length < total) {
+                            combos.push({ nick: n, product: p.name });
+                            shownCombos.add(key);
+                        }
+                    }
+                }
+            }
+            return shuffleArray(combos);
+        }
+        
+        let pendingCombos = initShuffledCombos();
+        
+        function showLiveNotification() {
+            const el = document.getElementById('liveNotif');
+            if (!el) { setTimeout(showLiveNotification, 1000); return; }
+            const nameEl = document.getElementById('liveName');
+            const productEl = document.getElementById('liveProduct');
+            
+            // 如果所有组合都用完了，重新打乱生成一批
+            if (pendingCombos.length === 0) {
+                pendingCombos = initShuffledCombos();
+            }
+            
+            const combo = pendingCombos.pop();
+            const timeAgo = '刚刚';
+            
+            nameEl.textContent = combo.nick;
+            productEl.textContent = combo.product;
+            el.querySelector('.live-action').textContent = `${timeAgo}购买了`;
+            
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            
+            clearTimeout(el._hideTimer);
+            el._hideTimer = setTimeout(() => el.classList.remove('show'), 5000);
+            
+            // 联动买家数 +1
+            let bc = parseInt(localStorage.getItem('buyerCount')) || 1086;
+            bc += 1;
+            localStorage.setItem('buyerCount', bc);
+            const bcEl = document.getElementById('buyerCount');
+            if (bcEl) bcEl.textContent = bc.toLocaleString();
+            
+            // 随机 3~6 分钟后显示下一条
+            setTimeout(showLiveNotification, Math.floor(Math.random() * 180000) + 180000);
+        }
+        // 页面加载后 3 秒先显示第一条
+        setTimeout(showLiveNotification, 3000);
+
+        // ===== 今日限时倒计时（每日重置） =====
+        function updateCountdown() {
+            const el = document.getElementById('countdown');
+            if (!el) return;
+            const now = new Date();
+            const end = new Date(now);
+            end.setHours(24, 0, 0, 0);
+            const diff = end - now;
+            if (diff <= 0) { el.textContent = '00:00:00'; return; }
+            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+            el.textContent = `${h}:${m}:${s}`;
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
     </script>
 </body>
 </html>

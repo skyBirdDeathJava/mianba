@@ -13,5 +13,8 @@ alibabacloud-tea-util
 websockets
 httpx
 pdfplumber
+python-docx
+
+cryptography
 
 qwen3-asr-toolkit

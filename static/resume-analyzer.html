@@ -572,6 +572,40 @@
             margin-bottom: 24px;
         }
 
+        /* 可爱的 Toast 提示 */
+        .toast-tip {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #fff8f0;
+            border: 1px solid #ffe0b2;
+            border-radius: 16px;
+            padding: 14px 24px;
+            box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+            z-index: 99999;
+            font-size: 15px;
+            color: #e65100;
+            line-height: 1.6;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        .toast-tip .toast-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .toast-tip.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         @media (max-width: 768px) {
             .grid-2 {
                 grid-template-columns: 1fr;
@@ -1411,6 +1445,9 @@
         </div>
     </div>
 
+    <!-- Toast 提示 -->
+    <div id="toastTip" class="toast-tip"></div>
+
     <!-- 悬浮联系卡片 -->
     <div class="contact-card">
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
@@ -1537,7 +1574,13 @@
             }, false);
         }
 
-        document.addEventListener('DOMContentLoaded', initDragDrop);
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!localStorage.getItem('token')) {
+                window.location.href = '/home.html';
+                return;
+            }
+            initDragDrop();
+        });
 
         function handleFileSelect(event) {
             const file = event.target.files[0];
@@ -1585,6 +1628,9 @@
             try {
                 const response = await fetch('/api/resume-analyzer/analyze', {
                     method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
                     body: formData
                 });
 
@@ -1592,6 +1638,9 @@
 
                 if (result.success) {
                     showResult(result.data, selectedFile.name);
+                } else if (response.status === 402) {
+                    showToast('😊 哎呀～简历评估次数用完了呢！去「兑换中心」用20颗面豆就能换一次，或者每天签到攒面豆哦～');
+                    resetToUpload();
                 } else {
                     alert('分析失败: ' + (result.detail || '未知错误'));
                     resetToUpload();
@@ -1901,6 +1950,31 @@
                 closeQrModal();
             }
         });
+
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/请先登录|请先.*登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function showToast(msg) {
+            const el = document.getElementById('toastTip');
+            if (!el) return;
+            const icon = getToastIcon(msg);
+            el.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.remove('show'), 4000);
+        }
     </script>
 </body>
 </html>

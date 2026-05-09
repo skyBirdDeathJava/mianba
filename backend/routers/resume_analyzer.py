@@ -8,8 +8,9 @@ from datetime import datetime
 from services.llm_service import call_deepseek_v4_flash
 from utils.helpers import extract_json_from_text, safe_json_loads
 from config import TEMP_DIR
-from auth import get_current_user_optional
+from auth import get_current_user_optional, get_current_user
 from database import get_db
+from services.quota_service import has_quota, check_and_deduct_resume_eval
 
 router = APIRouter(prefix="/api/resume-analyzer", tags=["简历分析"])
 
@@ -230,9 +231,13 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 async def analyze_resume(
     resume_file: UploadFile = File(...),
     jd_text: str = Form(""),
-    user: dict = Depends(get_current_user_optional)
+    user: dict = Depends(get_current_user)
 ):
-    """上传简历并分析"""
+    """上传简历并分析（需登录，消耗1次简历评估配额）"""
+    # 检查是否有简历评估配额
+    if not has_quota(user["user_id"], "resume_eval"):
+        raise HTTPException(status_code=402, detail="简历评估次数不足，请完成签到或使用面豆兑换")
+    
     # 验证文件类型
     if not resume_file.filename.lower().endswith('.pdf'):
         raise HTTPException(status_code=400, detail="仅支持PDF格式简历")
@@ -310,33 +315,35 @@ async def analyze_resume(
         except:
             pass
         
-        # 如果用户已登录，保存评估记录到数据库
+        # 扣减简历评估配额
+        check_and_deduct_resume_eval(user["user_id"])
+        
+        # 保存评估记录到数据库
         saved_record_id = None
-        if user:
-            try:
-                record_id = str(uuid.uuid4())
-                now = datetime.now()
-                summary = analysis_result.get("overall_evaluation", "")[:200]
-                with get_db() as conn:
-                    cursor = conn.cursor()
-                    sql = """INSERT INTO resume_evaluation_records 
-                             (record_id, user_id, original_filename, position_type, total_score, summary, result_json, created_at)
-                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"""
-                    cursor.execute(sql, [
-                        record_id,
-                        user["user_id"],
-                        resume_file.filename,
-                        position_type,
-                        analysis_result.get("total_score", 70),
-                        summary,
-                        json.dumps(analysis_result, ensure_ascii=False),
-                        now
-                    ])
-                    conn.commit()
-                    saved_record_id = record_id
-                    print(f"[INFO] Saved evaluation record: {record_id}")
-            except Exception as e:
-                print(f"[ERROR] Failed to save evaluation record: {e}")
+        try:
+            record_id = str(uuid.uuid4())
+            now = datetime.now()
+            summary = analysis_result.get("overall_evaluation", "")[:200]
+            with get_db() as conn:
+                cursor = conn.cursor()
+                sql = """INSERT INTO resume_evaluation_records 
+                         (record_id, user_id, original_filename, position_type, total_score, summary, result_json, created_at)
+                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"""
+                cursor.execute(sql, [
+                    record_id,
+                    user["user_id"],
+                    resume_file.filename,
+                    position_type,
+                    analysis_result.get("total_score", 70),
+                    summary,
+                    json.dumps(analysis_result, ensure_ascii=False),
+                    now
+                ])
+                conn.commit()
+                saved_record_id = record_id
+                print(f"[INFO] Saved evaluation record: {record_id}")
+        except Exception as e:
+            print(f"[ERROR] Failed to save evaluation record: {e}")
         
         # 返回结果
         return {
@@ -358,7 +365,7 @@ async def analyze_resume(
 @router.get("/history")
 async def get_history_list(
     page: int = 1,
-    page_size: int = 20,
+    page_size: int = 999,
     user: dict = Depends(get_current_user_optional)
 ):
     """获取历史评估记录列表"""

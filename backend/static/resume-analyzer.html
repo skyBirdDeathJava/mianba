@@ -469,45 +469,111 @@
         .loading-section {
             display: none;
             text-align: center;
-            padding: 60px 20px;
+            padding: 80px 20px;
         }
         .loading-section.show { display: block; }
         .loading-spinner {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 30px;
-            border: 5px solid #ffe0e0;
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 36px;
+        }
+        .loading-spinner-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid #f0f0f0;
             border-top-color: #ff6b6b;
             border-right-color: #ff8a80;
+            animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .loading-spinner-ring-2 {
+            position: absolute;
+            inset: 8px;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite, pulse 1.5s ease-in-out infinite;
+            border: 3px solid transparent;
+            border-bottom-color: #ee5a24;
+            border-left-color: #f97316;
+            animation: spin 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+        }
+        .loading-spinner-inner {
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            animation: breathe 2s ease-in-out infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.1) rotate(180deg); }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
         .loading-text {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             color: #1a1a2e;
-            margin-bottom: 12px;
-            animation: fadeInUp 0.6s ease-out;
+            margin-bottom: 8px;
+            animation: fadeInUp 0.5s ease-out;
         }
-        .loading-subtext { 
-            color: #5f6368; 
-            font-size: 18px;
-            animation: fadeInUp 0.6s ease-out 0.2s both;
+        .loading-subtext {
+            color: #999;
+            font-size: 15px;
+            margin-bottom: 28px;
+            animation: fadeInUp 0.5s ease-out 0.15s both;
+        }
+        .loading-progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .loading-progress-bar {
+            width: 48px;
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .loading-progress-bar-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            border-radius: 4px;
+            animation: progressFill 2.5s ease-in-out infinite;
+        }
+        .loading-progress-bar:nth-child(2) .loading-progress-bar-inner { animation-delay: 0.3s; }
+        .loading-progress-bar:nth-child(3) .loading-progress-bar-inner { animation-delay: 0.6s; }
+        .loading-progress-bar:nth-child(4) .loading-progress-bar-inner { animation-delay: 0.9s; }
+        .loading-progress-bar:nth-child(5) .loading-progress-bar-inner { animation-delay: 1.2s; }
+        @keyframes progressFill {
+            0% { width: 0%; }
+            50% { width: 100%; }
+            100% { width: 0%; }
+        }
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
         }
         @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* 结果页面 */
@@ -1188,7 +1254,7 @@
     <div class="main-content">
         <div class="page-header">
             <h1>&#10004; 简历智能评估</h1>
-            <p>深度诊断你的简历，精准定位问题，让HR/面试官眼前一亮</p>
+            <p>深度诊断你的简历，精准定位问题，让HR和面试官眼前一亮</p>
         </div>
 
         <div id="uploadSection">
@@ -1239,6 +1305,7 @@
                     </h2>
                     <span id="historyToggle" class="history-toggle">&#9660;</span>
                 </div>
+                <input type="text" id="historySearch" placeholder="🔍 搜索文件名..." style="width:100%; padding:8px 12px; border:1px solid #e0e0e0; border-radius:20px; margin:12px 0; display:none;" oninput="filterHistory()">
                 <div id="historyList" class="history-list" style="display:none;"></div>
                 <div id="historyEmpty" class="history-empty" style="display:none;">
                     <div style="color:#999;padding:20px;text-align:center;">暂无历史评估记录</div>
@@ -1250,9 +1317,20 @@
         </div>
 
         <div id="loadingSection" class="loading-section">
-            <div class="loading-spinner"></div>
-            <div class="loading-text">正在分析简历...</div>
-            <div class="loading-subtext">正在仔细阅读你的简历</div>
+            <div class="loading-spinner">
+                <div class="loading-spinner-ring"></div>
+                <div class="loading-spinner-ring-2"></div>
+                <div class="loading-spinner-inner">📄</div>
+            </div>
+            <div class="loading-text">正在诊断简历<span class="loading-dots"><span></span><span></span><span></span></span></div>
+            <div class="loading-subtext">正在仔细阅读你的简历，从多维度进行评估</div>
+            <div class="loading-progress">
+                <div class="loading-progress-bar"><div class="loading-progress-bar-inner"></div></div>
+                <div class="loading-progress-bar"><div class="loading-progress-bar-inner"></div></div>
+                <div class="loading-progress-bar"><div class="loading-progress-bar-inner"></div></div>
+                <div class="loading-progress-bar"><div class="loading-progress-bar-inner"></div></div>
+                <div class="loading-progress-bar"><div class="loading-progress-bar-inner"></div></div>
+            </div>
         </div>
 
         <div id="resultSection" class="result-section">
@@ -1807,7 +1885,7 @@
             var content = document.getElementById('modalContent');
             var html = '';
             if (type === 'wechat') {
-                html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128172; 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'sky2676337659\')">&#128203; 复制微信号</button>';
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128172; 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'mianbar_skybird\')">&#128203; 复制微信号</button>';
             } else if (type === 'group') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128101; 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>';
             }
@@ -1872,11 +1950,15 @@
             return !!getAuthToken();
         }
 
+        var allResumeHistoryRecords = [];
+
         function toggleHistory() {
             var list = document.getElementById('historyList');
             var toggle = document.getElementById('historyToggle');
+            var search = document.getElementById('historySearch');
             var isOpen = list.style.display !== 'none';
             list.style.display = isOpen ? 'none' : 'block';
+            search.style.display = isOpen ? 'none' : 'block';
             toggle.classList.toggle('open', !isOpen);
             if (!isOpen) loadHistoryList();
         }
@@ -1891,9 +1973,10 @@
             document.getElementById('historyEmpty').style.display = 'none';
             document.getElementById('historyLoading').style.display = 'block';
             document.getElementById('historyList').innerHTML = '';
+            document.getElementById('historySearch').style.display = 'none';
 
             try {
-                var resp = await fetch('/api/resume-analyzer/history?page=1&page_size=20', {
+                var resp = await fetch('/api/resume-analyzer/history', {
                     headers: {'Authorization': 'Bearer ' + token}
                 });
                 var result = await resp.json();
@@ -1910,21 +1993,10 @@
                         return;
                     }
 
-                    var html = '';
-                    for (var i = 0; i < records.length; i++) {
-                        var r = records[i];
-                        var dateStr = r.created_at || '';
-                        html += '<div class="history-item" data-record-id="' + r.record_id + '">';
-                        html += '<div class="history-item-left" onclick="loadHistoryRecord(\'' + r.record_id + '\')">';
-                        html += '<div class="history-item-score">' + (r.total_score || 0) + '</div>';
-                        html += '<div class="history-item-info">';
-                        html += '<div class="history-item-name">' + (r.original_filename || '简历评估') + '</div>';
-                        html += '<div class="history-item-meta">' + dateStr + ' <span class="history-item-type">' + (r.position_type || '') + '</span></div>';
-                        html += '</div></div>';
-                        html += '<div class="history-item-del" onclick="event.stopPropagation(); deleteHistoryRecord(\'' + r.record_id + '\')" title="删除">&times;</div>';
-                        html += '</div>';
-                    }
-                    document.getElementById('historyList').innerHTML = html;
+                    allResumeHistoryRecords = records;
+                    document.getElementById('historySearch').style.display = '';
+                    document.getElementById('historySearch').value = '';
+                    renderResumeHistory(records);
                 } else {
                     document.getElementById('historyEmpty').style.display = 'block';
                 }
@@ -1933,6 +2005,36 @@
                 document.getElementById('historyEmpty').style.display = 'block';
                 console.error('Failed to load history:', e);
             }
+        }
+
+        function renderResumeHistory(records) {
+            var html = '';
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                var dateStr = r.created_at || '';
+                html += '<div class="history-item" data-record-id="' + r.record_id + '">';
+                html += '<div class="history-item-left" onclick="loadHistoryRecord(\'' + r.record_id + '\')">';
+                html += '<div class="history-item-score">' + (r.total_score || 0) + '</div>';
+                html += '<div class="history-item-info">';
+                html += '<div class="history-item-name">' + (r.original_filename || '简历评估') + '</div>';
+                html += '<div class="history-item-meta">' + dateStr + ' <span class="history-item-type">' + (r.position_type || '') + '</span></div>';
+                html += '</div></div>';
+                html += '<div class="history-item-del" onclick="event.stopPropagation(); deleteHistoryRecord(\'' + r.record_id + '\')" title="删除">&times;</div>';
+                html += '</div>';
+            }
+            document.getElementById('historyList').innerHTML = html;
+        }
+
+        function filterHistory() {
+            var keyword = document.getElementById('historySearch').value.trim().toLowerCase();
+            if (!keyword) {
+                renderResumeHistory(allResumeHistoryRecords);
+                return;
+            }
+            var filtered = allResumeHistoryRecords.filter(function(r) {
+                return (r.original_filename || '').toLowerCase().includes(keyword);
+            });
+            renderResumeHistory(filtered);
         }
 
         async function loadHistoryRecord(recordId) {

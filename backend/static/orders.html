@@ -169,10 +169,16 @@
         }
         .filter-tabs {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
             gap: 12px;
             margin-bottom: 24px;
             border-bottom: 1px solid #e8ecf0;
             padding-bottom: 8px;
+        }
+        .filter-tabs-left {
+            display: flex;
+            gap: 12px;
         }
         .filter-tab {
             padding: 6px 16px;
@@ -185,6 +191,17 @@
         .filter-tab.active {
             background: linear-gradient(135deg, #ff6b6b, #ee5a24);
             color: white;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            background: #f0f2f5;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .action-btn:hover {
+            background: #e4e6e9;
         }
         .order-card {
             background: white;
@@ -270,22 +287,36 @@
         }
         .toast-msg {
             position: fixed;
-            bottom: 80px;
+            top: 24px;
             left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.8);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 20px;
+            transform: translateX(-50%) translateY(-80px);
+            background: #ffffff;
+            color: #333;
+            padding: 10px 22px;
+            border-radius: 14px;
             font-size: 14px;
             z-index: 9999;
-            animation: fadeInOut 2s ease;
+            transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            max-width: 90vw;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0;
         }
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
-            20% { opacity: 1; transform: translateX(-50%) translateY(0); }
-            80% { opacity: 1; transform: translateX(-50%) translateY(0); }
-            100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+        .toast-msg .toast-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
         .btn-pay {
             background: linear-gradient(135deg, #ff6b6b, #ee5a24);
@@ -676,6 +707,76 @@
             margin-top: 12px;
         }
     </style>
+    <style>
+        /* 关闭确认弹窗 */
+        .close-confirm-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .close-confirm-box {
+            background: white;
+            border-radius: 20px;
+            padding: 28px 24px;
+            max-width: 340px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: confirmPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes confirmPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .confirm-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+        .confirm-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+        .confirm-price {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ff6b6b;
+            margin: 12px 0;
+        }
+        .confirm-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .confirm-btn-leave {
+            background: #f5f5f5;
+            color: #999;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .confirm-btn-pay {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+        }
+    </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
 <body>
@@ -716,9 +817,11 @@
     <div class="container">
         <div class="page-title">📦 我的订单</div>
         <div class="filter-tabs" id="filterTabs">
-            <div class="filter-tab active" data-status="all">全部</div>
-            <div class="filter-tab" data-status="pending">待支付</div>
-            <div class="filter-tab" data-status="paid">已支付</div>
+            <div class="filter-tabs-left">
+                <div class="filter-tab active" data-status="all">全部</div>
+                <div class="filter-tab" data-status="pending">待支付</div>
+                <div class="filter-tab" data-status="paid">已支付</div>
+            </div>
         </div>
         <div id="orderList"></div>
     </div>
@@ -726,6 +829,8 @@
     <script>
         let allOrders = [];
         let currentFilter = 'all';
+        let currentPage = 1;
+        let itemsPerPage = 5;
 
         // 认证检查
         function checkAuth() {
@@ -801,9 +906,10 @@
             modal.className = 'payment-modal-overlay';
             modal.innerHTML = `
                 <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 10000; overflow-y: auto; padding: 20px 0;">
-                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <div style="background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); position: relative;">
+                        <span onclick="showCloseConfirm(this)" style="position: absolute; top: 12px; right: 16px; font-size: 22px; color: #999; cursor: pointer; line-height: 1;">&times;</span>
                         <h2 style="margin-bottom: 20px; color: #333;" id="payTypeTitle">微信支付</h2>
-                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;">¥${price}</p>
+                        <p style="font-size: 24px; font-weight: bold; color: #ff6b6b; margin-bottom: 20px;" class="payment-modal-price">¥${price}</p>
                         <div style="width: 200px; height: 200px; margin: 0 auto 20px; border: 1px solid #eee; border-radius: 12px; display: flex; justify-content: center; align-items: center; background: white;" id="qrcodeContainer">
                             <img src="${payUrl}" style="max-width: 100%; max-height: 100%;" alt="支付二维码" id="qrcodeImg">
                         </div>
@@ -837,6 +943,7 @@
                     tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
                 }
             }, 1000);
+            modal._intervalId = intervalId;
             
             async function switchPayType() {
                 currentPayType = currentPayType === 'wxpay' ? 'alipay' : 'wxpay';
@@ -869,7 +976,9 @@
                                 tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
                             }
                         }, 1000);
+                        modal._intervalId = intervalId;
                         pollInterval = setInterval(pollOrderStatus, 3000);
+                        modal._pollId = pollInterval;
                     } else {
                         alert(data.message || '发起支付失败');
                     }
@@ -907,7 +1016,9 @@
                                 tipEl.innerHTML = '<span style="color: #f44336;">二维码已过期</span>';
                             }
                         }, 1000);
+                        modal._intervalId = intervalId;
                         pollInterval = setInterval(pollOrderStatus, 3000);
+                        modal._pollId = pollInterval;
                     } else {
                         alert(data.message || '获取二维码失败');
                     }
@@ -931,10 +1042,21 @@
                 } catch(e) {}
             }
             pollInterval = setInterval(pollOrderStatus, 3000);
+            modal._pollId = pollInterval;
+        }
+
+        // 渲染当前页的订单
+        function renderCurrentPage() {
+            const filtered = getFilteredOrders();
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageOrders = filtered.slice(start, end);
+            renderOrders(pageOrders, filtered.length);
+            renderPagination();
         }
 
         // 渲染订单列表
-        function renderOrders(orders) {
+        function renderOrders(orders, totalCount) {
             const container = document.getElementById('orderList');
             if (!orders || orders.length === 0) {
                 container.innerHTML = '<div class="empty-state">暂无订单记录</div>';
@@ -1012,20 +1134,155 @@
             });
         }
 
+        // 渲染分页
+        function renderPagination() {
+            const filtered = getFilteredOrders();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (totalPages <= 1) {
+                const existingPagination = document.getElementById('pagination');
+                if (existingPagination) existingPagination.style.display = 'none';
+                return;
+            }
+            let paginationHtml = `
+                <div style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0;">
+                    <button onclick="goToPage(${currentPage - 1})" 
+                            ${currentPage === 1 ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === 1 ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        ← 上一页
+                    </button>
+                    <span style="padding: 8px 16px; background: #f0f2f5; border-radius: 20px; font-size: 14px;">
+                        第 ${currentPage} / ${totalPages} 页
+                    </span>
+                    <span style="color: #666; font-size: 13px;">
+                        共 ${filtered.length} 个订单
+                    </span>
+                    <button onclick="goToPage(${currentPage + 1})" 
+                            ${currentPage === totalPages ? 'disabled' : ''} 
+                            class="action-btn" style="${currentPage === totalPages ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        下一页 →
+                    </button>
+                </div>
+            `;
+            const existingPagination = document.getElementById('pagination');
+            if (existingPagination) {
+                existingPagination.innerHTML = paginationHtml;
+                existingPagination.style.display = 'block';
+            } else {
+                const paginationDiv = document.createElement('div');
+                paginationDiv.id = 'pagination';
+                paginationDiv.innerHTML = paginationHtml;
+                document.getElementById('orderList').parentNode.appendChild(paginationDiv);
+            }
+        }
+
+        function goToPage(page) {
+            const filtered = getFilteredOrders();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderCurrentPage();
+            document.querySelector('.page-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function changePageSize() {
+            itemsPerPage = parseInt(document.getElementById('pageSizeSelect').value);
+            currentPage = 1;
+            renderCurrentPage();
+        }
+
+        function createPageSizeSelector() {
+            const selectorHtml = `
+                <div id="pageSizeSelector" style="display: flex; align-items: center; gap: 8px;">
+                    <select id="pageSizeSelect" onchange="changePageSize()" class="action-btn" style="padding: 6px 12px;">
+                        <option value="5" selected>每页5条</option>
+                        <option value="10">每页10条</option>
+                        <option value="20">每页20条</option>
+                    </select>
+                </div>
+            `;
+            const filterTabs = document.getElementById('filterTabs');
+            if (filterTabs && !document.getElementById('pageSizeSelector')) {
+                const selectorDiv = document.createElement('div');
+                selectorDiv.innerHTML = selectorHtml;
+                filterTabs.appendChild(selectorDiv);
+            }
+        }
+
+        function getFilteredOrders() {
+            let filtered = allOrders;
+            if (currentFilter === 'pending') {
+                filtered = allOrders.filter(o => o.status === 'pending');
+            } else if (currentFilter === 'paid') {
+                filtered = allOrders.filter(o => o.status === 'paid');
+            }
+            return filtered;
+        }
+
         function copyOrderNo(orderId) {
             navigator.clipboard.writeText(orderId).then(() => {
-                const toast = document.createElement('div');
-                toast.className = 'toast-msg';
-                toast.textContent = '订单号已复制';
-                document.body.appendChild(toast);
-                setTimeout(() => toast.remove(), 2000);
+                showToast('订单号已复制');
             }).catch(() => {
-                const toast = document.createElement('div');
-                toast.className = 'toast-msg';
-                toast.textContent = '复制失败';
-                document.body.appendChild(toast);
-                setTimeout(() => toast.remove(), 2000);
+                showToast('复制失败');
             });
+        }
+
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络/.test(msg)) return '⚠️';
+            if (/登录/.test(msg)) return '🔒';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
+            if (/加载/.test(msg)) return '⏳';
+            if (/最多只能/.test(msg)) return '📊';
+            if (/录音|麦克风|语音/.test(msg)) return '🎤';
+            if (/文件|上传/.test(msg)) return '📁';
+            if (/浏览器/.test(msg)) return '💡';
+            if (/正在/.test(msg)) return '⏳';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning';
+            if (/加载|正在/.test(msg)) return 'info';
+            if (/最多只能/.test(msg)) return 'warning';
+            if (/录音|麦克风|语音/.test(msg)) return 'info';
+            if (/文件|上传/.test(msg)) return 'info';
+            if (/浏览器/.test(msg)) return 'info';
+            return 'info';
+        }
+        function showToast(message) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.className = 'toast-msg';
+                document.body.appendChild(toast);
+            }
+            const icon = getToastIcon(message);
+            const type = getToastType(message);
+            const textColors = {
+                success: '#16a34a',
+                error: '#dc2626',
+                warning: '#d97706',
+                info: '#ea580c'
+            };
+            const borderColors = {
+                success: '#4ade80',
+                error: '#f87171',
+                warning: '#fbbf24',
+                info: '#fb923c'
+            };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = `3px solid ${borderColors[type] || '#ccc'}`;
+            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+            toast.classList.remove('show');
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
         }
 
         async function loadOrders() {
@@ -1047,13 +1304,9 @@
         }
 
         function applyFilter() {
-            let filtered = allOrders;
-            if (currentFilter === 'pending') {
-                filtered = allOrders.filter(o => o.status === 'pending');
-            } else if (currentFilter === 'paid') {
-                filtered = allOrders.filter(o => o.status === 'paid');
-            }
-            renderOrders(filtered);
+            currentPage = 1;
+            renderCurrentPage();
+            createPageSizeSelector();
         }
 
         function initFilterTabs() {
@@ -1087,7 +1340,7 @@
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
                     <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
                     <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('sky2676337659')">📋 复制微信号</button>`;
+                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
@@ -1155,6 +1408,7 @@
                 <div class="footer-col">
                     <h4>面吧服务</h4>
                     <ul>
+                        <li><a href="/resume-analyzer.html">简历评估</a></li>
                         <li><a href="/index copy.html">专家复盘</a></li>
                         <li><a href="/mock_interview.html">真实场景模拟</a></li>
                         <li><a href="/exchange.html">兑换中心</a></li>
@@ -1234,6 +1488,40 @@
                 closeQrModal();
             }
         });
+
+        // 关闭支付弹窗（清理定时器）
+        function closePaymentModal(el) {
+            const confirmOverlay = el.closest('.close-confirm-overlay');
+            const modal = confirmOverlay ? confirmOverlay.closest('.payment-modal-overlay') : el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            const timerId = modal._intervalId;
+            if (timerId) clearInterval(timerId);
+            const pollId = modal._pollId;
+            if (pollId) clearInterval(pollId);
+            modal.remove();
+        }
+
+        // 支付弹窗 × 点击 → 弹出挽留确认
+        function showCloseConfirm(el) {
+            const modal = el.closest('.payment-modal-overlay');
+            if (!modal) return;
+            const priceEl = modal.querySelector('.payment-modal-price');
+            const priceText = priceEl ? priceEl.textContent : '';
+            const confirmOverlay = document.createElement('div');
+            confirmOverlay.className = 'close-confirm-overlay';
+            confirmOverlay.innerHTML = `
+                <div class="close-confirm-box">
+                    <div class="confirm-title">💸 确定要放弃吗？</div>
+                    <div class="confirm-desc">优惠即将到期，现在下单享限时特惠价</div>
+                    <div class="confirm-price">${priceText}</div>
+                    <div class="confirm-btns">
+                        <button class="confirm-btn-pay" onclick="this.closest('.close-confirm-overlay').remove()">💪 继续支付</button>
+                        <button class="confirm-btn-leave" onclick="closePaymentModal(this)">确定离开</button>
+                    </div>
+                </div>
+            `;
+            modal.appendChild(confirmOverlay);
+        }
     </script>
 </body>
 </html>

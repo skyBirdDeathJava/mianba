@@ -131,12 +131,13 @@ async def synthesize_stream(request: TTSRequest):
     def generate():
         try:
             session = requests.Session()
+            session.keep_alive = False
             resp = session.post(
                 TTS_URL,
                 headers=headers,
                 json=payload,
                 stream=True,
-                timeout=30,
+                timeout=(10, 60),
             )
             if resp.status_code != 200:
                 error_body = resp.text[:200]
