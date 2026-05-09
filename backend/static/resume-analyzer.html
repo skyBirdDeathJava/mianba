@@ -1994,7 +1994,12 @@
                     }
 
                     allResumeHistoryRecords = records;
-                    document.getElementById('historySearch').style.display = '';
+                    var listEl = document.getElementById('historyList');
+                    if (listEl && listEl.style.display === 'block') {
+                        document.getElementById('historySearch').style.display = '';
+                    } else {
+                        document.getElementById('historySearch').style.display = 'none';
+                    }
                     document.getElementById('historySearch').value = '';
                     renderResumeHistory(records);
                 } else {
