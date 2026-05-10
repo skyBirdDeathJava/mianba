@@ -303,11 +303,20 @@ async def get_user_quota_items(user: dict = Depends(get_current_user)):
         plan = get_membership_plan(membership["plan_id"])
         review_total = plan.get("review_daily", 0) or 0 if plan else 0
         mock_total = plan.get("mock_daily", 0) or 0 if plan else 0
+        today = datetime.now().date()
+        last_review = membership.get("last_review_date")
+        last_mock = membership.get("last_mock_date")
+        if isinstance(last_review, str):
+            last_review = date.fromisoformat(last_review)
+        if isinstance(last_mock, str):
+            last_mock = date.fromisoformat(last_mock)
+        review_used_today = membership.get("review_used", 0) if last_review == today else 0
+        mock_used_today = membership.get("mock_used", 0) if last_mock == today else 0
         membership_info = {
             "plan_id": membership["plan_id"],
             "expire_at": membership.get("expire_at"),
-            "review_used": membership.get("review_used", 0),
-            "mock_used": membership.get("mock_used", 0),
+            "review_used": review_used_today,
+            "mock_used": mock_used_today,
             "review_total": review_total,
             "mock_total": mock_total
         }

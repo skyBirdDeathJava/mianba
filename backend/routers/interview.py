@@ -38,7 +38,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     allowed = [".mp3", ".mp4", ".m4a", ".aac", ".wav", ".amr", ".avi", ".aiff", ".flac", ".flv", ".mkv", ".mpeg", ".ogg", ".opus", ".webm", ".wma", ".wmv"]
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in allowed:
-        raise HTTPException(400, "文件格式不支持，请上传 MP3/M4A/AAC/WAV/FLAC 等主流音频格式")
+        raise HTTPException(400, "__CUTE__|format|文件格式不支持，请上传 MP3/M4A/AAC/WAV/FLAC 等主流音频格式")
 
     # 2. 流式保存临时文件（避免内存溢出）
     unique = f"{uuid.uuid4()}{ext}"
@@ -91,7 +91,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     if duration_sec is None:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(400, detail=f"无法获取音频时长:\n" + "\n".join(error_msgs))
+        raise HTTPException(400, detail=f"__CUTE__|duration_unknown|无法获取音频时长:\n" + "\n".join(error_msgs))
 
     duration_min = (int(duration_sec) + 59) // 60
 
@@ -101,17 +101,17 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     if not has_quota:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
+        raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包")
 
     max_duration = await loop.run_in_executor(None, get_user_max_review_duration, user["user_id"])
     if max_duration == 0:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(402, detail="无可用的复盘包，请购买优惠套餐升级会员")
+        raise HTTPException(402, detail="__CUTE__|no_quota|无可用的复盘包，请购买优惠套餐升级会员")
     if duration_min > max_duration:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(400, detail=f"录音时长超出限制（最大{max_duration}分钟），当前录音约{duration_min}分钟，请购买更长时长的优惠套餐")
+        raise HTTPException(400, detail=f"__DURATION_EXCEEDED__|{max_duration}|{duration_min}|录音时长超出限制（最长{max_duration}分钟），当前录音约{duration_min}分钟")
 
     # 5. 通过检查后，上传原始音频到 OSS
     oss_key = await loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
@@ -119,7 +119,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     if not oss_url or not oss_key:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(500, "文件上传失败")
+        raise HTTPException(500, "__CUTE__|upload_failed|文件上传失败")
 
     # 6. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
     try:
@@ -139,23 +139,37 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
     except Exception as e:
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(500, f"语音识别失败: {str(e)}")
+        raise HTTPException(500, f"__CUTE__|asr_failed|语音识别失败: {str(e)}")
 
 @router.post("/api/analyze")
 async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     loop = asyncio.get_event_loop()
     has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
     if not has_quota:
-        raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
+        raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包，请购买优惠套餐或升级会员")
 
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
-    if len(project_text) > 1500:
-        project_text = project_text[:1500] + "\n\n...(项目内容已省略)...\n\n"
+    if len(project_text) > 1000:
+        project_text = project_text[:1000] + "\n\n...(项目内容已省略)...\n\n"
     dialogue = req.dialogue_text
     if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
+
+    # 先扣减配额，再调用付费的 LLM（防止并发浪费成本）
+    duration_min = None
+    if req.record_id:
+        record = await loop.run_in_executor(None, get_interview_record, req.record_id)
+        if record and record.get("audio_duration"):
+            duration_min = int(record["audio_duration"])
+    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"], duration_min)
+    if not success:
+        raise HTTPException(402, detail="__CUTE__|deduct_failed|扣减次数失败，请稍后重试")
+
+    is_premium = (level == "premium")
+    benefit_type = level if level else "basic"
+
     prompt = build_analysis_prompt(dialogue, resume_text, project_text)
     try:
         result_str = await call_deepseek_v4_flash(prompt)
@@ -167,14 +181,8 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(500, f"复盘分析失败: {str(e)}")
-
-    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
-    if not success:
-        raise HTTPException(402, detail="扣减次数失败，请稍后重试")
-
-    is_premium = (level == "premium")
-    benefit_type = level if level else "basic"
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
+        raise HTTPException(500, f"__CUTE__|analysis_failed|复盘分析失败: {str(e)}")
 
     if req.record_id:
         try:
@@ -204,13 +212,21 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     loop = asyncio.get_event_loop()
     has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
     if not has_quota:
-        raise HTTPException(402, detail="无可用复盘包，请购买")
+        raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包，请购买")
+
+    # 先扣减配额，再调用付费的 LLM
+    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
+    if not success:
+        raise HTTPException(402, detail="__CUTE__|deduct_failed|扣减次数失败，请重试")
+
+    is_premium = (level == "premium")
+    benefit_type = level if level else "basic"
 
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
-    if len(project_text) > 1500:
-        project_text = project_text[:1500] + "\n\n...(项目内容已省略)...\n\n"
+    if len(project_text) > 1000:
+        project_text = project_text[:1000] + "\n\n...(项目内容已省略)...\n\n"
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
     if len(dialogue_text) > 25000:
@@ -227,14 +243,8 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(500, f"分析失败: {str(e)}")
-
-    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
-    if not success:
-        raise HTTPException(402, detail="扣减次数失败，请重试")
-
-    is_premium = (level == "premium")
-    benefit_type = level if level else "basic"
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type)
+        raise HTTPException(500, f"__CUTE__|analysis_failed|分析失败: {str(e)}")
 
     if req.record_id:
         await loop.run_in_executor(None, lambda: update_interview_result(
@@ -317,7 +327,7 @@ async def get_user_feedback(user: dict = Depends(get_current_user)):
 
 from services.task_manager import create_task, publish_progress
 from services.tos_service import upload_to_oss, generate_presigned_url
-from services.quota_service import has_review_quota, check_and_deduct_review_with_level
+from services.quota_service import has_review_quota, check_and_deduct_review_with_level, refund_quota
 from services.background_service import get_active_backgrounds
 from utils.helpers import extract_json_from_text, safe_json_loads
 
@@ -337,7 +347,14 @@ async def upload_and_analyze_async(file: UploadFile = File(...), user: dict = De
     task_id = create_task()
     await publish_progress(task_id, 5, "文件已接收，开始处理...")
 
-    asyncio.create_task(_background_process(temp_path, file.filename, user["user_id"], task_id))
+    # 先扣减配额，再启动后台任务（防止并发浪费 ASR 和 LLM 成本）
+    success, level = check_and_deduct_review_with_level(user["user_id"])
+    benefit_type = level if level else "basic"
+    if not success:
+        await publish_progress(task_id, 0, error="扣减次数失败，暂无可用复盘包")
+        return {"success": False, "task_id": task_id, "message": "扣减次数失败"}
+
+    asyncio.create_task(_background_process(temp_path, file.filename, user["user_id"], task_id, benefit_type, level == "premium"))
 
     return {"success": True, "task_id": task_id, "message": "任务已提交"}
 
@@ -346,7 +363,7 @@ async def upload_and_analyze_async(file: UploadFile = File(...), user: dict = De
 async def analyze_async(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     """异步分析：立即返回 task_id，通过 SSE 推送进度"""
     if not has_review_quota(user["user_id"]):
-        raise HTTPException(402, detail="无可用复盘包，请购买优惠套餐或升级会员")
+        raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包，请购买优惠套餐或升级会员")
 
     task_id = create_task()
     await publish_progress(task_id, 5, "开始分析...")
@@ -358,6 +375,8 @@ async def analyze_async(req: AnalyzeRequest, user: dict = Depends(get_current_us
 
 async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
     """后台分析任务"""
+    benefit_type = None
+    duration_min_bg = None
     try:
         # 1. 获取背景资料
         await publish_progress(task_id, 15, "正在获取用户背景资料...")
@@ -372,23 +391,33 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
         if len(dialogue) > 25000:
             dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
-        # 3. LLM 分析
+        # 3. 先扣减配额，再调用付费的 LLM
+        if getattr(req, 'record_id', None):
+            bg_rec = get_interview_record(req.record_id)
+            if bg_rec and bg_rec.get("audio_duration"):
+                duration_min_bg = int(bg_rec["audio_duration"])
+        success, level = check_and_deduct_review_with_level(user_id, duration_min_bg)
+        benefit_type = level if level else "basic"
+        if not success:
+            await publish_progress(task_id, 0, error="扣减次数失败，请稍后重试")
+            return
+
+        # 4. LLM 分析
         await publish_progress(task_id, 30, "正在分析面试内容...")
         prompt = build_analysis_prompt(dialogue, resume_text, project_text)
         result_str = await call_deepseek_llm_async(prompt)
 
-        # 4. 解析结果
+        # 5. 解析结果
         await publish_progress(task_id, 80, "正在生成复盘报告...")
         json_str = extract_json_from_text(result_str)
         analysis = safe_json_loads(json_str)
         if analysis is None:
+            refund_quota(user_id, benefit_type, duration_min_bg)
             await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
             return
 
-        # 5. 保存结果
-        success, level = check_and_deduct_review_with_level(user_id)
-        benefit_type = level if level else "basic"
-        if success and req.record_id:
+        # 6. 保存结果
+        if req.record_id:
             update_interview_result(
                 req.record_id,
                 req.dialogue_text,
@@ -408,14 +437,16 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
         })
 
     except Exception as e:
+        if benefit_type:
+            refund_quota(user_id, benefit_type, duration_min_bg)
         import traceback
         traceback.print_exc()
         error_msg = str(e)[:200]
         await publish_progress(task_id, 0, error=f"分析失败: {error_msg}")
 
 
-async def _background_process(file_path: str, filename: str, user_id: str, task_id: str):
-    """后台处理任务"""
+async def _background_process(file_path: str, filename: str, user_id: str, task_id: str, benefit_type: str = "basic", is_premium: bool = False):
+    """后台处理任务（配额已在前置步骤扣减）"""
     try:
         # 1. 上传原始音频到 OSS
         await publish_progress(task_id, 10, "正在上传录音文件...")
@@ -424,10 +455,11 @@ async def _background_process(file_path: str, filename: str, user_id: str, task_
         )
         oss_url = generate_presigned_url(oss_key) if oss_key else None
         if not oss_url or not oss_key:
+            refund_quota(user_id, benefit_type)
             await publish_progress(task_id, 0, error="文件上传失败")
             return
 
-        # 3. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
+        # 2. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
         await publish_progress(task_id, 25, "正在进行语音识别...")
         result = await asyncio.get_event_loop().run_in_executor(
             None, recognize_audio_qwen, file_path
@@ -466,24 +498,22 @@ async def _background_process(file_path: str, filename: str, user_id: str, task_
         json_str = extract_json_from_text(result_str)
         analysis = safe_json_loads(json_str)
         if analysis is None:
+            refund_quota(user_id, benefit_type)
             await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
             return
 
         # 5. 保存结果
-        success, level = check_and_deduct_review_with_level(user_id)
-        benefit_type = level if level else "basic"
-        if success:
-            update_interview_result(
-                record_id,
-                dialogue_text,
-                dialogue_text,
-                analysis.get("speaker_roles", {}),
-                analysis.get("qa_pairs", []),
-                summary=analysis.get("summary"),
-                can_export=(level == "premium"),
-                can_copy=(level == "premium"),
-                benefit_type=benefit_type
-            )
+        update_interview_result(
+            record_id,
+            dialogue_text,
+            dialogue_text,
+            analysis.get("speaker_roles", {}),
+            analysis.get("qa_pairs", []),
+            summary=analysis.get("summary"),
+            can_export=is_premium,
+            can_copy=is_premium,
+            benefit_type=benefit_type
+        )
 
         # 6. 清理临时文件
         if os.path.exists(file_path):
@@ -496,6 +526,7 @@ async def _background_process(file_path: str, filename: str, user_id: str, task_
         })
 
     except Exception as e:
+        refund_quota(user_id, benefit_type)
         import traceback
         traceback.print_exc()
         error_msg = str(e)

@@ -85,7 +85,7 @@ def init_products_and_plans():
             cursor.execute("UPDATE products SET max_duration = 90 WHERE max_duration = 120")
             cursor.execute("UPDATE membership_plans SET max_duration = 90 WHERE max_duration = 120")
             # 插入新商品（如果不存在）
-            for pid in ['single_30min', 'single_45min', 'test_membership']:
+            for pid in ['single_30min', 'single_45min', 'test_01', 'test_membership']:
                 existing = get_one(conn, "products", {"product_id": pid})
                 if not existing:
                     p = [x for x in PRODUCTS_DATA if x['product_id'] == pid][0]

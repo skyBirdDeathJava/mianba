@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS users (
     pdf_quota INT DEFAULT 0,
     copy_quota INT DEFAULT 0,
     mock_quota INT DEFAULT 0,
+    nickname_colors VARCHAR(50) DEFAULT NULL,
     last_login_at DATETIME,
     login_count INT DEFAULT 0,
     created_at DATETIME NOT NULL,
@@ -39,6 +40,9 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_phone_hash (phone_hash),
     INDEX idx_invite_code (invite_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 兼容旧表：如果 nickname_colors 列不存在则添加（首次部署可跳过）
+-- ALTER TABLE users ADD COLUMN nickname_colors VARCHAR(50) DEFAULT NULL AFTER mock_quota;
 
 -- 2. 用户签到日期表（替代原 signed_days 数组）
 CREATE TABLE IF NOT EXISTS user_signed_days (

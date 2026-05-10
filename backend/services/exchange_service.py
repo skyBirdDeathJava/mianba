@@ -22,7 +22,7 @@ def exchange_analysis(user_id: str) -> dict:
         quotas = get_user_quotas(user_id)
         return {
             "success": True,
-            "message": "兑换成功，获得1次免费高级复盘",
+            "message": "兑换成功，获得1次专业复盘",
             "review_quota": quotas["review_quota"],
             "cocoa_beans": new_beans
         }

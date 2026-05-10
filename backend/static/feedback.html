@@ -1081,6 +1081,7 @@
     </div>
 </div>
 
+<script src="/static/js/auth.js"></script>
 <script>
     // 全局变量记录是否已登录
     let isLoggedIn = !!localStorage.getItem('token');
@@ -1416,7 +1417,7 @@
                 else if (user.membership_type === 'annual') membershipTitle = '面尊';
                 else if (user.membership_type === 'lifetime') membershipTitle = '面神';
 
-                document.getElementById('dropdownNickname').innerText = nickname;
+                document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
                 document.getElementById('dropdownMembership').innerText = membershipTitle;
             }
         } catch (error) {
