@@ -7,7 +7,7 @@ from services.interview_service import recognize_audio_qwen, save_interview_reco
 from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
-from services.quota_service import check_and_deduct_review_with_level, has_review_quota
+from services.quota_service import check_and_deduct_review_with_level, has_review_quota, refund_quota
 from services.tos_service import upload_to_oss, generate_presigned_url
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
@@ -113,15 +113,28 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(400, detail=f"__DURATION_EXCEEDED__|{max_duration}|{duration_min}|录音时长超出限制（最长{max_duration}分钟），当前录音约{duration_min}分钟")
 
-    # 5. 通过检查后，上传原始音频到 OSS
+    # 5. 先扣减配额，再执行付费操作（防止并发浪费 ASR 和 OSS 成本）
+    benefit_type = "basic"
+    is_premium = False
+    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"], duration_min)
+    if not success:
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        raise HTTPException(402, detail="__CUTE__|deduct_failed|扣减次数失败，请稍后重试")
+    if level:
+        benefit_type = level
+        is_premium = (level == "premium")
+
+    # 6. 上传原始音频到 OSS
     oss_key = await loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
     oss_url = generate_presigned_url(oss_key) if oss_key else None
     if not oss_url or not oss_key:
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, "__CUTE__|upload_failed|文件上传失败")
 
-    # 6. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
+    # 7. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
     try:
         result = await loop.run_in_executor(None, recognize_audio_qwen, file_path)
         record_id = await loop.run_in_executor(None, save_interview_record,
@@ -131,22 +144,58 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             oss_key,
             "",
             result.get("raw_text", ""),
-            result.get("full_text", "")
+            result.get("full_text", ""),
+            benefit_type=benefit_type,
+            can_export=is_premium,
+            can_copy=is_premium
         )
         if os.path.exists(file_path):
             os.remove(file_path)
-        return {"success": True, **result, "record_id": record_id}
+
+        # 8. 启动超时兜底：ASR 成功后 30 分钟 analyze 还没完成，自动退还配额
+        asyncio.create_task(_auto_refund_if_timeout(record_id, user["user_id"], benefit_type, duration_min))
+
+        return {"success": True, "benefit_type": benefit_type, **result, "record_id": record_id}
     except Exception as e:
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
         if os.path.exists(file_path):
             os.remove(file_path)
         raise HTTPException(500, f"__CUTE__|asr_failed|语音识别失败: {str(e)}")
 
+async def _auto_refund_if_timeout(record_id: str, user_id: str, benefit_type: str, duration_min: int):
+    """upload_and_recognize 成功后 30 分钟 analyze 还没完成，自动退还配额"""
+    await asyncio.sleep(1800)
+    loop = asyncio.get_event_loop()
+    record = await loop.run_in_executor(None, get_interview_record, record_id)
+    if record and record.get("status") == "pending":
+        print(f"[AUTO-REFUND] analyze timeout for record {record_id}, refunding quota")
+        await loop.run_in_executor(None, refund_quota, user_id, benefit_type, duration_min)
+
+
 @router.post("/api/analyze")
 async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     loop = asyncio.get_event_loop()
-    has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
-    if not has_quota:
-        raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包，请购买优惠套餐或升级会员")
+
+    duration_min = None
+    # 如果有 record_id，直接从记录读取已扣减的 benefit_type（upload_and_recognize 时已扣）
+    if req.record_id:
+        record = await loop.run_in_executor(None, get_interview_record, req.record_id)
+        if not record:
+            raise HTTPException(404, detail="记录不存在")
+        benefit_type = record.get("benefit_type", "basic")
+        is_premium = record.get("can_export", False)
+        if record.get("audio_duration"):
+            duration_min = int(record["audio_duration"])
+    else:
+        # 无 record_id（直接文本分析），先扣减配额
+        has_quota = await loop.run_in_executor(None, has_review_quota, user["user_id"])
+        if not has_quota:
+            raise HTTPException(402, detail="__CUTE__|no_quota|无可用复盘包，请购买优惠套餐或升级会员")
+        success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"])
+        if not success:
+            raise HTTPException(402, detail="__CUTE__|deduct_failed|扣减次数失败，请稍后重试")
+        is_premium = (level == "premium")
+        benefit_type = level if level else "basic"
 
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
@@ -157,32 +206,33 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
-    # 先扣减配额，再调用付费的 LLM（防止并发浪费成本）
-    duration_min = None
-    if req.record_id:
-        record = await loop.run_in_executor(None, get_interview_record, req.record_id)
-        if record and record.get("audio_duration"):
-            duration_min = int(record["audio_duration"])
-    success, level = await loop.run_in_executor(None, check_and_deduct_review_with_level, user["user_id"], duration_min)
-    if not success:
-        raise HTTPException(402, detail="__CUTE__|deduct_failed|扣减次数失败，请稍后重试")
-
-    is_premium = (level == "premium")
-    benefit_type = level if level else "basic"
-
     prompt = build_analysis_prompt(dialogue, resume_text, project_text)
-    try:
-        result_str = await call_deepseek_v4_flash(prompt)
-        json_str = extract_json_from_text(result_str)
-        result = safe_json_loads(json_str)
-        if result is None:
-            print(f"[ERROR] JSON parse failed. Raw response len={len(result_str)}, last 200 chars:\n{result_str[-200:]}")
-            raise ValueError("JSON解析失败，请稍后重试")
-    except HTTPException:
-        raise
-    except Exception as e:
+
+    # LLM 调用自动重试：最多 3 次，全部失败才退还配额
+    last_error = None
+    result = None
+    for attempt in range(3):
+        try:
+            result_str = await call_deepseek_v4_flash(prompt)
+            json_str = extract_json_from_text(result_str)
+            result = safe_json_loads(json_str)
+            if result is None:
+                print(f"[RETRY] JSON parse failed attempt {attempt+1}/3, len={len(result_str)}")
+                raise ValueError("JSON解析失败")
+            break
+        except HTTPException:
+            raise
+        except Exception as e:
+            last_error = e
+            print(f"[RETRY] LLM call failed attempt {attempt+1}/3: {str(e)[:100]}")
+            if attempt < 2:
+                await asyncio.sleep(2)
+
+    if result is None:
         await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
-        raise HTTPException(500, f"__CUTE__|analysis_failed|复盘分析失败: {str(e)}")
+        if req.record_id:
+            await loop.run_in_executor(None, update_interview_result, req.record_id, "", "", {}, [], "failed")
+        raise HTTPException(500, f"__CUTE__|analysis_failed|复盘分析多次重试后失败: {str(last_error)[:100]}")
 
     if req.record_id:
         try:

@@ -124,10 +124,10 @@ def process_payment_callback(params: dict):
     if order["status"] == "paid":
         print(f"[INFO] Order already paid: {order_id}")
         return {"success": True}
-    
-    update_order_status(order_id, "paid")
-    # 获取购买数量，默认为1
+
+    # 先发放配额，再更新状态（防止发放失败后无法重试）
     quantity = order.get("quantity", 1)
     grant_user_benefits(order["user_id"], order["product_id"], order_id=order_id, quantity=quantity)
+    update_order_status(order_id, "paid")
     print(f"[INFO] Payment processed successfully for order: {order_id}, quantity: {quantity}")
     return {"success": True}
