@@ -64,8 +64,14 @@ def _clean_expired_items(user_id: str = None):
             condition_values.append(user_id)
         
         expired = get_all(conn, "user_quota_items", condition_expr=condition_expr, condition_values=condition_values)
+        updated_uids = set()
         for rec in expired:
             update(conn, "user_quota_items", {"remaining": 0}, {"id": rec["id"]})
+            updated_uids.add(rec["user_id"])
+        for uid in updated_uids:
+            clear_quota_caches(uid)
+            update_total_quotas(uid)
+        return len(expired)
 
 @ttl_cache(ttl_seconds=30)
 def get_user_quotas_summary(user_id: str) -> dict:
@@ -312,8 +318,30 @@ def update_user_quotas(user_id: str, review_delta=0, mock_delta=0, review_expire
         add_quota(user_id, "mock", mock_delta, expires_days=None, source="manual")
     return get_user_quotas(user_id)
 
-@ttl_cache(ttl_seconds=30)
+def clean_expired_membership(user_id: str = None):
+    """清理过期的会员记录，重置 plan_id 为空并同步更新 users 表"""
+    with get_db() as conn:
+        now = datetime.now()
+        if user_id:
+            expired = get_all(conn, "user_membership",
+                             condition_expr="user_id = %s AND expire_at IS NOT NULL AND expire_at < %s AND plan_id IS NOT NULL",
+                             condition_values=[user_id, now])
+        else:
+            expired = get_all(conn, "user_membership",
+                             condition_expr="expire_at IS NOT NULL AND expire_at < %s AND plan_id IS NOT NULL",
+                             condition_values=[now])
+        for m in expired:
+            uid = m["user_id"]
+            update(conn, "user_membership", {"plan_id": None}, {"user_id": uid})
+            try:
+                update(conn, "users", {"membership_type": "free"}, {"user_id": uid})
+            except:
+                pass
+            clear_quota_caches(uid)
+        return len(expired)
+
 def get_user_membership(user_id: str):
+    clean_expired_membership(user_id)
     with get_db() as conn:
         m = get_one(conn, "user_membership", {"user_id": user_id})
         if not m:

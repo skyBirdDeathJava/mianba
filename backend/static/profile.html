@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -1241,13 +1241,13 @@
                             <div style="font-size: 18px; font-weight: 700; color: #667eea;" id="totalSavedHoursDisplay">0</div>
                             <div style="font-size: 11px; color: #888;">⏱ 节省(小时)</div>
                         </div>
+                        <div style="flex: 1; background: #fff5f5; border-radius: 14px; padding: 12px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: 700; color: #ff6b6b;" id="totalOptimizedDisplay">0</div>
+                            <div style="font-size: 11px; color: #888;">📝 已优化回答</div>
+                        </div>
                         <div style="flex: 1; background: #fff8e1; border-radius: 14px; padding: 12px; text-align: center;">
                             <div style="font-size: 18px; font-weight: 700; color: #f57c00;" id="totalMockDisplay">0</div>
                             <div style="font-size: 11px; color: #888;">🎯 模拟面试</div>
-                        </div>
-                        <div style="flex: 1; background: #fff5f5; border-radius: 14px; padding: 12px; text-align: center;">
-                            <div style="font-size: 18px; font-weight: 700; color: #ff6b6b;" id="totalReviewDisplay">0</div>
-                            <div style="font-size: 11px; color: #888;">📝 已优化回答</div>
                         </div>
                     </div>
                 </div>
@@ -1460,7 +1460,7 @@
                     document.getElementById('totalAnalyzes').innerText = totalReviews;
                     document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
                     document.getElementById('totalMockDisplay').innerText = totalMock;
-                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('totalOptimizedDisplay').innerText = totalQaPairs;
                     document.getElementById('qaPairsCount').innerText = totalQaPairs;
 
                     renderAchievementBadges(totalReviews);
@@ -2457,7 +2457,7 @@
                     document.getElementById('totalAnalyzes').textContent = totalReviews;
                     document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
                     document.getElementById('totalMockDisplay').innerText = totalMock;
-                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('totalOptimizedDisplay').innerText = totalQaPairs;
                     document.getElementById('qaPairsCount').innerText = totalQaPairs;
 
                     renderAchievementBadges(totalReviews);

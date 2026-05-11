@@ -662,9 +662,9 @@ def get_user_stats(user_id: str):
             t5 = time.time()
             print(f"[DEBUG] fetch mock count took {t5 - t4:.2f}s")
 
-            # 3. 周数据统计
+            # 3. 周数据统计（从周日开始，适配前端图表库默认）
             today = datetime.now().date()
-            start_of_week = today - timedelta(days=today.weekday())
+            start_of_week = today - timedelta(days=(today.weekday() + 1) % 7)
 
             # 统计本周复盘
             cursor.execute("""
