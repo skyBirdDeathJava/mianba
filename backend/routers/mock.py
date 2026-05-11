@@ -99,6 +99,47 @@ async def get_mock_session_endpoint(session_id: str, user: dict = Depends(get_cu
         raise HTTPException(404, "会话不存在")
     return {"success": True, "session": session}
 
+@router.get("/api/mock/resume/{session_id}")
+async def resume_mock_session(session_id: str, user: dict = Depends(get_current_user)):
+    """刷新页面后恢复面试：返回当前进度、当前题目、历史答案、剩余时间"""
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+
+    time_status = await loop.run_in_executor(None, get_session_time_status, session_id, user["user_id"])
+    responses = await loop.run_in_executor(None, get_session_responses, session_id)
+
+    current = session["current_index"]
+    questions = session["questions"]
+
+    result = {
+        "success": True,
+        "session_id": session_id,
+        "status": session["status"],
+        "current_index": current,
+        "total_questions": len(questions),
+        "time_status": time_status,
+        "responses": responses,
+    }
+
+    if session["status"] == "completed":
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+    elif current >= len(questions):
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+    elif time_status.get("expired"):
+        await loop.run_in_executor(None, complete_session, session_id, session.get("total_score", 0))
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+        result["time_ended"] = True
+    else:
+        result["finished"] = False
+        result["question"] = questions[current]
+
+    return result
+
 @router.post("/api/mock/start/{session_id}")
 async def start_mock_session_endpoint(session_id: str, user: dict = Depends(get_current_user)):
     loop = asyncio.get_event_loop()

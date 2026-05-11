@@ -673,3 +673,185 @@ SELECT * FROM cocoa_bean_records WHERE user_id = 'user-id' ORDER BY created_at D
 -- DELETE FROM interview_records WHERE user_id = 'test-user-id';
 -- UPDATE users SET cocoa_beans = 0 WHERE user_id = 'test-user-id';
 ```
+
+---
+
+## 十三、核心模块边界场景补充测试（全场景覆盖）
+
+> 本部分补充主文档中未覆盖的边界场景，重点针对**并发竞态、数据一致性、状态机异常流转、极端输入、时间边界**等高风险场景。
+
+---
+
+### 13.1 配额扣减排序与时长过滤（全路径覆盖）
+
+| 编号 | 用例名称 | 前置数据 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| QTA-BT-008 | 同级别多记录-先短时长再过期 | basic(30min/exp3天) + basic(45min/exp1天) + basic(30min/exp1天) | 扣减 1 次 | 先扣 30min/exp1天（最短时长+最早过期） | - |
+| QTA-BT-009 | 同级别多记录-同时长按过期 | basic(30min/exp3天) + basic(30min/exp1天) + basic(30min/exp7天) | 扣减 1 次 | 先扣 30min/exp1天（最早过期） | - |
+| QTA-BT-010 | 时长过滤-刚好等于 | basic(30min) + premium(60min)，duration_min=30 | 扣减 | basic 刚好可用，扣 basic | - |
+| QTA-BT-011 | 时长过滤-等于边界-1 | basic(30min)，duration_min=31 | 扣减 | basic max_duration=30 < 31，跳过，无 premium 则失败 | - |
+| QTA-BT-012 | 时长过滤-premium也无匹配 | basic(30min) + premium(45min)，duration_min=60 | 扣减 | 两条均跳过，返回 False | - |
+| QTA-BT-013 | 跨级别混合扣减-多级消耗 | basic(30min x1) + premium(60min x2)，duration_min=45 | 扣减 1 次 | basic 被跳过，扣 1 次 premium（45 不跳过 60） | - |
+| QTA-BT-014 | 跨级别混合扣减-完全消耗 | basic(30min x2) + premium(60min x2) | 连续扣减 5 次 | 第1-2次扣basic，第3-4次扣premium，第5次失败 | - |
+| QTA-BT-015 | mock premium_first 验证 | basic(45min) + premium(不限时) | 扣减 1 次 | 扣 premium，basic 不动 | - |
+| QTA-BT-016 | mock 会员+premium+basis 完整链 | 会员(日额度1) + premium(1次) + basic(1次) | 扣减 3 次 | 第1次扣会员，第2次扣premium，第3次扣basic，第4次失败 | - |
+| QTA-BT-017 | review 完整链 | basic(30min x1) + premium(60min x1) + 会员(日额度1) | 扣减 3 次 | 第1次扣basic，第2次扣premium，第3次扣会员，第4次失败 | - |
+
+---
+
+### 13.2 并发竞态测试（多线程时间窗口碰撞）
+
+| 编号 | 用例名称 | 前置数据 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| CON-BT-001 | 配额扣减-10线程抢3次 | basic(30min x3) | 10 个线程同时调用 `check_and_deduct_review_with_level` | 只有 3 个成功，7 个失败，剩余 0 | - |
+| CON-BT-002 | 配额扣减-20线程抢1次 | premium(60min x1) | 20 个线程同时调用 | 只有 1 个成功，19 个失败 | - |
+| CON-BT-003 | 会员日额度-5线程抢1次 | 会员(日额度1) | 5个线程同时调用 `consume_membership_quota` | 只有 1 个成功，4 个失败，`review_used=1` | - |
+| CON-BT-004 | 兑换并发-3线程抢60面豆 | 面豆=60 | 3个线程同时 `exchange_analysis`（需50） | 1个成功面豆=10，2个失败，面豆不为负 | - |
+| CON-BT-005 | 兑换+扣减并发交织 | 面豆=50，无配额 | 线程A兑换+线程B同时扣减 | 各走各的锁，互不影响 | - |
+| CON-BT-006 | 创建订单并发-重复提交 | 无 | 5个线程同时创建同一商品订单 | 5 个订单都成功，order_id 不同，互不冲突 | - |
+| CON-BT-007 | 多次退款并发 | premium x1 已扣 | 3个线程同时调用 `refund_quota` | 仅第1个成功恢复 remaining=1，其余返回 False | - |
+| CON-BT-008 | 扣减+退款同时进行 | basic x2 | 线程A扣1次，线程B同时退1次 | 最终 remaining = 2（扣1退1=净0，但注意读-改-写被锁保护） | - |
+
+---
+
+### 13.3 数据一致性与状态机异常流转
+
+#### 13.3.1 支付回调数据一致性
+
+| 编号 | 用例名称 | 前置条件 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| PAY-DC-005 | 回调-签名正确但金额不符 | 订单金额 9.9，回调传 money=9.90（相同） | `process_payment_callback` | 处理成功 | - |
+| PAY-DC-006 | 回调-金额被篡改 | 订单金额 9.9，回调传 money=0.01 | 处理 | 目前无金额校验 → 仍会成功（可改进点） | - |
+| PAY-DC-007 | 回调-重复 trade_no | 同一 trade_no 回调两次但 order 不同 | 处理 | 各自独立，不冲突 | - |
+| PAY-DC-008 | 回调-先发配额再更新状态 | 支付成功 | 检查 `update_order_status` 和 `grant_user_benefits` 调用顺序 | 先 `grant_user_benefits` 再 `update_order_status` | - |
+| PAY-DC-009 | 回调-配额发放中途宕机 | `grant_user_benefits` 执行一半抛异常 | 模拟异常 | 订单仍为 pending，ZPay 重试后可重新发放 | - |
+| PAY-DC-010 | 回调-已 paid 订单重复回调 | 订单状态=paid | 再次发送相同回调 | 幂等返回 True，配额不翻倍 | - |
+
+#### 13.3.2 兑换面豆一致性
+
+| 编号 | 用例名称 | 前置条件 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| EXC-DC-001 | 兑换-面豆扣减但配额发放失败 | 面豆=50 | 模拟 `grant_basic_review_quota` 抛异常 | 面豆已扣但配额没发 → 数据不一致（需事务保护） | - |
+| EXC-DC-002 | 兑换-刚好够反复兑换 | 面豆=50 | 连续 10 次 `exchange_analysis` | 仅第1次成功，其余9次失败 | - |
+| EXC-DC-003 | 兑换后面豆记录可查 | 面豆=200 | 依次兑换复盘→模拟→简历评估 | 面豆变更记录 `cocoa_bean_records` 有对应收支流水 | - |
+
+#### 13.3.3 模拟面试状态机异常流转
+
+| 编号 | 用例名称 | 前置条件 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| MCK-SM-001 | 未创建的 session | session_id 随机 | 调任意 session 接口 | 404 错误："会话不存在" | - |
+| MCK-SM-002 | 已完成 session 再 start | status=completed | POST `/api/mock/start/{session_id}` | 400 错误："面试已完成" | - |
+| MCK-SM-003 | 已完成 session 再 answer | status=completed | POST `/api/mock/answer` | 400 错误："面试已完成" | - |
+| MCK-SM-004 | 已完成 session 再 next_question | status=completed | GET `/api/mock/next_question/{session_id}` | 400 错误："面试已完成" | - |
+| MCK-SM-005 | 全部答完后再 answer | current_index >= len(questions) | POST `/api/mock/answer` | 400 错误："所有问题已回答完毕" | - |
+| MCK-SM-006 | 未 start 直接 answer | status=pending | POST `/api/mock/answer` | 允许 answer（当前代码不校验 status=pending） | - |
+| MCK-SM-007 | 答题跳过-序号跳跃 | 直接答第 3 题 | POST `/api/mock/answer` 答第3题 | save_response 按 current_index 走，不检查跳跃 | - |
+| MCK-SM-008 | 超时-在下次请求时触发 | 超时时间已过 | GET `/api/mock/next_question` | 自动结束，返回 `finished: true, time_ended: true` | - |
+| MCK-SM-009 | 超时-同时发 answer 和 next | 超时时间已过 | 同时调 answer 和 next_question | 谁会先结束？以先检查 `check_session_time_expired` 的为准 | - |
+| MCK-SM-010 | 分数超出最大范围 | 每题满分10分，10题 | 手动插入 total_score=150（max=100） | 显示异常分，但系统不崩溃 | - |
+
+---
+
+### 13.4 会员权益时间边界
+
+| 编号 | 用例名称 | 前置条件 | 测试步骤 | 预期结果 | 状态 |
+|------|----------|----------|----------|----------|------|
+| MBR-BT-006 | 会员到期当天-可使用 | expire_at = 当天 23:59:59 | 调用 `consume_membership_quota` | 成功返回 True | - |
+| MBR-BT-007 | 会员到期下一秒-不可用 | expire_at = 昨天 23:59:59 | 调用 `consume_membership_quota` | 返回 False（`expire_at < datetime.now()`） | - |
+| MBR-BT-008 | 跨天重置-23:59 用掉 | 日额度=1，23:59:50 用完 | 00:00:10 再次使用 | 日额度重置，可正常使用 | - |
+| MBR-BT-009 | 跨天重置-程序不重启 | 服务连续运行跨天 | 跨天前后各使用一次 | 第二次 `last_date != today` 触发重置 | - |
+| MBR-BT-010 | 终身会员-expire_at 处理 | plan_id=lifetime，expire_at=null | 调用 `consume_membership_quota` | `m.get("expire_at")` 为空 → 不走过期判断 → 返回 True | - |
+| MBR-BT-011 | 模拟面试 max_duration-会员+次数包 | 会员(90min) + basic(45min) | `get_user_max_mock_duration` | 优先返回会员的 90min | - |
+| MBR-BT-012 | 模拟面试 max_duration-premium+basic | premium(不限时) + basic(45min) | `get_user_max_mock_duration` | premium 优先，返回 0（不限时） | - |
+| MBR-BT-013 | 复盘 max_duration-无会员无配额 | 无会员，无次数包 | `get_user_max_review_duration` | 返回 0 | - |
+
+---
+
+### 13.5 输入极端值与异常场景
+
+#### 13.5.1 复盘模块输入边界
+
+| 编号 | 用例名称 | 测试数据 | 预期结果 | 状态 |
+|------|----------|----------|----------|------|
+| REV-BT-012 | 对话文本-极长 100K 字 | 100000 字的 dialogue_text | 截断至 ~10000 字（5000+...+5000），正常分析 | - |
+| REV-BT-013 | 对话文本-纯标点符号 | `，。！？、；：“”‘’——……·` 重复 5000 字 | ASR 文本清洗后可能为空，分析返回兜底结果 | - |
+| REV-BT-014 | 对话文本-全英文 | 5000 字纯英文面试对话 | 正常分析（LLM 支持中英文） | - |
+| REV-BT-015 | 对话文本-特殊 Unicode | Emoji、日文、韩文、颜文字混合 | 正常处理不报错 | - |
+| REV-BT-016 | QA pairs-空列表 | `{"qa_pairs": []}` | 400 错误或返回空分析结果 | - |
+| REV-BT-017 | QA pairs-缺少必要字段 | `[{"question": "你好"}]`（无 answer） | `format_qa_pairs_to_dialogue` 处理 `""` 不报错 | - |
+| REV-BT-018 | 音频文件-0 字节 | 空文件上传 | 400 错误或 ASR 失败兜底 | - |
+| REV-BT-019 | 音频文件-超大 200MB | 200MB 文件上传 | 服务不 OOM，返回文件过大错误 | - |
+| REV-BT-020 | 音频文件-格式伪装 | 将 `.exe` 重命名为 `.mp3` 上传 | 先过格式校验 → ASR 失败 → 返回错误 | - |
+| REV-BT-021 | 并发上传-同一音频文件 | 两个请求同时上传同一个文件 | 分别保存为独立文件，互不影响 | - |
+
+#### 13.5.2 模拟面试输入边界
+
+| 编号 | 用例名称 | 测试数据 | 预期结果 | 状态 |
+|------|----------|----------|----------|------|
+| MCK-BT-010 | answer-极长 100K 字 | 提交 100000 字的回答 | LLM 评估可能截断，但 API 不报错 | - |
+| MCK-BT-011 | answer-空字符串 | answer="" | 正常保存，LLM 评分可能较低 | - |
+| MCK-BT-012 | answer-只含空格 | answer="   " | 视为空回答处理 | - |
+| MCK-BT-013 | audio_files-数量为 0 | 空列表 | 400 错误："音频文件数量与问题数量不匹配" | - |
+| MCK-BT-014 | audio_files-某个识别失败 | 其中一个音频为噪音 | 该题为 `[语音识别失败]`，整体流程继续 | - |
+| MCK-BT-015 | video-上传超大文件 | 500MB 视频 | 服务不 OOM，OSS 上传失败或返回超限错误 | - |
+| MCK-BT-016 | video-不支持格式 | `.avi` 格式 | 代码只允许 `.webm` / `.mp4`，其他统一转为 `.webm` | - |
+
+#### 13.5.3 支付模块输入边界
+
+| 编号 | 用例名称 | 测试数据 | 预期结果 | 状态 |
+|------|----------|----------|----------|------|
+| PAY-BT-011 | 创建订单-quantity=0 | quantity=0 | 422 参数验证错误 | - |
+| PAY-BT-012 | 创建订单-quantity=999 | quantity=999 | 金额=price*999，正常创建，但支付时可能超限 | - |
+| PAY-BT-013 | 创建订单-payment_type 非法 | payment_type="unionpay" | 目前代码不校验 payment_type 值，直接传给 ZPay | - |
+| PAY-BT-014 | 创建订单-product_id=空字符串 | product_id="" | `get_product("")` 返回 None → 400 错误 | - |
+| PAY-BT-015 | 支付回调-乱码参数 | GBK 编码的参数值 | 解码失败，返回 `"success"` 避免重试 | - |
+| PAY-BT-016 | 支付回调-HTTP GET 超大 query | 附加 50 个无关参数 | 签名时只取 key!=sign/sign_type 的参数，不影响 | - |
+| PAY-BT-017 | 重新支付-订单已过期 | status=expired | 400 错误 | - |
+| PAY-BT-018 | 重新支付-订单不存在 | 随机 order_id | 404 错误 | - |
+| PAY-BT-019 | 下单-不传 Authorization | 无 Token | 401 未授权 | - |
+
+---
+
+### 13.6 并发综合压力测试（手动/压测工具）
+
+| 编号 | 用例名称 | 场景 | 预期指标 | 状态 |
+|------|----------|------|----------|------|
+| STR-001 | upload_and_recognize 高并发 | 20 用户同时上传并识别 | 全部返回结果，无 500 错误，配额扣减正确 | - |
+| STR-002 | analyze 高并发 | 10 用户同时调 analyze | LLM 可能限流，但服务不崩溃 | - |
+| STR-003 | mock/create + answer 串行 | 5 用户各自创建→答题→完成 | 全部正常完成，互不干扰 | - |
+| STR-004 | 数据库连接池耗尽 | 50 并发请求 | 连接数超过 max_connections 时返回 503 | - |
+| STR-005 | 长时间运行 | 服务连续运行 72 小时 | 无内存泄漏，无连接泄漏 | - |
+
+---
+
+### 13.7 自动化脚本与手动测试对照
+
+| 模块 | 自动化测试脚本 | 覆盖断言数 | 手动需补充的场景 |
+|------|--------------|-----------|-----------------|
+| **配额扣减排序** | `backend/test_quota.py` | ~25 | 时长过滤边界、同级别多记录排序 |
+| **配额+支付+模拟面试** | `backend/test_all.py` | ~50 | 支付回调金额校验、状态机异常流转 |
+| **用户+背景+记录+收藏+反馈+历史+商品+工具** | `backend/test_modules.py` | ~70 | 超大输入、特殊字符、并发极端 |
+| **并发竞态-兑换** | `test_all.py` 第8节 | 3 | 多次退款并发、扣减+退款交织 |
+| **并发竞态-扣减** | `test_quota.py` 第7节 / `test_all.py` 第8节 | 2 | 20线程抢1次（更极限） |
+
+#### 运行所有自动化脚本
+```bash
+cd e:\trae_project\mianba\backend
+echo "=== 配额基础测试 ===" && python test_quota.py && echo "=== 全模块测试 ===" && python test_all.py && echo "=== 模块二弹测试 ===" && python test_modules.py
+```
+
+---
+
+### 13.8 历史已知 Bug 回归清单
+
+> 每次发版前必须回归验证以下已修复的 Bug，防止重新引入。
+
+| 编号 | Bug 简述 | 关联模块 | 验证步骤 | 状态 |
+|------|----------|----------|----------|------|
+| REG-001 | `deduct_quota_with_level` 未加锁导致并发超卖 | 配额 | 开 10 线程同用户扣 3 次配额，验证不超卖 | - |
+| REG-002 | `refund_quota` 硬编码 `quota_type="review"` 导致 mock 退款无效 | 配额 | mock 扣减后 refund_quota(quota_type="mock") 验证退款 | - |
+| REG-003 | `get_user_max_mock_duration` 先查 basic 后查 premium 导致 premium 用户被限时 | 权益 | 有 premium 时返回 0，有 basic 时返回 45 | - |
+| REG-004 | 先 `update_order_status("paid")` 再 `grant_user_benefits` 导致发放失败无法重试 | 支付 | 验证回调函数中 grant 在 update_status 之前 | - |
+| REG-005 | 兑换系统 读→判断→写 非原子操作导致面豆超卖 | 兑换 | 原子 UPDATE SET ... WHERE cocoa_beans >= cost | - |
+| REG-006 | `analyze` 超时兜底任务在 `upload_and_recognize` 的 try 块外部导致永不执行 | 复盘 | 确认 asyncio.create_task 在 try 块内 return 之前 | - |
+| REG-007 | LLM 重试 3 次全失败后 status 未改为 "failed" 导致超时兜底二次退款 | 复盘 | 失败时 `update_interview_result(..., "failed")` | - |
