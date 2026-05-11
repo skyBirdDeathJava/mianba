@@ -981,6 +981,7 @@
 
 
 
+    <script src="/static/js/auth.js"></script>
     <script>
         function hasToken() {
             return !!localStorage.getItem('token');
@@ -1079,7 +1080,7 @@
                     else if (user.membership_type === 'quarterly') membershipTitle = '面师';
                     else if (user.membership_type === 'annual') membershipTitle = '面尊';
                     else if (user.membership_type === 'lifetime') membershipTitle = '面神';
-                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
             } catch (error) {
@@ -1371,7 +1372,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `https://represents-collection-raw-york.trycloudflare.com?invite=${data.invite_code}`;
+                    const shareLink = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -1399,7 +1400,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1424,7 +1425,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1436,7 +1437,7 @@
         function generateQRCode(inviteCode) {
             const qrDiv = document.getElementById('qrCode');
             if (!inviteCode) { qrDiv.innerHTML = '<div style="color:#999;">请先登录</div>'; return; }
-            const link = `https://represents-collection-raw-york.trycloudflare.com?invite=${inviteCode}`;
+            const link = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }

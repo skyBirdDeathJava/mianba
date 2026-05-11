@@ -149,6 +149,15 @@
             margin-bottom: 4px;
             color: #333;
         }
+        .dropdown-nickname .name-part {
+            font-weight: 700;
+        }
+        .dropdown-nickname .symbol-part {
+            color: #999;
+        }
+        .dropdown-nickname .phone-part {
+            font-weight: 700;
+        }
         .dropdown-membership {
             font-size: 12px;
             color: #ff6b6b;
@@ -1304,6 +1313,7 @@
         </div>
     </div>
 
+    <script src="/static/js/auth.js"></script>
     <script>
         // ========== 全局变量 ==========
         const API_BASE = '';
@@ -1381,7 +1391,7 @@
             else if (currentUser.membership_type === 'lifetime') membershipTitle = '面神';
 
             const badgeHTML = `<span style="display: inline-block; padding: 4px 12px; background: #e0f7fa; color: #00acc1; border-radius: 20px; font-weight: 600; margin-left: 8px;">${membershipTitle}</span>`;
-            document.getElementById('profileNickname').innerHTML = `${escapeHtml(currentUser.nickname || currentUser.username)} ${badgeHTML}`;
+            document.getElementById('profileNickname').innerHTML = `${renderColorfulNickname(currentUser.nickname || currentUser.username, currentUser.nickname_colors)} ${badgeHTML}`;
             document.getElementById('profilePhone').innerHTML = currentUser.phone ? `📱 ${currentUser.phone}` : '';
             document.getElementById('totalAnalyzes').textContent = currentUser.total_analyzes || 0;
             document.getElementById('pointsRemaining').textContent = currentUser.review_quota || 0;
@@ -1398,7 +1408,7 @@
                 resetPasswordBtn.style.display = currentUser.has_password ? 'inline-block' : 'none';
             }
 
-            document.getElementById('dropdownNickname').innerText = currentUser.nickname || currentUser.username;
+            document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(currentUser.nickname || currentUser.username, currentUser.nickname_colors);
             document.getElementById('dropdownMembership').innerText = membershipTitle;
         }
 
@@ -1853,7 +1863,7 @@
             }
             
             const inviteCode = document.getElementById('inviteCode').textContent;
-            const inviteLink = `https://represents-collection-raw-york.trycloudflare.com?invite=${inviteCode}`;
+            const inviteLink = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${inviteCode}`;
             document.getElementById('posterInviteCode').textContent = inviteCode;
             const modal = document.getElementById('posterModal');
             const posterContainer = document.getElementById('posterContainer');
@@ -1919,7 +1929,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://represents-collection-raw-york.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1938,7 +1948,7 @@
                 showToast('请先登录获取邀请码');
                 return;
             }
-            const url = `https://represents-collection-raw-york.trycloudflare.com?invite=${code}`;
+            const url = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}`;
             const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
@@ -1998,6 +2008,7 @@
             document.getElementById('editModalTitle').textContent = '设置密码';
             document.getElementById('nicknameSection').style.display = 'none';
             document.getElementById('passwordSection').style.display = 'block';
+            document.getElementById('editNicknameInput').value = '';
             document.getElementById('editPasswordInput').value = '';
             document.getElementById('editModal').style.display = 'flex';
         }
@@ -2282,6 +2293,20 @@
             return div.innerHTML;
         }
 
+        function renderColorfulNickname(nickname, colors) {
+            if (!colors || !Array.isArray(colors) || colors.length < 2) {
+                return escapeHtml(nickname);
+            }
+            const match = nickname.match(/^([\u4e00-\u9fff]+)(.*?)(\d{4})$/);
+            if (match) {
+                const name = match[1];
+                const symbol = match[2];
+                const phone = match[3];
+                return `<span class="name-part" style="color:${colors[0]}">${escapeHtml(name)}</span><span class="symbol-part">${escapeHtml(symbol)}</span><span class="phone-part" style="color:${colors[1]}">${escapeHtml(phone)}</span>`;
+            }
+            return escapeHtml(nickname);
+        }
+
         function getToastIcon(msg) {
             if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
             if (/失败|错误|网络/.test(msg)) return '⚠️';
@@ -2531,7 +2556,7 @@
                     <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）</div>
                     <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
                     <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
-                    <div style="margin-top: 8px; font-size: 11px;">https://represents-collection-raw-york.trycloudflare.com?invite=XXXXXX</div>
+                    <div style="margin-top: 8px; font-size: 11px;">https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=XXXXXX</div>
                     <div style="margin-top: 8px;">📌 填我的邀请码注册，你得1次复盘+2次评估+10面豆 ❤️</div>
                     <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>

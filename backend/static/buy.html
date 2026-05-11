@@ -1541,16 +1541,17 @@
                     <div style="position: absolute; top: -8px; right: -8px; background: #ff6b6b; color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; transform: rotate(15deg);">🧪 测试商品</div>
                     <div class="package-name">🔧 测试会员</div>
                     <div class="package-price">¥0.1</div>
-                    <div class="package-desc">30天有效 · 复盘1次+模拟1次（与月卡权益一致）</div>
+                    <div class="package-desc">30天有效 · 每日复盘1次+模拟1次（与月卡权益一致）</div>
                     <div class="unit-price">仅需 0.1 元</div>
                     <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每月4次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每月4次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
                         <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
                         <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
                         <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
                         <li><span class="premium-feature">🚀 优先处理通道</span></li>
                         <li>📊 问答对提取</li>
+                        <li>🎬 面试视频回放</li>
                         <li>📆 历史报告记录永久保存</li>
                         <li>✍️ 全文复制</li>
                         <li>💾 导出PDF</li>
@@ -1674,6 +1675,7 @@
         </div>
     </div>
 
+    <script src="/static/js/auth.js"></script>
     <script>
         // ========== 通用函数（与原有保持一致） ==========
         function checkAuth() {
@@ -1989,7 +1991,7 @@
                     else if (data.user.membership_type === 'quarterly') membershipTitle = '面师';
                     else if (data.user.membership_type === 'annual') membershipTitle = '面尊';
                     else if (data.user.membership_type === 'lifetime') membershipTitle = '面神';
-                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, data.user.nickname_colors);
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
             } catch(e) { console.error(e); }

@@ -1517,6 +1517,222 @@
             max-height: 250px;
         }
     }
+
+    /* 可爱风格时长超限弹窗 */
+    .duration-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.45);
+        backdrop-filter: blur(4px);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease;
+    }
+    .duration-modal-overlay.active {
+        display: flex;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .duration-modal {
+        background: #fff;
+        border-radius: 24px;
+        max-width: 480px;
+        width: 92%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(255, 107, 107, 0.2);
+        animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+    }
+    .duration-modal-header {
+        background: linear-gradient(135deg, #FF6B6B, #FF8E8E, #FFB3B3);
+        padding: 32px 28px 24px;
+        text-align: center;
+        border-radius: 24px 24px 0 0;
+        position: relative;
+        overflow: hidden;
+    }
+    .duration-modal-header::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 120px; height: 120px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 50%;
+    }
+    .duration-modal-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30px; left: -30px;
+        width: 80px; height: 80px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+    }
+    .duration-modal-icon {
+        font-size: 56px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+        animation: bounce 1.5s ease infinite;
+    }
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+    .duration-modal-title {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .duration-modal-body {
+        padding: 24px 28px 28px;
+    }
+    .duration-info {
+        background: linear-gradient(135deg, #FFF5F5, #FFF0F0);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .duration-info-main {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FF6B6B;
+        margin: 4px 0;
+    }
+    .duration-info-sub {
+        color: #888;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+    .duration-message {
+        text-align: center;
+        font-size: 14px;
+        color: #666;
+        line-height: 1.8;
+        margin-bottom: 20px;
+        padding: 0 4px;
+    }
+    .duration-message .cute-text {
+        color: #FF6B6B;
+        font-weight: 600;
+    }
+    .duration-plan-card {
+        background: linear-gradient(135deg, #FFF8F8, #FFF0F0);
+        border: 2px solid #FFD4D4;
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        display: block;
+    }
+    .duration-plan-card:hover {
+        border-color: #FF6B6B;
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.2);
+        transform: translateY(-2px);
+    }
+    .duration-plan-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .duration-plan-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333;
+    }
+    .duration-plan-price {
+        color: #FF6B6B;
+        font-size: 18px;
+        font-weight: 700;
+    }
+    .duration-plan-price small {
+        font-size: 12px;
+        font-weight: 400;
+        color: #999;
+    }
+    .duration-plan-features {
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+        font-size: 12px;
+        color: #888;
+    }
+    .duration-plan-features span {
+        background: rgba(255, 107, 107, 0.08);
+        padding: 3px 10px;
+        border-radius: 20px;
+        color: #666;
+    }
+    .duration-modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    .duration-modal-actions button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 14px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-duration-close {
+        background: #f5f5f5;
+        color: #888;
+    }
+    .btn-duration-close:hover {
+        background: #eee;
+    }
+    .btn-duration-buy {
+        background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(255, 107, 107, 0.3);
+    }
+    .btn-duration-buy:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+    }
+    .duration-modal-body .cute-ps {
+        text-align: center;
+        font-size: 12px;
+        color: #bbb;
+        margin-top: 16px;
+    }
+    .duration-modal-close-x {
+        position: absolute;
+        top: 12px; right: 16px;
+        background: rgba(255,255,255,0.25);
+        border: none;
+        color: #fff;
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .duration-modal-close-x:hover {
+        background: rgba(255,255,255,0.4);
+    }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -1637,7 +1853,7 @@
                             <div class="upload-box" id="projectUploadBox" style="border: 2px dashed #d9d9d9;">
                                 <div class="upload-box-icon">💼</div>
                                 <div class="upload-box-title">工作/实习/项目经历（选填）</div>
-                                <div class="upload-box-desc">支持：DOCX/图片/TXT，提升复盘精准度<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1500 字以内</span></div>
+                                <div class="upload-box-desc">支持：DOCX/图片/TXT，提升复盘精准度<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1000 字以内</span></div>
                                 <input type="file" id="projectInput" multiple accept=".docx,.jpg,.jpeg,.png,.txt" style="display: none;">
                             </div>
                             <div id="projectFileList" class="file-list"></div>
@@ -1682,7 +1898,7 @@
                                 <div class="upload-box" id="textProjectUploadBox" style="border: 2px dashed #d9d9d9;">
                                     <div class="upload-box-icon">💼</div>
                                     <div class="upload-box-title">补充工作/实习/项目经历（选填）</div>
-                                <div class="upload-box-desc">支持 DOCX/图片/TXT<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1500 字以内</span></div>
+                                <div class="upload-box-desc">支持 DOCX/图片/TXT<br><span style="color: #ff9800;">⚠️ 单个文件不超过 2MB，总字数建议在 1000 字以内</span></div>
                                 <input type="file" id="textProjectInput" multiple accept=".docx,.jpg,.jpeg,.png,.txt" style="display: none;">
                                 </div>
                                 <div id="textProjectFileList" class="file-list"></div>
@@ -1808,6 +2024,7 @@
         </div>
     </div>
 
+    <script src="/static/js/auth.js"></script>
     <script>
         function checkLoginAndGo(url) {
             const token = localStorage.getItem('token');
@@ -1926,7 +2143,7 @@
                     else if (user.membership_type === 'annual') membershipTitle = '面尊';
                     else if (user.membership_type === 'lifetime') membershipTitle = '面神';
 
-                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
             } catch (error) {
@@ -1946,9 +2163,9 @@
                     const quotaWarning = document.getElementById('quotaWarning');
                     if (quotaWarning) {
                         if (reviewQuota <= 3 && reviewQuota > 0) {
-                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买优惠套餐</a></span>`;
+                            quotaWarning.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:#FFF5F5;border-radius:12px;color:#FF6B6B;font-size:13px;">🪫 剩余 <strong>${reviewQuota}</strong> 次复盘，<a href="/buy.html" style="color:#FF6B6B;font-weight:600;text-decoration:underline;">去补充能量 →</a></span>`;
                         } else if (reviewQuota === 0) {
-                            quotaWarning.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买优惠套餐</a></span>`;
+                            quotaWarning.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:#FFF0F0;border-radius:12px;color:#FF6B6B;font-size:13px;">🔋 复盘次数已用完，<a href="/buy.html" style="color:#FF6B6B;font-weight:600;text-decoration:underline;">即刻充值 →</a></span>`;
                         } else {
                             quotaWarning.innerHTML = '';
                         }
@@ -1957,9 +2174,9 @@
                     const quotaWarningText = document.getElementById('quotaWarningText');
                     if (quotaWarningText) {
                         if (reviewQuota <= 3 && reviewQuota > 0) {
-                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 剩余复盘次数不足 ${reviewQuota} 次，<a href="/buy.html" style="color: #ff6b6b;">点击购买优惠套餐</a></span>`;
+                            quotaWarningText.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:#FFF5F5;border-radius:12px;color:#FF6B6B;font-size:13px;">🪫 剩余 <strong>${reviewQuota}</strong> 次复盘，<a href="/buy.html" style="color:#FF6B6B;font-weight:600;text-decoration:underline;">去补充能量 →</a></span>`;
                         } else if (reviewQuota === 0) {
-                            quotaWarningText.innerHTML = `<span style="color: #f44336;">⚠️ 复盘次数已用完，<a href="/buy.html" style="color: #ff6b6b;">立即购买优惠套餐</a></span>`;
+                            quotaWarningText.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:#FFF0F0;border-radius:12px;color:#FF6B6B;font-size:13px;">🔋 复盘次数已用完，<a href="/buy.html" style="color:#FF6B6B;font-weight:600;text-decoration:underline;">即刻充值 →</a></span>`;
                         } else {
                             quotaWarningText.innerHTML = '';
                         }
@@ -2752,25 +2969,102 @@
 
         function getFriendlyError(error) {
             const errorMsg = error.message || String(error);
-            if (errorMsg.includes('大模型返回格式错误') || errorMsg.includes('JSON')) {
-                return 'AI复盘暂时遇到了小问题，请重试一次。如果问题持续存在，建议缩短录音时长。';
+            if (errorMsg.includes('JSON') || errorMsg.includes('解析失败')) {
+                return '😿 AI小助手刚刚走神了一下，刷新再试一次就好啦～';
             }
             if (errorMsg.includes('上传失败') || errorMsg.includes('TOS')) {
-                return '文件上传失败，请检查网络连接后重试。';
+                return '📤 文件上传时出了点小状况，检查下网络再试试吧～';
             }
             if (errorMsg.includes('识别') || errorMsg.includes('ASR')) {
-                return '语音识别失败，请确保录音文件清晰可辨。';
+                return '🎧 录音有点听不清呢，可以确保录音清晰一些再上传喔～';
             }
             if (errorMsg.includes('格式') || errorMsg.includes('unsupported')) {
-                return '文件格式不支持，请上传PDF、图片或音频文件。';
+                return '📁 这个格式不太支持呢，换成 MP3/M4A 就可以啦～';
             }
             if (errorMsg.includes('timeout') || errorMsg.includes('超时')) {
-                return '请求超时，请检查网络后重试。';
-            }
-            if (errorMsg.includes('次数不足')) {
-                return '复盘次数不足，请购买套餐或使用面豆兑换。';
+                return '⏰ 网络有点慢，检查一下再重新试试吧～';
             }
             return errorMsg;
+        }
+
+        function getCuteErrorInfo(errorMsg) {
+            if (errorMsg.includes('__DURATION_EXCEEDED__')) {
+                const parts = errorMsg.split('|');
+                return {
+                    icon: '🐱',
+                    title: '哎呀呀，录音有点长呢～',
+                    message: `当前录音约${parts[2] || '?'}分钟，超出了套餐限制（最长${parts[1] || '?'}分钟）`,
+                    action: 'buy'
+                };
+            }
+            if (errorMsg.includes('no_quota')) {
+                return {
+                    icon: '🪫',
+                    title: '复盘次数用完啦～',
+                    message: '别担心，升级套餐或购买次数包后就能继续复盘啦！复盘失败不会扣除次数喔💕',
+                    action: 'buy'
+                };
+            }
+            if (errorMsg.includes('analysis_failed')) {
+                return {
+                    icon: '🤔',
+                    title: 'AI小助手卡住啦',
+                    message: '好像遇到了一点小状况，刷新重试一下就好～如果持续这样，可以试试缩短录音时长喔',
+                    action: 'retry'
+                };
+            }
+            if (errorMsg.includes('deduct_failed')) {
+                return {
+                    icon: '🔄',
+                    title: '系统打了个盹儿',
+                    message: '扣减次数时出了点小问题，刷新重试就好啦～放心，不会重复扣减的💕',
+                    action: 'retry'
+                };
+            }
+            if (errorMsg.includes('asr_failed')) {
+                return {
+                    icon: '🎧',
+                    title: '录音听不太清呢',
+                    message: '语音识别遇到困难啦，可以试试：\n1. 确保录音清晰无杂音\n2. 换个安静的录音环境\n3. 缩短录音时长再试',
+                    action: 'retry'
+                };
+            }
+            if (errorMsg.includes('upload_failed')) {
+                return {
+                    icon: '📤',
+                    title: '文件上传失败了',
+                    message: '上传时出了点小问题，检查下网络连接再重试吧～',
+                    action: 'retry'
+                };
+            }
+            if (errorMsg.includes('format')) {
+                return {
+                    icon: '📁',
+                    title: '这个格式不支持呢',
+                    message: '换成 MP3 或 M4A 格式就可以啦～',
+                    action: 'retry'
+                };
+            }
+            if (errorMsg.includes('duration_unknown')) {
+                return {
+                    icon: '⏱️',
+                    title: '读不到录音时长呢',
+                    message: '录音文件可能有点特殊，试试转成 MP3 格式再上传吧～',
+                    action: 'retry'
+                };
+            }
+            return null;
+        }
+
+        function showDurationModal(currentMin, maxMin) {
+            document.getElementById('durationModalCurrent').textContent = `约 ${currentMin} 分钟`;
+            document.getElementById('durationModalLimit').textContent = maxMin;
+            document.getElementById('durationModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeDurationModal() {
+            document.getElementById('durationModal').classList.remove('active');
+            document.body.style.overflow = '';
         }
 
         function formatDate(isoString) {
@@ -2988,7 +3282,7 @@
                 const uploadInterval = setInterval(() => {
                     uploadProgress += 5;
                     if (uploadProgress < 40) {
-                        updateProgress(uploadProgress, '🚀 咻～ 传输中，已使出吃奶的力气！');
+                        updateProgress(uploadProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
                     }
                 }, 200);
 
@@ -3036,19 +3330,38 @@
                 updateQuotaDisplay();
             } catch (error) {
                 console.error(error);
-                const friendlyError = getFriendlyError(error);
-                switchView('result');
-                qaList.innerHTML = `
-                    <div class="empty-state" style="color: #f44336;">
-                        <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
-                        <div style="font-weight: 500; margin-bottom: 8px;">复盘遇到问题</div>
-                        <div style="font-size: 14px;">${friendlyError}</div>
-                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次复盘未扣除您的复盘次数，请放心重试。</div>
-                        <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
-                            重新开始
-                        </button>
-                    </div>
-                `;
+                const errorMsg = error.message || String(error);
+                const cuteInfo = getCuteErrorInfo(errorMsg);
+                if (cuteInfo) {
+                    switchView('result');
+                    const buyBtn = cuteInfo.action === 'buy'
+                        ? `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3); transition: all 0.2s;">🚀 去看看套餐</button>`
+                        : `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3); transition: all 0.2s;">🔄 再试一次</button>`;
+                    qaList.innerHTML = `
+                        <div class="empty-state" style="color: #FF6B6B; padding: 20px;">
+                            <div style="font-size: 56px; margin-bottom: 12px; animation: bounce 1.5s ease infinite;">${cuteInfo.icon}</div>
+                            <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">${cuteInfo.title}</div>
+                            <div style="font-size: 14px; color: #666; line-height: 1.8; white-space: pre-line;">${cuteInfo.message}</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            ${buyBtn}
+                        </div>
+                    `;
+                    if (cuteInfo.action === 'buy' && errorMsg.includes('__DURATION_EXCEEDED__')) {
+                        setTimeout(() => showDurationModal(parseInt(errorMsg.split('|')[2]) || 0, parseInt(errorMsg.split('|')[1]) || 30), 600);
+                    }
+                } else {
+                    const friendlyError = getFriendlyError(error);
+                    switchView('result');
+                    qaList.innerHTML = `
+                        <div class="empty-state" style="color: #f44336; padding: 20px;">
+                            <div style="font-size: 56px; margin-bottom: 12px;">😿</div>
+                            <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">复盘遇到小问题</div>
+                            <div style="font-size: 14px; color: #666; line-height: 1.8;">${friendlyError}</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            <button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>
+                        </div>
+                    `;
+                }
             } finally {
                 stopLoadingTips();
                 loadingPanel.style.display = 'none';
@@ -3109,19 +3422,35 @@
                 clearTextModeDraft();
             } catch (error) {
                 console.error(error);
-                const friendlyError = getFriendlyError(error);
-                switchView('result');
-                qaList.innerHTML = `
-                    <div class="empty-state" style="color: #f44336;">
-                        <div style="font-size: 48px; margin-bottom: 16px;">😕</div>
-                        <div style="font-weight: 500; margin-bottom: 8px;">复盘遇到问题</div>
-                        <div style="font-size: 14px;">${friendlyError}</div>
-                        <div style="font-size: 12px; margin-top: 12px; color: #666;">✅ 本次复盘未扣除您的复盘次数，请放心重试。</div>
-                        <button onclick="location.reload()" style="margin-top: 16px; padding: 8px 24px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">
-                            重新开始
-                        </button>
-                    </div>
-                `;
+                const errorMsg = error.message || String(error);
+                const cuteInfo = getCuteErrorInfo(errorMsg);
+                if (cuteInfo) {
+                    switchView('result');
+                    const buyBtn = cuteInfo.action === 'buy'
+                        ? `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3);">🚀 去看看套餐</button>`
+                        : `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>`;
+                    qaList.innerHTML = `
+                        <div class="empty-state" style="color: #FF6B6B; padding: 20px;">
+                            <div style="font-size: 56px; margin-bottom: 12px;">${cuteInfo.icon}</div>
+                            <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">${cuteInfo.title}</div>
+                            <div style="font-size: 14px; color: #666; line-height: 1.8; white-space: pre-line;">${cuteInfo.message}</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            ${buyBtn}
+                        </div>
+                    `;
+                } else {
+                    const friendlyError = getFriendlyError(error);
+                    switchView('result');
+                    qaList.innerHTML = `
+                        <div class="empty-state" style="color: #f44336; padding: 20px;">
+                            <div style="font-size: 56px; margin-bottom: 12px;">😿</div>
+                            <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">复盘遇到小问题</div>
+                            <div style="font-size: 14px; color: #666; line-height: 1.8;">${friendlyError}</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            <button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>
+                        </div>
+                    `;
+                }
             } finally {
                 stopLoadingTips();
                 loadingPanel.style.display = 'none';
@@ -3181,7 +3510,7 @@
             
             const chineseNumbers = ['第一', '第二', '第三', '第四', '第五', '第六', '第七', '第八', '第九', '第十'];
             const chinesePattern = new RegExp('(' + chineseNumbers.join('|') + ')、\\s*((?:(?!\\s*(?:' + chineseNumbers.join('|') + ')、).)*?)(?=\\s*(?:' + chineseNumbers.join('|') + ')、|$)', 'gs');
-            const digitPattern = /(\d+)[\.、\)]\s*((?:(?!\s*\d+[\.、\)]).)*?)(?=\s*\d+[\.、\)]|$)/gs;
+            const digitPattern = /(\d+)[\.、]\s*((?:(?!\s*\d+[\.、]).)*?)(?=\s*\d+[\.、]|$)/gs;
             const firstSecondPattern = /(首先|其次|最后|其一|其二|其三)\s*((?:(?!\s*(首先|其次|最后|其一|其二|其三)).)*?)(?=\s*(首先|其次|最后|其一|其二|其三)|$)/gs;
             
             const chineseMatches = text.match(chinesePattern);
@@ -3326,17 +3655,21 @@
                     const sectionContent = sectionMatch[2];
                     if (sectionContent) {
                         hasSectionContent = true;
-                        const inlineListHtml = parseInlineLists(sectionContent);
-                        if (inlineListHtml) {
-                            sectionContentLines.push(inlineListHtml);
+                        if (currentSection === '参考回答' || currentSection === '专家评价') {
+                            sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(sectionContent)}</p>`);
                         } else {
-                            sectionContentLines.push(`<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`);
+                            const inlineListHtml = parseInlineLists(sectionContent);
+                            if (inlineListHtml) {
+                                sectionContentLines.push(inlineListHtml);
+                            } else {
+                                sectionContentLines.push(`<p style="margin: 0; line-height: 1.8; color: #000000; font-size: 14px;">${highlightSemanticKeywords(sectionContent)}</p>`);
+                            }
                         }
                     }
                 } 
-                else if (line.match(/^(\d+)[\.、\)]\s*(.+)/)) {
-                    const listMatch = line.match(/^(\d+)[\.、\)]\s*(.+)/);
-                    if (currentSection === '参考回答') {
+                else if (line.match(/^(\d+)[\.、]\s*(.+)/)) {
+                    const listMatch = line.match(/^(\d+)[\.、]\s*(.+)/);
+                    if (currentSection === '参考回答' || currentSection === '专家评价') {
                         const cleanContent = listMatch[2].replace(/\d+[\.、\)]\s*/g, '');
                         sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(cleanContent)}</p>`);
                         hasSectionContent = true;
@@ -3361,11 +3694,15 @@
                 else {
                     if (inSection) {
                         if (inList) { sectionContentLines.push('</ol>'); inList = false; }
-                        const inlineListHtml = parseInlineLists(line);
-                        if (inlineListHtml) {
-                            sectionContentLines.push(inlineListHtml);
-                        } else {
+                        if (currentSection === '参考回答' || currentSection === '专家评价') {
                             sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`);
+                        } else {
+                            const inlineListHtml = parseInlineLists(line);
+                            if (inlineListHtml) {
+                                sectionContentLines.push(inlineListHtml);
+                            } else {
+                                sectionContentLines.push(`<p style="margin: 10px 0 10px 0; line-height: 1.8; font-size: 14px; color: #000000;">${highlightSemanticKeywords(line)}</p>`);
+                            }
                         }
                         hasSectionContent = true;
                     } else {
@@ -3514,12 +3851,10 @@
                 return;
             }
             let html = '';
-            let displayIndex = 0;
             for (let i = 0; i < pageItems.length; i++) {
                 const pair = pageItems[i];
                 const globalIndex = start + i + 1;
                 if (pair.optimized_answer) {
-                    displayIndex++;
                     let scoreHtml = '';
                     if (typeof pair.score === 'number') {
                         let scoreClass = 'score-low';
@@ -3545,7 +3880,7 @@
                         <div class="qa-item" id="qa-${globalIndex}" style="border: 1px solid #e8ecf0; border-radius: 16px; margin-bottom: 20px; overflow: hidden; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
                             <div style="background: #ffffff; padding: 16px 20px; border-bottom: 2px solid #f0f0f0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${displayIndex}</span>
+                                    <span style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 12px; padding: 3px 12px; border-radius: 20px; font-weight: 600;">问题 ${globalIndex}</span>
                                 </div>
                                 <div style="font-weight: 700; color: #333333; line-height: 1.6; font-size: 15px;">${escapeHtml(getText(pair.question))}</div>
                             </div>
@@ -4104,5 +4439,54 @@
             }
         });
     </script>
+    <!-- 可爱风格时长超限弹窗 -->
+    <div class="duration-modal-overlay" id="durationModal">
+        <div class="duration-modal">
+            <button class="duration-modal-close-x" onclick="closeDurationModal()">✕</button>
+            <div class="duration-modal-header">
+                <div class="duration-modal-icon">🐱</div>
+                <div class="duration-modal-title">哎呀呀，录音有点长呢～</div>
+            </div>
+            <div class="duration-modal-body">
+                <div class="duration-info">
+                    <div style="font-size:14px;color:#888;">当前录音</div>
+                    <div class="duration-info-main" id="durationModalCurrent">约 61 分钟</div>
+                    <div class="duration-info-sub">当前套餐最长支持 <span id="durationModalLimit" style="color:#FF6B6B;font-weight:600;">30</span> 分钟</div>
+                </div>
+                <div class="duration-message">
+                    别担心，不是你的问题喔😊<br>
+                    升级套餐后就能畅快复盘啦～<br>
+                    <span class="cute-text">✨ 复盘失败不会扣除次数，放心尝试！</span>
+                </div>
+                <a class="duration-plan-card" href="/buy.html" id="durationPlanCard">
+                    <div class="duration-plan-card-top">
+                        <span class="duration-plan-name">🔥 推荐 · 面侠·月卡</span>
+                        <span class="duration-plan-price">¥79.9 <small>/月</small></span>
+                    </div>
+                    <div class="duration-plan-features">
+                        <span>🎙️ 最长90分钟</span>
+                        <span>📅 每日1次复盘</span>
+                        <span>🤖 每日1次模拟</span>
+                    </div>
+                </a>
+                <a class="duration-plan-card" href="/buy.html" style="border-color:#e8e8e8;background:#fafafa;">
+                    <div class="duration-plan-card-top">
+                        <span class="duration-plan-name">⭐ 面尊·年卡</span>
+                        <span class="duration-plan-price">¥599 <small>/年</small></span>
+                    </div>
+                    <div class="duration-plan-features">
+                        <span>🎙️ 最长90分钟</span>
+                        <span>📅 每日1次复盘</span>
+                        <span>🎁 专属客服</span>
+                    </div>
+                </a>
+                <div class="duration-modal-actions">
+                    <button class="btn-duration-close" onclick="closeDurationModal()">😊 先试试别的</button>
+                    <button class="btn-duration-buy" onclick="window.location.href='/buy.html'">🚀 去看看套餐</button>
+                </div>
+                <div class="cute-ps">💡 也可以试试把录音剪短一点再上传喔</div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -1521,7 +1521,37 @@
         </div>
     </div>
 
+    <script src="/static/js/auth.js"></script>
     <script>
+        async function updateDropdownUser() {
+            var token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                var res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                var data = await res.json();
+                if (data.success) {
+                    var user = data.user;
+                    var nickname = user.nickname || user.username;
+                    var membershipTitle = '面友';
+                    if (user.membership_type === 'monthly') membershipTitle = '面侠';
+                    else if (user.membership_type === 'quarterly') membershipTitle = '面师';
+                    else if (user.membership_type === 'annual') membershipTitle = '面尊';
+                    else if (user.membership_type === 'lifetime') membershipTitle = '面神';
+                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
+                    document.getElementById('dropdownMembership').innerText = membershipTitle;
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('token')) {
+                updateDropdownUser();
+            }
+        });
         var selectedFile = null;
 
         (function initDragDrop() {
@@ -1994,7 +2024,12 @@
                     }
 
                     allResumeHistoryRecords = records;
-                    document.getElementById('historySearch').style.display = '';
+                    var listEl = document.getElementById('historyList');
+                    if (listEl && listEl.style.display === 'block') {
+                        document.getElementById('historySearch').style.display = '';
+                    } else {
+                        document.getElementById('historySearch').style.display = 'none';
+                    }
                     document.getElementById('historySearch').value = '';
                     renderResumeHistory(records);
                 } else {

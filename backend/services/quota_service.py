@@ -5,6 +5,14 @@ from services.product_service import get_membership_plan, get_product
 from services.constants import PREMIUM_ATTR, BASIC_ATTR
 import uuid
 import time
+import threading
+
+_user_locks = {}
+
+def _get_user_lock(user_id: str) -> threading.RLock:
+    if user_id not in _user_locks:
+        _user_locks[user_id] = threading.RLock()
+    return _user_locks[user_id]
 
 def ttl_cache(ttl_seconds=30):
     """简单的TTL缓存装饰器，30秒过期"""
@@ -162,8 +170,11 @@ def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = No
         update_total_quotas(user_id)
         clear_quota_caches(user_id)
 
-def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
-    """扣减配额，顺序：basic（免费赠送）→ premium（次数包），同级别按过期时间升序"""
+def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None) -> bool:
+    """扣减配额，顺序：basic（免费赠送）→ premium（次数包），同级别按过期时间升序
+
+    如果传入 duration_min，则会跳过 max_duration < duration_min 的配额项
+    """
     _clean_expired_items(user_id)
     with get_db() as conn:
         now = datetime.now()
@@ -174,11 +185,14 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
         basic_records = get_all(conn, "user_quota_items",
                                 condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                 condition_values=[user_id, quota_type, "basic", now])
-        basic_records.sort(key=lambda x: (x.get("expires_at") is not None, x.get("expires_at")))
+        basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
         
         for rec in basic_records:
             if remaining <= 0:
                 break
+            rec_max_dur = rec.get("max_duration")
+            if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                continue
             deduct = min(rec["remaining"], remaining)
             new_remaining = rec["remaining"] - deduct
             update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
@@ -194,6 +208,9 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
             for rec in premium_records:
                 if remaining <= 0:
                     break
+                rec_max_dur = rec.get("max_duration")
+                if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                    continue
                 deduct = min(rec["remaining"], remaining)
                 new_remaining = rec["remaining"] - deduct
                 update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
@@ -206,52 +223,65 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1) -> bool:
         clear_quota_caches(user_id)
         return True
 
-def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1) -> tuple:
-    """返回 (success, level)，顺序：basic → premium"""
-    _clean_expired_items(user_id)
-    with get_db() as conn:
-        now = datetime.now()
-        remaining = amount
-        used_level = None
-        
-        # 1. 先扣 basic（免费赠送）
-        basic_records = get_all(conn, "user_quota_items",
-                                condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                condition_values=[user_id, quota_type, "basic", now])
-        basic_records.sort(key=lambda x: (x.get("expires_at") is not None, x.get("expires_at")))
-        
-        for rec in basic_records:
-            if remaining <= 0:
-                break
-            deduct = min(rec["remaining"], remaining)
-            new_remaining = rec["remaining"] - deduct
-            update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
-            remaining -= deduct
-            used_level = "basic"
-        
-        # 2. 再扣 premium（次数包），按 max_duration(短→长) 再按过期时间(先过期)
-        if remaining > 0:
-            premium_records = get_all(conn, "user_quota_items",
-                                      condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                      condition_values=[user_id, quota_type, "premium", now])
-            premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, premium_first: bool = False) -> tuple:
+    """返回 (success, level)，顺序：basic → premium
+
+    premium_first=True 时先扣 premium 再扣 basic（用于模拟面试）
+    如果传入 duration_min，则会跳过 max_duration < duration_min 的配额项
+    """
+    with _get_user_lock(user_id):
+        _clean_expired_items(user_id)
+        with get_db() as conn:
+            now = datetime.now()
+            remaining = amount
+            used_level = None
             
-            for rec in premium_records:
+            first_level, second_level = ("premium", "basic") if premium_first else ("basic", "premium")
+            
+            # 1. 先扣第一优先级
+            first_records = get_all(conn, "user_quota_items",
+                                    condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                    condition_values=[user_id, quota_type, first_level, now])
+            first_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+            
+            for rec in first_records:
                 if remaining <= 0:
                     break
+                rec_max_dur = rec.get("max_duration")
+                if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                    continue
                 deduct = min(rec["remaining"], remaining)
                 new_remaining = rec["remaining"] - deduct
                 update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
                 remaining -= deduct
-                if used_level is None:
-                    used_level = "premium"
-        
-        if remaining > 0:
-            return False, None
-        
-        update_total_quotas(user_id)
-        clear_quota_caches(user_id)
-        return True, used_level
+                used_level = first_level
+            
+            # 2. 再扣第二优先级
+            if remaining > 0:
+                second_records = get_all(conn, "user_quota_items",
+                                          condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                          condition_values=[user_id, quota_type, second_level, now])
+                second_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                
+                for rec in second_records:
+                    if remaining <= 0:
+                        break
+                    rec_max_dur = rec.get("max_duration")
+                    if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                        continue
+                    deduct = min(rec["remaining"], remaining)
+                    new_remaining = rec["remaining"] - deduct
+                    update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
+                    remaining -= deduct
+                    if used_level is None:
+                        used_level = second_level
+            
+            if remaining > 0:
+                return False, None
+            
+            update_total_quotas(user_id)
+            clear_quota_caches(user_id)
+            return True, used_level
 
 def has_quota(user_id: str, quota_type: str) -> bool:
     """检查是否有可用配额（不扣减）"""
@@ -310,11 +340,11 @@ def get_user_membership(user_id: str):
             result["created_at"] = result["created_at"].isoformat()
         if result.get("updated_at") and hasattr(result["updated_at"], "isoformat"):
             result["updated_at"] = result["updated_at"].isoformat()
-        # 处理 last_review_date / last_mock_date
+        # 处理 last_review_date / last_mock_date —— 保留为 date 对象，不转字符串
         for dk in ["last_review_date", "last_mock_date"]:
             v = result.get(dk)
             if v and hasattr(v, "isoformat"):
-                result[dk] = v.isoformat()
+                result[dk] = v
         return result
 
 def set_user_membership(user_id: str, plan_id: str, duration_days: int = None):
@@ -350,57 +380,106 @@ def set_user_membership(user_id: str, plan_id: str, duration_days: int = None):
 
 def consume_membership_quota(user_id: str, quota_type: str) -> bool:
     """扣减会员日次数，过期会员自动失效，每日自动重置已用次数"""
-    m = get_user_membership(user_id)
-    if not m["plan_id"]:
-        return False
-    if m.get("expire_at"):
-        try:
-            expire_date = m["expire_at"]
-            if isinstance(expire_date, str):
-                expire_date = datetime.fromisoformat(expire_date)
-            if expire_date < datetime.now():
-                return False
-        except:
-            pass
-    plan = get_membership_plan(m["plan_id"])
-    if not plan:
-        return False
-    daily_limit = plan.get("review_daily") if quota_type == "review" else plan.get("mock_daily")
-    if not daily_limit:
-        return False
-    used_key = "review_used" if quota_type == "review" else "mock_used"
-    date_key = "last_review_date" if quota_type == "review" else "last_mock_date"
-    today = datetime.now().date()
-    last_date = m.get(date_key)
-    if isinstance(last_date, datetime):
-        last_date = last_date.date()
-    current_used = m.get(used_key, 0)
-    if last_date != today:
-        current_used = 0
-    if current_used >= daily_limit:
-        return False
-    with get_db() as conn:
-        update(conn, "user_membership", {used_key: current_used + 1, date_key: today}, {"user_id": user_id})
-    clear_quota_caches(user_id)
-    return True
+    with _get_user_lock(user_id):
+        m = get_user_membership(user_id)
+        if not m["plan_id"]:
+            return False
+        if m.get("expire_at"):
+            try:
+                expire_date = m["expire_at"]
+                if isinstance(expire_date, str):
+                    expire_date = datetime.fromisoformat(expire_date)
+                if expire_date < datetime.now():
+                    return False
+            except:
+                pass
+        plan = get_membership_plan(m["plan_id"])
+        if not plan:
+            return False
+        daily_limit = plan.get("review_daily") if quota_type == "review" else plan.get("mock_daily")
+        if not daily_limit:
+            return False
+        used_key = "review_used" if quota_type == "review" else "mock_used"
+        date_key = "last_review_date" if quota_type == "review" else "last_mock_date"
+        today = datetime.now().date()
+        last_date = m.get(date_key)
+        if isinstance(last_date, datetime):
+            last_date = last_date.date()
+        current_used = m.get(used_key, 0)
+        if last_date != today:
+            current_used = 0
+        if current_used >= daily_limit:
+            return False
+        with get_db() as conn:
+            update(conn, "user_membership", {used_key: current_used + 1, date_key: today}, {"user_id": user_id})
+        clear_quota_caches(user_id)
+        return True
 
-def check_and_deduct_review(user_id: str) -> bool:
-    if deduct_quota(user_id, "review", 1):
+def check_and_deduct_review(user_id: str, duration_min: int = None) -> bool:
+    if deduct_quota(user_id, "review", 1, duration_min=duration_min):
         return True
     return consume_membership_quota(user_id, "review")
 
-def check_and_deduct_review_with_level(user_id: str) -> tuple:
-    success, level = deduct_quota_with_level(user_id, "review", 1)
+def check_and_deduct_review_with_level(user_id: str, duration_min: int = None) -> tuple:
+    success, level = deduct_quota_with_level(user_id, "review", 1, duration_min=duration_min)
     if success:
         return True, level
     if consume_membership_quota(user_id, "review"):
         return True, "membership"
     return False, None
 
+def refund_quota(user_id: str, level: str = None, duration_min: int = None, quota_type: str = "review"):
+    """归还已扣减的配额（ASR/LLM 失败时调用）"""
+    with _get_user_lock(user_id):
+        if level == "membership":
+            m = get_user_membership(user_id)
+            used_key = "review_used" if quota_type == "review" else "mock_used"
+            date_key = "last_review_date" if quota_type == "review" else "last_mock_date"
+            today = datetime.now().date()
+            current_used = m.get(used_key, 0)
+            last_date = m.get(date_key)
+            if isinstance(last_date, datetime):
+                last_date = last_date.date()
+            if last_date == today and current_used > 0:
+                with get_db() as conn:
+                    update(conn, "user_membership", {used_key: current_used - 1}, {"user_id": user_id})
+                clear_quota_caches(user_id)
+                return True
+            return False
+        elif level in ("basic", "premium"):
+            with get_db() as conn:
+                now = datetime.now()
+                items = get_all(conn, "user_quota_items",
+                               condition_expr="user_id = %s AND quota_type = %s AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                               condition_values=[user_id, quota_type, level, now])
+                if not items:
+                    return False
+                items.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                for item in items:
+                    rec_max_dur = item.get("max_duration")
+                    if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                        continue
+                    update(conn, "user_quota_items", {"remaining": item["remaining"] + 1}, {"id": item["id"]})
+                    update_total_quotas(user_id)
+                    clear_quota_caches(user_id)
+                    return True
+            return False
+    return False
+
 def check_and_deduct_mock(user_id: str) -> bool:
-    if deduct_quota(user_id, "mock", 1):
-        return True
-    return consume_membership_quota(user_id, "mock")
+    with _get_user_lock(user_id):
+        if consume_membership_quota(user_id, "mock"):
+            return True
+        return deduct_quota(user_id, "mock", 1)
+
+def check_and_deduct_mock_with_level(user_id: str) -> tuple:
+    """返回 (success, level)，模拟面试顺序：会员日额度 → premium（不限时）→ basic（45分钟限制）"""
+    if consume_membership_quota(user_id, "mock"):
+        return True, "membership"
+    success, level = deduct_quota_with_level(user_id, "mock", 1, premium_first=True)
+    if success:
+        return True, level
+    return False, None
 
 def check_and_deduct_resume_eval(user_id: str) -> bool:
     return deduct_quota(user_id, "resume_eval", 1)
@@ -454,13 +533,29 @@ def get_user_max_review_duration(user_id: str) -> int:
                 if expire_date >= datetime.now():
                     plan = get_membership_plan(m["plan_id"])
                     if plan:
-                        return plan.get("max_duration", 120)
+                        today = datetime.now().date()
+                        last_date = m.get("last_review_date")
+                        if isinstance(last_date, datetime):
+                            last_date = last_date.date()
+                        used = m.get("review_used", 0)
+                        if last_date != today:
+                            used = 0
+                        if used < plan.get("review_daily", 0):
+                            return plan.get("max_duration", 120)
             except:
                 pass
         else:
             plan = get_membership_plan(m["plan_id"])
             if plan:
-                return plan.get("max_duration", 120)
+                today = datetime.now().date()
+                last_date = m.get("last_review_date")
+                if isinstance(last_date, datetime):
+                    last_date = last_date.date()
+                used = m.get("review_used", 0)
+                if last_date != today:
+                    used = 0
+                if used < plan.get("review_daily", 0):
+                    return plan.get("max_duration", 120)
     
     with get_db() as conn:
         now = datetime.now()
@@ -468,7 +563,7 @@ def get_user_max_review_duration(user_id: str) -> int:
                                  condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                  condition_values=[user_id, "review", "premium", now])
         if premium_items:
-            max_duration = 120
+            max_duration = 0
             for rec in premium_items:
                 dur = rec.get("max_duration")
                 if dur:
@@ -479,7 +574,9 @@ def get_user_max_review_duration(user_id: str) -> int:
                         product = get_product_by_order(order_id)
                         if product and product.get("max_duration"):
                             max_duration = max(max_duration, product["max_duration"])
-            return max_duration
+            if max_duration > 0:
+                return max_duration
+            return 120
         
         basic_items = get_all(conn, "user_quota_items",
                               condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
@@ -511,17 +608,17 @@ def get_user_max_mock_duration(user_id: str) -> int:
     with get_db() as conn:
         now = datetime.now()
 
-        basic_items = get_all(conn, "user_quota_items",
-                              condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                              condition_values=[user_id, "mock", "basic", now])
-        if basic_items:
-            return 45
-
         premium_items = get_all(conn, "user_quota_items",
                                  condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                  condition_values=[user_id, "mock", "premium", now])
         if premium_items:
             return 0
+
+        basic_items = get_all(conn, "user_quota_items",
+                              condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                              condition_values=[user_id, "mock", "basic", now])
+        if basic_items:
+            return 45
 
     return 0
 

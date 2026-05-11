@@ -10,7 +10,7 @@ from services.mock_service import (
     check_session_time_expired
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock, get_user_membership, get_user_max_mock_duration
+from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_oss, generate_presigned_url
@@ -37,48 +37,59 @@ class AnswerRequest(BaseModel):
 @router.post("/api/mock/create")
 async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depends(get_current_user)):
     loop = asyncio.get_event_loop()
-    if not await loop.run_in_executor(None, check_and_deduct_mock, user["user_id"]):
+
+    # 先扣减配额，后续失败则退还
+    success, level = await loop.run_in_executor(None, check_and_deduct_mock_with_level, user["user_id"])
+    if not success:
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
+    benefit_type = level if level else "basic"
 
-    if req.record_type == "interview":
-        record = await loop.run_in_executor(None, get_interview_record, req.record_id, user["user_id"])
-        if not record:
-            raise HTTPException(404, "面试记录不存在")
-        qa_pairs = record.get("qa_pairs", [])
-        if isinstance(qa_pairs, str):
-            qa_pairs = json.loads(qa_pairs)
-        audio_filename = record.get("audio_filename", "面试复盘")
-    elif req.record_type == "mock_report":
-        report = await loop.run_in_executor(None, get_mock_report, req.record_id, user["user_id"])
-        if not report:
-            raise HTTPException(404, "模拟面试报告不存在")
-        qa_pairs = report.get("qa_pairs", [])
-        audio_filename = report.get("title", "模拟面试")
-    else:
-        raise HTTPException(400, "无效的报告类型")
+    try:
+        if req.record_type == "interview":
+            record = await loop.run_in_executor(None, get_interview_record, req.record_id, user["user_id"])
+            if not record:
+                raise HTTPException(404, "面试记录不存在")
+            qa_pairs = record.get("qa_pairs", [])
+            if isinstance(qa_pairs, str):
+                qa_pairs = json.loads(qa_pairs)
+            audio_filename = record.get("audio_filename", "面试复盘")
+        elif req.record_type == "mock_report":
+            report = await loop.run_in_executor(None, get_mock_report, req.record_id, user["user_id"])
+            if not report:
+                raise HTTPException(404, "模拟面试报告不存在")
+            qa_pairs = report.get("qa_pairs", [])
+            audio_filename = report.get("title", "模拟面试")
+        else:
+            raise HTTPException(400, "无效的报告类型")
 
-    if not qa_pairs:
-        raise HTTPException(400, "该报告没有问答对")
+        if not qa_pairs:
+            raise HTTPException(400, "该报告没有问答对")
 
-    questions = []
-    optimized_answers = []
-    for qa in qa_pairs:
-        questions.append(qa.get("question", {}).get("text", ""))
-        optimized_answers.append(qa.get("optimized_answer", ""))
+        questions = []
+        optimized_answers = []
+        for qa in qa_pairs:
+            questions.append(qa.get("question", {}).get("text", ""))
+            optimized_answers.append(qa.get("optimized_answer", ""))
 
-    original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
+        original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-    max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"])
-    session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
-    previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
-    return {
-        "success": True,
-        "session_id": session_id,
-        "total_questions": len(questions),
-        "max_duration": max_duration,
-        "previous_score": previous.get("total_score") if previous else None,
-        "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
-    }
+        max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"])
+        session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
+        previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
+        return {
+            "success": True,
+            "session_id": session_id,
+            "total_questions": len(questions),
+            "max_duration": max_duration,
+            "previous_score": previous.get("total_score") if previous else None,
+            "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
+        }
+    except HTTPException:
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, quota_type="mock")
+        raise
+    except Exception as e:
+        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, quota_type="mock")
+        raise HTTPException(500, f"创建模拟面试失败: {str(e)}")
 
 @router.get("/api/mock/session/{session_id}")
 async def get_mock_session_endpoint(session_id: str, user: dict = Depends(get_current_user)):
@@ -87,6 +98,47 @@ async def get_mock_session_endpoint(session_id: str, user: dict = Depends(get_cu
     if not session:
         raise HTTPException(404, "会话不存在")
     return {"success": True, "session": session}
+
+@router.get("/api/mock/resume/{session_id}")
+async def resume_mock_session(session_id: str, user: dict = Depends(get_current_user)):
+    """刷新页面后恢复面试：返回当前进度、当前题目、历史答案、剩余时间"""
+    loop = asyncio.get_event_loop()
+    session = await loop.run_in_executor(None, get_mock_session, session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+
+    time_status = await loop.run_in_executor(None, get_session_time_status, session_id, user["user_id"])
+    responses = await loop.run_in_executor(None, get_session_responses, session_id)
+
+    current = session["current_index"]
+    questions = session["questions"]
+
+    result = {
+        "success": True,
+        "session_id": session_id,
+        "status": session["status"],
+        "current_index": current,
+        "total_questions": len(questions),
+        "time_status": time_status,
+        "responses": responses,
+    }
+
+    if session["status"] == "completed":
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+    elif current >= len(questions):
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+    elif time_status.get("expired"):
+        await loop.run_in_executor(None, complete_session, session_id, session.get("total_score", 0))
+        result["finished"] = True
+        result["total_score"] = session.get("total_score", 0)
+        result["time_ended"] = True
+    else:
+        result["finished"] = False
+        result["question"] = questions[current]
+
+    return result
 
 @router.post("/api/mock/start/{session_id}")
 async def start_mock_session_endpoint(session_id: str, user: dict = Depends(get_current_user)):

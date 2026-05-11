@@ -1,4 +1,5 @@
 import uuid
+import json
 import random
 import string
 from datetime import datetime
@@ -12,6 +13,20 @@ from services.quota_service import get_user_quotas, get_user_membership, update_
 from functools import lru_cache
 import time
 from utils.crypto_utils import encrypt_phone, decrypt_phone, hash_phone
+
+# 昵称颜色对（昵称颜色, 手机尾号颜色）
+NICKNAME_COLOR_PAIRS = [
+    ["#FF6B6B", "#4ECDC4"],
+    ["#A855F7", "#F59E0B"],
+    ["#EC4899", "#14B8A6"],
+    ["#3B82F6", "#F97316"],
+    ["#8B5CF6", "#10B981"],
+    ["#FF6B6B", "#48C9B0"],
+    ["#E74C3C", "#3498DB"],
+    ["#9B59B6", "#2ECC71"],
+    ["#1ABC9C", "#E67E22"],
+    ["#FF6B6B", "#A855F7"],
+]
 
 # 缓存装饰器 - 带TTL的缓存
 def ttl_cache(ttl_seconds=30):
@@ -143,12 +158,12 @@ def get_or_create_user(user_id: str, username: str = None):
                 "invite_count": 0,
                 "invite_bonus": 0,
                 "cocoa_beans": 0,
-                "signed_days": [],
-                "last_sign_date": "",
+                "last_sign_date": None,
                 "consecutive_days": 0,
                 "pdf_quota": 0,
                 "copy_quota": 0,
-                "mock_quota": 0
+                "mock_quota": 0,
+                "nickname_colors": random.choice(NICKNAME_COLOR_PAIRS)
             }
             _insert_user(user_data)
             return user_data
@@ -211,12 +226,12 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
                 "invite_count": 0,
                 "invite_bonus": 0,
                 "cocoa_beans": 0,
-                "signed_days": [],
-                "last_sign_date": "",
+                "last_sign_date": None,
                 "consecutive_days": 0,
                 "pdf_quota": 0,
                 "copy_quota": 0,
-                "mock_quota": 0
+                "mock_quota": 0,
+                "nickname_colors": random.choice(NICKNAME_COLOR_PAIRS)
             }
             _insert_user(new_user)
             
@@ -301,6 +316,11 @@ def get_user_info(user_id: str):
             cursor.execute("SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND status = 'completed'", [user_id])
             total_analyzes = cursor.fetchone()["cnt"]
 
+            # 从 user_signed_days 表获取签到记录
+            cursor.execute("SELECT sign_date FROM user_signed_days WHERE user_id = %s ORDER BY sign_date", [user_id])
+            signed_day_rows = cursor.fetchall()
+            signed_days = [row["sign_date"].isoformat() if hasattr(row["sign_date"], 'isoformat') else row["sign_date"] for row in signed_day_rows]
+
             # 实时判断会员是否已过期
             membership_type = user.get("membership_type", "free")
             membership_plan = membership.get("plan_id")
@@ -316,6 +336,17 @@ def get_user_info(user_id: str):
                     except Exception:
                         pass
             
+            # 解析 nickname_colors
+            raw_colors = user.get("nickname_colors")
+            nickname_colors = []
+            if raw_colors:
+                try:
+                    parsed = json.loads(raw_colors) if isinstance(raw_colors, str) else raw_colors
+                    if isinstance(parsed, list) and len(parsed) >= 2:
+                        nickname_colors = parsed[:2]
+                except Exception:
+                    pass
+
             return {
                 "user_id": user.get("user_id"),
                 "username": user.get("username"),
@@ -331,14 +362,15 @@ def get_user_info(user_id: str):
                 "invite_count": user.get("invite_count", 0),
                 "invite_bonus": user.get("invite_bonus", 0),
                 "cocoa_beans": user.get("cocoa_beans", 0),
-                "signed_days": user.get("signed_days", ""),
+                "signed_days": signed_days,
                 "last_sign_date": user.get("last_sign_date", ""),
                 "consecutive_days": user.get("consecutive_days", 0),
                 "review_quota": quotas["review_quota"],
                 "mock_quota": quotas["mock_quota"],
                 "membership_plan": membership_plan,
                 "membership_expire_at": membership["expire_at"],
-                "is_author": phone == AUTHOR_PHONE
+                "is_author": phone == AUTHOR_PHONE,
+                "nickname_colors": nickname_colors
             }
     finally:
         conn.close()
@@ -412,7 +444,7 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 user_id = f"user_{phone}"
                 username = phone
 
-                random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠"]
+                random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠", "轩轩", "然然"]
                 symbols = ["✦", "✨", "·", "の", "☆", "❤️", "💕", "💖", "💗", "💓", "💝", "♥", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
                 nickname = f"{random.choice(random_nicknames)}{random.choice(symbols)}{phone[-4:]}"
                 
@@ -455,12 +487,12 @@ def phone_login_user(phone: str, invite_code: str = ""):
                     "invite_count": 0,
                     "invite_bonus": 0,
                     "cocoa_beans": 0,
-                    "signed_days": [],
-                    "last_sign_date": "",
+                    "last_sign_date": None,
                     "consecutive_days": 0,
                     "pdf_quota": 0,
                     "copy_quota": 0,
-                    "mock_quota": 0
+                    "mock_quota": 0,
+                    "nickname_colors": random.choice(NICKNAME_COLOR_PAIRS)
                 }
                 _insert_user(new_user)
                 

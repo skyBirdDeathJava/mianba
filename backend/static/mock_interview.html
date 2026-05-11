@@ -1021,6 +1021,7 @@
         </div>
     </div>
 
+    <script src="/static/js/auth.js"></script>
     <script>
         // ========== 全局变量 ==========
         let currentSessionId = null;
@@ -1528,7 +1529,7 @@
                     else if (user.membership_type === 'quarterly') membershipTitle = '面师';
                     else if (user.membership_type === 'annual') membershipTitle = '面尊';
                     else if (user.membership_type === 'lifetime') membershipTitle = '面神';
-                    document.getElementById('dropdownNickname').innerText = nickname;
+                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
             } catch (error) {
