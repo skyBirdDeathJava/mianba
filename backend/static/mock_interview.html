@@ -1220,6 +1220,16 @@
                 const res = await fetchWithAuth('/api/mock/create', { method: 'POST', body: { record_id: selectedRecordId, record_type: selectedRecordType } });
                 const data = await res.json();
                 if (data.success) {
+                    // 进入面试模式：隐藏导航栏和底部，卡片全屏
+                    document.querySelector('.navbar').style.display = 'none';
+                    document.querySelector('.site-footer').style.display = 'none';
+                    document.querySelector('.container').style.maxWidth = '100%';
+                    document.querySelector('.container').style.padding = '0';
+                    document.querySelectorAll('.card').forEach(el => {
+                        el.style.borderRadius = '0';
+                        el.style.minHeight = '100vh';
+                        el.style.boxShadow = 'none';
+                    });
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
                     interviewMaxDuration = data.max_duration || 0;
@@ -1854,19 +1864,22 @@
                 if (inSection && currentSection) {
                     if (hasSectionContent && currentSection !== '回答思路') {
                         const sectionColors = {
-                            '专家评价': '#0288d1',
-                            '参考回答': '#7b1fa2',
-                            '亮点提升': '#e65100'
+                            '专家评价': '#fb8c00',
+                            '参考回答': '#e8485b'
                         };
                         const bgColors = {
-                            '专家评价': '#e3f2fd',
-                            '参考回答': '#f3e5f5',
-                            '亮点提升': '#fff3e0'
+                            '专家评价': '#fff7ed',
+                            '参考回答': '#fff0f0'
                         };
+                        const sectionIcons = {
+                            '专家评价': '👍',
+                            '参考回答': '✍️'
+                        };
+                        const icon = sectionIcons[currentSection] || '';
                         const color = sectionColors[currentSection] || '#333';
                         const bgColor = bgColors[currentSection] || '#f8f9fa';
                         html += `<div style="margin: 16px 0; padding: 16px; background: ${bgColor}; border-radius: 12px; border-left: 4px solid ${color};">`;
-                        html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">【${escapeHtml(currentSection)}】</h4>`;
+                        html += `<h4 style="margin: 0 0 12px 0; font-weight: 700; color: ${color}; font-size: 15px;">${icon} 【${escapeHtml(currentSection)}】</h4>`;
                         html += sectionContentLines.join('');
                         html += '</div>';
                     }
@@ -2176,24 +2189,26 @@
         }
 
         async function stopRecordingAndSave() {
+            const markSubmitted = () => {
+                const blob = audioChunks.length > 0 ? new Blob(audioChunks, { type: mediaRecorder?.mimeType || 'audio/webm' }) : new Blob([''], { type: 'audio/webm' });
+                audioRecordings[currentIndex] = blob;
+                audioChunks = [];
+                isRecording = false;
+                isAnswering = false;
+                stopVolumeMeter();
+                if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
+                if (mediaRecorder) { mediaRecorder = null; }
+                actionBtn.textContent = '🎤 开始回答';
+                actionBtn.classList.remove('recording');
+                if (interviewerAvatar) interviewerAvatar.classList.remove('listening');
+                if (micRedDotInterview) micRedDotInterview.style.display = 'none';
+                if (listeningHint) { listeningHint.style.display = 'none'; if (window._hintInterval) clearInterval(window._hintInterval); }
+            };
+
             if (mediaRecorder && mediaRecorder.state === 'recording') {
                 mediaRecorder.stop();
                 mediaRecorder.onstop = async () => {
-                    const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-                    audioRecordings[currentIndex] = blob;
-                    if (mediaStream) { mediaStream.getTracks().forEach(track => track.stop()); mediaStream = null; }
-                    stopVolumeMeter();
-                    mediaRecorder = null;
-                    isRecording = false;
-                    isAnswering = false;
-                    actionBtn.textContent = '🎤 开始回答';
-                    actionBtn.classList.remove('recording');
-                    if (interviewerAvatar) interviewerAvatar.classList.remove('listening');
-                    if (micRedDotInterview) micRedDotInterview.style.display = 'none';
-                    if (listeningHint) {
-                        listeningHint.style.display = 'none';
-                        if (window._hintInterval) clearInterval(window._hintInterval);
-                    }
+                    markSubmitted();
                     try {
                         await fetchWithAuth('/api/mock/answer', { method: 'POST', body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" } });
                     } catch (e) { console.error(e); }
@@ -2201,13 +2216,24 @@
                     else loadNextQuestion();
                 };
             } else {
-                updateProgressAndNext();
+                markSubmitted();
+                try {
+                    await fetchWithAuth('/api/mock/answer', { method: 'POST', body: { session_id: currentSessionId, answer: "__PROGRESS_ONLY__" } });
+                } catch (e) { console.error(e); }
+                if (currentIndex + 1 >= totalQuestions) finishInterviewAndUpload();
+                else loadNextQuestion();
             }
         }
 
         async function finishInterviewAndUpload() {
             if (isFinishing) return;
             isFinishing = true;
+            // 退出面试模式：恢复导航栏和底部
+            try { document.querySelector('.navbar').style.display = ''; } catch(e) {}
+            try { document.querySelector('.site-footer').style.display = ''; } catch(e) {}
+            try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
+            try { document.querySelector('.container').style.padding = ''; } catch(e) {}
+            try { document.querySelectorAll('.card').forEach(el => { el.style.borderRadius = ''; el.style.minHeight = ''; el.style.boxShadow = ''; }); } catch(e) {}
             stopVideoRecording();
             stopInterviewTimer();
             if (timerInterval) clearInterval(timerInterval);
@@ -2218,7 +2244,7 @@
                 { icon: '🧠', text: '疯狂分析你的回答中，感觉你这次要拿高分了！', shadow: 'rgba(102,126,234,0.4)', bg: 'linear-gradient(135deg, #f0f4ff, #e8eeff)' },
                 { icon: '🎯', text: '每次模拟都是真实面试的预演，认真对待必有收获鸭🦆', shadow: 'rgba(255,107,107,0.4)', bg: 'linear-gradient(135deg, #fff0f0, #ffe8e8)' },
                 { icon: '📈', text: '连续模拟3次以上，面试通过率平均提升 <span class="highlight">60%</span>', shadow: 'rgba(76,175,80,0.4)', bg: 'linear-gradient(135deg, #f0faf0, #e8f5e9)' },
-                { icon: '💪', text: '面吧已累计帮助 <span class="highlight">1000+</span> 求职者拿下心仪 Offer 啦🎉', shadow: 'rgba(255,152,0,0.4)', bg: 'linear-gradient(135deg, #fff8f0, #fff3e0)' },
+                { icon: '💪', text: '面吧已累计帮助 <span class="highlight">5,000+</span> 求职者拿下心仪 Offer 啦🎉', shadow: 'rgba(255,152,0,0.4)', bg: 'linear-gradient(135deg, #fff8f0, #fff3e0)' },
                 { icon: '⚡', text: '模拟报告永久保存，随时回顾，看看自己进步有多大👀', shadow: 'rgba(255,235,59,0.4)', bg: 'linear-gradient(135deg, #fffff0, #fffde7)' },
             ];
 
@@ -2311,10 +2337,10 @@
 
             const formData = new FormData();
             formData.append('session_id', currentSessionId);
-            const totalAudio = audioRecordings.length;
-            for (let i = 0; i < totalAudio; i++) {
-                if (audioRecordings[i]) formData.append('audio_files', audioRecordings[i], `question_${i}.webm`);
-                else formData.append('audio_files', new Blob(), `empty_${i}.webm`);
+            for (let i = 0; i < audioRecordings.length; i++) {
+                if (audioRecordings[i]) {
+                    formData.append('audio_files', audioRecordings[i], `question_${i}.webm`);
+                }
             }
 
             mockUpdateProgress(8, '📤 正在上传你的回答...', '网速不错，嗖嗖的～');
@@ -2328,7 +2354,7 @@
                     let msg = '';
                     let subMsg = '';
                     if (simProgress < 25) { msg = '📤 正在上传你的回答...'; subMsg = '网速不错，嗖嗖的～'; }
-                    else if (simProgress < 50) { msg = '🧠 AI正在疯狂分析中...'; subMsg = '让我康康你答得怎么样'; }
+                    else if (simProgress < 50) { msg = '🧠 正在仔细评阅中...'; subMsg = '让我康康你答得怎么样'; }
                     else if (simProgress < 75) { msg = '✨ 挖到宝了！提炼精华中...'; subMsg = '每条回答都有提升空间哦'; }
                     else { msg = '📄 排版你的专属模拟报告...'; subMsg = '马上出炉，再等一小下下～'; }
                     mockUpdateProgress(simProgress, msg, subMsg);
@@ -2562,10 +2588,10 @@
                 let suggestionsHtml = '';
                 if (tips && ((Array.isArray(tips) && tips.length > 0) || (typeof tips === 'string' && tips.trim()))) {
                     suggestionsHtml = `
-                        <div style="margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.8); border-radius: 12px; border-left: 4px solid #00bcd4; box-shadow: 0 2px 12px rgba(0,188,212,0.2);">
+                        <div style="margin-top: 16px; padding: 16px; background: #fafafa; border-radius: 12px; border-left: 4px solid #00a896;">
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
-                                <span style="font-size: 18px;">💡</span>
-                                <span style="font-weight: 700; color: #00897b; font-size: 15px;">面试Tips</span>
+                                <span style="font-size: 16px;">💡</span>
+                                <span style="font-weight: 700; color: #00a896; font-size: 14px;">面试Tips</span>
                             </div>
                             ${formatSuggestions(tips)}
                         </div>
@@ -2771,7 +2797,6 @@
                 return;
             }
             if (isRecording) {
-                if (audioChunks.length === 0) { showToast('未检测到录音数据，请确保麦克风正常工作并说话'); return; }
                 stopRecordingAndSave();
             }
         }
@@ -2801,29 +2826,37 @@
                      interviewTimerInterval = null;
                      timerBar.className = 'interview-timer-bar expired';
                      document.getElementById('interviewTimerValue').textContent = '00:00';
-                     showToast('⏰ 面试时间已到，正在结束面试...');
-                      if (isRecording && audioChunks.length > 0 && currentIndex >= 0 && currentIndex < totalQuestions) {
-                          try {
-                              const blob = new Blob(audioChunks, { type: 'audio/webm' });
-                              audioRecordings[currentIndex] = blob;
-                          } catch(e) {}
-                          audioChunks = [];
-                          isRecording = false;
-                          stopVolumeMeter();
-                          if (mediaRecorder) {
-                              mediaRecorder.onstop = null;
-                              try { mediaRecorder.stream?.getTracks().forEach(t => t.stop()); } catch(e) {}
-                              mediaRecorder = null;
-                          }
-                          if (mediaStream) {
-                              try { mediaStream.getTracks().forEach(t => t.stop()); } catch(e) {}
-                              mediaStream = null;
-                          }
-                          if (listeningHint) listeningHint.style.display = 'none';
-                          if (window._hintInterval) clearInterval(window._hintInterval);
-                          actionBtn.textContent = '🎤 开始回答';
-                          actionBtn.classList.remove('recording');
+                     if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+                     if (thinkTimerInterval) { clearInterval(thinkTimerInterval); thinkTimerInterval = null; }
+                     if (thinkTimerContainer) thinkTimerContainer.style.display = 'none';
+                     timerDisplay.innerHTML = '00:00';
+                     isAnswering = false;
+                     isThinking = false;
+                     if (isRecording) {
+                         if (mediaRecorder && mediaRecorder.state === 'recording') {
+                             mediaRecorder.stop();
+                         }
+                         const blob = audioChunks.length > 0
+                             ? new Blob(audioChunks, { type: mediaRecorder?.mimeType || 'audio/webm' })
+                             : new Blob([''], { type: 'audio/webm' });
+                         audioRecordings[currentIndex] = blob;
+                         audioChunks = [];
+                         isRecording = false;
+                         stopVolumeMeter();
+                         if (mediaRecorder) {
+                             mediaRecorder.onstop = null;
+                             mediaRecorder = null;
+                         }
+                         if (mediaStream) {
+                             try { mediaStream.getTracks().forEach(t => t.stop()); } catch(e) {}
+                             mediaStream = null;
+                         }
+                         if (listeningHint) listeningHint.style.display = 'none';
+                         if (window._hintInterval) clearInterval(window._hintInterval);
+                         actionBtn.textContent = '🎤 开始回答';
+                         actionBtn.classList.remove('recording');
                      }
+                     showToast('⏰ 面试时间已到，正在结束面试...');
                      finishInterviewAndUpload();
                      return;
                  }
@@ -2864,7 +2897,17 @@
                     container.innerHTML = `<video autoplay muted playsinline></video>`;
                     container.querySelector('video').srcObject = videoStream;
                 }
-                startVideoRecording(videoStream);
+                // 合并音频流到视频录制流，让回放有声音
+                try {
+                    const audioForVideo = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const combinedStream = new MediaStream([
+                        ...videoStream.getVideoTracks(),
+                        ...audioForVideo.getAudioTracks()
+                    ]);
+                    startVideoRecording(combinedStream);
+                } catch(e) {
+                    startVideoRecording(videoStream);
+                }
             }
             try {
                 await fetchWithAuth(`/api/mock/start/${currentSessionId}`, { method: 'POST' });
@@ -2915,7 +2958,7 @@
             }
 
             if (newMockBtn) {
-                newMockBtn.addEventListener('click', () => location.href = '/mock_interview.html');
+                newMockBtn.addEventListener('click', () => { try { document.querySelector('.navbar').style.display = ''; } catch(e) {} try { document.querySelector('.site-footer').style.display = ''; } catch(e) {} location.href = '/mock_interview.html'; });
             }
 
             window.addEventListener('online', () => checkNetwork());
@@ -2967,7 +3010,7 @@
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
-                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>`;
             }
             content.innerHTML = html;
             overlay.classList.add('active');
@@ -3012,7 +3055,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">

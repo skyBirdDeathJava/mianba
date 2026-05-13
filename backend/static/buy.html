@@ -1078,7 +1078,7 @@
         <!-- 激励主标题 -->
         <div class="hero-title">
             <h1><span style="background: none; background-clip: unset; color: #1a1a2e; -webkit-background-clip: unset;">🚀</span> 面试进阶套餐</h1>
-            <p class="hero-sub">🔥 已有 <strong id="buyerCount" style="color:#ff6b6b;">1,086</strong> 人选择面吧套餐，每一次复盘都离 Offer 更近一步</p>
+            <p class="hero-sub">🔥 已有 <strong id="buyerCount" style="color:#ff6b6b;">5,000+</strong> 人选择面吧套餐，每一次复盘都离 Offer 更近一步</p>
             <div class="hero-trust">
                 <span>🎙️ 面试录音深度复盘</span>
                 <span class="hero-divider">|</span>
@@ -1361,6 +1361,31 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
+                <!-- 测试模拟体验 -->
+                <div class="pricing-card" data-product-id="test_mock_single" data-type="mock" data-price="0.1" data-times="1">
+                    <div class="popular-badge">🔧 测试商品</div>
+                    <div class="package-name">测试模拟体验</div>
+                    <div class="package-price">¥0.1</div>
+                    <div class="package-desc">1次模拟 · 30天有效</div>
+                    <div class="unit-price">单次仅 ¥0.1</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
+                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
+                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
+                        <li>🎬 面试视频回放</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
+                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
+                </div>
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
                     <div class="popular-badge">🔥 高性价比 · 限时热卖</div>
                     <div class="package-name">进阶5次模拟</div>
@@ -1460,6 +1485,34 @@
                         <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
+                </div>
+                <!-- 测试初试锋芒 -->
+                <div class="pricing-card" data-product-id="test_bundle_1" data-type="bundle" data-price="0.1" data-review-times="1" data-mock-times="1">
+                    <div class="popular-badge">🔧 测试商品</div>
+                    <div class="package-name">测试初试锋芒</div>
+                    <div class="package-price">¥0.1</div>
+                    <div class="package-desc">1次复盘 + 1次模拟 · 30天有效</div>
+                    <div class="unit-price">单次仅 ¥0.1</div>
+                    <ul class="package-features">
+                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
+                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
+                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
+                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
+                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
+                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
+                        <li>📊 问答对提取</li>
+                        <li>🎬 面试视频回放</li>
+                        <li>📆 历史报告记录永久保存</li>
+                        <li>✍️ 全文复制</li>
+                        <li>💾 导出PDF</li>
+                        <li>✨ 无水印</li>
+                    </ul>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
+                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
+                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
+                    </div>
+                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
                 </div>
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
@@ -1967,8 +2020,6 @@
                         clearInterval(intervalId);
                         clearInterval(pollInterval);
                         modal.remove();
-                        buyerCount += 1;
-                        updateBuyerCount();
                         alert('支付成功！');
                         location.reload();
                     }
@@ -2010,15 +2061,8 @@
                 if (logoutBtn) logoutBtn.addEventListener('click', logout);
             }
         }
+        // 购买人数展示固定为 5,000+，实时购买浮窗仍会模拟弹窗营造热卖氛围
         init();
-
-        let buyerCount = parseInt(localStorage.getItem('buyerCount')) || 1086;
-        function updateBuyerCount() {
-            const el = document.getElementById('buyerCount');
-            if (el) el.textContent = buyerCount.toLocaleString();
-            localStorage.setItem('buyerCount', buyerCount);
-        }
-        updateBuyerCount();
     </script>
 
     <!-- 底部区域 -->
@@ -2097,7 +2141,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -2137,7 +2181,7 @@
             } else if (type === 'group') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>' +
                     '<div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>' +
-                    '<p style="color:#666;font-size:14px;margin:12px 0;">扫码加入面吧用户交流群</p>' +
+                    '<p style="color:#666;font-size:14px;margin:12px 0;">扫码加入面吧求职交流群</p>' +
                     '<p style="color:#999;font-size:12px;">如二维码过期，请联系客服</p>';
             } else if (type === 'faq') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>' +
@@ -2291,9 +2335,11 @@
             { name: "精选5次复盘" },
             { name: "尊享10次复盘" },
             { name: "模拟体验" },
+            { name: "测试模拟体验" },
             { name: "进阶5次模拟" },
             { name: "精英10次模拟" },
             { name: "初试锋芒组合包" },
+            { name: "测试初试锋芒组合包" },
             { name: "实力进阶组合包" },
             { name: "王者之路组合包" },
             { name: "面侠·月卡" },
@@ -2360,13 +2406,6 @@
             
             clearTimeout(el._hideTimer);
             el._hideTimer = setTimeout(() => el.classList.remove('show'), 5000);
-            
-            // 联动买家数 +1
-            let bc = parseInt(localStorage.getItem('buyerCount')) || 1086;
-            bc += 1;
-            localStorage.setItem('buyerCount', bc);
-            const bcEl = document.getElementById('buyerCount');
-            if (bcEl) bcEl.textContent = bc.toLocaleString();
             
             // 随机 3~6 分钟后显示下一条
             setTimeout(showLiveNotification, Math.floor(Math.random() * 180000) + 180000);

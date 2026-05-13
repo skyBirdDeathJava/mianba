@@ -939,9 +939,9 @@
                 <div class="exchange-item-desc">
                     上传面试录音或填写面经，资深面试官团队深度分析，输出优化建议 + 可执行方案
                 </div>
-                <div class="exchange-item-price">50 面豆</div>
-                <div class="exchange-item-benefit">✔️ 已帮助1000+用户提升面试通过率</div>
-                <button class="exchange-btn" onclick="exchange('analysis')">立即兑换（消耗50面豆）</button>
+                <div class="exchange-item-price">30 面豆</div>
+                <div class="exchange-item-benefit">✔️ 面豆攒够了就能免费兑换，不花一分钱</div>
+                <button class="exchange-btn" onclick="exchange('analysis')">立即兑换（消耗30面豆）</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">🤖</div>
@@ -949,9 +949,9 @@
                 <div class="exchange-item-desc">
                     基于你的复盘报告，AI面试官还原真实面试对话，逐题追问，结束后生成评分 + 提升指南
                 </div>
-                <div class="exchange-item-price">100 面豆</div>
+                <div class="exchange-item-price">50 面豆</div>
                 <div class="exchange-item-benefit">✔️ 包含回答录音 + 智能评分 + 视频回放</div>
-                <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗100面豆）</button>
+                <button class="exchange-btn" onclick="exchange('mock')">立即兑换（消耗50面豆）</button>
             </div>
             <div class="exchange-item">
                 <div class="exchange-item-icon">📄</div>
@@ -959,9 +959,9 @@
                 <div class="exchange-item-desc">
                     上传简历智能诊断，对标大厂标准逐项打分，从格式到内容给出改进方向
                 </div>
-                <div class="exchange-item-price">20 面豆</div>
+                <div class="exchange-item-price">10 面豆</div>
                 <div class="exchange-item-benefit">✔️ 每日签到攒面豆轻松兑换</div>
-                <button class="exchange-btn" onclick="exchange('resume_eval')">立即兑换（消耗20面豆）</button>
+                <button class="exchange-btn" onclick="exchange('resume_eval')">立即兑换（消耗10面豆）</button>
             </div>
         </div>
     </div>
@@ -1263,7 +1263,7 @@
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
-                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>`;
             }
             content.innerHTML = html;
             overlay.classList.add('active');
@@ -1298,7 +1298,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -1372,7 +1372,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${data.invite_code}`;
+                    const shareLink = `http://9e1657e96ed0c153.natapp.cc?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -1400,7 +1400,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1425,7 +1425,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1437,7 +1437,7 @@
         function generateQRCode(inviteCode) {
             const qrDiv = document.getElementById('qrCode');
             if (!inviteCode) { qrDiv.innerHTML = '<div style="color:#999;">请先登录</div>'; return; }
-            const link = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${inviteCode}`;
+            const link = `http://9e1657e96ed0c153.natapp.cc?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }

@@ -31,7 +31,7 @@ def get_favorites(user_id: str):
         favs.sort(key=lambda x: x["created_at"], reverse=True)
         result = []
         for fav in favs:
-            record = get_one(conn, "interview_records", {"record_id": fav["record_id"]})
+            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND deleted != 1", condition_values=[fav["record_id"]])
             if record:
                 item = {
                     "favorite_id": fav["favorite_id"],

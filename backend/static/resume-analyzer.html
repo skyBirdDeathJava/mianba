@@ -508,6 +508,10 @@
             animation: breathe 2s ease-in-out infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
         @keyframes breathe {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.05); }
@@ -1268,7 +1272,7 @@
                     <div id="uploadPlaceholder">
                         <div class="upload-icon">&#128196;</div>
                         <div class="upload-text">点击或拖拽上传简历</div>
-                        <div class="upload-subtext">支持 PDF 格式，最大 5MB</div>
+                        <div class="upload-subtext">支持 PDF 格式，最大 2MB</div>
                     </div>
                     <div id="fileSelected" class="file-selected">
                         <span style="font-size:32px;">&#128196;</span>
@@ -1436,7 +1440,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">&#128172;</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">&#128101;</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -1589,11 +1593,11 @@
         function handleFile(file) {
             if (!file || !file.name) return;
             if (!file.name.toLowerCase().endsWith('.pdf')) {
-                alert('请上传 PDF 格式的简历');
+                showToast('📄 简历仅支持 PDF 格式哟～');
                 return;
             }
-            if (file.size > 5 * 1024 * 1024) {
-                alert('文件大小不能超过 5MB');
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('📦 文件有点大呢，2MB 以内才吞得下～');
                 return;
             }
             selectedFile = file;
@@ -1653,12 +1657,12 @@
                 if (result.success) {
                     showResult(result.data, selectedFile.name);
                 } else {
-                    alert('分析失败: ' + (result.detail || '未知错误'));
+                    showToast(result.detail || '📋 分析遇到小状况，请稍后重试～');
                     resetToUpload();
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('分析失败，请重试');
+                showToast('😿 分析遇到小状况，稍后重试一下就好啦～');
                 resetToUpload();
             }
         }
@@ -1917,7 +1921,7 @@
             if (type === 'wechat') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128172; 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'mianbar_skybird\')">&#128203; 复制微信号</button>';
             } else if (type === 'group') {
-                html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128101; 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>';
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">&#128101; 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>';
             }
             content.innerHTML = html;
             overlay.classList.add('active');
@@ -2086,11 +2090,11 @@
                     var data = result.data;
                     showResult(data.result, data.original_filename || '历史评估');
                 } else {
-                    alert('加载失败: ' + (result.detail || '未知错误'));
+                    showToast('📭 加载历史记录失败，刷新一下试试吧～');
                 }
             } catch (e) {
                 console.error('Failed to load history record:', e);
-                alert('加载历史记录失败');
+                showToast('📭 加载历史记录出了点小问题，刷新页面试试吧～');
             }
         }
 
@@ -2110,12 +2114,61 @@
                 if (result.success) {
                     loadHistoryList();
                 } else {
-                    alert('删除失败: ' + (result.detail || '未知错误'));
+                    showToast('🗑️ 删除失败，稍后再试试吧～');
                 }
             } catch (e) {
                 console.error('Failed to delete record:', e);
-                alert('删除失败');
+                showToast('🗑️ 删除出了点小问题，刷新试试吧～');
             }
+        }
+
+        // ===== Toast 弹窗 =====
+        function getToastIcon(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return '✅';
+            if (/失败|错误|网络|小状况|出了点|小问题/.test(msg)) return '😿';
+            if (/登录/.test(msg)) return '🔒';
+            if (/支持|格式|PDF|上传|文件/.test(msg)) return '📄';
+            if (/加载|正在|刷新/.test(msg)) return '⏳';
+            if (/太大|5MB|大小/.test(msg)) return '📦';
+            if (/次数不足|用完/.test(msg)) return '🪫';
+            if (/删除/.test(msg)) return '🗑️';
+            return '💬';
+        }
+        function getToastType(msg) {
+            if (/成功|已复制|已到账|提交|感谢/.test(msg)) return 'success';
+            if (/失败|错误|网络/.test(msg)) return 'error';
+            if (/登录/.test(msg)) return 'warning';
+            if (/支持|格式|PDF|上传|文件|太大|5MB|大小/.test(msg)) return 'warning';
+            if (/加载|正在|刷新/.test(msg)) return 'info';
+            if (/小状况|小问题|出了点/.test(msg)) return 'warning';
+            if (/次数不足|用完/.test(msg)) return 'warning';
+            return 'info';
+        }
+        function showToast(message) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:#ffffff;color:#333;padding:10px 22px;border-radius:14px;font-size:14px;z-index:9999;transition:all 0.45s cubic-bezier(0.16,1,0.3,1);box-shadow:0 8px 32px rgba(0,0,0,0.10),0 0 0 1px rgba(0,0,0,0.04);max-width:90vw;text-align:center;display:flex;align-items:center;gap:10px;font-weight:500;pointer-events:none;white-space:nowrap;opacity:0;';
+                document.body.appendChild(toast);
+            }
+            var icon = getToastIcon(message);
+            var type = getToastType(message);
+            var textColors = { success: '#16a34a', error: '#dc2626', warning: '#d97706', info: '#ea580c' };
+            var borderColors = { success: '#4ade80', error: '#f87171', warning: '#fbbf24', info: '#fb923c' };
+            toast.style.color = textColors[type] || '#333';
+            toast.style.borderLeft = '3px solid ' + (borderColors[type] || '#ccc');
+            toast.innerHTML = '<span style="font-size:18px;flex-shrink:0;display:flex;align-items:center">' + icon + '</span><span>' + message + '</span>';
+            toast.style.transform = 'translateX(-50%) translateY(-80px)';
+            toast.style.opacity = '0';
+            void toast.offsetWidth;
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            toast.style.opacity = '1';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(function() {
+                toast.style.transform = 'translateX(-50%) translateY(-80px)';
+                toast.style.opacity = '0';
+            }, 3500);
         }
 
         // 页面加载时检查登录状态并加载历史记录

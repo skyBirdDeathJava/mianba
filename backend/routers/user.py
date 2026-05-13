@@ -134,9 +134,9 @@ async def upload_background(
         allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
         error_msg = "文件格式不支持，请上传PDF或图片格式的简历。"
     else:
-        # 工作/实习/项目经历支持DOCX/图片/TXT格式
-        allowed_extensions = [".docx", ".jpg", ".jpeg", ".png", ".txt"]
-        error_msg = "文件格式不支持，请上传DOCX/图片/TXT格式文件。"
+        # 工作/实习/项目经历支持DOCX/TXT格式
+        allowed_extensions = [".docx", ".txt"]
+        error_msg = "文件格式不支持，请上传DOCX/TXT格式文件。"
     
     file_extension = os.path.splitext(file.filename)[1].lower()
     
@@ -209,7 +209,23 @@ async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
     mock_total = 0
     review_used_daily = 0
     mock_used_daily = 0
+
+    # 检查会员是否有效（未过期）
+    is_valid = False
     if membership.get("plan_id"):
+        expire_at = membership.get("expire_at")
+        if expire_at:
+            try:
+                if isinstance(expire_at, str):
+                    expire_at = datetime.fromisoformat(expire_at.replace("Z", "+00:00"))
+                if expire_at >= datetime.now():
+                    is_valid = True
+            except:
+                pass
+        else:
+            is_valid = True  # 终身会员 expire_at 为 null，始终有效
+
+    if is_valid:
         plan = get_membership_plan(membership["plan_id"])
         if plan:
             review_total = plan.get("review_daily", 0) or 0
@@ -232,7 +248,7 @@ async def get_user_quotas_endpoint(user: dict = Depends(get_current_user)):
         "mock_quota": quotas["mock_quota"],
         "mock_quota_expire": quotas["mock_quota_expire"],
         "membership": {
-            "plan_id": membership["plan_id"],
+            "plan_id": membership["plan_id"] if is_valid else None,
             "expire_at": membership["expire_at"],
             "review_used": review_used_daily,
             "mock_used": mock_used_daily,
@@ -257,7 +273,23 @@ async def get_quotas_detail(user: dict = Depends(get_current_user)):
     mock_left = 0
     review_total = 0
     mock_total = 0
+
+    # 检查会员是否有效（未过期）
+    is_valid = False
     if membership["plan_id"]:
+        expire_at = membership.get("expire_at")
+        if expire_at:
+            try:
+                if isinstance(expire_at, str):
+                    expire_at = datetime.fromisoformat(expire_at.replace("Z", "+00:00"))
+                if expire_at >= datetime.now():
+                    is_valid = True
+            except:
+                pass
+        else:
+            is_valid = True  # 终身会员 expire_at 为 null，始终有效
+
+    if is_valid:
         plan = get_membership_plan(membership["plan_id"])
         if plan:
             review_total = plan.get("review_daily", 0) or 0
@@ -272,7 +304,7 @@ async def get_quotas_detail(user: dict = Depends(get_current_user)):
         "mock_premium": summary["mock_premium"],
         "mock_basic": summary["mock_basic"],
         "membership": {
-            "plan_id": membership["plan_id"],
+            "plan_id": membership["plan_id"] if is_valid else None,
             "expire_at": membership["expire_at"],
             "review_left": review_left,
             "mock_left": mock_left,
@@ -299,7 +331,23 @@ async def get_user_quota_items(user: dict = Depends(get_current_user)):
     items = get_user_quota_items(user["user_id"])
     membership = get_user_membership(user["user_id"])
     membership_info = None
+
+    # 检查会员是否有效（未过期）
+    is_valid = False
     if membership.get("plan_id"):
+        expire_at = membership.get("expire_at")
+        if expire_at:
+            try:
+                if isinstance(expire_at, str):
+                    expire_at = datetime.fromisoformat(expire_at.replace("Z", "+00:00"))
+                if expire_at >= datetime.now():
+                    is_valid = True
+            except:
+                pass
+        else:
+            is_valid = True  # 终身会员 expire_at 为 null，始终有效
+
+    if is_valid:
         plan = get_membership_plan(membership["plan_id"])
         review_total = plan.get("review_daily", 0) or 0 if plan else 0
         mock_total = plan.get("mock_daily", 0) or 0 if plan else 0

@@ -4,7 +4,7 @@ from auth import get_current_user
 from services.payment_service import create_order, get_order, process_payment_callback, generate_sign_zpay
 from services.product_service import get_product
 from database import get_db
-from db_operations import get_all
+from db_operations import get_all, get_one
 from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 import requests
 
@@ -36,7 +36,10 @@ async def get_order_endpoint(order_id: str, user: dict = Depends(get_current_use
 @router.api_route("/api/payment/callback", methods=["GET", "POST"])
 async def payment_callback_endpoint(request: Request):
     print(f"[CALLBACK] Received {request.method} request")
-    
+
+    # 获取原始查询字符串用于签名验证（保持 URL 编码原始值，中文不乱码）
+    raw_query = request.scope.get("query_string", b"").decode("utf-8", errors="replace")
+
     # 根据请求方法获取参数
     params = {}
     if request.method == "GET":
@@ -49,7 +52,7 @@ async def payment_callback_endpoint(request: Request):
             headers = dict(request.headers)
             print(f"[CALLBACK] Headers: {headers}")
             print(f"[CALLBACK] Raw body: {body.decode() if body else 'empty'}")
-            
+
             content_type = request.headers.get("content-type", "")
             if "application/x-www-form-urlencoded" in content_type:
                 params = dict(await request.form())
@@ -63,21 +66,21 @@ async def payment_callback_endpoint(request: Request):
         except Exception as e:
             print(f"[CALLBACK] Error parsing POST request: {e}")
             params = dict(request.query_params)
-    
+
     # 处理回调业务逻辑
     try:
-        result = process_payment_callback(params)
+        result = process_payment_callback(params, raw_query_string=raw_query)
         print(f"[CALLBACK] Process result: {result}")
-        
+
         if result["success"]:
             return Response(content="success", media_type="text/plain")
         else:
             print(f"[ERROR] Callback failed: {result.get('message', 'Unknown error')}")
-            # 注意：虽然业务失败，但为避免 ZPay 无限重试，仍返回 success
-            # 如果需要 ZPay 重试，可返回非 200 状态码或非 "success" 内容
             return Response(content="success", media_type="text/plain")
     except Exception as e:
         print(f"[ERROR] Process callback error: {e}")
+        import traceback
+        traceback.print_exc()
         return Response(content="success", media_type="text/plain")
 
 @router.get("/api/orders")
@@ -136,3 +139,25 @@ async def pay_order(order_id: str, req: PayOrderRequest, request: Request, user:
     except Exception as e:
         print(f"[ERROR] pay order failed: {e}")
         return {"success": False, "message": "支付失败"}
+
+
+@router.get("/api/buyer_count")
+async def get_buyer_count():
+    """获取来自数据库的累计购买人数（从 1050 开始递增）"""
+    with get_db() as conn:
+        row = get_one(conn, "site_config", {"config_key": "buyer_count"})
+        count = int(row["config_value"]) if row else 1050
+    return {"success": True, "buyer_count": count}
+
+
+@router.post("/api/buyer_count/increment")
+async def increment_buyer_count():
+    """每次下单成功时调用，购买人数 +1"""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE site_config SET config_value = config_value + 1 WHERE config_key = 'buyer_count'")
+        conn.commit()
+        cursor.execute("SELECT config_value FROM site_config WHERE config_key = 'buyer_count'")
+        row = cursor.fetchone()
+        count = int(row["config_value"]) if row else 1050
+    return {"success": True, "buyer_count": count}

@@ -130,9 +130,9 @@ def get_interview_record(record_id: str, user_id: str = None):
     """获取面试记录详情"""
     with get_db() as conn:
         if user_id:
-            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s", condition_values=[record_id, user_id])
+            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s AND deleted != 1", condition_values=[record_id, user_id])
         else:
-            record = get_one(conn, "interview_records", {"record_id": record_id})
+            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND deleted != 1", condition_values=[record_id])
         if record:
             if isinstance(record.get("qa_pairs"), str):
                 try:
@@ -156,7 +156,7 @@ def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
     try:
         print(f"[INFO] Getting interview records for user {user_id}")
         with get_db() as conn:
-            results = get_all(conn, "interview_records", {"user_id": user_id})
+            results = get_all(conn, "interview_records", condition_expr="user_id = %s AND deleted != 1", condition_values=[user_id])
             print(f"[INFO] Found {len(results)} records")
             
             # 按创建时间倒序排序
@@ -175,9 +175,8 @@ def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
                         print(f"[ERROR] Failed to parse qa_pairs: {e}")
                         pass
                 
-                # 只添加问答对数量大于0的记录
-                if qa_count > 0:
-                    result.append({
+                # 结果添加到列表（pending 记录即使没有 QA 对也要展示，用于继续复盘）
+                result.append({
                         "record_id": record.get("record_id"),
                         "audio_filename": record.get("audio_filename", "未命名面试"),
                         "audio_duration": record.get("audio_duration", 0),
@@ -244,14 +243,13 @@ def format_qa_pairs_to_dialogue(qa_pairs: List[dict]) -> str:
     return "\n".join(lines)
 
 def delete_interview_record(record_id: str, user_id: str) -> bool:
-    """删除用户自己的面试记录，同时删除关联的收藏、历史、反馈等"""
+    """逻辑删除用户自己的面试记录（标记 deleted=1）"""
     with get_db() as conn:
-        record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s", condition_values=[record_id, user_id])
+        record = get_one(conn, "interview_records", condition_expr="record_id = %s AND user_id = %s AND deleted != 1", condition_values=[record_id, user_id])
         if not record:
             return False
-        delete(conn, "interview_records", {"record_id": record_id})
-        delete(conn, "favorites", {"record_id": record_id})
-        delete(conn, "browse_history", {"record_id": record_id})
+        from db_operations import update as db_update
+        db_update(conn, "interview_records", {"deleted": 1}, condition_expr="record_id = %s", condition_values=[record_id])
         return True
 
 def add_feedback(record_id: str, qa_index: int, useful: bool, user_id: str) -> bool:

@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -1241,13 +1241,13 @@
                             <div style="font-size: 18px; font-weight: 700; color: #667eea;" id="totalSavedHoursDisplay">0</div>
                             <div style="font-size: 11px; color: #888;">⏱ 节省(小时)</div>
                         </div>
+                        <div style="flex: 1; background: #fff5f5; border-radius: 14px; padding: 12px; text-align: center;">
+                            <div style="font-size: 18px; font-weight: 700; color: #ff6b6b;" id="totalOptimizedDisplay">0</div>
+                            <div style="font-size: 11px; color: #888;">📝 已优化回答</div>
+                        </div>
                         <div style="flex: 1; background: #fff8e1; border-radius: 14px; padding: 12px; text-align: center;">
                             <div style="font-size: 18px; font-weight: 700; color: #f57c00;" id="totalMockDisplay">0</div>
                             <div style="font-size: 11px; color: #888;">🎯 模拟面试</div>
-                        </div>
-                        <div style="flex: 1; background: #fff5f5; border-radius: 14px; padding: 12px; text-align: center;">
-                            <div style="font-size: 18px; font-weight: 700; color: #ff6b6b;" id="totalReviewDisplay">0</div>
-                            <div style="font-size: 11px; color: #888;">📝 已优化回答</div>
                         </div>
                     </div>
                 </div>
@@ -1460,7 +1460,7 @@
                     document.getElementById('totalAnalyzes').innerText = totalReviews;
                     document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
                     document.getElementById('totalMockDisplay').innerText = totalMock;
-                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('totalOptimizedDisplay').innerText = totalQaPairs;
                     document.getElementById('qaPairsCount').innerText = totalQaPairs;
 
                     renderAchievementBadges(totalReviews);
@@ -1863,7 +1863,7 @@
             }
             
             const inviteCode = document.getElementById('inviteCode').textContent;
-            const inviteLink = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${inviteCode}`;
+            const inviteLink = `http://9e1657e96ed0c153.natapp.cc?invite=${inviteCode}`;
             document.getElementById('posterInviteCode').textContent = inviteCode;
             const modal = document.getElementById('posterModal');
             const posterContainer = document.getElementById('posterContainer');
@@ -1929,7 +1929,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -1948,7 +1948,7 @@
                 showToast('请先登录获取邀请码');
                 return;
             }
-            const url = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}`;
+            const url = `http://9e1657e96ed0c153.natapp.cc?invite=${code}`;
             const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
@@ -2457,7 +2457,7 @@
                     document.getElementById('totalAnalyzes').textContent = totalReviews;
                     document.getElementById('totalSavedHoursDisplay').innerText = savedHours;
                     document.getElementById('totalMockDisplay').innerText = totalMock;
-                    document.getElementById('totalReviewDisplay').innerText = totalQaPairs;
+                    document.getElementById('totalOptimizedDisplay').innerText = totalQaPairs;
                     document.getElementById('qaPairsCount').innerText = totalQaPairs;
 
                     renderAchievementBadges(totalReviews);
@@ -2556,7 +2556,7 @@
                     <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）</div>
                     <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
                     <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
-                    <div style="margin-top: 8px; font-size: 11px;">https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=XXXXXX</div>
+                    <div style="margin-top: 8px; font-size: 11px;">http://9e1657e96ed0c153.natapp.cc?invite=XXXXXX</div>
                     <div style="margin-top: 8px;">📌 填我的邀请码注册，你得1次复盘+2次评估+10面豆 ❤️</div>
                     <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>
@@ -2575,7 +2575,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -2672,7 +2672,7 @@
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
-                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>`;
             }
             content.innerHTML = html;
             overlay.classList.add('active');

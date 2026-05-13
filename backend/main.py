@@ -42,26 +42,21 @@ fill_missing_invite_codes()
 
 # 启动定时清理任务（每天凌晨3点清理过期配额和会员）
 async def periodic_cleanup():
-    from services.quota_service import _clean_expired_items
-    from db_operations import get_db, update, get_all
-    from datetime import datetime
+    from services.quota_service import _clean_expired_items, clean_expired_membership
+    from datetime import datetime, timedelta
     while True:
         now = datetime.now()
-        next_run = now.replace(hour=now.hour + 1, minute=0, second=0, microsecond=0)
-        next_run = next_run.replace(day=now.day if next_run.hour > now.hour else now.day + 1)
+        # 每天凌晨 3:00 执行一次（兜底清理不活跃用户的过期数据）
+        next_run = now.replace(hour=3, minute=0, second=0, microsecond=0)
+        if now.hour >= 3:
+            next_run += timedelta(days=1)
         wait_seconds = (next_run - now).total_seconds()
         await asyncio.sleep(wait_seconds)
         
         try:
-            _clean_expired_items()
-            with get_db() as conn:
-                expired_members = get_all(conn, "user_membership",
-                    condition_expr="expire_at IS NOT NULL AND expire_at <= %s AND status = 'active'",
-                    condition_values=[datetime.now()])
-                for m in expired_members:
-                    update(conn, "user_membership", {"status": "expired"}, {"id": m["id"]})
-                    update(conn, "users", {"membership_type": "free"}, {"user_id": m["user_id"]})
-            print(f"[定时清理] {datetime.now().strftime('%Y-%m-%d %H:%M')} 清理完成")
+            expired_items = _clean_expired_items()
+            expired_members = clean_expired_membership()
+            print(f"[定时清理] {datetime.now().strftime('%Y-%m-%d %H:%M')} 清理次数包={expired_items}, 会员={expired_members}")
         except Exception as e:
             print(f"[定时清理] 出错: {e}")
 
@@ -138,4 +133,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"Error checking port: {e}")
     # 启动服务器
-    uvicorn.run(app, host="0.0.0.0", port=8023)
+    uvicorn.run("main:app", host="0.0.0.0", port=8023, workers=4)
