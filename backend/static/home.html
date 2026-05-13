@@ -1490,7 +1490,7 @@
         letter-spacing: 2px;
     }
     .testimonial-card .comment {
-        font-size: 14px;
+        font-size: 15px;
         color: #444;
         line-height: 1.7;
         flex: 1;
@@ -1638,14 +1638,14 @@
 
     <div class="expert-section" data-aos="fade-up">
         <h2>👨‍💼 我们的专家团队</h2>
-        <p>团队成员来自阿里、腾讯、字节等一线互联网大厂，人均10年以上面试官经验，深谙各厂选人标准和面试套路。已累计帮助<strong style="color:#EE5A24;">1000+</strong>求职者通过面试、拿到心仪Offer，深知面试官最看重什么、最反感什么。</p>
+        <p>团队成员来自阿里、腾讯、字节等一线互联网大厂，人均10年以上面试官经验，深谙各厂选人标准和面试套路。已累计帮助<strong style="color:#EE5A24;">5,000+</strong>求职者通过面试、拿到心仪Offer，深知面试官最看重什么、最反感什么。</p>
         <div class="stats-container">
             <div class="stat-item">
                 <div class="stat-number">10+</div>
                 <div class="stat-label">年面试官经验</div>
             </div>
             <div class="stat-item">
-                <div class="stat-number">1000+</div>
+                <div class="stat-number">5,000+</div>
                 <div class="stat-label">学员成功上岸</div>
             </div>
             <div class="stat-item">
@@ -1702,7 +1702,7 @@
     <div class="testimonials-section" data-aos="fade-up">
         <div class="section-header">
             <h2>💬 好评如潮</h2>
-            <div class="sub">面吧已累计帮助 <strong style="color:#ff6b6b;">1000+</strong> 求职者拿到心仪 Offer</div>
+            <div class="sub">面吧已累计帮助 <strong style="color:#ff6b6b;">5,000+</strong> 求职者拿到心仪 Offer</div>
         </div>
         <div class="testimonials-track" id="testimonialsTrack">
             <div class="testimonials-inner" id="testimonialsInner"></div>
@@ -1812,7 +1812,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -2412,7 +2412,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('modalInviteCode').textContent = data.invite_code;
-                    const link = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${data.invite_code}`;
+                    const link = `http://9e1657e96ed0c153.natapp.cc?invite=${data.invite_code}`;
                     document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
@@ -2438,7 +2438,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${inviteCode}`;
+            const link = `http://9e1657e96ed0c153.natapp.cc?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -2476,7 +2476,7 @@
             } else if (type === 'group') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入微信群</h3>
                     <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码" style="width:100%;height:100%;object-fit:contain;"></div>
-                    <p style="color:#666;font-size:14px;margin:12px 0;">扫码加入面吧用户交流群</p>
+                    <p style="color:#666;font-size:14px;margin:12px 0;">扫码加入面吧求职交流群</p>
                     <p style="color:#999;font-size:12px;">如二维码过期，请联系客服</p>`;
             } else if (type === 'faq') {
                 html = `<h3 style="margin:0 0 16px;font-size:20px;">❓ 帮助中心</h3>
@@ -2599,7 +2599,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -2628,7 +2628,7 @@
 🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}
+👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
 📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
 
@@ -2647,7 +2647,7 @@
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `https://amsterdam-interference-graphic-olympus.trycloudflare.com?invite=${code}`;
+            const url = `http://9e1657e96ed0c153.natapp.cc?invite=${code}`;
             const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇

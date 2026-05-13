@@ -203,7 +203,7 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
             code_val = generate_unique_invite_code()
             
             random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠"]
-            symbols = ["✦", "✨", "·", "の", "☆", "❤️", "💕", "💖", "💗", "💓", "💝", "♥", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
+            symbols = ["✨", "❤️", "💕", "💖", "💗", "💓", "💝", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
             nickname = f"{random.choice(random_nicknames)}{random.choice(symbols)}{phone[-4:]}"
             
             new_user = {
@@ -313,7 +313,7 @@ def get_user_info(user_id: str):
                 phone = encrypted_phone
             masked_phone = phone[:3] + "****" + phone[-4:] if phone and len(phone) == 11 else (phone or "")
             
-            cursor.execute("SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND status = 'completed'", [user_id])
+            cursor.execute("SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND status = 'completed' AND deleted != 1", [user_id])
             total_analyzes = cursor.fetchone()["cnt"]
 
             # 从 user_signed_days 表获取签到记录
@@ -626,13 +626,13 @@ def get_user_stats(user_id: str):
 
             # 1. 计算复盘次数 - 统计所有复盘记录
             cursor.execute("""
-                SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s
+                SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND deleted != 1
             """, [user_id])
             total_reviews = cursor.fetchone()["cnt"]
 
             # 2. 计算累计优化回答数（QA 对总数）
             cursor.execute("""
-                SELECT qa_pairs FROM interview_records WHERE user_id = %s
+                SELECT qa_pairs FROM interview_records WHERE user_id = %s AND deleted != 1
             """, [user_id])
             total_qa_pairs = 0
             row_count = 0
@@ -656,7 +656,7 @@ def get_user_stats(user_id: str):
 
             # 2. 模拟面试统计（已改用 mock_interview_reports 表）
             t4 = time.time()
-            cursor.execute("SELECT COUNT(*) as mock_count FROM mock_interview_reports WHERE user_id = %s", [user_id])
+            cursor.execute("SELECT COUNT(*) as mock_count FROM mock_interview_reports WHERE user_id = %s AND deleted != 1", [user_id])
             total_mock_simulations = cursor.fetchone()["mock_count"]
 
             t5 = time.time()
@@ -669,7 +669,7 @@ def get_user_stats(user_id: str):
             # 统计本周复盘
             cursor.execute("""
                 SELECT DATE(created_at) as dt, COUNT(*) as cnt
-                FROM interview_records WHERE user_id = %s
+                FROM interview_records WHERE user_id = %s AND deleted != 1
                     AND created_at >= %s GROUP BY DATE(created_at)
             """, [user_id, start_of_week.isoformat()])
 
@@ -684,7 +684,7 @@ def get_user_stats(user_id: str):
             # 统计本周模拟
             cursor.execute("""
                 SELECT DATE(created_at) as dt, COUNT(*) as cnt
-                FROM mock_interview_reports WHERE user_id = %s
+                FROM mock_interview_reports WHERE user_id = %s AND deleted != 1
                     AND created_at >= %s GROUP BY DATE(created_at)
             """, [user_id, start_of_week.isoformat()])
 

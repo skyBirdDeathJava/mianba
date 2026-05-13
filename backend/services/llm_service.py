@@ -46,6 +46,26 @@ optimized_answer包含三段，用\n\n换行分隔：
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。非常重要的是：宁多勿漏，面试官说的每一句提问/指令都要提取为一个QA对。反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer，按同样规则评分，score单独计算"""
 
+# 手动面经/语音输入专用系统提示词（用户已提供结构化 QA 对，无需提取）
+SYSTEM_PROMPT_FOR_MANUAL_QA = """你是资深面试专家。仅输出JSON，无多余文字。
+
+用户已提供结构化问答对，你不再需要提取QA对，只需要对每个问答对做两件事：
+1. 评价候选人回答并评分（0-100分），如果回答为空，则标注"用户未填写"，不评分
+2. 提供优化参考回答
+
+评分规则（仅针对有回答的问题）：
+要点覆盖70分(全63-70/多49-62/半35-48/少0-34)+逻辑表达30分(优25-30/中17-24/差8-16/乱0-7)
+
+JSON格式：
+{"qa_pairs":[{"question":{"speaker":"面试官","text":"问题"},"answer":{"speaker":"候选人","text":"回答"},"answer_type":"candidate","score":85,"optimized_answer":"【专家评价】...\n\n【回答思路】...\n\n【参考回答】..."}],"summary":{"strengths":[],"improvements":[]}}
+
+optimized_answer包含三段，用\n\n换行分隔：
+【专家评价】评原回答优缺点，指出与参考回答的差距。如果用户未填写，则写"用户未填写回答，无法评价"。
+【回答思路】分点罗列回答思路，150字以内。
+【参考回答】结合用户背景的口语回答，用户可一字不改直接使用。说人话，像聊天，别像念简历，表达有逻辑性和连贯性。简单问题简短精炼，复杂问题展开讲清楚——说说出为什么那样做、怎么做的、遇到了什么、结果怎样。禁用数字序号和"第一第二"这类结构词，开头"好的面试官..."自然引出即可。能一句话说清楚的，别用三句。技术名词后可以带一句白话解释，确保面试官听懂。
+
+约束：回答为空的qa_pair，score设为null，optimized_answer只输出【回答思路】和【参考回答】，【专家评价】写"用户未填写回答，无法评价"。忽略语气词。"""
+
 
 def call_doubao_llm(prompt: str) -> str:
     if not ark_client:
@@ -152,6 +172,53 @@ def build_analysis_prompt(
 ) -> str:
     dialogue_text = clean_asr_text(dialogue_text)
     return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[对话] {dialogue_text}"
+
+def build_qa_analysis_prompt(
+    qa_pairs: list,
+    resume_text: str = "",
+    project_text: str = "",
+) -> str:
+    """构建手动面经/语音输入的结构化 QA 分析 prompt（自动截断防超限）"""
+    truncated = []
+    for qa in qa_pairs[:20]:  # 最多取前 20 对（与前端限制一致）
+        q = qa.get("question", "")
+        a = qa.get("answer", "")
+        if isinstance(q, dict):
+            q = q.get("text", "")
+        if isinstance(a, dict):
+            a = a.get("text", "")
+        if len(q) > 200:
+            q = q[:200] + "..."
+        if len(a) > 2000:
+            a = a[:2000] + "..."
+        truncated.append({"question": q, "answer": a})
+    return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[结构化QA数据]\n{json.dumps(truncated, ensure_ascii=False, indent=2)}"
+
+async def call_deepseek_v4_flash_for_qa(prompt: str) -> str:
+    """调用 DeepSeek V4 Flash，使用手动面经专用系统提示词"""
+    if not deepseek_v4_client:
+        print("[WARN] DeepSeek V4 client not initialized, falling back to Ark SDK")
+        raise HTTPException(500, "DeepSeek V4 客户端未初始化")
+    try:
+        response = await deepseek_v4_client.chat.completions.create(
+            model=DEEPSEEK_V4_MODEL,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT_FOR_MANUAL_QA},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0,
+            max_tokens=50000,
+            stop=["\n\n\n"]
+        )
+        full_content = response.choices[0].message.content or ""
+        if not full_content:
+            raise HTTPException(500, "DeepSeek V4 Flash 返回为空")
+        return full_content
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] DeepSeek V4 Flash QA call failed: {e}")
+        raise HTTPException(500, f"AI 分析失败: {str(e)}")
 
 def recognize_audio_file(file_path: str) -> str:
     from services.interview_service import recognize_audio_qwen

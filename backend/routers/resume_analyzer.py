@@ -236,17 +236,17 @@ async def analyze_resume(
     """上传简历并分析（需登录，消耗1次简历评估配额）"""
     # 检查是否有简历评估配额
     if not has_quota(user["user_id"], "resume_eval"):
-        raise HTTPException(status_code=402, detail="简历评估次数不足，请完成签到或使用面豆兑换")
+        raise HTTPException(status_code=402, detail="简历评估次数用完啦～去签到或兑换面豆再试一次吧 💕")
     
     # 验证文件类型
     if not resume_file.filename.lower().endswith('.pdf'):
         raise HTTPException(status_code=400, detail="仅支持PDF格式简历")
     
-    # 检查文件大小（5MB）
-    MAX_SIZE = 5 * 1024 * 1024
+    # 检查文件大小（2MB）
+    MAX_SIZE = 2 * 1024 * 1024
     file_content = await resume_file.read()
     if len(file_content) > MAX_SIZE:
-        raise HTTPException(status_code=400, detail="文件大小不能超过5MB")
+        raise HTTPException(status_code=400, detail="🪫 简历文件超过 2MB 啦～压缩一下再试试吧 💕")
     
     # 保存临时文件
     os.makedirs(TEMP_DIR, exist_ok=True)
@@ -376,13 +376,13 @@ async def get_history_list(
         offset = (page - 1) * page_size
         with get_db() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT COUNT(*) as cnt FROM resume_evaluation_records WHERE user_id = %s", [user["user_id"]])
+            cur.execute("SELECT COUNT(*) as cnt FROM resume_evaluation_records WHERE user_id = %s AND deleted != 1", [user["user_id"]])
             total_row = cur.fetchone()
             total = total_row['cnt'] if isinstance(total_row, dict) else total_row[0]
             
             cur.execute(
                 "SELECT record_id, original_filename, position_type, total_score, summary, created_at "
-                "FROM resume_evaluation_records WHERE user_id = %s ORDER BY created_at DESC LIMIT %s OFFSET %s",
+                "FROM resume_evaluation_records WHERE user_id = %s AND deleted != 1 ORDER BY created_at DESC LIMIT %s OFFSET %s",
                 [user["user_id"], page_size, offset]
             )
             records = cur.fetchall()
@@ -423,7 +423,7 @@ async def get_history_detail(
         with get_db() as conn:
             cur = conn.cursor()
             cur.execute(
-                "SELECT * FROM resume_evaluation_records WHERE record_id = %s AND user_id = %s",
+                "SELECT * FROM resume_evaluation_records WHERE record_id = %s AND user_id = %s AND deleted != 1",
                 [record_id, user["user_id"]]
             )
             row = cur.fetchone()
@@ -465,7 +465,7 @@ async def delete_history_record(
     record_id: str,
     user: dict = Depends(get_current_user_optional)
 ):
-    """删除历史评估记录"""
+    """逻辑删除历史评估记录"""
     if not user:
         raise HTTPException(status_code=401, detail="未登录")
     
@@ -473,7 +473,7 @@ async def delete_history_record(
         with get_db() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                "DELETE FROM resume_evaluation_records WHERE record_id = %s AND user_id = %s",
+                "UPDATE resume_evaluation_records SET deleted = 1 WHERE record_id = %s AND user_id = %s AND deleted != 1",
                 [record_id, user["user_id"]]
             )
             conn.commit()

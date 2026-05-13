@@ -33,10 +33,12 @@ class UpdateNicknameRequest(BaseModel):
     nickname: str
 
 class AnalyzeRequest(BaseModel):
-    dialogue_text: str
+    dialogue_text: str = ""
+    qa_pairs: Optional[List[dict]] = None
     record_id: Optional[str] = None
     resume_text: Optional[str] = ""
     project_text: Optional[str] = ""
+    title: str = ""
 
 class CreateOrderRequest(BaseModel):
     product_type: str  # "minutes", "times", "membership"

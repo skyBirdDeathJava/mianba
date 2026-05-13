@@ -15,7 +15,7 @@ _JSON_FIELDS = ["qa_pairs", "audio_urls"]
 MOCK_EVALUATE_SYSTEM_PROMPT = """你是资深面试辅导专家。仅输出JSON，无多余文字。
 
 ## 评分标准(0-10分)
-对比参考回答评分：要点覆盖(0-5分)+逻辑表达(0-5分)
+对比参考回答评分：要点覆盖(0-7分)+逻辑表达(0-3分)
 10:完美 9-8:优秀 7-6:良好 5-4:合格 3-0:较差
 
 输出JSON数组，格式：
@@ -63,7 +63,7 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
 
 def get_user_mock_reports(user_id: str, limit=999):
     with get_db() as conn:
-        results = get_all(conn, "mock_interview_reports", {"user_id": user_id})
+        results = get_all(conn, "mock_interview_reports", condition_expr="user_id = %s AND deleted != 1", condition_values=[user_id])
         for r in results:
             _parse_json_fields(r)
             _format_datetime_fields(r)
@@ -142,7 +142,7 @@ def _clean_qa_pairs(qa_pairs: list) -> list:
 def get_mock_report(report_id: str, user_id: str):
     with get_db() as conn:
         report = get_one(conn, "mock_interview_reports", 
-                      condition_expr="report_id = %s AND user_id = %s", 
+                      condition_expr="report_id = %s AND user_id = %s AND deleted != 1", 
                       condition_values=[report_id, user_id])
         _parse_json_fields(report)
         _format_datetime_fields(report)

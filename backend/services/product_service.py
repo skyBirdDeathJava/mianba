@@ -12,9 +12,11 @@ PRODUCTS_DATA = [
     {"product_id": "pack5", "name": "精选5次复盘", "type": "review_times", "price": 39.9, "times": 5, "max_duration": 90, "expire_days": 90, **PREMIUM_ATTR},
     {"product_id": "pack10", "name": "尊享10次复盘", "type": "review_times", "price": 69.9, "times": 10, "max_duration": 90, "expire_days": 180, **PREMIUM_ATTR},
     {"product_id": "mock_single", "name": "模拟体验", "type": "mock_times", "price": 12.9, "times": 1, "max_duration": 90, "expire_days": 30, **PREMIUM_ATTR},
+    {"product_id": "test_mock_single", "name": "测试模拟体验", "type": "mock_times", "price": 0.1, "times": 1, "max_duration": 90, "expire_days": 30, **PREMIUM_ATTR},
     {"product_id": "mock_pack5", "name": "进阶5次模拟", "type": "mock_times", "price": 49.9, "times": 5, "max_duration": 90, "expire_days": 90, **PREMIUM_ATTR},
     {"product_id": "mock_pack10", "name": "精英10次模拟", "type": "mock_times", "price": 79.9, "times": 10, "max_duration": 90, "expire_days": 180, **PREMIUM_ATTR},
     {"product_id": "bundle_1", "name": "初试锋芒", "type": "bundle", "price": 19.9, "review_times": 1, "mock_times": 1, "max_duration": 90, "expire_days": 30, **PREMIUM_ATTR},
+    {"product_id": "test_bundle_1", "name": "测试初试锋芒", "type": "bundle", "price": 0.1, "review_times": 1, "mock_times": 1, "max_duration": 90, "expire_days": 30, **PREMIUM_ATTR},
     {"product_id": "bundle_5", "name": "实力进阶", "type": "bundle", "price": 85.9, "review_times": 5, "mock_times": 5, "max_duration": 90, "expire_days": 90, **PREMIUM_ATTR},
     {"product_id": "bundle_10", "name": "王者之路", "type": "bundle", "price": 135.9, "review_times": 10, "mock_times": 10, "max_duration": 90, "expire_days": 180, **PREMIUM_ATTR},
     {"product_id": "monthly", "name": "面侠·月卡", "type": "membership", "price": 79.9, "plan_id": "monthly"},
@@ -85,7 +87,7 @@ def init_products_and_plans():
             cursor.execute("UPDATE products SET max_duration = 90 WHERE max_duration = 120")
             cursor.execute("UPDATE membership_plans SET max_duration = 90 WHERE max_duration = 120")
             # 插入新商品（如果不存在）
-            for pid in ['single_30min', 'single_45min', 'test_01', 'test_membership']:
+            for pid in ['single_30min', 'single_45min', 'test_01', 'test_membership', 'test_mock_single', 'test_bundle_1']:
                 existing = get_one(conn, "products", {"product_id": pid})
                 if not existing:
                     p = [x for x in PRODUCTS_DATA if x['product_id'] == pid][0]

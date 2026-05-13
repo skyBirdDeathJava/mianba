@@ -279,7 +279,7 @@
         }
         .feedback-content {
             color: #555;
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.55;
             flex: 1;
             display: -webkit-box;
@@ -934,7 +934,7 @@
                 </div>
                 <div class="form-group">
                     <label>专业领域（选填）</label>
-                    <input type="text" id="feedbackField" placeholder="如：Java后端、算法、产品、运营等" style="width:100%;padding:14px 16px;border:1.5px solid #e8ecf0;border-radius:20px;font-size:14px;font-family:inherit;transition:all 0.2s;background:#f9fafb;">
+                    <input type="text" id="feedbackField" placeholder="如：后端、算法、产品、运营等" style="width:100%;padding:14px 16px;border:1.5px solid #e8ecf0;border-radius:20px;font-size:14px;font-family:inherit;transition:all 0.2s;background:#f9fafb;">
                 </div>
                 <button type="submit" class="btn-submit">我要反馈</button>
             </form>
@@ -1037,14 +1037,16 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label><span style="color:#f44336;">*</span> 7. 你认为当前套餐/会员的定价是否合理？（若未购买过，请根据你的感知回答）</label>
-                    <select id="quiz7" required>
+                    <label><span style="color:#f44336;">*</span> 7. 你希望面吧增加什么功能？</label>
+                    <select id="quiz7" required onchange="handleQuiz7Change()">
                         <option value="">请选择</option>
-                        <option value="太贵，远超预期">太贵，远超预期</option>
-                        <option value="略贵，但可接受">略贵，但可接受</option>
-                        <option value="价格合理，物有所值">价格合理，物有所值</option>
-                        <option value="很便宜，性价比高">很便宜，性价比高</option>
+                        <option value="社区面经分享">社区面经分享</option>
+                        <option value="专属面试知识库">专属面试知识库</option>
+                        <option value="面试押题生成">面试押题生成</option>
+                        <option value="AI面试官角色定制">AI面试官角色定制(知性学姐/撒娇学妹/清爽男大/傲娇霸总等)</option>
+                        <option value="其他">其他（请填写）</option>
                     </select>
+                    <input type="text" id="quiz7Other" placeholder="请填写你希望增加的功能..." style="display:none; margin-top:8px; width:100%; padding:12px 14px; border:1.5px solid #e8ecf0; border-radius:16px; font-size:14px; font-family:inherit;">
                 </div>
                 <div class="form-group">
                     <label>8. 你遇到过什么 bug 或不好的体验吗？（选填，帮助我们改进产品）</label>
@@ -1510,7 +1512,16 @@
         const mockScore = document.querySelector('input[name="quiz4_mock"]:checked')?.value;
         const q5 = document.getElementById('quiz5').value;
         const q6 = document.getElementById('quiz6').value;
-        const q7 = document.getElementById('quiz7').value;
+        const q7Select = document.getElementById('quiz7');
+        let q7 = q7Select.value;
+        if (q7 === '其他') {
+            const otherText = document.getElementById('quiz7Other').value.trim();
+            if (!otherText) {
+                showToast('请填写你希望增加的功能');
+                return;
+            }
+            q7 = '其他：' + otherText;
+        }
         const q8 = document.getElementById('quiz8').value.trim() || '';
         const q9 = document.querySelector('input[name="quiz9"]:checked')?.value;
 
@@ -1592,7 +1603,7 @@
         } else if (type === 'group') {
             html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
                 <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
-                <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>`;
+                <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>`;
         }
         content.innerHTML = html;
         overlay.classList.add('active');
@@ -1634,6 +1645,18 @@
         document.body.style.overflow = 'hidden';
     }
     
+    function handleQuiz7Change() {
+        const select = document.getElementById('quiz7');
+        const otherInput = document.getElementById('quiz7Other');
+        if (select.value === '其他') {
+            otherInput.style.display = 'block';
+            otherInput.focus();
+        } else {
+            otherInput.style.display = 'none';
+            otherInput.value = '';
+        }
+    }
+
     function closeQrModal() {
         const modal = document.getElementById('qrModal');
         modal.classList.remove('active');
@@ -1652,7 +1675,7 @@
     <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
         <span class="icon">💬</span>
     </div>
-    <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+    <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
         <span class="icon">👥</span>
     </div>
     <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">

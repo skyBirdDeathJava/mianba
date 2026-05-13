@@ -134,9 +134,9 @@ async def upload_background(
         allowed_extensions = [".pdf", ".jpg", ".jpeg", ".png"]
         error_msg = "文件格式不支持，请上传PDF或图片格式的简历。"
     else:
-        # 工作/实习/项目经历支持DOCX/图片/TXT格式
-        allowed_extensions = [".docx", ".jpg", ".jpeg", ".png", ".txt"]
-        error_msg = "文件格式不支持，请上传DOCX/图片/TXT格式文件。"
+        # 工作/实习/项目经历支持DOCX/TXT格式
+        allowed_extensions = [".docx", ".txt"]
+        error_msg = "文件格式不支持，请上传DOCX/TXT格式文件。"
     
     file_extension = os.path.splitext(file.filename)[1].lower()
     

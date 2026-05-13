@@ -1453,7 +1453,7 @@
         <div class="contact-item" data-tip="遇到问题可加客服微信反馈，客服24h在线" onclick="showContactPanel('wechat')">
             <span class="icon">💬</span>
         </div>
-        <div class="contact-item" data-tip="扫码加入用户交流群" onclick="showContactPanel('group')">
+        <div class="contact-item" data-tip="扫码加入求职交流群" onclick="showContactPanel('group')">
             <span class="icon">👥</span>
         </div>
         <div class="contact-item" data-tip="常见问题自助查询" onclick="window.location.href='/help.html'">
@@ -1898,7 +1898,7 @@
             if (type === 'wechat') {
                 html = '<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'sky2676337659\')">📋 复制微信号</button>';
             } else if (type === 'group') {
-                html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入用户交流群</p>';
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>';
             }
             content.innerHTML = html;
             overlay.classList.add('active');

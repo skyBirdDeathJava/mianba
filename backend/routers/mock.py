@@ -73,7 +73,7 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
         original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-        max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"])
+        max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"], level)
         session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
         previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
         return {
@@ -264,29 +264,50 @@ async def finish_mock_with_audios(
 
     questions = session["questions"]
     optimized_answers = session.get("optimized_answers", [])
-    if len(audio_files) != len(questions):
-        raise HTTPException(400, "音频文件数量与问题数量不匹配")
+    if len(audio_files) == 0:
+        raise HTTPException(400, "没有有效的回答音频")
+
+    answered_count = len(audio_files)
+    questions = session["questions"][:answered_count]
+    optimized_answers = session.get("optimized_answers", [])[:answered_count]
 
     recognized_answers = []
     audio_urls = []
     temp_dir = "e:/trae_project/mianba/backend/temp_audio"
     os.makedirs(temp_dir, exist_ok=True)
+
+    # 第一步：快速保存所有临时文件（磁盘 I/O，并行写）
+    temp_paths = []
     for idx, audio in enumerate(audio_files):
         ext = os.path.splitext(audio.filename)[1] if audio.filename else ".webm"
         temp_path = os.path.join(temp_dir, f"{uuid.uuid4()}{ext}")
         async with aiofiles.open(temp_path, 'wb') as f:
             content = await audio.read()
             await f.write(content)
-        oss_key = await loop.run_in_executor(None, upload_to_oss, temp_path, f"question_{idx}.webm", user["user_id"], "audio/mock")
-        audio_urls.append(generate_presigned_url(oss_key) if oss_key else None)
+        temp_paths.append(temp_path)
+
+    # 第二步：并行执行 ASR + OSS 上传（互不依赖）
+    async def process_audio(idx, temp_path):
         try:
-            text = await loop.run_in_executor(None, recognize_audio_file, temp_path)
+            asr_task = loop.run_in_executor(None, recognize_audio_file, temp_path)
+            oss_task = loop.run_in_executor(None, upload_to_oss, temp_path, f"question_{idx}.webm", user["user_id"], "audio/mock")
+            text, oss_key = await asyncio.gather(asr_task, oss_task)
+            oss_url = generate_presigned_url(oss_key) if oss_key else None
+            return text, oss_url
         except Exception as e:
-            text = "[语音识别失败]"
+            print(f"[ERROR] Mock audio {idx} processing failed: {e}")
+            return "[语音识别失败]", None
         finally:
             if os.path.exists(temp_path):
-                os.remove(temp_path)
-        recognized_answers.append(text)
+                try:
+                    os.remove(temp_path)
+                except:
+                    pass
+
+    results = await asyncio.gather(*[process_audio(idx, path) for idx, path in enumerate(temp_paths)])
+
+    recognized_answers = [r[0] for r in results]
+    audio_urls = [r[1] for r in results]
 
     q_items = [{"question": q, "optimized": opt} for q, opt in zip(questions, optimized_answers)]
     scores_feedback = await batch_evaluate_answers(q_items, recognized_answers)

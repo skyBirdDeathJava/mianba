@@ -24,7 +24,7 @@ def get_browse_history(user_id: str, limit: int = 20):
         hist_list = hist_list[:limit]
         result = []
         for item in hist_list:
-            record = get_one(conn, "interview_records", {"record_id": item["record_id"]})
+            record = get_one(conn, "interview_records", condition_expr="record_id = %s AND deleted != 1", condition_values=[item["record_id"]])
             if record:
                 qa_pairs = record.get("qa_pairs", [])
                 qa_count = len(qa_pairs) if isinstance(qa_pairs, list) else 0

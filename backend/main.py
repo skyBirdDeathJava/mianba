@@ -133,4 +133,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"Error checking port: {e}")
     # 启动服务器
-    uvicorn.run(app, host="0.0.0.0", port=8023)
+    uvicorn.run("main:app", host="0.0.0.0", port=8023, workers=4)

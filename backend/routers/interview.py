@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_qwen, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
-from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt
+from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt, build_qa_analysis_prompt, call_deepseek_v4_flash_for_qa
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota, refund_quota
@@ -125,8 +125,14 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
         benefit_type = level
         is_premium = (level == "premium")
 
-    # 6. 上传原始音频到 OSS
-    oss_key = await loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
+    # 6. 并行执行 OSS 上传 + Qwen3-ASR 识别（互不依赖，均读本地文件）
+    async def _upload_and_asr():
+        oss_task = loop.run_in_executor(None, upload_to_oss, file_path, file.filename, user["user_id"], "audio/review")
+        asr_task = loop.run_in_executor(None, recognize_audio_qwen, file_path)
+        oss_key, result = await asyncio.gather(oss_task, asr_task)
+        return oss_key, result
+
+    oss_key, result = await _upload_and_asr()
     oss_url = generate_presigned_url(oss_key) if oss_key else None
     if not oss_url or not oss_key:
         await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
@@ -134,9 +140,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(500, "__CUTE__|upload_failed|文件上传失败")
 
-    # 7. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
     try:
-        result = await loop.run_in_executor(None, recognize_audio_qwen, file_path)
         record_id = await loop.run_in_executor(None, save_interview_record,
             user["user_id"],
             file.filename,
@@ -162,7 +166,7 @@ async def upload_and_recognize(file: UploadFile = File(...), user: dict = Depend
             os.remove(file_path)
         raise HTTPException(500, f"__CUTE__|asr_failed|语音识别失败: {str(e)}")
 
-async def _auto_refund_if_timeout(record_id: str, user_id: str, benefit_type: str, duration_min: int):
+async def _auto_refund_if_timeout(record_id: str, user_id: str, benefit_type: str, duration_min: int = None):
     """upload_and_recognize 成功后 30 分钟 analyze 还没完成，自动退还配额"""
     await asyncio.sleep(1800)
     loop = asyncio.get_event_loop()
@@ -197,23 +201,43 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
         is_premium = (level == "premium")
         benefit_type = level if level else "basic"
 
+        # 扣完配额立即创建 pending 记录作为兜底（用户刷新页面后数据不会丢）
+        req.record_id = await loop.run_in_executor(None, lambda: save_text_interview_record(
+            user_id=user["user_id"], raw_text="", full_text="",
+            speaker_roles={}, qa_pairs=[], title=req.title if req.title else "手动复盘",
+            can_export=is_premium, can_copy=is_premium, benefit_type=benefit_type
+        ))
+        # 启动超时兜底：30 分钟后 analyze 还没完成，自动退还配额
+        asyncio.create_task(_auto_refund_if_timeout(req.record_id, user["user_id"], benefit_type))
+
     backgrounds = await loop.run_in_executor(None, get_active_backgrounds, user["user_id"])
     resume_text = backgrounds.get("resume", "")
     project_text = "\n".join(backgrounds.get("projects", []))
     if len(project_text) > 1000:
         project_text = project_text[:1000] + "\n\n...(项目内容已省略)...\n\n"
+
+    # 支持 qa_pairs 输入：结构化 QA 对直接传给 LLM，无需提取问答对
     dialogue = req.dialogue_text
+    qa_source = False
+    if req.qa_pairs:
+        qa_source = True
+        dialogue = format_qa_pairs_to_dialogue(req.qa_pairs)
+    if not dialogue:
+        raise HTTPException(400, detail="__CUTE__|empty_input|请输入面试对话或问答对")
     if len(dialogue) > 25000:
         dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
-    prompt = build_analysis_prompt(dialogue, resume_text, project_text)
-
-    # LLM 调用自动重试：最多 3 次，全部失败才退还配额
+    # LLM 调用：录音复盘用对话文本 prompt，手动面经用结构化 QA prompt
     last_error = None
     result = None
     for attempt in range(3):
         try:
-            result_str = await call_deepseek_v4_flash(prompt)
+            if qa_source:
+                prompt = build_qa_analysis_prompt(req.qa_pairs, resume_text, project_text)
+                result_str = await call_deepseek_v4_flash_for_qa(prompt)
+            else:
+                prompt = build_analysis_prompt(dialogue, resume_text, project_text)
+                result_str = await call_deepseek_v4_flash(prompt)
             json_str = extract_json_from_text(result_str)
             result = safe_json_loads(json_str)
             if result is None:
@@ -238,8 +262,8 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
         try:
             update_interview_result(
                 req.record_id,
-                req.dialogue_text,
-                req.dialogue_text,
+                dialogue,
+                dialogue,
                 result.get("speaker_roles", {}),
                 result.get("qa_pairs", []),
                 summary=result.get("summary"),
@@ -498,22 +522,20 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
 async def _background_process(file_path: str, filename: str, user_id: str, task_id: str, benefit_type: str = "basic", is_premium: bool = False):
     """后台处理任务（配额已在前置步骤扣减）"""
     try:
-        # 1. 上传原始音频到 OSS
-        await publish_progress(task_id, 10, "正在上传录音文件...")
-        oss_key = await asyncio.get_event_loop().run_in_executor(
+        # 1. 并行上传原始音频到 OSS + Qwen3-ASR 识别
+        await publish_progress(task_id, 10, "正在上传录音文件并识别...")
+        oss_task = asyncio.get_event_loop().run_in_executor(
             None, upload_to_oss, file_path, filename, user_id, "audio/review"
         )
+        asr_task = asyncio.get_event_loop().run_in_executor(
+            None, recognize_audio_qwen, file_path
+        )
+        oss_key, result = await asyncio.gather(oss_task, asr_task)
         oss_url = generate_presigned_url(oss_key) if oss_key else None
         if not oss_url or not oss_key:
             refund_quota(user_id, benefit_type)
             await publish_progress(task_id, 0, error="文件上传失败")
             return
-
-        # 2. 调用 Qwen3-ASR 识别（VAD 分割 + 多线程并行调用 qwen3-asr-flash）
-        await publish_progress(task_id, 25, "正在进行语音识别...")
-        result = await asyncio.get_event_loop().run_in_executor(
-            None, recognize_audio_qwen, file_path
-        )
         dialogue_text = result.get("full_text", result.get("raw_text", ""))
 
         # 3. 保存初步记录

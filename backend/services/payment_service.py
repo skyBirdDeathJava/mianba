@@ -89,9 +89,35 @@ def verify_sign_zpay(params: dict) -> bool:
     sorted_params = sorted([(k, v) for k, v in params.items() if k not in ["sign", "sign_type"]])
     sign_str = "&".join([f"{k}={v}" for k, v in sorted_params if v])
     sign_str += ZPAY_KEY
-    print(f"[VERIFY] sign_str: {sign_str}")
+    print(f"[VERIFY] decoded sign_str: {sign_str}")
     expected_sign = hashlib.md5(sign_str.encode("utf-8")).hexdigest()
-    print(f"[VERIFY] expected: {expected_sign}, received: {sign}")
+    print(f"[VERIFY] decoded expected: {expected_sign}, received: {sign}")
+
+    # 如果解码后的签名匹配，直接返回
+    if expected_sign == sign:
+        return True
+
+    return False
+
+def verify_sign_zpay_raw(raw_query_string: str) -> bool:
+    """使用原始查询字符串（保留 URL 编码）验证签名"""
+    from urllib.parse import parse_qs, urlencode
+
+    # 解析原始查询字符串，保持原始值（不自动解码）
+    raw_pairs = raw_query_string.split('&') if raw_query_string else []
+    raw_params = {}
+    for pair in raw_pairs:
+        if '=' in pair:
+            k, v = pair.split('=', 1)
+            raw_params[k] = v
+
+    sign = raw_params.get("sign", "")
+    sorted_raw = sorted([(k, v) for k, v in raw_params.items() if k not in ["sign", "sign_type"]])
+    sign_str = "&".join([f"{k}={v}" for k, v in sorted_raw if v])
+    sign_str += ZPAY_KEY
+    expected_sign = hashlib.md5(sign_str.encode("utf-8")).hexdigest()
+    print(f"[VERIFY] raw sign_str: {sign_str}")
+    print(f"[VERIFY] raw expected: {expected_sign}, received: {sign}")
     return expected_sign == sign
 
 def generate_sign_zpay(params: dict, key: str) -> str:
@@ -100,15 +126,21 @@ def generate_sign_zpay(params: dict, key: str) -> str:
     sign_str += key
     return hashlib.md5(sign_str.encode("utf-8")).hexdigest()
 
-def process_payment_callback(params: dict):
+def process_payment_callback(params: dict, raw_query_string: str = None):
     print(f"[INFO] Received callback params: {params}")
     order_id = params.get("out_trade_no")
     trade_no = params.get("trade_no")
     money = params.get("money")
     trade_status = params.get("trade_status")
     print(f"[INFO] Order: {order_id}, Trade No: {trade_no}, Money: {money}, Status: {trade_status}")
-    
-    if not verify_sign_zpay(params):
+
+    # 先验签（优先用原始查询字符串，兼容中文参数）
+    sign_ok = False
+    if raw_query_string:
+        sign_ok = verify_sign_zpay_raw(raw_query_string)
+    if not sign_ok:
+        sign_ok = verify_sign_zpay(params)
+    if not sign_ok:
         print(f"[ERROR] Sign verification failed")
         return {"success": False, "message": "签名验证失败"}
     

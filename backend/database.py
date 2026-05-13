@@ -47,6 +47,27 @@ def init_db():
                 INDEX idx_created_at (created_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS site_config (
+                config_key VARCHAR(100) PRIMARY KEY,
+                config_value VARCHAR(255) NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        """)
+        cursor.execute("""
+            INSERT IGNORE INTO site_config (config_key, config_value)
+            VALUES ('buyer_count', '1050')
+        """)
+        conn.commit()
+        # 迁移：为现有表增加 deleted 列（逻辑删除）
+        for tbl_col in [
+            ("interview_records", "deleted"),
+            ("mock_interview_reports", "deleted"),
+            ("resume_evaluation_records", "deleted")
+        ]:
+            try:
+                cursor.execute(f"ALTER TABLE {tbl_col[0]} ADD COLUMN {tbl_col[1]} TINYINT(1) DEFAULT 0")
+            except:
+                pass
         conn.commit()
         # 验证表是否存在
         tables = [
