@@ -4,7 +4,7 @@ import random
 import string
 from datetime import datetime
 from fastapi import HTTPException
-from mysql_config import MYSQL_CONFIG
+from database import MYSQL_CONFIG
 from pymysql.cursors import DictCursor
 import pymysql
 from auth import hash_password, create_access_token, verify_password

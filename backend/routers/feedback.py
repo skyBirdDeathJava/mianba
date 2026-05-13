@@ -5,7 +5,7 @@ from typing import Optional
 from auth import get_current_user
 from database import get_db
 from db_operations import insert, get_all, get_one, update
-from mysql_config import MYSQL_CONFIG
+from database import MYSQL_CONFIG
 import os
 import pymysql
 from pymysql.cursors import DictCursor

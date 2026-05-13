@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from jose import jwt, JWTError
 from fastapi import HTTPException, Header
 from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
-from mysql_config import MYSQL_CONFIG
+from database import MYSQL_CONFIG
 from pymysql.cursors import DictCursor
 import pymysql
 
