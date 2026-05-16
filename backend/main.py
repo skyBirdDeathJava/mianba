@@ -96,19 +96,17 @@ app.include_router(resume_analyzer.router)
 # 静态文件（前端 HTML）
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-_NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate"}
-
 @app.get("/")
 async def root():
-    return FileResponse("static/home.html", headers=_NO_CACHE)
+    return FileResponse("static/home.html")
 
 @app.get("/profile.html")
 async def profile():
-    return FileResponse("static/profile.html", headers=_NO_CACHE)
+    return FileResponse("static/profile.html")
 
 @app.get("/login.html")
 async def login_page():
-    return FileResponse("static/login.html", headers=_NO_CACHE)
+    return FileResponse("static/login.html")
 
 @app.get("/health")
 async def health_check():
@@ -118,7 +116,7 @@ async def health_check():
 async def serve_static(page: str):
     path = f"static/{page}.html"
     if os.path.exists(path):
-        return FileResponse(path, headers=_NO_CACHE)
+        return FileResponse(path)
     raise HTTPException(404, "页面不存在")
 
 if __name__ == "__main__":

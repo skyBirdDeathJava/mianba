@@ -1783,7 +1783,7 @@
         <div class="content-area" id="contentArea">
             <!-- 面试复盘模块 -->
             <div id="reviewModule">
-                <div class="module-card">
+                <div class="module-card" id="uploadCard">
                     <div class="module-header">
                         <div>
                             <div class="module-title">🎙️ 面试复盘</div>
@@ -2230,6 +2230,15 @@
         let textResumeFile = null;
         let textProjectFiles = [];
 
+        function showLoading(msg) {
+            document.getElementById('loadingPanel').style.display = 'block';
+            document.getElementById('loadingMessage').textContent = msg || '处理中...';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingPanel').style.display = 'none';
+        }
+
         const audioInput = document.getElementById('audioInput');
         const resumeInput = document.getElementById('resumeInput');
         const projectInput = document.getElementById('projectInput');
@@ -2241,7 +2250,7 @@
         const projectFileList = document.getElementById('projectFileList');
         const analyzeBtn = document.getElementById('analyzeBtn');
         const resultCard = document.getElementById('resultCard');
-        const uploadCard = document.querySelector('#reviewModule > .module-card:first-child');
+        const uploadCard = document.getElementById('uploadCard');
         const qaList = document.getElementById('qaList');
         const loadingPanel = document.getElementById('loadingPanel');
         const backToNewBtn = document.getElementById('backToNewBtn');
@@ -2765,24 +2774,12 @@
         }
 
         function checkAnalyzeReady() {
-            const hasAudioSelected = audioFile !== null;
             const hasAudioReady = audioOssObjectKey !== null;
             const hasResumeUploaded = resumeUploaded;
             analyzeBtn.disabled = !(hasAudioReady && hasResumeUploaded);
             if (analyzeBtn.disabled) {
-                if (!hasResumeUploaded) {
-                    analyzeNote.innerText = "⚠️ 请先上传简历（必填）";
-                    analyzeBtn.style.border = "2px solid #ff6b6b";
-                } else if (!hasAudioSelected) {
-                    analyzeNote.innerText = "请先上传面试录音";
-                    analyzeBtn.style.border = "none";
-                } else if (!hasAudioReady) {
-                    analyzeNote.innerText = "⏳ 录音上传中，请稍候...";
-                    analyzeBtn.style.border = "none";
-                } else {
-                    analyzeNote.innerText = "上传录音和简历后即可开始复盘";
-                    analyzeBtn.style.border = "none";
-                }
+                analyzeNote.innerText = "请先上传录音和简历后即可开始复盘";
+                analyzeBtn.style.border = "none";
             } else {
                 analyzeNote.innerText = "点击开始复盘，将消耗1次复盘次数（复盘失败不扣减）";
                 analyzeBtn.style.border = "none";
@@ -2850,19 +2847,21 @@
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
             if (loadingMessage) loadingMessage.textContent = message;
-            if (loadingSubMessage) {
+            let newSubMsg = '';
+            if (percent < 30) {
+                newSubMsg = '🔍 让我康康你都说了些啥...';
+            } else if (percent < 60) {
+                newSubMsg = '✍️ 逐题打分中，下手有点狠别介意哈...';
+            } else if (percent < 90) {
+                newSubMsg = '💡 给你薅点干货优化建议，马上出炉！';
+            } else {
+                newSubMsg = '🎉 完工！来看看你的专属复盘报告吧～';
+            }
+            if (loadingSubMessage && loadingSubMessage.textContent !== newSubMsg) {
+                loadingSubMessage.textContent = newSubMsg;
                 loadingSubMessage.style.animation = 'none';
                 loadingSubMessage.offsetHeight;
                 loadingSubMessage.style.animation = 'fade-slide-in 0.5s ease';
-            }
-            if (percent < 30) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '🔍 让我康康你都说了些啥...';
-            } else if (percent < 60) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '✍️ 逐题打分中，下手有点狠别介意哈...';
-            } else if (percent < 90) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '💡 给你薅点干货优化建议，马上出炉！';
-            } else {
-                if (loadingSubMessage) loadingSubMessage.textContent = '🎉 完工！来看看你的专属复盘报告吧～';
             }
         }
 
@@ -3067,7 +3066,43 @@
         }
 
         async function continuePendingReview(recordId) {
+            switchView('result');
+            qaList.innerHTML = '';
+            const summaryArea = document.getElementById('summaryArea');
+            if (summaryArea) summaryArea.innerHTML = '';
+            document.getElementById('reportTitle').textContent = '📋 复盘报告';
+            document.getElementById('reportDesc').textContent = '面试问答对 + 专家优化建议';
+            document.getElementById('resultActions').style.display = 'none';
+            document.getElementById('downloadReportBtn').style.display = 'none';
+            document.getElementById('copyReportBtn').style.display = 'none';
+            document.getElementById('recordFavoriteBtn').style.display = 'none';
+            const oldStats = document.getElementById('qaStats');
+            if (oldStats) oldStats.remove();
+            const oldPagination = document.getElementById('pagination');
+            if (oldPagination) oldPagination.remove();
+            const oldPageSize = document.getElementById('pageSizeSelector');
+            if (oldPageSize) oldPageSize.remove();
             showLoading('🔄 正在继续复盘...');
+            document.getElementById('loadingSubMessage').textContent = '正在深度分析你的面试表现';
+            document.getElementById('loadingIcon').textContent = '🧠';
+            startLoadingTips();
+            function _updateProgressOnly(pct, msg) {
+                const pf = document.getElementById('progressFill');
+                const pt = document.getElementById('progressText');
+                const lm = document.getElementById('loadingMessage');
+                if (pf) pf.style.width = pct + '%';
+                if (pt) pt.textContent = pct + '%';
+                if (lm) lm.textContent = msg;
+            }
+            _updateProgressOnly(5, '🔄 继续上次的分析，马上接上～');
+            let simProgress = 5;
+            const simTimer = setInterval(() => {
+                simProgress += 3;
+                if (simProgress > 70) simProgress = 70;
+                if (simProgress <= 20) _updateProgressOnly(simProgress, '🔄 继续上次的分析，马上接上～');
+                else if (simProgress <= 40) _updateProgressOnly(simProgress, '🧠 专家仔细评阅中，每条回答都不放过');
+                else _updateProgressOnly(simProgress, '📄 排版中，马上出炉～');
+            }, 500);
             try {
                 const res = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -3079,12 +3114,18 @@
                 }
                 const data = await res.json();
                 currentRecordId = data.record_id;
-                hideLoading();
-                switchView('result');
-                await loadHistoryDetail(currentRecordId);
-                loadHistoryList();
-                updateQuotaDisplay();
+                clearInterval(simTimer);
+                stopLoadingTips();
+                _updateProgressOnly(100, '🎉 复盘完成啦！');
+                setTimeout(async () => {
+                    hideLoading();
+                    await loadHistoryDetail(currentRecordId);
+                    loadHistoryList();
+                    updateQuotaDisplay();
+                }, 500);
             } catch (error) {
+                clearInterval(simTimer);
+                stopLoadingTips();
                 hideLoading();
                 if (error.message.includes('无可用复盘包')) {
                     showToast('⏳ 这份复盘正在等待分析中，再等一会儿就好啦～');
@@ -3093,6 +3134,7 @@
                 }
             }
         }
+        window.continuePendingReview = continuePendingReview;
 
         async function downloadReportById(recordId) {
             showToast('正在生成报告...');
@@ -3280,7 +3322,7 @@
                     if (simProgress > 37) simProgress = 37;
                     if (simProgress <= 22) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
                     else updateProgress(simProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
-                }, 400);
+                }, 600);
 
                 if (audioOssUploading && audioOssUploadPromise) {
                     await audioOssUploadPromise;
@@ -3308,6 +3350,16 @@
 
                     audioOssObjectKey = urlData.object_key;
                 }
+
+                // 等待模拟进度跑到 37%，让用户看到动画
+                await new Promise(resolve => {
+                    const waitTimer = setInterval(() => {
+                        if (simProgress >= 37) {
+                            clearInterval(waitTimer);
+                            resolve();
+                        }
+                    }, 100);
+                });
 
                 clearInterval(simTimer);
                 // 确认上传（触发 ASR 识别）

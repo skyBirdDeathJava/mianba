@@ -73,10 +73,10 @@ if (-not $tarCmd) {
 }
 Write-Host "[OK] tar found: $($tarCmd.Source)" -ForegroundColor Green
 
-# ---------- 3. Back up server .env ----------
+# ---------- 3. Back up server .env (用 .deploybak 后缀，避免被 scp 覆盖) ----------
 Write-Host ""
 Write-Host ">>> Backing up server .env ..." -ForegroundColor Yellow
-Exec-Remote "cp ${REMOTE_PATH}/backend/.env ${REMOTE_PATH}/backend/.env.bak 2>/dev/null; echo DONE" | Out-Null
+Exec-Remote "cp ${REMOTE_PATH}/backend/.env ${REMOTE_PATH}/backend/.env.deploybak 2>/dev/null; echo DONE" | Out-Null
 Write-Host "[OK] Server .env backed up" -ForegroundColor Green
 
 # ---------- 4. Check rsync availability ----------
@@ -150,10 +150,10 @@ if ($rsyncLocal) {
     Write-Host "[OK] Files synced via scp" -ForegroundColor Green
 }
 
-# ---------- 5. Restore server .env ----------
+# ---------- 5. Restore server .env (从 .deploybak 恢复，防止本地 .env 覆盖) ----------
 Write-Host ""
 Write-Host ">>> Restoring server .env ..." -ForegroundColor Yellow
-Exec-Remote "if [ -f ${REMOTE_PATH}/backend/.env.bak ]; then cp ${REMOTE_PATH}/backend/.env.bak ${REMOTE_PATH}/backend/.env && rm ${REMOTE_PATH}/backend/.env.bak && echo RESTORED; else echo NO_BACKUP; fi" | Out-Null
+Exec-Remote "if [ -f ${REMOTE_PATH}/backend/.env.deploybak ]; then cp ${REMOTE_PATH}/backend/.env.deploybak ${REMOTE_PATH}/backend/.env && rm ${REMOTE_PATH}/backend/.env.deploybak && echo RESTORED; else echo NO_BACKUP; fi" | Out-Null
 Write-Host "[OK] Server .env preserved" -ForegroundColor Green
 
 # ---------- 6. .env.example ----------

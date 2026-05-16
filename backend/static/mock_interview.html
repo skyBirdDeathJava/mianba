@@ -251,7 +251,13 @@
         .question-text { display: none; }
         .answer-area { margin-top: 24px; text-align: center; }
         .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .timer { font-size: 24px; font-weight: 700; color: #ff6b6b; }
+        .timer { font-size: 24px; font-weight: 700; color: #ff6b6b; transition: color 0.3s; }
+        .timer.warning { color: #f59e0b; }
+        .timer.danger { color: #dc2626; animation: timer-bounce 0.5s ease-in-out infinite; }
+        @keyframes timer-bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
         .submit-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 14px 28px; border-radius: 40px; font-size: 18px; font-weight: 600; cursor: pointer; width: 80%; margin-top: 16px; transition: 0.2s; }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .submit-btn.recording { background: #f44336; transform: scale(0.98); }
@@ -2817,7 +2823,28 @@
 
         function resetTimer() { if (timerInterval) clearInterval(timerInterval); timeLeft = 180; updateTimerDisplay(); }
         function startTimer() { timerInterval = setInterval(() => { if (timeLeft <= 0) { clearInterval(timerInterval); if (isAnswering) autoSubmit(); } else { timeLeft--; updateTimerDisplay(); } }, 1000); }
-        function updateTimerDisplay() { const mins = Math.floor(timeLeft / 60); const secs = timeLeft % 60; timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`; }
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerDisplay.classList.remove('warning', 'danger');
+            if (timeLeft > 60) {
+                timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            } else if (timeLeft === 60) {
+                timerDisplay.innerHTML = '还有1分钟';
+            } else if (timeLeft > 30) {
+                timerDisplay.classList.add('warning');
+                timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            } else if (timeLeft === 30) {
+                timerDisplay.classList.add('warning');
+                timerDisplay.innerHTML = '还剩30秒';
+            } else if (timeLeft > 10) {
+                timerDisplay.classList.add('danger');
+                timerDisplay.innerHTML = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            } else {
+                timerDisplay.classList.add('danger');
+                timerDisplay.innerHTML = '最后10秒';
+            }
+        }
         async function autoSubmit() { if (!isAnswering) return; if (isRecording) stopRecordingAndSave(); else updateProgressAndNext(); }
 
         function onActionButtonClick() {
