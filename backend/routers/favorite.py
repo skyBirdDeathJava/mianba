@@ -17,9 +17,9 @@ async def remove(record_id: str = Query(...), qa_index: int = Query(-1), user: d
     return {"success": True, "message": "取消收藏成功"}
 
 @router.get("/api/favorite/list")
-async def list_favorites(user: dict = Depends(get_current_user)):
-    favs = get_favorites(user["user_id"])
-    return {"success": True, "favorites": favs}
+async def list_favorites(page: int = 1, page_size: int = 20, user: dict = Depends(get_current_user)):
+    favs, total = get_favorites(user["user_id"], page, page_size)
+    return {"success": True, "favorites": favs, "total": total, "page": page, "page_size": page_size}
 
 @router.get("/api/favorite/check")
 async def check(record_id: str = Query(...), qa_index: int = Query(-1), user: dict = Depends(get_current_user)):

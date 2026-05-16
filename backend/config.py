@@ -4,13 +4,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # JWT
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
 
 # AES-256-GCM 手机号加密密钥（生产环境务必修改）
-ENCRYPTION_KEY = os.getenv("PHONE_ENCRYPTION_KEY", "mianba-phone-encryption-key-2026")
+ENCRYPTION_KEY = os.getenv("PHONE_ENCRYPTION_KEY", "")
 
 # 作者手机号（用于后台回复权限校验）
-AUTHOR_PHONE = os.getenv("AUTHOR_PHONE", "18114721865")
+AUTHOR_PHONE = os.getenv("AUTHOR_PHONE", "")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
@@ -27,10 +27,10 @@ FAST_ASR_ENDPOINT = "https://openspeech.bytedance.com/api/v3/auc/bigmodel/recogn
 FAST_ASR_RESOURCE_ID = "volc.bigasr.auc_turbo"
 
 # 阿里云 OSS
-OSS_ACCESS_KEY_ID = os.getenv("OSS_ACCESS_KEY_ID", "LTAI5tCQCvyGrbKXZvUzSuj9")
-OSS_ACCESS_KEY_SECRET = os.getenv("OSS_ACCESS_KEY_SECRET", "zmufUGiAZvd9nwN8t4QSI1GpGidA7M")
-OSS_BUCKET = os.getenv("OSS_BUCKET", "interview-review-2026")
-OSS_ENDPOINT = os.getenv("OSS_ENDPOINT", "https://oss-cn-beijing.aliyuncs.com")
+OSS_ACCESS_KEY_ID = os.getenv("OSS_ACCESS_KEY_ID", "")
+OSS_ACCESS_KEY_SECRET = os.getenv("OSS_ACCESS_KEY_SECRET", "")
+OSS_BUCKET = os.getenv("OSS_BUCKET", "")
+OSS_ENDPOINT = os.getenv("OSS_ENDPOINT", "")
 
 # 火山引擎 OCR（VisualService）
 VISUAL_AK = os.getenv("VOLCENGINE_VISUAL_AK")
@@ -66,9 +66,9 @@ DB_PATH = "mianba.json"
 ZPAY_PID = os.getenv("ZPAY_PID", "")
 ZPAY_KEY = os.getenv("ZPAY_KEY", "")
 ZPAY_TYPE = os.getenv("ZPAY_TYPE", "alipay")
-ZPAY_API_URL = os.getenv("ZPAY_API_URL", "https://zpayz.cn/mapi.php")
-ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "http://pab7a926.natappfree.cc/api/payment/callback")
-ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "http://pab7a926.natappfree.cc/buy.html")
+ZPAY_API_URL = os.getenv("ZPAY_API_URL", "")
+ZPAY_NOTIFY_URL = os.getenv("ZPAY_NOTIFY_URL", "")
+ZPAY_RETURN_URL = os.getenv("ZPAY_RETURN_URL", "")
 
 # 会员配置
 MEMBERSHIP_LIMITS = {

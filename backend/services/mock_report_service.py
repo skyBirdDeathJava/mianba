@@ -61,14 +61,27 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
         })
     return report_id
 
-def get_user_mock_reports(user_id: str, limit=999):
+def get_user_mock_reports(user_id: str, page: int = 1, page_size: int = 20):
     with get_db() as conn:
-        results = get_all(conn, "mock_interview_reports", condition_expr="user_id = %s AND deleted != 1", condition_values=[user_id])
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT COUNT(*) as cnt FROM mock_interview_reports WHERE user_id = %s AND deleted != 1",
+            [user_id]
+        )
+        total_row = cur.fetchone()
+        total = total_row['cnt'] if isinstance(total_row, dict) else total_row[0]
+
+        offset = (page - 1) * page_size
+        cur.execute(
+            "SELECT * FROM mock_interview_reports WHERE user_id = %s AND deleted != 1 "
+            "ORDER BY created_at DESC LIMIT %s OFFSET %s",
+            [user_id, page_size, offset]
+        )
+        results = cur.fetchall()
         for r in results:
             _parse_json_fields(r)
             _format_datetime_fields(r)
-        results.sort(key=lambda x: x["created_at"], reverse=True)
-        return results[:limit]
+        return results, total
 
 def _clean_text_content(text: str) -> str:
     """清理文本内容中的多余格式和数字序号"""

@@ -60,9 +60,22 @@ async def periodic_cleanup():
         except Exception as e:
             print(f"[定时清理] 出错: {e}")
 
+# 定时清理孤儿 pending_ops（每 5 分钟检查一次，超时 10 分钟未完成的自动退款）
+async def cleanup_pending_ops_task():
+    from services.quota_service import clean_orphaned_pending_ops
+    while True:
+        await asyncio.sleep(300)  # 5 分钟
+        try:
+            count = clean_orphaned_pending_ops(max_minutes=10)
+            if count > 0:
+                print(f"[PENDING-OPS] 自动退款 {count} 个超时未完成的操作")
+        except Exception as e:
+            print(f"[PENDING-OPS] 清理出错: {e}")
+
 @app.on_event("startup")
-async def start_cleanup_task():
+async def start_cleanup_tasks():
     asyncio.create_task(periodic_cleanup())
+    asyncio.create_task(cleanup_pending_ops_task())
 
 # 注册路由
 app.include_router(auth.router)
@@ -83,28 +96,29 @@ app.include_router(resume_analyzer.router)
 # 静态文件（前端 HTML）
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+_NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate"}
+
 @app.get("/")
 async def root():
-    return FileResponse("static/home.html")
+    return FileResponse("static/home.html", headers=_NO_CACHE)
 
 @app.get("/profile.html")
 async def profile():
-    return FileResponse("static/profile.html")
+    return FileResponse("static/profile.html", headers=_NO_CACHE)
 
 @app.get("/login.html")
 async def login_page():
-    return FileResponse("static/login.html")
+    return FileResponse("static/login.html", headers=_NO_CACHE)
 
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
 
-# 其他静态页面
 @app.get("/{page}.html")
 async def serve_static(page: str):
     path = f"static/{page}.html"
     if os.path.exists(path):
-        return FileResponse(path)
+        return FileResponse(path, headers=_NO_CACHE)
     raise HTTPException(404, "页面不存在")
 
 if __name__ == "__main__":

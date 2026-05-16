@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from typing import Dict, Any, List
 
 
-def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = 4) -> Dict[str, Any]:
+def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = None) -> Dict[str, Any]:
     """使用 Qwen3-ASR-Toolkit 进行语音识别
     内部流程：
       1. load_audio 加载并重采样为 16kHz 单声道
@@ -40,7 +40,7 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = 4
     if total_duration >= 180:
         print(f"[INFO] Audio > 3min, VAD segmenting...")
         worker_vad_model = load_silero_vad(onnx=True)
-        wav_list = process_vad(wav, worker_vad_model, segment_threshold_s=120)
+        wav_list = process_vad(wav, worker_vad_model, segment_threshold_s=300)
         print(f"[INFO] VAD done, segments: {len(wav_list)}")
     else:
         wav_list = [(0, len(wav), wav)]
@@ -55,6 +55,8 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = 4
             save_audio_file(wav_data, wav_path)
             wav_path_list.append(wav_path)
 
+        if num_threads is None:
+            num_threads = 4
         results = []
         languages = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=num_threads) as executor:
@@ -151,18 +153,32 @@ def get_interview_record(record_id: str, user_id: str = None):
                     record["summary"] = {}
         return record
 
-def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
-    """获取用户的历史面试记录"""
+def get_interview_records(user_id: str, page: int = 1, page_size: int = 20) -> tuple:
+    """获取用户的历史面试记录（分页）
+    Returns: (records_list, total_count)
+    """
     try:
-        print(f"[INFO] Getting interview records for user {user_id}")
+        print(f"[INFO] Getting interview records for user {user_id}, page={page}, page_size={page_size}")
         with get_db() as conn:
-            results = get_all(conn, "interview_records", condition_expr="user_id = %s AND deleted != 1", condition_values=[user_id])
-            print(f"[INFO] Found {len(results)} records")
-            
-            # 按创建时间倒序排序
-            results.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-            
-            # 提取简要信息，并计算问答对数量
+            cur = conn.cursor()
+            # 获取总数
+            cur.execute(
+                "SELECT COUNT(*) as cnt FROM interview_records WHERE user_id = %s AND deleted != 1",
+                [user_id]
+            )
+            total_row = cur.fetchone()
+            total = total_row['cnt'] if isinstance(total_row, dict) else total_row[0]
+
+            # 分页查询
+            offset = (page - 1) * page_size
+            cur.execute(
+                "SELECT * FROM interview_records WHERE user_id = %s AND deleted != 1 "
+                "ORDER BY created_at DESC LIMIT %s OFFSET %s",
+                [user_id, page_size, offset]
+            )
+            results = cur.fetchall()
+            print(f"[INFO] Found {len(results)} records (total: {total})")
+
             result = []
             for record in results:
                 qa_pairs = record.get("qa_pairs")
@@ -174,8 +190,7 @@ def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
                     except Exception as e:
                         print(f"[ERROR] Failed to parse qa_pairs: {e}")
                         pass
-                
-                # 结果添加到列表（pending 记录即使没有 QA 对也要展示，用于继续复盘）
+
                 result.append({
                         "record_id": record.get("record_id"),
                         "audio_filename": record.get("audio_filename", "未命名面试"),
@@ -187,16 +202,14 @@ def get_interview_records(user_id: str, limit: int = 999) -> List[Dict]:
                         "can_copy": bool(record.get("can_copy", False)),
                         "benefit_type": record.get("benefit_type", "basic")
                     })
-            
-            # 限制返回数量
-            result = result[:limit]
+
             print(f"[INFO] Returning {len(result)} records")
-            return result
+            return result, total
     except Exception as e:
         print(f"[ERROR] get_interview_records failed: {e}")
         import traceback
         print(traceback.format_exc())
-        return []
+        return [], 0
 
 def save_text_interview_record(user_id: str, raw_text: str, full_text: str,
                                 speaker_roles: Dict, qa_pairs: List,

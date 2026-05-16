@@ -10,7 +10,7 @@ import pymysql
 from auth import hash_password, create_access_token, verify_password
 from config import ACCESS_TOKEN_EXPIRE_MINUTES, AUTHOR_PHONE
 from services.quota_service import get_user_quotas, get_user_membership, update_user_quotas
-from functools import lru_cache
+from utils.helpers import mask_phone
 import time
 from utils.crypto_utils import encrypt_phone, decrypt_phone, hash_phone
 
@@ -249,8 +249,8 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
                 "success": True,
                 "token": token,
                 "user": {
-                    "user_id": user_id,
-                    "username": phone,
+                    "user_id": mask_phone(user_id),
+                    "username": mask_phone(phone),
                     "nickname": nickname,
                     "membership_type": "free"
                 }
@@ -285,9 +285,9 @@ def login_user(phone: str, password: str):
                 "success": True,
                 "token": token,
                 "user": {
-                    "user_id": user["user_id"],
-                    "username": user["username"],
-                    "nickname": user.get("nickname", user["username"]),
+                    "user_id": mask_phone(user["user_id"]),
+                    "username": mask_phone(user["username"]),
+                    "nickname": user.get("nickname", mask_phone(user["username"])),
                     "membership_type": user.get("membership_type", "free")
                 }
             }
@@ -348,9 +348,9 @@ def get_user_info(user_id: str):
                     pass
 
             return {
-                "user_id": user.get("user_id"),
-                "username": user.get("username"),
-                "nickname": user.get("nickname", user.get("username")),
+                "user_id": mask_phone(user.get("user_id")),
+                "username": mask_phone(user.get("username")),
+                "nickname": user.get("nickname", mask_phone(user.get("username"))),
                 "phone": masked_phone,
                 "has_password": bool(user.get("password_hash")),
                 "avatar": user.get("avatar", ""),
@@ -445,7 +445,7 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 username = phone
 
                 random_nicknames = ["可可", "洛洛", "安安", "苏苏", "米娅", "悠悠", "轩轩", "然然"]
-                symbols = ["✦", "✨", "·", "の", "☆", "❤️", "💕", "💖", "💗", "💓", "💝", "♥", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
+                symbols = ["✨", "❤️", "💕", "💖", "💗", "💓", "💝", "🌸", "🍓", "🌟", "💫", "☄️", "🎇", "🪐"]
                 nickname = f"{random.choice(random_nicknames)}{random.choice(symbols)}{phone[-4:]}"
                 
                 code_val = generate_unique_invite_code()
@@ -518,9 +518,9 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 "success": True,
                 "token": token,
                 "user": {
-                    "user_id": user_id,
-                    "username": username,
-                    "nickname": user.get("nickname", username),
+                    "user_id": mask_phone(user_id),
+                    "username": mask_phone(username),
+                    "nickname": user.get("nickname", mask_phone(username)),
                     "membership_type": user.get("membership_type", "free")
                 }
             }

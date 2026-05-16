@@ -13,7 +13,7 @@ from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
-from services.tos_service import upload_to_oss, generate_presigned_url
+from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key
 from database import get_db
 from db_operations import update, get_all, get_one
 from datetime import datetime
@@ -22,6 +22,7 @@ import os
 import uuid
 import aiofiles
 import asyncio
+from functools import partial
 from config import TEMP_DIR
 
 router = APIRouter()
@@ -85,10 +86,10 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
             "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
         }
     except HTTPException:
-        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, quota_type="mock")
+        await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise
     except Exception as e:
-        await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, quota_type="mock")
+        await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise HTTPException(500, f"创建模拟面试失败: {str(e)}")
 
 @router.get("/api/mock/session/{session_id}")
@@ -359,6 +360,7 @@ async def finish_mock_with_audios(
         "report": {
             "qa_pairs": _clean_qa_pairs(qa_pairs),
             "audio_urls": audio_urls,
+            "video_url": session.get("video_url"),
             "total_score": total_score,
             "max_score": max_score,
             "title": report_title,
@@ -368,9 +370,9 @@ async def finish_mock_with_audios(
     }
 
 @router.get("/api/mock/reports")
-async def list_mock_reports(user: dict = Depends(get_current_user)):
-    reports = get_user_mock_reports(user["user_id"])
-    return {"success": True, "reports": reports}
+async def list_mock_reports(page: int = 1, page_size: int = 20, user: dict = Depends(get_current_user)):
+    reports, total = get_user_mock_reports(user["user_id"], page, page_size)
+    return {"success": True, "reports": reports, "total": total, "page": page, "page_size": page_size}
 
 @router.get("/api/mock/report/{report_id}")
 async def get_mock_report_detail(report_id: str, user: dict = Depends(get_current_user)):
@@ -445,3 +447,37 @@ async def get_mock_session_video(session_id: str, user: dict = Depends(get_curre
     if not session:
         return {"success": True, "video_url": None}
     return {"success": True, "video_url": session.get("video_url")}
+
+class GetUploadUrlRequest(BaseModel):
+    session_id: str
+    content_type: str = "video/webm"
+
+class ConfirmUploadRequest(BaseModel):
+    session_id: str
+    object_key: str
+
+@router.post("/api/mock/get_upload_url")
+async def get_mock_upload_url(req: GetUploadUrlRequest, user: dict = Depends(get_current_user)):
+    """获取直传 OSS 的 presigned PUT URL"""
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    filename = f"mock_video_{req.session_id}.webm"
+    object_key = build_object_key(filename, user_id=user["user_id"], directory="video/mock")
+    upload_url = generate_presigned_upload_url(object_key, expires=3600, content_type=req.content_type)
+    if not upload_url:
+        raise HTTPException(500, "生成上传链接失败")
+    return {"success": True, "upload_url": upload_url, "object_key": object_key}
+
+@router.post("/api/mock/confirm_upload")
+async def confirm_mock_upload(req: ConfirmUploadRequest, user: dict = Depends(get_current_user)):
+    """客户端上传成功后，生成回放 URL 并存入数据库"""
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    presigned_url = generate_presigned_url(req.object_key, expires=604800)
+    if not presigned_url:
+        raise HTTPException(500, "生成视频链接失败")
+    with get_db() as conn:
+        update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": req.session_id})
+    return {"success": True, "video_url": presigned_url}

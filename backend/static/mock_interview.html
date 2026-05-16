@@ -155,14 +155,16 @@
             background: #333;
         }
         .interviewer-avatar {
-            width: 100px;
-            height: 100px;
+            width: 180px;
+            height: 180px;
             margin: 0 auto 12px;
             border-radius: 50%;
             overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            transition: all 0.2s ease;
-            animation: breathe 3s ease-in-out infinite;
+            box-shadow: 0 8px 32px rgba(255,107,107,0.2);
+            transition: all 0.3s ease;
+            animation: breathe 4s ease-in-out infinite, blink 4s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
         }
         .interviewer-avatar img {
             width: 100%;
@@ -170,14 +172,19 @@
             object-fit: cover;
         }
         @keyframes breathe {
-            0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-            50% { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(255,107,107,0.2); }
+            50% { transform: scale(1.02); box-shadow: 0 16px 40px rgba(255,107,107,0.3); }
         }
-        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite; }
+        @keyframes blink {
+            0%, 96%, 100% { transform: scaleY(1); }
+            97% { transform: scaleY(0.08); }
+            98% { transform: scaleY(1); }
+        }
+        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite, blink 4s ease-in-out infinite; }
         @keyframes speakPulse {
-            0% { transform: scale(1); filter: brightness(1); }
-            50% { transform: scale(1.08); filter: brightness(1.05); }
-            100% { transform: scale(1); filter: brightness(1); }
+            0% { transform: scale(1) scaleY(1); filter: brightness(1); }
+            50% { transform: scale(1.08) scaleY(1); filter: brightness(1.05); }
+            100% { transform: scale(1) scaleY(1); filter: brightness(1); }
         }
         .interviewer-avatar.listening { animation: listenPulse 0.6s ease-in-out infinite; }
         @keyframes listenPulse {
@@ -968,28 +975,28 @@
                 </div>
                 <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每轮：1分钟思考梳理 → 3分钟限时作答，思考结束后自动开始录音，可提前提交</div>
                 <div class="interviewer-box">
-                    <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
-                    <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
-                    <div class="interviewer-name">文文</div>
-                    <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
-                    <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
-                    <div class="speech-bubble" id="interviewSpeechBubble">
-                        <span id="interviewBubbleText"></span>
-                        <div class="typing-dots" style="display: none;">...</div>
+                        <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
+                        <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
+                        <div class="interviewer-name">文文</div>
+                        <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
+                        <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
+                        <div class="speech-bubble" id="interviewSpeechBubble">
+                            <span id="interviewBubbleText"></span>
+                            <div class="typing-dots" style="display: none;">...</div>
+                        </div>
+                        <div class="question-text" id="questionText">正在加载...</div>
+                        <div id="listeningHint" class="listening-hint" style="display: none;">🐣 文文正在认真听你说话~</div>
                     </div>
-                    <div class="question-text" id="questionText">正在加载...</div>
-                    <div id="listeningHint" class="listening-hint" style="display: none;">🐣 文文正在认真听你说话~</div>
-                </div>
-                <div class="answer-area">
-                    <div class="answer-status">
-                        <span>🎙️ 你的回答</span>
-                        <span class="timer" id="timer">03:00</span>
+                    <div class="answer-area">
+                        <div class="answer-status">
+                            <span>🎙️ 你的回答</span>
+                            <span class="timer" id="timer">03:00</span>
+                        </div>
+                        <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">⏳ 思考时间: <span id="thinkTime">01:00</span>（结束后自动开始录音）</div>
+                        <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
+                        <div class="volume-indicator" id="volumeIndicator" style="display: none;"><div class="volume-level" id="volumeLevel"></div></div>
+                        <div style="font-size: 12px; color: #999; margin-top: 8px;">🎙️ 点击开始回答，请用中文完整表达，资深面试官将综合评分并通过专家视角梳理提升路径与改进关键</div>
                     </div>
-                    <div id="thinkTimerContainer" style="margin-top: 8px; font-size: 14px; color: #ff6b6b; font-weight: 500; display: none;">⏳ 思考时间: <span id="thinkTime">01:00</span>（结束后自动开始录音）</div>
-                    <button id="actionBtn" class="submit-btn">🎤 开始回答</button>
-                    <div class="volume-indicator" id="volumeIndicator" style="display: none;"><div class="volume-level" id="volumeLevel"></div></div>
-                    <div style="font-size: 12px; color: #999; margin-top: 8px;">🎙️ 点击开始回答，请用中文完整表达，资深面试官将综合评分并通过专家视角梳理提升路径与改进关键</div>
-                </div>
             </div>
         </div>
 
@@ -1230,6 +1237,19 @@
                         el.style.minHeight = '100vh';
                         el.style.boxShadow = 'none';
                     });
+                    // 浏览器原生全屏
+                    try {
+                        const el = document.documentElement;
+                        if (el.requestFullscreen) {
+                            el.requestFullscreen();
+                        } else if (el.webkitRequestFullscreen) {
+                            el.webkitRequestFullscreen();
+                        } else if (el.msRequestFullscreen) {
+                            el.msRequestFullscreen();
+                        }
+                    } catch (e) {
+                        console.warn('全屏请求被拒绝', e);
+                    }
                     currentSessionId = data.session_id;
                     totalQuestions = data.total_questions;
                     interviewMaxDuration = data.max_duration || 0;
@@ -2090,20 +2110,41 @@
 
         async function uploadMockVideo(blob) {
             if (!currentSessionId) return;
-            const formData = new FormData();
-            formData.append('session_id', currentSessionId);
-            formData.append('video', blob, `mock_video_${currentSessionId}.webm`);
             try {
-                const res = await fetchWithAuth('/api/mock/upload_video', {
+                // 1. 获取 OSS 直传 presigned URL
+                const token = localStorage.getItem('token');
+                const urlRes = await fetch('/api/mock/get_upload_url', {
                     method: 'POST',
-                    body: formData
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSessionId, content_type: blob.type || 'video/webm' })
                 });
-                const data = await res.json();
-                if (data.success) {
-                    console.log('视频上传成功', data.video_url);
-                    window.mockVideoUrl = data.video_url;
+                if (!urlRes.ok) {
+                    const errData = await urlRes.json().catch(() => ({ detail: '获取上传链接失败' }));
+                    throw new Error(errData.detail || '获取上传链接失败');
+                }
+                const urlData = await urlRes.json();
+                if (!urlData.success) throw new Error('获取上传链接失败');
+
+                // 2. 直接上传到 OSS
+                const putRes = await fetch(urlData.upload_url, {
+                    method: 'PUT',
+                    body: blob,
+                    headers: { 'Content-Type': blob.type || 'video/webm' }
+                });
+                if (!putRes.ok) throw new Error('视频上传到 OSS 失败');
+
+                // 3. 确认上传，生成回放 URL
+                const confirmRes = await fetch('/api/mock/confirm_upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSessionId, object_key: urlData.object_key })
+                });
+                const confirmData = await confirmRes.json();
+                if (confirmData.success) {
+                    console.log('视频上传成功', confirmData.video_url);
+                    window.mockVideoUrl = confirmData.video_url;
                 } else {
-                    console.error('视频上传失败', data);
+                    console.error('视频确认上传失败', confirmData);
                 }
             } catch (e) {
                 console.error('上传视频异常', e);
@@ -2234,6 +2275,8 @@
             try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
             try { document.querySelector('.container').style.padding = ''; } catch(e) {}
             try { document.querySelectorAll('.card').forEach(el => { el.style.borderRadius = ''; el.style.minHeight = ''; el.style.boxShadow = ''; }); } catch(e) {}
+            // 退出浏览器全屏
+            try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(e) {}
             stopVideoRecording();
             stopInterviewTimer();
             if (timerInterval) clearInterval(timerInterval);
@@ -2520,9 +2563,9 @@
                 } else if (sessionIdForVideo) {
                     const uploadHint = document.createElement('div');
                     uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
-                    uploadHint.innerHTML = '📹 面试视频上传中，请稍候...';
+                    uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
                     resultContent.appendChild(uploadHint);
-                    
+
                     const checkVideoUpload = setInterval(async () => {
                         try {
                             const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
@@ -2530,23 +2573,18 @@
                             if (data.success && data.video_url) {
                                 clearInterval(checkVideoUpload);
                                 window.mockVideoUrl = data.video_url;
-                                uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
-                            } else if (data.success && !data.video_url) {
-                                uploadHint.innerHTML = '<span style="color: #999;">📹 视频暂不可用</span>';
-                                clearInterval(checkVideoUpload);
+                                uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
                             }
                         } catch (e) {
                             console.error('检查视频上传状态失败', e);
-                            uploadHint.innerHTML = '<span style="color: #999;">📹 视频暂不可用</span>';
-                            clearInterval(checkVideoUpload);
                         }
                     }, 2000);
                     setTimeout(() => {
                         clearInterval(checkVideoUpload);
                         if (!window.mockVideoUrl) {
-                            uploadHint.innerHTML = '<span style="color: #999;">📹 视频暂不可用</span>';
+                            uploadHint.innerHTML = '<span style="color: #999;">🎬 视频还在路上堵车呢... 刷新一下说不定就有惊喜 ✨</span>';
                         }
-                    }, 30000);
+                    }, 60000);
                 }
             }, 1000);
         }
@@ -2958,7 +2996,7 @@
             }
 
             if (newMockBtn) {
-                newMockBtn.addEventListener('click', () => { try { document.querySelector('.navbar').style.display = ''; } catch(e) {} try { document.querySelector('.site-footer').style.display = ''; } catch(e) {} location.href = '/mock_interview.html'; });
+                newMockBtn.addEventListener('click', () => { try { document.querySelector('.navbar').style.display = ''; } catch(e) {} try { document.querySelector('.site-footer').style.display = ''; } catch(e) {} try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(e) {} location.href = '/mock_interview.html'; });
             }
 
             window.addEventListener('online', () => checkNetwork());
@@ -3125,7 +3163,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+                <p>© 2025 面吧 版权所有 | 让每一次面试都有回响</p>
             </div>
         </div>
     </footer>

@@ -44,3 +44,44 @@ def generate_presigned_url(object_key, expires=3600):
     except Exception as e:
         print(f"[ERROR] generate presigned url failed: {e}")
         return None
+
+def generate_presigned_upload_url(object_key, expires=3600, content_type=None):
+    """生成客户端直传 OSS 的 presigned PUT URL"""
+    try:
+        bucket = get_oss_bucket()
+        headers = {}
+        if content_type:
+            headers['Content-Type'] = content_type
+        signed_url = bucket.sign_url('PUT', object_key, expires, headers=headers)
+        return signed_url
+    except Exception as e:
+        print(f"[ERROR] generate presigned upload url failed: {e}")
+        return None
+
+def build_object_key(original_filename, user_id=None, directory="audio"):
+    """构建 OSS object key（不实际上传，仅生成路径）"""
+    ext = os.path.splitext(original_filename)[1].lower()
+    base_name = os.path.splitext(original_filename)[0]
+    safe_name = "".join(c for c in base_name if c.isalnum() or c in (' ', '_', '-'))
+    safe_name = safe_name.replace(' ', '_')
+    now = datetime.now()
+    date_dir = now.strftime('%Y%m%d')
+    timestamp = now.strftime('%H%M%S')
+    if not user_id:
+        user_id = uuid.uuid4().hex[:8]
+    if directory == "avatar":
+        object_key = f"{directory}/{user_id}_{timestamp}{ext}"
+    else:
+        object_key = f"{directory}/{date_dir}/{timestamp}_{user_id}_{safe_name}{ext}"
+    return object_key
+
+def download_from_oss(object_key, local_path):
+    """从 OSS 下载文件到本地临时路径"""
+    try:
+        bucket = get_oss_bucket()
+        bucket.get_object_to_file(object_key, local_path)
+        print(f"[OK] download from oss: {object_key} -> {local_path}")
+        return local_path
+    except Exception as e:
+        print(f"[ERROR] download from oss failed: {e}")
+        return None

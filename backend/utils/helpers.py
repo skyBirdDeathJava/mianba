@@ -2,6 +2,19 @@ import re
 import json
 
 
+def mask_phone(text: str) -> str:
+    """脱敏手机号：13812345678 -> 138****5678
+    也处理 user_13812345678 -> user_138****5678 格式
+    """
+    if not text:
+        return text
+    # 匹配 user_13812345678 格式
+    text = re.sub(r'(user_)(1[3-9]\d)(\d{4})(\d{4})', r'\1\2****\4', text)
+    # 匹配纯手机号 13812345678
+    text = re.sub(r'(1[3-9]\d)\d{4}(\d{4})', r'\1****\2', text)
+    return text
+
+
 def clean_asr_text(text: str) -> str:
     """清洗 ASR 文本中的语气词、重复词"""
     if not text:
@@ -39,7 +52,7 @@ def extract_json_from_text(text: str) -> str:
     # 去除加粗标记
     text = text.replace('**', '')
 
-    # 用栈式匹配找到最外层完整的 JSON 对象
+    # 用栈式匹配找到最外层完整的 JSON 对象（优先方案）
     result = _extract_balanced_json(text)
     if result:
         return result
@@ -49,13 +62,31 @@ def extract_json_from_text(text: str) -> str:
         first = text.find("{")
         last = text.rfind("}")
         if first < last:
-            text = text[first:last + 1]
+            candidate = text[first:last + 1]
             # 尝试修复括号不平衡
-            open_b = text.count('{')
-            close_b = text.count('}')
+            open_b = candidate.count('{')
+            close_b = candidate.count('}')
             if open_b > close_b:
-                text = text[:text.rfind('}') + 1] if '}' in text else text
-            return text.strip()
+                # 从右向左截断多余的 {
+                trimmed = candidate
+                while open_b > close_b:
+                    idx = trimmed.rfind('{')
+                    if idx < 0:
+                        break
+                    trimmed = trimmed[:idx] + trimmed[idx+1:]
+                    open_b = trimmed.count('{')
+                    close_b = trimmed.count('}')
+                candidate = trimmed
+            # 尝试解析，如果失败则尝试用修复函数
+            try:
+                json.loads(candidate, strict=False)
+                return candidate.strip()
+            except json.JSONDecodeError:
+                # 尝试用 safe_json_loads 修复
+                fixed = safe_json_loads(candidate)
+                if fixed is not None:
+                    return json.dumps(fixed, ensure_ascii=False)
+                return candidate.strip()
 
     return "{}"
 
@@ -109,6 +140,7 @@ def safe_json_loads(text: str, default=None):
         _fix_unescaped_quotes,
         _fix_single_quotes,
         _fix_trailing_commas,
+        _fix_missing_commas,
         _fix_truncated,
         _fix_loose_triple_quotes,
         _fix_truncated_object,
@@ -135,13 +167,17 @@ def safe_json_loads(text: str, default=None):
         json.loads(text)
     except json.JSONDecodeError as e:
         pos = e.pos
-        start = max(0, pos - 100)
-        end = min(len(text), pos + 100)
+        start = max(0, pos - 120)
+        end = min(len(text), pos + 120)
         context = text[start:end]
         print(f"[ERROR] JSON decode failed at position {pos}: {e.msg}")
         print(f"[ERROR] Context around error: ...{repr(context)}...")
-        print(f"[ERROR] Text length={len(text)}, first 300 chars: {text[:300]}")
-        print(f"[ERROR] Last 300 chars: {text[-300:]}")
+        print(f"[ERROR] Text length={len(text)}, first 200 chars: {text[:200]}")
+        print(f"[ERROR] Last 200 chars: {text[-200:]}")
+        # 输出错误位置附近的字符码，帮助定位编码问题
+        nearby = text[max(0,pos-5):min(len(text),pos+5)]
+        print(f"[ERROR] Bytes around pos {pos}: {[ord(c) for c in nearby]}")
+        print(f"[ERROR] Chars around pos {pos}: {repr(nearby)}")
 
     return default
 
@@ -226,6 +262,21 @@ def _fix_trailing_commas(text: str) -> str:
     """去掉 JSON 中多余的逗号（数组/对象最后一个元素后的逗号）"""
     text = re.sub(r',\s*}', '}', text)
     text = re.sub(r',\s*]', ']', text)
+    return text
+
+
+def _fix_missing_commas(text: str) -> str:
+    """修复 JSON 中缺失的逗号（LLM 常漏掉逗号）"""
+    # 在 "value" "key" 之间加逗号：}"value" 或 }"value" 或 ]"value"
+    text = re.sub(r'([}\]"])\s*(")', r'\1,\2', text)
+    # 修复数字后面直接跟引号的情况: 1 "b" -> 1, "b"
+    text = re.sub(r'(\d)\s+(")', r'\1,\2', text)
+    # 修复引号后面直接跟数字的情况: "a" 1 -> "a", 1
+    text = re.sub(r'(")\s+(\d)', r'\1,\2', text)
+    # 修复 true/false/null 后面直接跟引号的情况
+    text = re.sub(r'(true|false|null)\s+(")', r'\1,\2', text)
+    # 修复引号后面直接跟 true/false/null 的情况
+    text = re.sub(r'(")\s+(true|false|null)', r'\1,\2', text)
     return text
 
 

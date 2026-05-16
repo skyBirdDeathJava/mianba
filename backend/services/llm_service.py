@@ -26,7 +26,8 @@ try:
     from openai import AsyncOpenAI
     deepseek_v4_client = AsyncOpenAI(
         api_key=DEEPSEEK_V4_API_KEY,
-        base_url=DEEPSEEK_V4_BASE_URL
+        base_url=DEEPSEEK_V4_BASE_URL,
+        timeout=600
     ) if DEEPSEEK_V4_API_KEY else None
 except ImportError:
     deepseek_v4_client = None
@@ -92,25 +93,24 @@ async def call_doubao_llm_async(prompt: str) -> str:
     return await loop.run_in_executor(None, call_doubao_llm, prompt)
 
 def call_deepseek_llm(prompt: str) -> str:
-    """调用 DeepSeek-V3（通过火山方舟），作为备用长文本模型"""
-    if not ark_client:
-        raise HTTPException(500, "DeepSeek 客户端未初始化（依赖 Ark SDK）")
+    """调用 deepseek-v4-flash（通过阿里云百炼），作为备用长文本模型"""
+    if not qwen_client:
+        raise HTTPException(500, "DeepSeek 客户端未初始化（依赖阿里云百炼）")
     get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
-    response = ark_client.chat.completions.create(
-        model=DEEPSEEK_MODEL,
+    response = qwen_client.chat.completions.create(
+        model="deepseek-v4-flash",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
             {"role": "user", "content": prompt}
         ],
         temperature=0,
-        max_tokens=32000,
-        stop=["\n\n"],
-        extra_body={"enable_prompt_cache": True}
+        max_tokens=50000,
+        stop=["\n\n\n"]
     )
     result_text = response.choices[0].message.content
     finish_reason = response.choices[0].finish_reason
     if finish_reason == "length":
-        print(f"[WARN] DeepSeek Ark response truncated (finish_reason=length), response_len={len(result_text)}")
+        print(f"[WARN] DeepSeek DashScope response truncated (finish_reason=length), response_len={len(result_text)}")
     return result_text
 
 async def call_deepseek_llm_async(prompt: str) -> str:

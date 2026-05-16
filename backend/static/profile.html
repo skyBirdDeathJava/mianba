@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -1802,7 +1802,7 @@
                                     <div class="quota-name">${escapeHtml(nameText)}</div>
                                     <div class="quota-detail">
                                         <span>${timesText}</span>
-                                        ${durationText ? `<span>⏱️ ${durationText}</span>` : ''}
+                                        ${durationText ? `<span>${durationText}</span>` : ''}
                                         <span>${expireText}</span>
                                     </div>
                                     ${badgesHtml}
@@ -1926,12 +1926,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥36.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册输入邀请码 ${code} ，白拿 1次复盘+2次评估+10面豆 （价值¥36.7）❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -1959,15 +1959,15 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥36.7）
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 ${url}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册输入邀请码 ${code} ，白拿 1次复盘+2次评估+10面豆 （价值¥36.7）❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
-            if (navigator.share) {
+    if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
                     text: text,
@@ -2553,11 +2553,11 @@
                     <div style="margin-top: 8px;">📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！</div>
                     <div style="margin-top: 8px;">🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理！</div>
                     <div style="margin-top: 8px;">⚡ 极速复盘 — 原来花半天，现在几分钟搞定🚀</div>
-                    <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）</div>
+                    <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥36.7）</div>
                     <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
                     <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px; font-size: 11px;">http://9e1657e96ed0c153.natapp.cc?invite=XXXXXX</div>
-                    <div style="margin-top: 8px;">📌 填我的邀请码注册，你得1次复盘+2次评估+10面豆 ❤️</div>
+                    <div style="margin-top: 8px;">📌 注册输入邀请码 XXXXXX，白拿 1次复盘+2次评估+10面豆 （价值¥36.7）❤️</div>
                     <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
                 </div>
                 <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">
@@ -2645,7 +2645,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+                <p>© 2025 面吧 版权所有 | 让每一次面试都有回响</p>
             </div>
         </div>
     </footer>

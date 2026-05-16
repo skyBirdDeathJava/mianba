@@ -84,12 +84,24 @@ async def payment_callback_endpoint(request: Request):
         return Response(content="success", media_type="text/plain")
 
 @router.get("/api/orders")
-async def get_user_orders(user: dict = Depends(get_current_user)):
-    """获取当前用户的所有订单，按创建时间倒序"""
+async def get_user_orders(page: int = 1, page_size: int = 20, user: dict = Depends(get_current_user)):
+    """获取当前用户的订单列表（分页），按创建时间倒序"""
     with get_db() as conn:
-        orders = get_all(conn, "orders", {"user_id": user["user_id"]})
-        orders.sort(key=lambda x: x["created_at"], reverse=True)
-        return {"success": True, "orders": orders}
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT COUNT(*) as cnt FROM orders WHERE user_id = %s",
+            [user["user_id"]]
+        )
+        total_row = cur.fetchone()
+        total = total_row['cnt'] if isinstance(total_row, dict) else total_row[0]
+
+        offset = (page - 1) * page_size
+        cur.execute(
+            "SELECT * FROM orders WHERE user_id = %s ORDER BY created_at DESC LIMIT %s OFFSET %s",
+            [user["user_id"], page_size, offset]
+        )
+        orders = cur.fetchall()
+        return {"success": True, "orders": orders, "total": total, "page": page, "page_size": page_size}
 
 class PayOrderRequest(BaseModel):
     payment_type: str  # 支付宝：alipay 微信支付：wxpay（必传）

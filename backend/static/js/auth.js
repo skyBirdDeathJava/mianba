@@ -65,6 +65,15 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+function openAuthModal() {
+    var modal = document.getElementById('authModal');
+    if (modal) modal.classList.add('active');
+}
+function closeAuthModal() {
+    var modal = document.getElementById('authModal');
+    if (modal) modal.classList.remove('active');
+}
+
 function renderColorfulNickname(nickname, colors) {
     if (!nickname) return '';
     if (!colors || !Array.isArray(colors) || colors.length < 2) {
