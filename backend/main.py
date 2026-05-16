@@ -60,9 +60,22 @@ async def periodic_cleanup():
         except Exception as e:
             print(f"[定时清理] 出错: {e}")
 
+# 定时清理孤儿 pending_ops（每 5 分钟检查一次，超时 10 分钟未完成的自动退款）
+async def cleanup_pending_ops_task():
+    from services.quota_service import clean_orphaned_pending_ops
+    while True:
+        await asyncio.sleep(300)  # 5 分钟
+        try:
+            count = clean_orphaned_pending_ops(max_minutes=10)
+            if count > 0:
+                print(f"[PENDING-OPS] 自动退款 {count} 个超时未完成的操作")
+        except Exception as e:
+            print(f"[PENDING-OPS] 清理出错: {e}")
+
 @app.on_event("startup")
-async def start_cleanup_task():
+async def start_cleanup_tasks():
     asyncio.create_task(periodic_cleanup())
+    asyncio.create_task(cleanup_pending_ops_task())
 
 # 注册路由
 app.include_router(auth.router)
@@ -99,7 +112,6 @@ async def login_page():
 async def health_check():
     return {"status": "ok"}
 
-# 其他静态页面
 @app.get("/{page}.html")
 async def serve_static(page: str):
     path = f"static/{page}.html"

@@ -494,6 +494,65 @@ def refund_quota(user_id: str, level: str = None, duration_min: int = None, quot
             return False
     return False
 
+# ──────────────────────────────────────────────
+# pending_ops：扣配额后流程中断时的兜底退款机制
+# ──────────────────────────────────────────────
+def create_pending_op(user_id: str, op_type: str = "review", level: str = "basic", duration_min: int = None) -> str:
+    """扣配额前创建待完成操作记录。若流程中断（worker OOM/502），定时清理会发现并退款"""
+    import uuid
+    op_id = str(uuid.uuid4())
+    with get_db() as conn:
+        insert(conn, "pending_ops", {
+            "op_id": op_id,
+            "user_id": user_id,
+            "op_type": op_type,
+            "level": level,
+            "duration_min": duration_min,
+            "status": "pending",
+            "created_at": datetime.now()
+        })
+    return op_id
+
+def complete_pending_op(op_id: str):
+    """流程正常完成，标记已完成"""
+    if not op_id:
+        return
+    with get_db() as conn:
+        update(conn, "pending_ops", {"status": "completed"}, {"op_id": op_id})
+
+def fail_pending_op(op_id: str):
+    """流程明确失败，标记已失败"""
+    if not op_id:
+        return
+    with get_db() as conn:
+        update(conn, "pending_ops", {"status": "failed"}, {"op_id": op_id})
+
+def clean_orphaned_pending_ops(max_minutes: int = 10):
+    """清理超时未完成的 pending_ops，自动退款（供定时任务调用）"""
+    from datetime import timedelta
+    from db_operations import get_all
+    cutoff = datetime.now() - timedelta(minutes=max_minutes)
+    count = 0
+    with get_db() as conn:
+        ops = get_all(conn, "pending_ops",
+                      condition_expr="status = 'pending' AND created_at < %s",
+                      condition_values=[cutoff])
+        for op in ops:
+            try:
+                refund_quota(
+                    user_id=op["user_id"],
+                    level=op.get("level"),
+                    duration_min=op.get("duration_min"),
+                    quota_type=op.get("op_type", "review")
+                )
+                update(conn, "pending_ops", {"status": "refunded"}, {"op_id": op["op_id"]})
+                count += 1
+                print(f"[ORPHAN-REFUND] refunded op_id={op['op_id']} user={op['user_id']}")
+            except Exception as e:
+                print(f"[ORPHAN-REFUND] ERROR refunding op_id={op['op_id']}: {e}")
+    return count
+
+
 def check_and_deduct_mock(user_id: str) -> bool:
     with _get_user_lock(user_id):
         if consume_membership_quota(user_id, "mock"):
@@ -847,17 +906,19 @@ def get_user_quota_items(user_id: str):
             max_dur = pkg["max_duration"]
             duration_text = ""
             if pkg["level"] == "basic":
-                if pkg["review_times"] > 0:
-                    duration_text = "录音时长最长30分钟/次"
+                if pkg["review_times"] > 0 and pkg["mock_times"] > 0:
+                    duration_text = "⏱️ 录音时长最长30分钟/次   ⏰ 模拟时长最长30分钟/次"
+                elif pkg["review_times"] > 0:
+                    duration_text = "⏱️ 录音时长最长30分钟/次"
                 elif pkg["mock_times"] > 0:
-                    duration_text = "时长最长30分钟/次"
-                elif pkg["resume_eval_times"] > 0:
-                    duration_text = ""
+                    duration_text = "⏰ 模拟时长最长30分钟/次"
             else:
-                if pkg["review_times"] > 0:
-                    duration_text = f"录音时长最长{max_dur if max_dur else 90}分钟/次"
+                if pkg["review_times"] > 0 and pkg["mock_times"] > 0:
+                    duration_text = f"⏱️ 录音时长最长{max_dur if max_dur else 90}分钟/次   ⏰ 模拟时长不限"
+                elif pkg["review_times"] > 0:
+                    duration_text = f"⏱️ 录音时长最长{max_dur if max_dur else 90}分钟/次"
                 elif pkg["mock_times"] > 0:
-                    duration_text = "时长不限"
+                    duration_text = "⏰ 模拟时长不限"
             
             badges = []
             

@@ -3,6 +3,7 @@ from db_operations import get_one, update, execute_update
 from datetime import datetime
 from services.quota_service import get_user_quotas
 from services.quota_service import grant_basic_review_quota, grant_basic_mock_quota, grant_basic_resume_eval_quota
+from services.user_service import clear_user_caches
 
 def exchange_analysis(user_id: str) -> dict:
     """用30面豆兑换1次免费分析（原子操作防并发）"""
@@ -17,6 +18,7 @@ def exchange_analysis(user_id: str) -> dict:
         user = get_one(conn, "users", {"user_id": user_id})
         new_beans = user.get("cocoa_beans", 0) if user else 0
         quotas = get_user_quotas(user_id)
+        clear_user_caches(user_id)
         return {
             "success": True,
             "message": "兑换成功，获得1次专业复盘",
@@ -37,6 +39,7 @@ def exchange_mock(user_id: str) -> dict:
         user = get_one(conn, "users", {"user_id": user_id})
         new_beans = user.get("cocoa_beans", 0) if user else 0
         quotas = get_user_quotas(user_id)
+        clear_user_caches(user_id)
         return {
             "success": True,
             "message": "兑换成功，获得1次AI模拟面试",
@@ -57,6 +60,7 @@ def exchange_resume_eval(user_id: str) -> dict:
         user = get_one(conn, "users", {"user_id": user_id})
         new_beans = user.get("cocoa_beans", 0) if user else 0
         quotas = get_user_quotas(user_id)
+        clear_user_caches(user_id)
         return {
             "success": True,
             "message": "兑换成功，获得1次简历评估",

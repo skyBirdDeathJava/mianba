@@ -1783,7 +1783,7 @@
         <div class="content-area" id="contentArea">
             <!-- 面试复盘模块 -->
             <div id="reviewModule">
-                <div class="module-card">
+                <div class="module-card" id="uploadCard">
                     <div class="module-header">
                         <div>
                             <div class="module-title">🎙️ 面试复盘</div>
@@ -2212,7 +2212,11 @@
 
         // 状态管理
         let audioFile = null;
+        let audioOssObjectKey = null;  // 预上传 OSS 后的 object_key
+        let audioOssUploading = false; // 是否正在预上传
+        let audioOssUploadPromise = null; // 预上传的 Promise
         let resumeFile = null;
+        let resumeUploaded = false; // 简历是否已上传成功
         let projectFiles = [];
         let analysisResult = null;
         let currentRecordId = null;
@@ -2226,6 +2230,15 @@
         let textResumeFile = null;
         let textProjectFiles = [];
 
+        function showLoading(msg) {
+            document.getElementById('loadingPanel').style.display = 'block';
+            document.getElementById('loadingMessage').textContent = msg || '处理中...';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingPanel').style.display = 'none';
+        }
+
         const audioInput = document.getElementById('audioInput');
         const resumeInput = document.getElementById('resumeInput');
         const projectInput = document.getElementById('projectInput');
@@ -2237,7 +2250,7 @@
         const projectFileList = document.getElementById('projectFileList');
         const analyzeBtn = document.getElementById('analyzeBtn');
         const resultCard = document.getElementById('resultCard');
-        const uploadCard = document.querySelector('#reviewModule > .module-card:first-child');
+        const uploadCard = document.getElementById('uploadCard');
         const qaList = document.getElementById('qaList');
         const loadingPanel = document.getElementById('loadingPanel');
         const backToNewBtn = document.getElementById('backToNewBtn');
@@ -2280,7 +2293,11 @@
                 const pageSizeSelector = document.getElementById('pageSizeSelector');
                 if (pageSizeSelector) pageSizeSelector.remove();
                 audioFile = null;
+                audioOssObjectKey = null;
+                audioOssUploading = false;
+                audioOssUploadPromise = null;
                 resumeFile = null;
+                resumeUploaded = false;
                 projectFiles = [];
                 audioFileList.innerHTML = '';
                 resumeFileList.innerHTML = '';
@@ -2307,10 +2324,10 @@
         });
 
         audioUploadBox.addEventListener('click', () => audioInput.click());
-        audioInput.addEventListener('change', (e) => {
+        audioInput.addEventListener('change', async (e) => {
             if (e.target.files[0]) {
                 audioFile = e.target.files[0];
-                audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name}</div>`;
+                preUploadAudioToOss();
                 checkAnalyzeReady();
             }
         });
@@ -2430,8 +2447,10 @@
                 });
                 if (!res.ok) throw new Error('上传失败');
                 await res.json();
-                fileListElement.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${file.name} (上传成功)</div>`;
+                resumeUploaded = true;
+                fileListElement.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">📄 ${file.name} (已上传)</div>`;
             } catch (error) {
+                resumeUploaded = false;
                 fileListElement.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">📄 ${file.name} (上传失败)</div>`;
             }
         }
@@ -2474,7 +2493,7 @@
                     const file = files[0];
                     if (zone.id === 'audioUploadBox') {
                         audioFile = file;
-                        audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name}</div>`;
+                        preUploadAudioToOss();
                         checkAnalyzeReady();
                     } else if (zone.id === 'resumeUploadBox') {
                         resumeFile = file;
@@ -2755,20 +2774,12 @@
         }
 
         function checkAnalyzeReady() {
-            const hasAudio = audioFile !== null;
-            const hasResume = resumeFile !== null;
-            analyzeBtn.disabled = !(hasAudio && hasResume);
+            const hasAudioReady = audioOssObjectKey !== null;
+            const hasResumeUploaded = resumeUploaded;
+            analyzeBtn.disabled = !(hasAudioReady && hasResumeUploaded);
             if (analyzeBtn.disabled) {
-                if (!hasResume) {
-                    analyzeNote.innerText = "⚠️ 请先上传简历（必填）";
-                    analyzeBtn.style.border = "2px solid #ff6b6b";
-                } else if (!hasAudio) {
-                    analyzeNote.innerText = "请先上传面试录音";
-                    analyzeBtn.style.border = "none";
-                } else {
-                    analyzeNote.innerText = "上传录音和简历后即可开始复盘";
-                    analyzeBtn.style.border = "none";
-                }
+                analyzeNote.innerText = "请先上传录音和简历后即可开始复盘";
+                analyzeBtn.style.border = "none";
             } else {
                 analyzeNote.innerText = "点击开始复盘，将消耗1次复盘次数（复盘失败不扣减）";
                 analyzeBtn.style.border = "none";
@@ -2836,19 +2847,21 @@
             if (progressFill) progressFill.style.width = `${percent}%`;
             if (progressText) progressText.textContent = `${percent}%`;
             if (loadingMessage) loadingMessage.textContent = message;
-            if (loadingSubMessage) {
+            let newSubMsg = '';
+            if (percent < 30) {
+                newSubMsg = '🔍 让我康康你都说了些啥...';
+            } else if (percent < 60) {
+                newSubMsg = '✍️ 逐题打分中，下手有点狠别介意哈...';
+            } else if (percent < 90) {
+                newSubMsg = '💡 给你薅点干货优化建议，马上出炉！';
+            } else {
+                newSubMsg = '🎉 完工！来看看你的专属复盘报告吧～';
+            }
+            if (loadingSubMessage && loadingSubMessage.textContent !== newSubMsg) {
+                loadingSubMessage.textContent = newSubMsg;
                 loadingSubMessage.style.animation = 'none';
                 loadingSubMessage.offsetHeight;
                 loadingSubMessage.style.animation = 'fade-slide-in 0.5s ease';
-            }
-            if (percent < 30) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '🔍 让我康康你都说了些啥...';
-            } else if (percent < 60) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '✍️ 逐题打分中，下手有点狠别介意哈...';
-            } else if (percent < 90) {
-                if (loadingSubMessage) loadingSubMessage.textContent = '💡 给你薅点干货优化建议，马上出炉！';
-            } else {
-                if (loadingSubMessage) loadingSubMessage.textContent = '🎉 完工！来看看你的专属复盘报告吧～';
             }
         }
 
@@ -3053,7 +3066,43 @@
         }
 
         async function continuePendingReview(recordId) {
+            switchView('result');
+            qaList.innerHTML = '';
+            const summaryArea = document.getElementById('summaryArea');
+            if (summaryArea) summaryArea.innerHTML = '';
+            document.getElementById('reportTitle').textContent = '📋 复盘报告';
+            document.getElementById('reportDesc').textContent = '面试问答对 + 专家优化建议';
+            document.getElementById('resultActions').style.display = 'none';
+            document.getElementById('downloadReportBtn').style.display = 'none';
+            document.getElementById('copyReportBtn').style.display = 'none';
+            document.getElementById('recordFavoriteBtn').style.display = 'none';
+            const oldStats = document.getElementById('qaStats');
+            if (oldStats) oldStats.remove();
+            const oldPagination = document.getElementById('pagination');
+            if (oldPagination) oldPagination.remove();
+            const oldPageSize = document.getElementById('pageSizeSelector');
+            if (oldPageSize) oldPageSize.remove();
             showLoading('🔄 正在继续复盘...');
+            document.getElementById('loadingSubMessage').textContent = '正在深度分析你的面试表现';
+            document.getElementById('loadingIcon').textContent = '🧠';
+            startLoadingTips();
+            function _updateProgressOnly(pct, msg) {
+                const pf = document.getElementById('progressFill');
+                const pt = document.getElementById('progressText');
+                const lm = document.getElementById('loadingMessage');
+                if (pf) pf.style.width = pct + '%';
+                if (pt) pt.textContent = pct + '%';
+                if (lm) lm.textContent = msg;
+            }
+            _updateProgressOnly(5, '🔄 继续上次的分析，马上接上～');
+            let simProgress = 5;
+            const simTimer = setInterval(() => {
+                simProgress += 3;
+                if (simProgress > 70) simProgress = 70;
+                if (simProgress <= 20) _updateProgressOnly(simProgress, '🔄 继续上次的分析，马上接上～');
+                else if (simProgress <= 40) _updateProgressOnly(simProgress, '🧠 专家仔细评阅中，每条回答都不放过');
+                else _updateProgressOnly(simProgress, '📄 排版中，马上出炉～');
+            }, 500);
             try {
                 const res = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -3065,12 +3114,18 @@
                 }
                 const data = await res.json();
                 currentRecordId = data.record_id;
-                hideLoading();
-                switchView('result');
-                await loadHistoryDetail(currentRecordId);
-                loadHistoryList();
-                updateQuotaDisplay();
+                clearInterval(simTimer);
+                stopLoadingTips();
+                _updateProgressOnly(100, '🎉 复盘完成啦！');
+                setTimeout(async () => {
+                    hideLoading();
+                    await loadHistoryDetail(currentRecordId);
+                    loadHistoryList();
+                    updateQuotaDisplay();
+                }, 500);
             } catch (error) {
+                clearInterval(simTimer);
+                stopLoadingTips();
                 hideLoading();
                 if (error.message.includes('无可用复盘包')) {
                     showToast('⏳ 这份复盘正在等待分析中，再等一会儿就好啦～');
@@ -3079,6 +3134,7 @@
                 }
             }
         }
+        window.continuePendingReview = continuePendingReview;
 
         async function downloadReportById(recordId) {
             showToast('正在生成报告...');
@@ -3203,7 +3259,47 @@
             }
         };
 
+        async function preUploadAudioToOss() {
+            if (!audioFile) return;
+            audioOssObjectKey = null;
+            audioOssUploading = true;
+            audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name} (上传中...)</div>`;
+            audioOssUploadPromise = (async () => {
+                try {
+                    const token = localStorage.getItem('token');
+                    const filename = audioFile.name;
+                    const urlRes = await fetch('/api/upload/get_upload_url', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filename: filename, content_type: audioFile.type || 'audio/mpeg' })
+                    });
+                    if (!urlRes.ok) throw new Error('获取上传链接失败');
+                    const urlData = await urlRes.json();
+                    if (!urlData.success) throw new Error('获取上传链接失败');
+
+                    const putRes = await fetch(urlData.upload_url, {
+                        method: 'PUT',
+                        body: audioFile,
+                        headers: { 'Content-Type': audioFile.type || 'application/octet-stream' }
+                    });
+                    if (!putRes.ok) throw new Error('音频预上传到 OSS 失败');
+
+                    audioOssObjectKey = urlData.object_key;
+                    audioFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">🎙️ ${audioFile.name} (已就绪)</div>`;
+                    console.log('[OSS] 音频预上传成功', audioOssObjectKey);
+                } catch (e) {
+                    console.error('[OSS] 音频预上传失败', e);
+                    audioOssObjectKey = null;
+                    audioFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #f44336;">🎙️ ${audioFile.name} (上传失败)</div>`;
+                } finally {
+                    audioOssUploading = false;
+                    checkAnalyzeReady();
+                }
+            })();
+        }
+
         async function submitAudioMode() {
+            console.log('[OSS] submitAudioMode 触发，走 OSS 直传流程');
             if (!audioFile || !resumeFile) return;
 
             resultCard.style.display = 'block';
@@ -3216,42 +3312,79 @@
             startLoadingTips();
 
             try {
-                updateProgress(10, '📤 正在把录音扔给专家...');
                 const token = localStorage.getItem('token');
-                const audioFormData = new FormData();
-                audioFormData.append('file', audioFile);
+                const filename = audioFile.name;
 
-                let uploadProgress = 10;
-                const uploadInterval = setInterval(() => {
-                    uploadProgress += 5;
-                    if (uploadProgress < 40) {
-                        updateProgress(uploadProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
-                    }
-                }, 200);
+                updateProgress(10, '📤 正在认真倾听您的录音，内容质量很高呢～');
+                let simProgress = 10;
+                const simTimer = setInterval(() => {
+                    simProgress += 3;
+                    if (simProgress > 37) simProgress = 37;
+                    if (simProgress <= 22) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
+                    else updateProgress(simProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
+                }, 600);
 
-                const uploadRes = await fetch('/api/upload_and_recognize', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` },
-                    body: audioFormData
-                });
-                clearInterval(uploadInterval);
-
-                if (!uploadRes.ok) {
-                    const errorData = await uploadRes.json().catch(() => ({ detail: '上传失败' }));
-                    throw new Error(errorData.detail || '上传失败');
+                if (audioOssUploading && audioOssUploadPromise) {
+                    await audioOssUploadPromise;
                 }
-                const uploadData = await uploadRes.json();
-                currentRecordId = uploadData.record_id;
+
+                const ossKey = audioOssObjectKey;
+                if (!ossKey) {
+                    clearInterval(simTimer);
+                    updateProgress(15, '📤 正在上传录音到云端...');
+                    const urlRes = await fetch('/api/upload/get_upload_url', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filename: filename, content_type: audioFile.type || 'audio/mpeg' })
+                    });
+                    if (!urlRes.ok) throw new Error('获取上传链接失败');
+                    const urlData = await urlRes.json();
+                    if (!urlData.success) throw new Error('获取上传链接失败');
+
+                    const putRes = await fetch(urlData.upload_url, {
+                        method: 'PUT',
+                        body: audioFile,
+                        headers: { 'Content-Type': audioFile.type || 'application/octet-stream' }
+                    });
+                    if (!putRes.ok) throw new Error('上传到 OSS 失败');
+
+                    audioOssObjectKey = urlData.object_key;
+                }
+
+                // 等待模拟进度跑到 37%，让用户看到动画
+                await new Promise(resolve => {
+                    const waitTimer = setInterval(() => {
+                        if (simProgress >= 37) {
+                            clearInterval(waitTimer);
+                            resolve();
+                        }
+                    }, 100);
+                });
+
+                clearInterval(simTimer);
+                // 确认上传（触发 ASR 识别）
+                updateProgress(40, '🔄 正在交给专家处理...');
+                const confirmRes = await fetch('/api/upload/confirm_upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ object_key: audioOssObjectKey, original_filename: filename })
+                });
+                if (!confirmRes.ok) {
+                    const errorData = await confirmRes.json().catch(() => ({ detail: '上传处理失败' }));
+                    throw new Error(errorData.detail || '上传处理失败');
+                }
+                const confirmData = await confirmRes.json();
+                currentRecordId = confirmData.record_id;
 
                 updateProgress(45, '🎧 竖起耳朵听你在说啥...');
                 await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '🧠 专家疯狂分析中，你的回答无处遁形！');
+                updateProgress(60, '🧠 专家仔细评阅中');
                 updateProgress(70, '✨ 挖到宝了！正在提炼优化建议...');
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
                     body: {
-                        dialogue_text: uploadData.full_text || uploadData.raw_text,
+                        dialogue_text: confirmData.full_text || confirmData.raw_text,
                         record_id: currentRecordId,
                         
                     }
@@ -3332,10 +3465,10 @@
             startLoadingTips();
 
             try {
-                updateProgress(10, '📝 正在准备复盘...');
+                updateProgress(10, '📝 收到你的面经，正在逐题拆解中…');
                 const token = localStorage.getItem('token');
 
-                updateProgress(30, '🧠 专家正在疯狂复盘中...');
+                updateProgress(30, '🧠 专家开始疯狂脑暴，准备给你支招！');
 
                 const title = document.getElementById('textTitle')?.value.trim() || '';
 
@@ -3352,10 +3485,10 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '📄 正在生成复盘报告...');
+                updateProgress(90, '📄 报告正在出炉中，香味已经飘出来啦～');
                 analysisResult = await analyzeRes.json();
                 currentRecordId = analysisResult.record_id;
-                updateProgress(100, '🎉 复盘完成！太棒了！');
+                updateProgress(100, '🎉 搞定！你的复盘报告热乎出炉啦！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 switchView('result');
                 await loadHistoryDetail(currentRecordId);
@@ -4305,7 +4438,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+                <p>© 2025 面吧 版权所有 | 让每一次面试都有回响</p>
             </div>
         </div>
     </footer>
