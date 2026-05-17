@@ -3315,12 +3315,12 @@
                 const token = localStorage.getItem('token');
                 const filename = audioFile.name;
 
-                updateProgress(10, '📤 正在认真倾听您的录音，内容质量很高呢～');
-                let simProgress = 10;
+                updateProgress(20, '🎧 竖起耳朵听你在说啥...');
+                let simProgress = 22;
                 const simTimer = setInterval(() => {
                     simProgress += 3;
-                    if (simProgress > 37) simProgress = 37;
-                    if (simProgress <= 22) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
+                    if (simProgress > 58) simProgress = 58;
+                    if (simProgress <= 40) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
                     else updateProgress(simProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
                 }, 600);
 
@@ -3354,7 +3354,7 @@
                 // 等待模拟进度跑到 37%，让用户看到动画
                 await new Promise(resolve => {
                     const waitTimer = setInterval(() => {
-                        if (simProgress >= 37) {
+                        if (simProgress >= 55) {
                             clearInterval(waitTimer);
                             resolve();
                         }
@@ -3363,7 +3363,7 @@
 
                 clearInterval(simTimer);
                 // 确认上传（触发 ASR 识别）
-                updateProgress(40, '🔄 正在交给专家处理...');
+                updateProgress(60, '🔄 专家正在仔细评阅中...');
                 const confirmRes = await fetch('/api/upload/confirm_upload', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -3376,7 +3376,6 @@
                 const confirmData = await confirmRes.json();
                 currentRecordId = confirmData.record_id;
 
-                updateProgress(45, '🎧 竖起耳朵听你在说啥...');
                 await new Promise(resolve => setTimeout(resolve, 500));
                 updateProgress(60, '🧠 专家仔细评阅中');
                 updateProgress(70, '✨ 挖到宝了！正在提炼优化建议...');

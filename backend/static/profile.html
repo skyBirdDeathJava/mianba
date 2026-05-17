@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -1916,7 +1916,7 @@
         function copyInviteCode() {
             const code = document.getElementById('inviteCode').innerText;
             if (code && code !== '加载中...' && code !== '获取失败') {
-                const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器（限时内测版）真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
@@ -1926,15 +1926,17 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
+🔥 限时内测福利（仅限前100名）
+🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取
+👇 点击链接抢占内测名额
 https://mianbar.cn?invite=${code}
 
-📌 注册输入邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
+📌 注册输入邀请码 ${code} ，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️
 
-✨ 让每一次面试都有回响，Offer拿到手软！`;
+💬 别让你的每一次实战经验白白流失。
+✨ 让每一次面试都有回响，从复盘到Offer，我们陪你走完全程！`;
                 navigator.clipboard.writeText(shareText).then(() => {
                     showToast('邀请文案已复制，快去分享给好友吧！');
                 }).catch(() => {
@@ -1950,7 +1952,7 @@ https://mianbar.cn?invite=${code}
                 return;
             }
             const url = `https://mianbar.cn?invite=${code}`;
-            const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
+            const text = `🎁 兄弟/姐妹，这个面试神器（限时内测版）真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
@@ -1960,14 +1962,17 @@ https://mianbar.cn?invite=${code}
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
+🔥 限时内测福利（仅限前100名）
+🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 ${url}
+👇 点击链接抢占内测名额
+${url}
 
-📌 注册输入邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
+📌 注册输入邀请码 ${code} ，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️
 
-✨ 让每一次面试都有回响，Offer拿到手软！`;
+💬 别让你的每一次实战经验白白流失。
+✨ 让每一次面试都有回响，从复盘到Offer，我们陪你走完全程！`;
     if (navigator.share) {
                 navigator.share({
                     title: '面吧 - 面试复盘专家',
@@ -2554,12 +2559,13 @@ https://mianbar.cn?invite=${code}
                     <div style="margin-top: 8px;">📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！</div>
                     <div style="margin-top: 8px;">🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理！</div>
                     <div style="margin-top: 8px;">⚡ 极速复盘 — 原来花半天，现在几分钟搞定🚀</div>
-                    <div style="margin-top: 8px;">🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估</div>
+                    <div style="margin-top: 8px;">🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估</div>
                     <div style="margin-top: 8px;">🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！</div>
                     <div style="margin-top: 8px;">邀请码：<span style="font-size: 24px; font-weight: bold; letter-spacing: 2px;">XXXXXX</span></div>
                     <div style="margin-top: 8px; font-size: 11px;">https://mianbar.cn?invite=XXXXXX</div>
-                    <div style="margin-top: 8px;">📌 注册输入邀请码 XXXXXX，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️</div>
-                    <div style="margin-top: 8px;">✨ 让每一次面试都有回响，Offer拿到手软！</div>
+                    <div style="margin-top: 8px;">📌 注册输入邀请码 XXXXXX，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️</div>
+                    <div style="margin-top: 8px;">💬 别让你的每一次实战经验白白流失。</div>
+                    <div style="margin-top: 8px;">✨ 让每一次面试都有回响，从复盘到Offer，我们陪你走完全程！</div>
                 </div>
                 <div style="margin-top: 20px; text-align: center; font-size: 11px; opacity: 0.7;">
                     长按识别二维码或输入邀请码注册

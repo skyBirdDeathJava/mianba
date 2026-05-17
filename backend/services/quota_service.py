@@ -728,6 +728,12 @@ def grant_basic_review_quota(user_id: str, amount: int, source: str = "register"
 def grant_basic_mock_quota(user_id: str, amount: int, source: str = "exchange"):
     add_quota(user_id, "mock", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=30, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
+def grant_register_review_quota(user_id: str, amount: int):
+    add_quota(user_id, "review", amount, expires_days=30, source="register", level="basic", priority=False, max_duration=90, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
+
+def grant_register_mock_quota(user_id: str, amount: int):
+    add_quota(user_id, "mock", amount, expires_days=30, source="register", level="basic", priority=False, max_duration=None, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
+
 def grant_basic_resume_eval_quota(user_id: str, amount: int, source: str = "register"):
     add_quota(user_id, "resume_eval", amount, expires_days=30, source=source, level="basic", priority=False, max_duration=None, can_export=False, no_watermark=False, copy_allowed=False, history_keep_months=1)
 
