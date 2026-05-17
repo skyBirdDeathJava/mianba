@@ -66,7 +66,7 @@ def _clean_expired_items(user_id: str = None):
         expired = get_all(conn, "user_quota_items", condition_expr=condition_expr, condition_values=condition_values)
         updated_uids = set()
         for rec in expired:
-            update(conn, "user_quota_items", {"remaining": 0}, {"id": rec["id"]})
+            update(conn, "user_quota_items", {"remaining": 0, "updated_at": datetime.now()}, {"id": rec["id"]})
             updated_uids.add(rec["user_id"])
         for uid in updated_uids:
             clear_quota_caches(uid)
@@ -170,7 +170,8 @@ def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = No
             "no_watermark": no_watermark,
             "copy_allowed": copy_allowed,
             "history_keep_months": history_keep_months,
-            "product_id": product_id
+            "product_id": product_id,
+            "updated_at": datetime.now()
         }
         insert(conn, "user_quota_items", data)
         clear_quota_caches(user_id)
@@ -201,7 +202,7 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                 continue
             deduct = min(rec["remaining"], remaining)
             new_remaining = rec["remaining"] - deduct
-            update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
+            update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
             remaining -= deduct
         
         # 2. 如果还有剩余，扣减 premium 级别（购买的次数包），按 max_duration(短→长) 再按过期时间(先过期)
@@ -219,7 +220,7 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                     continue
                 deduct = min(rec["remaining"], remaining)
                 new_remaining = rec["remaining"] - deduct
-                update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
+                update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
                 remaining -= deduct
         
         if remaining > 0:
@@ -258,7 +259,7 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                     continue
                 deduct = min(rec["remaining"], remaining)
                 new_remaining = rec["remaining"] - deduct
-                update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
+                update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
                 remaining -= deduct
                 used_level = first_level
             
@@ -277,7 +278,7 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                         continue
                     deduct = min(rec["remaining"], remaining)
                     new_remaining = rec["remaining"] - deduct
-                    update(conn, "user_quota_items", {"remaining": new_remaining}, {"id": rec["id"]})
+                    update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
                     remaining -= deduct
                     if used_level is None:
                         used_level = second_level
@@ -487,7 +488,7 @@ def refund_quota(user_id: str, level: str = None, duration_min: int = None, quot
                     rec_max_dur = item.get("max_duration")
                     if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
                         continue
-                    update(conn, "user_quota_items", {"remaining": item["remaining"] + 1}, {"id": item["id"]})
+                    update(conn, "user_quota_items", {"remaining": item["remaining"] + 1, "updated_at": datetime.now()}, {"id": item["id"]})
                     clear_quota_caches(user_id)
                     update_total_quotas(user_id)
                     return True

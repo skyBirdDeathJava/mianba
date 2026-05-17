@@ -182,12 +182,17 @@ def init_db():
                 priority BOOLEAN DEFAULT FALSE,
                 history_keep_months INT,
                 product_id VARCHAR(100),
+                updated_at DATETIME,
                 INDEX idx_uuid (uuid),
                 INDEX idx_user_id (user_id),
                 INDEX idx_quota_type (quota_type),
                 INDEX idx_expires_at (expires_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
+        try:
+            cursor.execute("ALTER TABLE user_quota_items ADD COLUMN updated_at DATETIME")
+        except:
+            pass
 
         # 8. 订单表
         cursor.execute("""

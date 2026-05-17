@@ -250,7 +250,7 @@
         }
         .question-text { display: none; }
         .answer-area { margin-top: 24px; text-align: center; }
-        .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-right: 60px; }
         .timer { font-size: 24px; font-weight: 700; color: #ff6b6b; transition: color 0.3s; }
         .timer.warning { color: #f59e0b; }
         .timer.danger { color: #dc2626; animation: timer-bounce 0.5s ease-in-out infinite; }
@@ -2635,77 +2635,110 @@
                     videoBtnContainer.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
                     resultContent.appendChild(videoBtnContainer);
                 } else if (sessionIdForVideo) {
-                    const uploadHint = document.createElement('div');
-                    uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
-                    uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
-                    resultContent.appendChild(uploadHint);
+                    const isCurrentInterview = currentSessionId && report.session_id === currentSessionId;
+                    
+                    if (isCurrentInterview) {
+                        const uploadHint = document.createElement('div');
+                        uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
+                        uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
+                        resultContent.appendChild(uploadHint);
 
-                    // ====== 视频上传保护：阻止页面切换 ======
-                    let videoUploadProtected = true;
+                        let videoUploadProtected = true;
 
-                    const uploadBarrier = document.createElement('div');
-                    uploadBarrier.id = 'videoUploadBarrier';
-                    uploadBarrier.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
-                    uploadBarrier.innerHTML = '⏳ 视频上传中，请耐心等待... <span style="font-size:12px;font-weight:400;opacity:0.9;">（完成后自动消失）</span>';
-                    document.body.appendChild(uploadBarrier);
-                    document.querySelector('.navbar').style.top = '46px';
+                        const uploadBarrier = document.createElement('div');
+                        uploadBarrier.id = 'videoUploadBarrier';
+                        uploadBarrier.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
+                        uploadBarrier.innerHTML = '⏳ 视频上传中，请耐心等待... <span style="font-size:12px;font-weight:400;opacity:0.9;">（完成后自动消失）</span>';
+                        document.body.appendChild(uploadBarrier);
+                        document.querySelector('.navbar').style.top = '46px';
 
-                    const uploadBeforeUnload = (e) => {
-                        e.preventDefault();
-                        e.returnValue = '视频正在上传中，离开将丢失视频回放功能，确定要离开吗？';
-                    };
-                    window.addEventListener('beforeunload', uploadBeforeUnload);
-
-                    document.querySelectorAll('.nav-links a, .user-dropdown a').forEach(link => {
-                        link.addEventListener('click', function(e) {
-                            if (videoUploadProtected) {
-                                e.preventDefault();
-                                showToast('⏳ 视频上传中，请稍等片刻～');
-                            }
-                        });
-                    });
-                    const logoEl = document.querySelector('.logo');
-                    if (logoEl) {
-                        const originalLogoClick = logoEl.onclick;
-                        logoEl.onclick = function(e) {
-                            if (videoUploadProtected) {
-                                showToast('⏳ 视频上传中，请稍等片刻～');
-                                return;
-                            }
-                            if (originalLogoClick) originalLogoClick.call(this, e);
+                        const uploadBeforeUnload = (e) => {
+                            e.preventDefault();
+                            e.returnValue = '视频正在上传中，离开将丢失视频回放功能，确定要离开吗？';
                         };
-                    }
+                        window.addEventListener('beforeunload', uploadBeforeUnload);
 
-                    function removeUploadProtection() {
-                        videoUploadProtected = false;
-                        window.removeEventListener('beforeunload', uploadBeforeUnload);
-                        const barrier = document.getElementById('videoUploadBarrier');
-                        if (barrier) barrier.remove();
-                        document.querySelector('.navbar').style.top = '';
-                    }
+                        document.querySelectorAll('.nav-links a, .user-dropdown a').forEach(link => {
+                            link.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                }
+                            });
+                        });
+                        const logoEl = document.querySelector('.logo');
+                        if (logoEl) {
+                            const originalLogoClick = logoEl.onclick;
+                            logoEl.onclick = function(e) {
+                                if (videoUploadProtected) {
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                    return;
+                                }
+                                if (originalLogoClick) originalLogoClick.call(this, e);
+                            };
+                        }
+                        const newMockBtnEl = document.getElementById('newMockBtn');
+                        if (newMockBtnEl) {
+                            const clone = newMockBtnEl.cloneNode(true);
+                            newMockBtnEl.parentNode.replaceChild(clone, newMockBtnEl);
+                            clone.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                    return;
+                                }
+                                try { document.querySelector('.navbar').style.display = ''; } catch(ex) {}
+                                try { document.querySelector('.site-footer').style.display = ''; } catch(ex) {}
+                                try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(ex) {}
+                                location.href = '/mock_interview.html';
+                            });
+                        }
+                        const viewReportLink = document.querySelector('#stepResult a[href="/index copy.html"]');
+                        if (viewReportLink) {
+                            viewReportLink.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                }
+                            });
+                        }
 
-                    const checkVideoUpload = setInterval(async () => {
-                        try {
-                            const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
-                            const data = await res.json();
-                            if (data.success && data.video_url) {
-                                clearInterval(checkVideoUpload);
-                                window.mockVideoUrl = data.video_url;
-                                uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
-                                removeUploadProtection();
+                        function removeUploadProtection() {
+                            videoUploadProtected = false;
+                            window.removeEventListener('beforeunload', uploadBeforeUnload);
+                            const barrier = document.getElementById('videoUploadBarrier');
+                            if (barrier) barrier.remove();
+                            document.querySelector('.navbar').style.top = '';
+                        }
+
+                        const checkVideoUpload = setInterval(async () => {
+                            try {
+                                const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
+                                const data = await res.json();
+                                if (data.success && data.video_url) {
+                                    clearInterval(checkVideoUpload);
+                                    window.mockVideoUrl = data.video_url;
+                                    uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
+                                    removeUploadProtection();
+                                }
+                            } catch (e) {
+                                console.error('检查视频上传状态失败', e);
                             }
-                        } catch (e) {
-                            console.error('检查视频上传状态失败', e);
-                        }
-                    }, 2000);
-                    window._checkVideoUploadTimer = checkVideoUpload;
-                    setTimeout(() => {
-                        clearInterval(checkVideoUpload);
-                        if (!window.mockVideoUrl) {
-                            uploadHint.innerHTML = '<span style="color: #999;">🎬 视频还在路上堵车呢... 刷新一下说不定就有惊喜 ✨</span>';
-                        }
-                        removeUploadProtection();
-                    }, 60000);
+                        }, 2000);
+                        setTimeout(() => {
+                            clearInterval(checkVideoUpload);
+                            if (!window.mockVideoUrl) {
+                                uploadHint.innerHTML = '<span style="color: #999;">🎬 视频上传超时，刷新页面或稍后重试</span>';
+                            }
+                            removeUploadProtection();
+                        }, 60000);
+                    } else {
+                        const noVideoHint = document.createElement('div');
+                        noVideoHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
+                        noVideoHint.innerHTML = '🎬 面试视频未能成功上传，暂无回放';
+                        resultContent.appendChild(noVideoHint);
+                    }
                 }
             }, 1000);
         }

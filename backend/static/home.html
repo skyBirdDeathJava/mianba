@@ -277,6 +277,56 @@
             line-height: 1.5;
         }
 
+        .stats-section {
+            margin: 40px 48px;
+            padding: 48px 40px;
+            background: #fff;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+        .stats-section h2 {
+            font-size: 28px;
+            margin-bottom: 36px;
+            color: #333;
+            font-weight: 700;
+        }
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 0;
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 160px;
+            padding: 0 32px;
+            position: relative;
+        }
+        .stat-item + .stat-item {
+            border-left: 1px solid #eee;
+        }
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+        .stat-item .stat-num {
+            font-size: 52px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.1;
+        }
+        .stat-item .stat-label {
+            font-size: 15px;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
         .features {
             padding: 60px 48px;
             display: flex;
@@ -313,41 +363,6 @@
         .feature-card p {
             color: #6c757d;
             font-size: 14px;
-        }
-
-        .expert-section {
-            background: #fff5f5;
-            border-radius: 48px;
-            margin: 40px 48px;
-            padding: 48px;
-            text-align: center;
-        }
-        .expert-section h2 {
-            font-size: 28px;
-            margin-bottom: 16px;
-        }
-        .expert-section p {
-            max-width: 800px;
-            margin: 0 auto 32px;
-            color: #5f6368;
-        }
-        .stats-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 32px;
-        }
-        .stat-item {
-            min-width: 120px;
-        }
-        .stat-number {
-            font-size: 32px;
-            font-weight: 800;
-            color: #FF6B6B;
-        }
-        .stat-label {
-            font-size: 14px;
-            color: #5f6368;
         }
 
         .target-audience {
@@ -973,8 +988,12 @@
             .hero { padding: 50px 20px; }
             .features { padding: 40px 20px; }
             .signin-section { margin: 20px; padding: 20px; }
-            .expert-section { margin: 20px; padding: 30px; }
+
             .promo-section { margin: 20px; padding: 24px; }
+            .stats-section { margin: 20px; padding: 32px 20px; }
+            .stats-grid { flex-direction: column; gap: 24px; }
+            .stat-item + .stat-item { border-left: none; padding-top: 24px; border-top: 1px solid #eee; }
+            .stat-item .stat-num { font-size: 42px; }
             .target-audience { margin: 20px; padding: 30px 20px; }
             .target-audience h2 { font-size: 24px; }
             .audience-grid { gap: 16px; }
@@ -1591,6 +1610,27 @@
         </p>
     </div>
 
+    <div class="stats-section" data-aos="fade-up">
+        <h2>📊 用数据说话</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-icon">👥</div>
+                <div class="stat-num">5,000+</div>
+                <div class="stat-label">求职者正在使用</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">📋</div>
+                <div class="stat-num">30,000+</div>
+                <div class="stat-label">份深度复盘报告生成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">💡</div>
+                <div class="stat-num">300,000+</div>
+                <div class="stat-label">条优化建议已送达</div>
+            </div>
+        </div>
+    </div>
+
     <div class="signin-section" id="signinSection" data-aos="fade-up">
         <div class="signin-header">
             <h2><span>📅</span> 每日签到</h2>
@@ -1635,29 +1675,6 @@
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
             <p>邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
-        </div>
-    </div>
-
-    <div class="expert-section" data-aos="fade-up">
-        <h2>👨‍💼 我们的专家团队</h2>
-        <p>团队成员来自阿里、腾讯、字节等一线互联网大厂，人均10年以上面试官经验，深谙各厂选人标准和面试套路。已累计帮助<strong style="color:#EE5A24;">5,000+</strong>求职者通过面试、拿到心仪Offer，深知面试官最看重什么、最反感什么。</p>
-        <div class="stats-container">
-            <div class="stat-item">
-                <div class="stat-number">10+</div>
-                <div class="stat-label">年面试官经验</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">5,000+</div>
-                <div class="stat-label">学员成功上岸</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">98%</div>
-                <div class="stat-label">用户满意度</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">还原真实面试场景</div>
-            </div>
         </div>
     </div>
 
@@ -2510,6 +2527,8 @@
                 showInfo('已复制');
             });
         }
+
+
         function requireLogin(url, msg) {
             if (hasToken()) {
                 window.location.href = url;
