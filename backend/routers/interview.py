@@ -212,6 +212,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     record_id_for_error = req.record_id
 
     duration_min = None
+    original_status = None
     try:
         # 如果有 record_id，直接从记录读取已扣减的 benefit_type（upload_and_recognize 时已扣）
         if req.record_id:
@@ -220,6 +221,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                 raise HTTPException(404, detail="记录不存在")
             benefit_type = record.get("benefit_type", "basic")
             is_premium = record.get("can_export", False)
+            original_status = record.get("status", "")
             if record.get("audio_duration"):
                 duration_min = int(record["audio_duration"])
             # 从记录中获取 ASR 文本（用户继续复盘时不需要再传 dialogue_text）
@@ -298,6 +300,9 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                     await asyncio.sleep(2)
 
         if result is None:
+            if original_status == "pending":
+                await loop.run_in_executor(None, update_interview_result, req.record_id, "", "", {}, [], "pending")
+                raise HTTPException(500, f"__CUTE__|analysis_retryable|复盘分析遇到小问题，可继续复盘重试: {str(last_error)[:100]}")
             await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
             if req.record_id:
                 await loop.run_in_executor(None, update_interview_result, req.record_id, "", "", {}, [], "failed")

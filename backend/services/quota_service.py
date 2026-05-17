@@ -764,7 +764,7 @@ def grant_user_benefits(user_id: str, product_id: str, order_id: str = None, qua
         expire_days = product.get("expire_days")
         max_duration = product.get("max_duration")
         grant_premium_review_quota(user_id, review_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
-        grant_premium_mock_quota(user_id, mock_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=max_duration, product_id=product_id)
+        grant_premium_mock_quota(user_id, mock_times, expires_days=expire_days, source="purchase", order_id=order_id, max_duration=None, product_id=product_id)
     elif ptype == "membership":
         plan_id = product["plan_id"]
         plan = get_membership_plan(plan_id)
