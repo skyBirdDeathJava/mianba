@@ -1584,7 +1584,7 @@
     </div>
 
     <div class="promo-section" data-aos="fade-up">
-        <h2>🎁 新用户注册即得：<span style="color: #EE5A24;">1次</span>专家复盘<span style="font-weight:800;"> + 2次</span>简历评估</h2>
+        <h2>🎁 新用户注册即得：<span style="color: #EE5A24;">1次</span>专家复盘<span style="font-weight:800;"> + 1次</span>模拟面试<span style="font-weight:800;"> + 2次</span>简历评估</h2>
         <p>
             📌 跟着做就行：上传录音/填写面经 → 逐题深度剖析 → 个性化优化建议 → 模拟真实面试训练 → <strong>Offer到手</strong><br>
             🔥 基于大厂面试标准，针对性提升，面试一次比一次强！
@@ -1860,7 +1860,7 @@
                     </div>
                     <div class="share-link-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px; background: #f8f9fa; padding: 12px 16px; border-radius: 12px;">
                         <div class="share-link-label" style="font-size: 14px; color: #666; white-space: nowrap; font-weight: 500;">分享链接</div>
-                        <div class="share-link" id="shareLink" style="flex: 1; font-size: 14px; color: #333; word-break: break-all;">加载中...</div>
+                        <div class="share-link" id="shareLink" style="flex: 1; font-size: 14px; color: #333; word-break: keep-all;">加载中...</div>
                         <button class="copy-btn" id="copyLinkBtn" style="background: none; border: none; cursor: pointer; font-size: 16px; padding: 6px 10px; border-radius: 6px; transition: background 0.2s;">
                             📋
                         </button>
@@ -2414,7 +2414,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('modalInviteCode').textContent = data.invite_code;
-                    const link = `http://9e1657e96ed0c153.natapp.cc?invite=${data.invite_code}`;
+                    const link = `https://mianbar.cn?invite=${data.invite_code}`;
                     document.getElementById('shareLink').textContent = link;
                     generateQRCode(data.invite_code);
                 } else {
@@ -2440,7 +2440,7 @@
                 qrCode.innerHTML = '<div style="color:#999;">请先登录获取邀请码</div>';
                 return;
             }
-            const link = `http://9e1657e96ed0c153.natapp.cc?invite=${inviteCode}`;
+            const link = `https://mianbar.cn?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
             qrCode.innerHTML = `<img src="${qrUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">`;
         }
@@ -2598,12 +2598,13 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
+👇 点击链接立即领取
+https://mianbar.cn?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册时填邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -2627,12 +2628,13 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
+👇 点击链接立即领取
+https://mianbar.cn?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册时填邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => {
@@ -2649,7 +2651,7 @@
                 showInfo('请先登录获取邀请码');
                 return;
             }
-            const url = `http://9e1657e96ed0c153.natapp.cc?invite=${code}`;
+            const url = `https://mianbar.cn?invite=${code}`;
             const text = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
@@ -2660,12 +2662,12 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
 👇 点击链接立即领取 ${url}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册时填邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
             if (navigator.share) {

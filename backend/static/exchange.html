@@ -647,7 +647,7 @@
         .share-link-text {
             flex: 1;
             font-size: 14px;
-            word-break: break-all;
+            word-break: keep-all;
             color: #333;
         }
         .qr-wrapper {
@@ -1372,7 +1372,7 @@
                 const data = await res.json();
                 if (data.success && data.invite_code) {
                     document.getElementById('inviteCode').innerText = data.invite_code;
-                    const shareLink = `http://9e1657e96ed0c153.natapp.cc?invite=${data.invite_code}`;
+                    const shareLink = `https://mianbar.cn?invite=${data.invite_code}`;
                     document.getElementById('shareLink').innerText = shareLink;
                     generateQRCode(data.invite_code);
                 }
@@ -1397,12 +1397,13 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
+👇 点击链接立即领取
+https://mianbar.cn?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册时填邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showToast('邀请文案已复制，快去分享给好友吧！')).catch(() => showToast('复制失败，请手动复制'));
@@ -1414,20 +1415,19 @@
             if (code && code !== '加载中...' && code !== '获取失败') {
                 const shareText = `🎁 兄弟/姐妹，这个面试神器真的绝了！
 
-还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
-
 📝 免费简历评估 — 深度诊断简历短板，让HR一眼相中你！
 🎤 智能提取问答对 — 录音一传，问答自动生成，告别手动整理，解放双手！
 ⚡ 极速复盘 — 原来花半天，现在几分钟搞定，效率直接拉满🚀
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🎁 新用户注册即得：1次专业复盘 + 2次简历评估（价值¥26.7）
+🎁 新用户注册即得：1次专业复盘 + 1次模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接立即领取 http://9e1657e96ed0c153.natapp.cc?invite=${code}
+👇 点击链接立即领取
+https://mianbar.cn?invite=${code}
 
-📌 注册时填邀请码 ${code} ，你得1次复盘+2次评估+10面豆 ❤️
+📌 注册时填邀请码 ${code} ，白拿 1次复盘+1次模拟面试+2次评估+10面豆 ❤️
 
 ✨ 让每一次面试都有回响，Offer拿到手软！`;
                 navigator.clipboard.writeText(shareText).then(() => showToast('邀请文案已复制，快去分享给好友吧！')).catch(() => showToast('复制失败，请手动复制'));
@@ -1437,7 +1437,7 @@
         function generateQRCode(inviteCode) {
             const qrDiv = document.getElementById('qrCode');
             if (!inviteCode) { qrDiv.innerHTML = '<div style="color:#999;">请先登录</div>'; return; }
-            const link = `http://9e1657e96ed0c153.natapp.cc?invite=${inviteCode}`;
+            const link = `https://mianbar.cn?invite=${inviteCode}`;
             const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(link)}`;
             qrDiv.innerHTML = `<img src="${qrUrl}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">`;
         }

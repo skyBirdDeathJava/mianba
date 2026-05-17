@@ -235,8 +235,9 @@ def register_user(phone: str, password: str, code: str, invite_code: str = ""):
             }
             _insert_user(new_user)
             
-            from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+            from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota, grant_basic_mock_quota
             grant_basic_review_quota(user_id, 1, source="register")
+            grant_basic_mock_quota(user_id, 1, source="register")
             grant_basic_resume_eval_quota(user_id, 2, source="register")
             if inviter_bonus:
                 _update_user(user_id, {
@@ -496,8 +497,9 @@ def phone_login_user(phone: str, invite_code: str = ""):
                 }
                 _insert_user(new_user)
                 
-                from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota
+                from services.quota_service import grant_basic_review_quota, grant_basic_resume_eval_quota, grant_basic_mock_quota
                 grant_basic_review_quota(user_id, 1, source="register")
+                grant_basic_mock_quota(user_id, 1, source="register")
                 grant_basic_resume_eval_quota(user_id, 2, source="register")
                 if inviter_bonus:
                     _update_user(user_id, {
