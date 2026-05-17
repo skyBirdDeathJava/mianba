@@ -2980,28 +2980,91 @@
         }
 
         let allHistoryRecords = [];
+        let historyPage = 1;
+        let historyHasMore = true;
+        let historyIsLoading = false;
 
         async function loadHistoryList() {
+            historyPage = 1;
+            historyHasMore = true;
+            historyIsLoading = false;
             try {
-                const res = await fetchWithAuth('/api/interview/list');
+                const res = await fetchWithAuth('/api/interview/list?page=1&page_size=20');
                 const data = await res.json();
                 if (!data.success) return;
                 allHistoryRecords = data.records || [];
+                if ((data.total || 0) <= 20) historyHasMore = false;
                 renderHistoryList();
+                addHistoryScrollListener();
             } catch (error) {
                 console.error('加载历史记录失败:', error);
             }
         }
 
-        function renderHistoryList() {
+        async function loadMoreHistory() {
+            if (historyIsLoading || !historyHasMore) return;
+            historyIsLoading = true;
+            historyPage++;
+            const loadingEl = document.getElementById('historyLoadMore');
+            if (loadingEl) loadingEl.style.display = 'block';
+            try {
+                const res = await fetchWithAuth('/api/interview/list?page=' + historyPage + '&page_size=20');
+                const data = await res.json();
+                if (data.success && data.records && data.records.length) {
+                    allHistoryRecords = allHistoryRecords.concat(data.records);
+                    renderHistoryList(data.records, true);
+                    if (data.records.length < 20) historyHasMore = false;
+                } else {
+                    historyHasMore = false;
+                }
+            } catch (e) {
+                console.error('加载更多历史记录失败:', e);
+                historyHasMore = false;
+            } finally {
+                historyIsLoading = false;
+                if (loadingEl) loadingEl.style.display = 'none';
+            }
+        }
+
+        function addHistoryScrollListener() {
             const container = document.getElementById('historyList');
             if (!container) return;
-            if (!allHistoryRecords || allHistoryRecords.length === 0) {
-                container.innerHTML = '<div style="padding:40px;text-align:center;color:#999;font-size:14px;">📭 暂无复盘记录</div>';
+            const indicator = document.getElementById('historyLoadMore');
+            if (!indicator) {
+                const el = document.createElement('div');
+                el.id = 'historyLoadMore';
+                el.style.cssText = 'display:none;padding:16px;text-align:center;color:#999;font-size:13px;';
+                el.innerHTML = '⏳ 加载更多...';
+                container.parentNode.appendChild(el);
+            }
+            container.onscroll = function() {
+                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 80) {
+                    loadMoreHistory();
+                }
+            };
+            checkHistoryFill();
+        }
+
+        function checkHistoryFill() {
+            const container = document.getElementById('historyList');
+            if (!container || !historyHasMore || historyIsLoading) return;
+            if (container.scrollHeight <= container.clientHeight + 5) {
+                loadMoreHistory().then(() => {
+                    setTimeout(checkHistoryFill, 300);
+                });
+            }
+        }
+
+        function renderHistoryList(records, append = false) {
+            const container = document.getElementById('historyList');
+            if (!container) return;
+            const items = records || allHistoryRecords;
+            if (!items || items.length === 0) {
+                if (!append) container.innerHTML = '<div style="padding:40px;text-align:center;color:#999;font-size:14px;">📭 暂无复盘记录</div>';
                 return;
             }
-            container.innerHTML = '';
-            for (const record of allHistoryRecords) {
+            if (!append) container.innerHTML = '';
+            for (const record of items) {
                 const item = document.createElement('div');
                 item.className = 'history-item';
                 item.dataset.recordId = record.record_id;

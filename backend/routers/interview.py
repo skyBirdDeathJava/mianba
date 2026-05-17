@@ -271,8 +271,6 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
             dialogue = format_qa_pairs_to_dialogue(req.qa_pairs)
         if not dialogue:
             raise HTTPException(400, detail="__CUTE__|empty_input|请输入面试对话或问答对")
-        if len(dialogue) > 25000:
-            dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
         # LLM 调用：录音复盘用对话文本 prompt，手动面经用结构化 QA prompt
         last_error = None
@@ -379,8 +377,6 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
         project_text = project_text[:1000] + "\n\n...(项目内容已省略)...\n\n"
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
-    if len(dialogue_text) > 25000:
-        dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
     prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
     try:

@@ -1985,6 +1985,9 @@
         }
 
         var allResumeHistoryRecords = [];
+        var resumePage = 1;
+        var resumeHasMore = true;
+        var resumeIsLoading = false;
 
         function toggleHistory() {
             var list = document.getElementById('historyList');
@@ -2004,13 +2007,17 @@
                 return;
             }
 
+            resumePage = 1;
+            resumeHasMore = true;
+            resumeIsLoading = false;
+
             document.getElementById('historyEmpty').style.display = 'none';
             document.getElementById('historyLoading').style.display = 'block';
             document.getElementById('historyList').innerHTML = '';
             document.getElementById('historySearch').style.display = 'none';
 
             try {
-                var resp = await fetch('/api/resume-analyzer/history', {
+                var resp = await fetch('/api/resume-analyzer/history?page=1&page_size=20', {
                     headers: {'Authorization': 'Bearer ' + token}
                 });
                 var result = await resp.json();
@@ -2028,6 +2035,7 @@
                     }
 
                     allResumeHistoryRecords = records;
+                    if (total <= 20) resumeHasMore = false;
                     var listEl = document.getElementById('historyList');
                     if (listEl && listEl.style.display === 'block') {
                         document.getElementById('historySearch').style.display = '';
@@ -2036,6 +2044,7 @@
                     }
                     document.getElementById('historySearch').value = '';
                     renderResumeHistory(records);
+                    addResumeHistoryScrollListener();
                 } else {
                     document.getElementById('historyEmpty').style.display = 'block';
                 }
@@ -2046,7 +2055,64 @@
             }
         }
 
-        function renderResumeHistory(records) {
+        async function loadMoreResumeHistory() {
+            if (resumeIsLoading || !resumeHasMore) return;
+            resumeIsLoading = true;
+            resumePage++;
+            var loadingEl = document.getElementById('resumeHistoryLoadMore');
+            if (loadingEl) loadingEl.style.display = 'block';
+            try {
+                var token = getAuthToken();
+                var resp = await fetch('/api/resume-analyzer/history?page=' + resumePage + '&page_size=20', {
+                    headers: {'Authorization': 'Bearer ' + token}
+                });
+                var result = await resp.json();
+                if (result.success && result.data && result.data.length) {
+                    allResumeHistoryRecords = allResumeHistoryRecords.concat(result.data);
+                    renderResumeHistory(result.data, true);
+                    if (result.data.length < 20) resumeHasMore = false;
+                } else {
+                    resumeHasMore = false;
+                }
+            } catch (e) {
+                console.error('Failed to load more history:', e);
+                resumeHasMore = false;
+            } finally {
+                resumeIsLoading = false;
+                if (loadingEl) loadingEl.style.display = 'none';
+            }
+        }
+
+        function addResumeHistoryScrollListener() {
+            var container = document.getElementById('historyList');
+            if (!container) return;
+            var indicator = document.getElementById('resumeHistoryLoadMore');
+            if (!indicator) {
+                var el = document.createElement('div');
+                el.id = 'resumeHistoryLoadMore';
+                el.style.cssText = 'display:none;padding:12px;text-align:center;color:#999;font-size:13px;';
+                el.innerHTML = '⏳ 加载更多...';
+                container.parentNode.appendChild(el);
+            }
+            container.onscroll = function() {
+                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 80) {
+                    loadMoreResumeHistory();
+                }
+            };
+            checkResumeHistoryFill();
+        }
+
+        function checkResumeHistoryFill() {
+            var container = document.getElementById('historyList');
+            if (!container || !resumeHasMore || resumeIsLoading) return;
+            if (container.scrollHeight <= container.clientHeight + 5) {
+                loadMoreResumeHistory().then(function() {
+                    setTimeout(checkResumeHistoryFill, 300);
+                });
+            }
+        }
+
+        function renderResumeHistory(records, append) {
             var html = '';
             for (var i = 0; i < records.length; i++) {
                 var r = records[i];
@@ -2061,7 +2127,12 @@
                 html += '<div class="history-item-del" onclick="event.stopPropagation(); deleteHistoryRecord(\'' + r.record_id + '\')" title="删除">&times;</div>';
                 html += '</div>';
             }
-            document.getElementById('historyList').innerHTML = html;
+            var listEl = document.getElementById('historyList');
+            if (append) {
+                listEl.insertAdjacentHTML('beforeend', html);
+            } else {
+                listEl.innerHTML = html;
+            }
         }
 
         function filterHistory() {
