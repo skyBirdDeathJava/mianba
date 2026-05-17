@@ -1756,12 +1756,11 @@
             if (/失败|错误|网络/.test(msg)) return '⚠️';
             if (/登录/.test(msg)) return '🔒';
             if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
-            if (/加载/.test(msg)) return '⏳';
+            if (/加载|正在|上传中/.test(msg)) return '⏳';
             if (/最多只能/.test(msg)) return '📊';
             if (/录音|麦克风|语音/.test(msg)) return '🎤';
             if (/文件|上传/.test(msg)) return '📁';
             if (/浏览器/.test(msg)) return '💡';
-            if (/正在/.test(msg)) return '⏳';
             return '💬';
         }
         function getToastType(msg) {
@@ -2217,6 +2216,11 @@
                 if (confirmData.success) {
                     console.log('视频上传成功', confirmData.video_url);
                     window.mockVideoUrl = confirmData.video_url;
+                    const videoHint = document.getElementById('mockVideoUploadHint');
+                    if (videoHint) {
+                        videoHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px; margin-top: 4px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
+                    }
+                    if (window._removeVideoProtection) window._removeVideoProtection();
                 } else {
                     console.error('视频确认上传失败', confirmData);
                 }
@@ -2639,6 +2643,7 @@
                     
                     if (isCurrentInterview) {
                         const uploadHint = document.createElement('div');
+                        uploadHint.id = 'mockVideoUploadHint';
                         uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
                         uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
                         resultContent.appendChild(uploadHint);
@@ -2711,6 +2716,7 @@
                             if (barrier) barrier.remove();
                             document.querySelector('.navbar').style.top = '';
                         }
+                        window._removeVideoProtection = removeUploadProtection;
 
                         const checkVideoUpload = setInterval(async () => {
                             try {
