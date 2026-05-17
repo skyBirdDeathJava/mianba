@@ -212,6 +212,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
     record_id_for_error = req.record_id
 
     duration_min = None
+    original_status = None
     try:
         # 如果有 record_id，直接从记录读取已扣减的 benefit_type（upload_and_recognize 时已扣）
         if req.record_id:
@@ -220,6 +221,7 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                 raise HTTPException(404, detail="记录不存在")
             benefit_type = record.get("benefit_type", "basic")
             is_premium = record.get("can_export", False)
+            original_status = record.get("status", "")
             if record.get("audio_duration"):
                 duration_min = int(record["audio_duration"])
             # 从记录中获取 ASR 文本（用户继续复盘时不需要再传 dialogue_text）
@@ -269,8 +271,6 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
             dialogue = format_qa_pairs_to_dialogue(req.qa_pairs)
         if not dialogue:
             raise HTTPException(400, detail="__CUTE__|empty_input|请输入面试对话或问答对")
-        if len(dialogue) > 25000:
-            dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
         # LLM 调用：录音复盘用对话文本 prompt，手动面经用结构化 QA prompt
         last_error = None
@@ -298,6 +298,9 @@ async def analyze(req: AnalyzeRequest, user: dict = Depends(get_current_user)):
                     await asyncio.sleep(2)
 
         if result is None:
+            if original_status == "pending":
+                await loop.run_in_executor(None, update_interview_result, req.record_id, "", "", {}, [], "pending")
+                raise HTTPException(500, f"__CUTE__|analysis_retryable|复盘分析遇到小问题，可继续复盘重试: {str(last_error)[:100]}")
             await loop.run_in_executor(None, refund_quota, user["user_id"], benefit_type, duration_min)
             if req.record_id:
                 await loop.run_in_executor(None, update_interview_result, req.record_id, "", "", {}, [], "failed")
@@ -374,8 +377,6 @@ async def analyze_text(req: AnalyzeTextRequest, user: dict = Depends(get_current
         project_text = project_text[:1000] + "\n\n...(项目内容已省略)...\n\n"
 
     dialogue_text = format_qa_pairs_to_dialogue(req.qa_pairs)
-    if len(dialogue_text) > 25000:
-        dialogue_text = dialogue_text[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue_text[-5000:]
 
     prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
     try:

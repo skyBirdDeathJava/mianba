@@ -1575,15 +1575,21 @@
 
         async function loadRecords() {
             try {
-                const interviewRes = await fetchWithAuth('/api/interview/list');
+                const interviewRes = await fetchWithAuth('/api/interview/list?page_size=200');
                 const interviewData = await interviewRes.json();
-                const mockRes = await fetchWithAuth('/api/mock/reports');
+                mockPage = 1;
+                mockHasMore = true;
+                mockIsLoading = false;
+                const mockRes = await fetchWithAuth('/api/mock/reports?page=1&page_size=20');
                 const mockData = await mockRes.json();
                 const select = document.getElementById('recordSelect');
                 select.innerHTML = '<option value="">请选择...</option>';
                 selectOptionsData = [];
+                const total = mockData.total || 0;
                 mockReportsData = mockData.success && mockData.reports ? mockData.reports : [];
+                if (total <= 20) mockHasMore = false;
                 renderMockReports(mockReportsData);
+                addMockReportsScrollListener();
                 if (interviewData.success && interviewData.records.length) {
                     for (const record of interviewData.records) {
                         const option = document.createElement('option');
@@ -1599,20 +1605,82 @@
         }
         let selectOptionsData = [];
         let mockReportsData = [];
+        let mockPage = 1;
+        let mockHasMore = true;
+        let mockIsLoading = false;
 
-        function renderMockReports(reports) {
+        function renderMockReports(reports, append = false) {
             const container = document.getElementById('mockReportsListInner');
-            if (!reports.length) {
+            if (!reports.length && !append) {
                 container.innerHTML = '<div style="padding: 40px 12px; text-align: center; color: #999; font-size: 14px;">📭 暂无模拟报告</div>';
                 return;
             }
-            container.innerHTML = reports.map(report => {
+            const html = reports.map(report => {
                 const qaCount = report.qa_pairs ? report.qa_pairs.length : 0;
                 return `<div style="padding: 14px 12px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="loadMockReportDetail('${report.report_id}')">
                     <div><div style="font-weight: 600; color: #333;">🤖 ${escapeHtml(report.title)}</div><div style="font-size: 12px; color: #999; margin-top: 4px;">${formatDate(report.created_at)} · ${qaCount}个问答</div></div>
                     <div style="color: #ff6b6b; font-size: 20px;">›</div>
                 </div>`;
             }).join('');
+            if (append) {
+                container.insertAdjacentHTML('beforeend', html);
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        async function loadMoreMockReports() {
+            if (mockIsLoading || !mockHasMore) return;
+            mockIsLoading = true;
+            mockPage++;
+            const loadingEl = document.getElementById('mockReportsLoadMore');
+            if (loadingEl) loadingEl.style.display = 'block';
+            try {
+                const res = await fetchWithAuth('/api/mock/reports?page=' + mockPage + '&page_size=20');
+                const data = await res.json();
+                if (data.success && data.reports && data.reports.length) {
+                    mockReportsData = mockReportsData.concat(data.reports);
+                    renderMockReports(data.reports, true);
+                    if (data.reports.length < 20) mockHasMore = false;
+                } else {
+                    mockHasMore = false;
+                }
+            } catch (e) {
+                console.error('加载更多模拟报告失败', e);
+                mockHasMore = false;
+            } finally {
+                mockIsLoading = false;
+                if (loadingEl) loadingEl.style.display = 'none';
+            }
+        }
+
+        function addMockReportsScrollListener() {
+            const container = document.getElementById('mockReportsListInner');
+            if (!container) return;
+            const loadMoreIndicator = document.getElementById('mockReportsLoadMore');
+            if (!loadMoreIndicator) {
+                const indicator = document.createElement('div');
+                indicator.id = 'mockReportsLoadMore';
+                indicator.style.cssText = 'display:none;padding:16px;text-align:center;color:#999;font-size:13px;';
+                indicator.innerHTML = '⏳ 加载更多...';
+                container.parentNode.appendChild(indicator);
+            }
+            container.onscroll = function() {
+                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 80) {
+                    loadMoreMockReports();
+                }
+            };
+            checkMockReportsFill();
+        }
+
+        function checkMockReportsFill() {
+            const container = document.getElementById('mockReportsListInner');
+            if (!container || !mockHasMore || mockIsLoading) return;
+            if (container.scrollHeight <= container.clientHeight + 5) {
+                loadMoreMockReports().then(() => {
+                    setTimeout(checkMockReportsFill, 300);
+                });
+            }
         }
 
         function filterMockReports() {
@@ -2572,6 +2640,50 @@
                     uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
                     resultContent.appendChild(uploadHint);
 
+                    // ====== 视频上传保护：阻止页面切换 ======
+                    let videoUploadProtected = true;
+
+                    const uploadBarrier = document.createElement('div');
+                    uploadBarrier.id = 'videoUploadBarrier';
+                    uploadBarrier.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
+                    uploadBarrier.innerHTML = '⏳ 视频上传中，请耐心等待... <span style="font-size:12px;font-weight:400;opacity:0.9;">（完成后自动消失）</span>';
+                    document.body.appendChild(uploadBarrier);
+                    document.querySelector('.navbar').style.top = '46px';
+
+                    const uploadBeforeUnload = (e) => {
+                        e.preventDefault();
+                        e.returnValue = '视频正在上传中，离开将丢失视频回放功能，确定要离开吗？';
+                    };
+                    window.addEventListener('beforeunload', uploadBeforeUnload);
+
+                    document.querySelectorAll('.nav-links a, .user-dropdown a').forEach(link => {
+                        link.addEventListener('click', function(e) {
+                            if (videoUploadProtected) {
+                                e.preventDefault();
+                                showToast('⏳ 视频上传中，请稍等片刻～');
+                            }
+                        });
+                    });
+                    const logoEl = document.querySelector('.logo');
+                    if (logoEl) {
+                        const originalLogoClick = logoEl.onclick;
+                        logoEl.onclick = function(e) {
+                            if (videoUploadProtected) {
+                                showToast('⏳ 视频上传中，请稍等片刻～');
+                                return;
+                            }
+                            if (originalLogoClick) originalLogoClick.call(this, e);
+                        };
+                    }
+
+                    function removeUploadProtection() {
+                        videoUploadProtected = false;
+                        window.removeEventListener('beforeunload', uploadBeforeUnload);
+                        const barrier = document.getElementById('videoUploadBarrier');
+                        if (barrier) barrier.remove();
+                        document.querySelector('.navbar').style.top = '';
+                    }
+
                     const checkVideoUpload = setInterval(async () => {
                         try {
                             const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
@@ -2580,16 +2692,19 @@
                                 clearInterval(checkVideoUpload);
                                 window.mockVideoUrl = data.video_url;
                                 uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
+                                removeUploadProtection();
                             }
                         } catch (e) {
                             console.error('检查视频上传状态失败', e);
                         }
                     }, 2000);
+                    window._checkVideoUploadTimer = checkVideoUpload;
                     setTimeout(() => {
                         clearInterval(checkVideoUpload);
                         if (!window.mockVideoUrl) {
                             uploadHint.innerHTML = '<span style="color: #999;">🎬 视频还在路上堵车呢... 刷新一下说不定就有惊喜 ✨</span>';
                         }
+                        removeUploadProtection();
                     }, 60000);
                 }
             }, 1000);

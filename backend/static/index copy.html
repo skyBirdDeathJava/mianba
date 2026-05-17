@@ -2891,7 +2891,7 @@
                 return {
                     icon: '🐱',
                     title: '哎呀呀，录音有点长呢～',
-                    message: `当前录音约${parts[2] || '?'}分钟，超出了套餐限制（最长${parts[1] || '?'}分钟）`,
+                    message: `当前录音约${parts[2] || '?'}分钟，比你的额度多了一丢丢（最长${parts[1] || '?'}分钟）`,
                     action: 'buy'
                 };
             }
@@ -2899,15 +2899,23 @@
                 return {
                     icon: '🪫',
                     title: '复盘次数用完啦～',
-                    message: '别担心，升级套餐或购买次数包后就能继续复盘啦！复盘失败不会扣除次数喔💕',
+                    message: '别慌！升级套餐或囤个次数包就能继续嗨啦～复盘失败不会偷吃你的次数哒💕',
                     action: 'buy'
+                };
+            }
+            if (errorMsg.includes('analysis_retryable')) {
+                return {
+                    icon: '🤔',
+                    title: 'AI小脑袋卡壳了',
+                    message: '好像网络打了个喷嚏，再点个继续复盘就满血复活啦～',
+                    action: 'retry_pending'
                 };
             }
             if (errorMsg.includes('analysis_failed')) {
                 return {
                     icon: '🤔',
                     title: 'AI小助手卡住啦',
-                    message: '好像遇到了一点小状况，刷新重试一下就好～如果持续这样，可以试试缩短录音时长喔',
+                    message: '刚准备大显身手就被网络绊了一跤，刷新一下就好～要是一直这样，试试把录音剪短点喔',
                     action: 'retry'
                 };
             }
@@ -2915,7 +2923,7 @@
                 return {
                     icon: '🔄',
                     title: '系统打了个盹儿',
-                    message: '扣减次数时出了点小问题，刷新重试就好啦～放心，不会重复扣减的💕',
+                    message: '点了一下头就走神了，刷新重试就好～放心，不会偷偷扣你的次数💕',
                     action: 'retry'
                 };
             }
@@ -2923,7 +2931,7 @@
                 return {
                     icon: '🎧',
                     title: '录音听不太清呢',
-                    message: '语音识别遇到困难啦，可以试试：\n1. 确保录音清晰无杂音\n2. 换个安静的录音环境\n3. 缩短录音时长再试',
+                    message: '耳朵竖起来也听不清😭 试试：\n1. 录音再清晰一点\n2. 找个安静的角落\n3. 录音短一点再试',
                     action: 'retry'
                 };
             }
@@ -2931,7 +2939,7 @@
                 return {
                     icon: '📤',
                     title: '文件上传失败了',
-                    message: '上传时出了点小问题，检查下网络连接再重试吧～',
+                    message: '上传路上遇到了一点小颠簸，检查下网络再飞一次吧～',
                     action: 'retry'
                 };
             }
@@ -2939,7 +2947,7 @@
                 return {
                     icon: '📁',
                     title: '这个格式不支持呢',
-                    message: '换成 MP3 或 M4A 格式就可以啦～',
+                    message: 'MP3 或 M4A 才是我的真爱💕快给它换个马甲吧～',
                     action: 'retry'
                 };
             }
@@ -2947,7 +2955,7 @@
                 return {
                     icon: '⏱️',
                     title: '读不到录音时长呢',
-                    message: '录音文件可能有点特殊，试试转成 MP3 格式再上传吧～',
+                    message: '这文件有点小个性，转成 MP3 格式再投喂给我吧～',
                     action: 'retry'
                 };
             }
@@ -2972,28 +2980,91 @@
         }
 
         let allHistoryRecords = [];
+        let historyPage = 1;
+        let historyHasMore = true;
+        let historyIsLoading = false;
 
         async function loadHistoryList() {
+            historyPage = 1;
+            historyHasMore = true;
+            historyIsLoading = false;
             try {
-                const res = await fetchWithAuth('/api/interview/list');
+                const res = await fetchWithAuth('/api/interview/list?page=1&page_size=20');
                 const data = await res.json();
                 if (!data.success) return;
                 allHistoryRecords = data.records || [];
+                if ((data.total || 0) <= 20) historyHasMore = false;
                 renderHistoryList();
+                addHistoryScrollListener();
             } catch (error) {
                 console.error('加载历史记录失败:', error);
             }
         }
 
-        function renderHistoryList() {
+        async function loadMoreHistory() {
+            if (historyIsLoading || !historyHasMore) return;
+            historyIsLoading = true;
+            historyPage++;
+            const loadingEl = document.getElementById('historyLoadMore');
+            if (loadingEl) loadingEl.style.display = 'block';
+            try {
+                const res = await fetchWithAuth('/api/interview/list?page=' + historyPage + '&page_size=20');
+                const data = await res.json();
+                if (data.success && data.records && data.records.length) {
+                    allHistoryRecords = allHistoryRecords.concat(data.records);
+                    renderHistoryList(data.records, true);
+                    if (data.records.length < 20) historyHasMore = false;
+                } else {
+                    historyHasMore = false;
+                }
+            } catch (e) {
+                console.error('加载更多历史记录失败:', e);
+                historyHasMore = false;
+            } finally {
+                historyIsLoading = false;
+                if (loadingEl) loadingEl.style.display = 'none';
+            }
+        }
+
+        function addHistoryScrollListener() {
             const container = document.getElementById('historyList');
             if (!container) return;
-            if (!allHistoryRecords || allHistoryRecords.length === 0) {
-                container.innerHTML = '<div style="padding:40px;text-align:center;color:#999;font-size:14px;">📭 暂无复盘记录</div>';
+            const indicator = document.getElementById('historyLoadMore');
+            if (!indicator) {
+                const el = document.createElement('div');
+                el.id = 'historyLoadMore';
+                el.style.cssText = 'display:none;padding:16px;text-align:center;color:#999;font-size:13px;';
+                el.innerHTML = '⏳ 加载更多...';
+                container.parentNode.appendChild(el);
+            }
+            container.onscroll = function() {
+                if (container.scrollTop + container.clientHeight >= container.scrollHeight - 80) {
+                    loadMoreHistory();
+                }
+            };
+            checkHistoryFill();
+        }
+
+        function checkHistoryFill() {
+            const container = document.getElementById('historyList');
+            if (!container || !historyHasMore || historyIsLoading) return;
+            if (container.scrollHeight <= container.clientHeight + 5) {
+                loadMoreHistory().then(() => {
+                    setTimeout(checkHistoryFill, 300);
+                });
+            }
+        }
+
+        function renderHistoryList(records, append = false) {
+            const container = document.getElementById('historyList');
+            if (!container) return;
+            const items = records || allHistoryRecords;
+            if (!items || items.length === 0) {
+                if (!append) container.innerHTML = '<div style="padding:40px;text-align:center;color:#999;font-size:14px;">📭 暂无复盘记录</div>';
                 return;
             }
-            container.innerHTML = '';
-            for (const record of allHistoryRecords) {
+            if (!append) container.innerHTML = '';
+            for (const record of items) {
                 const item = document.createElement('div');
                 item.className = 'history-item';
                 item.dataset.recordId = record.record_id;
@@ -3315,12 +3386,12 @@
                 const token = localStorage.getItem('token');
                 const filename = audioFile.name;
 
-                updateProgress(10, '📤 正在认真倾听您的录音，内容质量很高呢～');
-                let simProgress = 10;
+                updateProgress(20, '🎧 竖起耳朵听你在说啥...');
+                let simProgress = 22;
                 const simTimer = setInterval(() => {
                     simProgress += 3;
-                    if (simProgress > 37) simProgress = 37;
-                    if (simProgress <= 22) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
+                    if (simProgress > 58) simProgress = 58;
+                    if (simProgress <= 40) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
                     else updateProgress(simProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
                 }, 600);
 
@@ -3331,7 +3402,7 @@
                 const ossKey = audioOssObjectKey;
                 if (!ossKey) {
                     clearInterval(simTimer);
-                    updateProgress(15, '📤 正在上传录音到云端...');
+                    updateProgress(25, '📤 正在上传录音到云端...');
                     const urlRes = await fetch('/api/upload/get_upload_url', {
                         method: 'POST',
                         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -3354,7 +3425,7 @@
                 // 等待模拟进度跑到 37%，让用户看到动画
                 await new Promise(resolve => {
                     const waitTimer = setInterval(() => {
-                        if (simProgress >= 37) {
+                        if (simProgress >= 55) {
                             clearInterval(waitTimer);
                             resolve();
                         }
@@ -3363,7 +3434,7 @@
 
                 clearInterval(simTimer);
                 // 确认上传（触发 ASR 识别）
-                updateProgress(40, '🔄 正在交给专家处理...');
+                updateProgress(60, '🔍 专家正在仔细评阅中...');
                 const confirmRes = await fetch('/api/upload/confirm_upload', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -3376,7 +3447,6 @@
                 const confirmData = await confirmRes.json();
                 currentRecordId = confirmData.record_id;
 
-                updateProgress(45, '🎧 竖起耳朵听你在说啥...');
                 await new Promise(resolve => setTimeout(resolve, 500));
                 updateProgress(60, '🧠 专家仔细评阅中');
                 updateProgress(70, '✨ 挖到宝了！正在提炼优化建议...');
@@ -3410,16 +3480,22 @@
                 const cuteInfo = getCuteErrorInfo(errorMsg);
                 if (cuteInfo) {
                     switchView('result');
-                    const buyBtn = cuteInfo.action === 'buy'
-                        ? `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3); transition: all 0.2s;">🚀 去看看套餐</button>`
-                        : `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3); transition: all 0.2s;">🔄 再试一次</button>`;
+                    let actionBtn = '';
+                    if (cuteInfo.action === 'buy') {
+                        actionBtn = `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3); transition: all 0.2s;">🚀 去看看套餐</button>`;
+                    } else if (cuteInfo.action === 'retry_pending' && currentRecordId) {
+                        actionBtn = `<button onclick="continuePendingReview('${currentRecordId}')" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3); transition: all 0.2s;">▶ 继续复盘</button>`;
+                    } else {
+                        actionBtn = `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3); transition: all 0.2s;">🔄 再试一次</button>`;
+                    }
+                    const hintMsg = cuteInfo.action === 'retry_pending' ? '💕 专家忙碌中，点击继续复盘重新出发吧～' : '💕 放心！本次复盘没偷你的次数，会在30分钟内乖乖退还～刷新重试吧';
                     qaList.innerHTML = `
                         <div class="empty-state" style="color: #FF6B6B; padding: 20px;">
                             <div style="font-size: 56px; margin-bottom: 12px; animation: bounce 1.5s ease infinite;">${cuteInfo.icon}</div>
                             <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">${cuteInfo.title}</div>
                             <div style="font-size: 14px; color: #666; line-height: 1.8; white-space: pre-line;">${cuteInfo.message}</div>
-                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
-                            ${buyBtn}
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">${hintMsg}</div>
+                            ${actionBtn}
                         </div>
                     `;
                     if (cuteInfo.action === 'buy' && errorMsg.includes('__DURATION_EXCEEDED__')) {
@@ -3433,7 +3509,7 @@
                             <div style="font-size: 56px; margin-bottom: 12px;">😿</div>
                             <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">复盘遇到小问题</div>
                             <div style="font-size: 14px; color: #666; line-height: 1.8;">${friendlyError}</div>
-                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 放心！本次复盘没偷你的次数，会在30分钟内乖乖退还～刷新重试吧</div>
                             <button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>
                         </div>
                     `;
@@ -3501,16 +3577,22 @@
                 const cuteInfo = getCuteErrorInfo(errorMsg);
                 if (cuteInfo) {
                     switchView('result');
-                    const buyBtn = cuteInfo.action === 'buy'
-                        ? `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3);">🚀 去看看套餐</button>`
-                        : `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>`;
+                    let actionBtn = '';
+                    if (cuteInfo.action === 'buy') {
+                        actionBtn = `<button onclick="window.location.href='/buy.html'" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#FF6B6B,#FF8E8E); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(255,107,107,0.3);">🚀 去看看套餐</button>`;
+                    } else if (cuteInfo.action === 'retry_pending' && currentRecordId) {
+                        actionBtn = `<button onclick="continuePendingReview('${currentRecordId}')" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">▶ 继续复盘</button>`;
+                    } else {
+                        actionBtn = `<button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>`;
+                    }
+                    const hintMsg = cuteInfo.action === 'retry_pending' ? '💕 专家忙碌中，点击继续复盘重新出发吧～' : '💕 放心！本次复盘没偷你的次数，会在30分钟内乖乖退还～刷新重试吧';
                     qaList.innerHTML = `
                         <div class="empty-state" style="color: #FF6B6B; padding: 20px;">
                             <div style="font-size: 56px; margin-bottom: 12px;">${cuteInfo.icon}</div>
                             <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">${cuteInfo.title}</div>
                             <div style="font-size: 14px; color: #666; line-height: 1.8; white-space: pre-line;">${cuteInfo.message}</div>
-                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
-                            ${buyBtn}
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">${hintMsg}</div>
+                            ${actionBtn}
                         </div>
                     `;
                 } else {
@@ -3521,7 +3603,7 @@
                             <div style="font-size: 56px; margin-bottom: 12px;">😿</div>
                             <div style="font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #333;">复盘遇到小问题</div>
                             <div style="font-size: 14px; color: #666; line-height: 1.8;">${friendlyError}</div>
-                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 本次复盘未扣除您的复盘次数，请放心重试</div>
+                            <div style="font-size: 12px; margin-top: 14px; color: #aaa;">💕 放心！本次复盘没偷你的次数，会在30分钟内乖乖退还～刷新重试吧</div>
                             <button onclick="location.reload()" style="margin-top: 14px; padding: 10px 28px; background: linear-gradient(135deg,#667eea,#764ba2); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgba(102,126,234,0.3);">🔄 再试一次</button>
                         </div>
                     `;
