@@ -515,11 +515,11 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="javascript:void(0)" onclick="requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a>
-            <a href="#" id="reviewLink">专家复盘</a>
-            <a href="javascript:void(0)" onclick="requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～')">真实场景模拟</a>
-            <a href="javascript:void(0)" onclick="requireLogin('/exchange.html', '登录后就能兑换好礼啦～')">兑换中心</a>
-            <a href="javascript:void(0)" onclick="requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～')">购买套餐</a>
+            <a href="javascript:void(0)" onclick="navTo('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a>
+            <a href="javascript:void(0)" onclick="navTo('/index copy.html', '先登录一下，开启你的专属复盘～')">专家复盘</a>
+            <a href="javascript:void(0)" onclick="navTo('/mock_interview.html', '登录即可体验AI模拟面试哦～')">真实场景模拟</a>
+            <a href="javascript:void(0)" onclick="navTo('/exchange.html', '登录后就能兑换好礼啦～')">兑换中心</a>
+            <a href="javascript:void(0)" onclick="navTo('/buy.html', '登录后看看哪个套餐适合你吧～')">购买套餐</a>
         </div>
         <div class="user-info">
             <div class="user-menu-container">
@@ -542,7 +542,7 @@
                     <div class="dropdown-divider"></div>
                     <div class="dropdown-item logout-btn" id="logoutBtn">🚪 退出登录</div>
                 </div>
-                <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="openAuthModal()">登录</span>
+                <span id="loginText" style="color: #ff6b6b; font-weight: 500; cursor: pointer;" onclick="goLogin()">登录</span>
             </div>
         </div>
     </div>
@@ -952,121 +952,91 @@
         </div>
     </div>
 
-    <script src="/static/js/auth.js"></script>
-
     <div id="authModal" class="modal-overlay">
-    <div class="login-modal">
-        <div class="close-modal" onclick="closeAuthModal()">&times;</div>
-        <div class="modal-left">
-            <div class="left-brand">
-                <div class="left-title">面吧</div>
-                <div class="left-logo"><img src="/static/mianbar.png" alt="MianBar" style="height:60px;"></div>
+        <div class="login-modal">
+            <div class="close-modal" onclick="closeAuthModal()">&times;</div>
+            <div class="modal-left">
+                <div class="left-brand">
+                    <div class="left-title">面吧</div>
+                    <div class="left-logo"><img src="/static/mianbar.png" alt="MianBar" style="height:60px;"></div>
+                </div>
+                <div class="left-quote">让每一次面试<br>都有回响</div>
+                <div class="left-desc"></div>
             </div>
-            <div class="left-quote">让每一次面试<br>都有回响</div>
-            <div class="left-desc"></div>
-        </div>
-        <div class="modal-right">
-            <div id="codeLoginForm">
-                <div class="input-group"><label>手机号</label><input type="tel" id="codePhone" placeholder="请输入手机号"></div>
-                <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="getCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
-                <div class="input-group"><label>邀请码（可选）</label><input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
-                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="codeLoginAgreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
-                <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
-                <div class="switch-text" style="font-size:12px;color:#999;margin-top:12px;">未注册手机号验证后自动注册</div>
-                <div class="switch-text">使用 <a onclick="switchToPasswordLogin()">密码登录</a></div>
-            </div>
-            <div id="passwordLoginForm" style="display:none;">
-                <div class="input-group"><label>手机号</label><input type="tel" id="passwordPhone" placeholder="请输入手机号"></div>
-                <div class="input-group"><label>密码</label><input type="password" id="password" placeholder="请输入密码"></div>
-                <button class="submit-btn" id="passwordLoginBtn">登录</button>
-                <div class="switch-text">使用 <a onclick="switchToCodeLogin()">验证码登录</a></div>
-                <div class="switch-text">没有账号？ <a onclick="showRegisterForm()">立即注册</a></div>
-            </div>
-            <div id="registerForm" style="display:none;">
-                <div class="input-group"><label>手机号</label><input type="tel" id="regPhone" placeholder="请输入手机号"></div>
-                <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="regGetCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
-                <div class="input-group"><label>密码</label><input type="password" id="regPassword" placeholder="请输入密码（至少6位）"></div>
-                <div class="input-group"><label>邀请码（可选）</label><input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
-                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="agreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="agreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
-                <button class="submit-btn" id="registerBtn">注册</button>
-                <div class="switch-text">已有账号？ <a onclick="switchToPasswordLogin()">去登录</a></div>
+            <div class="modal-right">
+                <div id="codeLoginForm">
+                    <div class="input-group"><label>手机号</label><input type="tel" id="codePhone" placeholder="请输入手机号"></div>
+                    <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="getCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
+                    <div class="input-group"><label>邀请码（可选）</label><input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
+                    <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="codeLoginAgreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
+                    <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
+                    <div class="switch-text" style="font-size:12px;color:#999;margin-top:12px;">未注册手机号验证后自动注册</div>
+                    <div class="switch-text">使用 <a onclick="switchToPasswordLogin()">密码登录</a></div>
+                </div>
+                <div id="passwordLoginForm" style="display:none;">
+                    <div class="input-group"><label>手机号</label><input type="tel" id="passwordPhone" placeholder="请输入手机号"></div>
+                    <div class="input-group"><label>密码</label><input type="password" id="password" placeholder="请输入密码"></div>
+                    <button class="submit-btn" id="passwordLoginBtn">登录</button>
+                    <div class="switch-text">使用 <a onclick="switchToCodeLogin()">验证码登录</a></div>
+                    <div class="switch-text">没有账号？ <a onclick="showRegisterForm()">立即注册</a></div>
+                </div>
+                <div id="registerForm" style="display:none;">
+                    <div class="input-group"><label>手机号</label><input type="tel" id="regPhone" placeholder="请输入手机号"></div>
+                    <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="regGetCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
+                    <div class="input-group"><label>密码</label><input type="password" id="regPassword" placeholder="请输入密码（至少6位）"></div>
+                    <div class="input-group"><label>邀请码（可选）</label><input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
+                    <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="agreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="agreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
+                    <button class="submit-btn" id="registerBtn">注册</button>
+                    <div class="switch-text">已有账号？ <a onclick="switchToPasswordLogin()">去登录</a></div>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
     <script>
         function toggleAccordion(header) {
             const item = header.parentElement;
             const isActive = item.classList.contains('active');
-
-            document.querySelectorAll('.accordion-item').forEach(el => {
-                el.classList.remove('active');
-            });
-
-            if (!isActive) {
-                item.classList.add('active');
-            }
+            document.querySelectorAll('.accordion-item').forEach(el => { el.classList.remove('active'); });
+            if (!isActive) { item.classList.add('active'); }
         }
 
         function filterFAQs() {
             const keyword = document.getElementById('searchInput').value.toLowerCase();
             const sections = document.querySelectorAll('.section');
             const items = document.querySelectorAll('.accordion-item');
-
             items.forEach(item => {
                 const question = item.querySelector('.question').textContent.toLowerCase();
                 const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
-                if (keyword === '' || question.includes(keyword) || answer.includes(keyword)) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
+                if (keyword === '' || question.includes(keyword) || answer.includes(keyword)) { item.style.display = 'block'; }
+                else { item.style.display = 'none'; }
             });
-
             sections.forEach(section => {
-                const visibleItems = section.querySelectorAll('.accordion-item[style="display: block"], .accordion-item:not([style])');
                 const hasVisible = Array.from(section.querySelectorAll('.accordion-item')).some(item => item.style.display !== 'none');
                 section.style.display = hasVisible ? 'block' : 'none';
             });
         }
 
-        document.querySelectorAll('.accordion-header').forEach(header => {
-            header.addEventListener('click', () => toggleAccordion(header));
-        });
+        document.querySelectorAll('.accordion-header').forEach(header => { header.addEventListener('click', () => toggleAccordion(header)); });
 
         function showContactPanel(type) {
             const overlay = document.getElementById('modalOverlay');
             const content = document.getElementById('modalContent');
             let html = '';
             if (type === 'wechat') {
-                html = `<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3>
-                    <div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div>
-                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p>
-                    <button class="copy-btn" onclick="copyText('mianbar_skybird')">📋 复制微信号</button>`;
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">💬 客服微信</h3><div class="qrcode-img"><img src="/static/wechat_qr.png" alt="客服微信二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码添加客服微信</p><button class="copy-btn" onclick="copyText(\'mianbar_skybird\')">📋 复制微信号</button>';
             } else if (type === 'group') {
-                html = `<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3>
-                    <div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div>
-                    <p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>`;
+                html = '<h3 style="margin:0 0 16px;font-size:20px;">👥 加入群聊</h3><div class="qrcode-img"><img src="/static/group_qr.png" alt="微信群二维码"></div><p style="color:#666;font-size:14px;margin-top:12px;">扫码加入求职交流群</p>';
             }
             content.innerHTML = html;
             overlay.classList.add('active');
         }
 
-        function closeContactModal() {
-            document.getElementById('modalOverlay').classList.remove('active');
-        }
-
-        function closeModalOverlay(event) {
-            if (event.target.id === 'modalOverlay') {
-                closeContactModal();
-            }
-        }
+        function closeContactModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+        function closeModalOverlay(event) { if (event.target.id === 'modalOverlay') closeContactModal(); }
 
         function copyText(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                alert('已复制：' + text);
-            }).catch(() => {
+            navigator.clipboard.writeText(text).then(() => { alert('已复制：' + text); }).catch(() => {
                 const textarea = document.createElement('textarea');
                 textarea.value = text;
                 document.body.appendChild(textarea);
@@ -1077,180 +1047,78 @@
             });
         }
 
-        function hasToken() {
-            return !!localStorage.getItem('token');
+        function showQrCode(imgSrc, title) {
+            document.getElementById('qrModalImage').src = imgSrc;
+            document.getElementById('qrModalTitle').textContent = title;
+            document.getElementById('qrModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
 
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('qrModal').addEventListener('click', function(e) { if (e.target === this) closeQrModal(); });
+    </script>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        function hasToken() { return !!localStorage.getItem('token'); }
+        function navTo(url, msg) { if (hasToken()) { window.location.href = url; } else { window.location.href = '/?login=1&msg=' + encodeURIComponent(msg); } }
+        function goLogin() { window.location.href = '/?login=1'; }
+
         async function verifyToken() {
-            const token = localStorage.getItem('token');
+            var token = localStorage.getItem('token');
             if (!token) return false;
             try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 5000);
-                const res = await fetch('/api/user/info', {
-                    headers: { 'Authorization': `Bearer ${token}` },
+                var controller = new AbortController();
+                var timeoutId = setTimeout(function() { controller.abort(); }, 5000);
+                var res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token },
                     signal: controller.signal
                 });
                 clearTimeout(timeoutId);
-                if (res.ok) {
-                    return true;
-                } else if (res.status === 401) {
-                    localStorage.removeItem('token');
-                    return false;
-                }
+                if (res.ok) { return true; }
+                else if (res.status === 401) { localStorage.removeItem('token'); return false; }
                 return false;
-            } catch (error) {
-                console.error('验证 token 失败:', error);
-                return false;
-            }
+            } catch (error) { return false; }
         }
 
         async function updateDropdownUser() {
-            const token = localStorage.getItem('token');
+            var token = localStorage.getItem('token');
             if (!token) return;
             try {
-                const res = await fetch('/api/user/info', {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                var res = await fetch('/api/user/info', {
+                    headers: { 'Authorization': 'Bearer ' + token }
                 });
-                const data = await res.json();
+                var data = await res.json();
                 if (data.success) {
-                    const user = data.user;
-                    const nickname = user.nickname || user.username;
-                    let membershipTitle = '面友';
+                    var user = data.user;
+                    var nickname = user.nickname || user.username;
+                    var membershipTitle = '面友';
                     if (user.membership_type === 'monthly') membershipTitle = '面侠';
                     else if (user.membership_type === 'quarterly') membershipTitle = '面师';
                     else if (user.membership_type === 'annual') membershipTitle = '面尊';
                     else if (user.membership_type === 'lifetime') membershipTitle = '面神';
-
-                    document.getElementById('dropdownNickname').innerHTML = renderColorfulNickname(nickname, user.nickname_colors);
+                    document.getElementById('dropdownNickname').innerHTML = nickname || user.phone || '用户';
                     document.getElementById('dropdownMembership').innerText = membershipTitle;
                 }
-            } catch (error) {
-                console.error('获取用户信息失败:', error);
-            }
+            } catch (error) {}
         }
 
         async function updateNav() {
-            const loginText = document.getElementById('loginText');
-            const navUser = document.getElementById('navUser');
-            if (!hasToken()) {
-                loginText.style.display = 'inline';
-                navUser.style.display = 'none';
-                return;
-            }
-            loginText.style.display = 'none';
-            navUser.style.display = 'block';
-            const isValid = await verifyToken();
-            if (isValid) {
-                await updateDropdownUser();
-            } else {
-                loginText.style.display = 'inline';
-                navUser.style.display = 'none';
-            }
+            var loginText = document.getElementById('loginText');
+            var navUser = document.getElementById('navUser');
+            if (!hasToken()) { loginText.style.display = 'inline'; navUser.style.display = 'none'; return; }
+            loginText.style.display = 'none'; navUser.style.display = 'block';
+            var isValid = await verifyToken();
+            if (isValid) { await updateDropdownUser(); }
+            else { loginText.style.display = 'inline'; navUser.style.display = 'none'; }
         }
 
-        function requireLogin(url, msg) { if (hasToken()) { window.location.href = url; } else { showInfo(msg); openAuthModal(); } }
-        function getInfoIcon(msg) { if (/成功/.test(msg)) return '✅'; if (/失败|错误|网络/.test(msg)) return '⚠️'; if (/登录/.test(msg)) return '🔒'; if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️'; return '💬'; }
-        function getToastType(msg) { if (/成功/.test(msg)) return 'success'; if (/失败|错误|网络/.test(msg)) return 'error'; if (/登录/.test(msg)) return 'warning'; if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return 'warning'; return 'info'; }
-        function showInfo(message) {
-            var icon = getInfoIcon(message), type = getToastType(message);
-            var tc = { success: '#16a34a', error: '#dc2626', warning: '#d97706', info: '#ea580c' };
-            var bc = { success: '#4ade80', error: '#f87171', warning: '#fbbf24', info: '#fb923c' };
-            var box = document.createElement('div');
-            box.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:#ffffff;color:' + (tc[type] || '#333') + ';padding:10px 22px;border-radius:14px;border-left:3px solid ' + (bc[type] || '#ccc') + ';box-shadow:0 8px 32px rgba(0,0,0,0.10),0 0 0 1px rgba(0,0,0,0.04);z-index:10000;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;letter-spacing:0.01em;transition:all 0.45s cubic-bezier(0.16,1,0.3,1);pointer-events:none;white-space:nowrap;';
-            requestAnimationFrame(function() { box.style.transform = 'translateX(-50%) translateY(0)'; });
-            var style = document.createElement('style');
-            style.textContent = '@keyframes infoFadeOut { from { transform: translateX(-50%) translateY(0); opacity: 1; } to { transform: translateX(-50%) translateY(-20px); opacity: 0; } }';
-            document.head.appendChild(style);
-            box.innerHTML = '<span style="font-size:17px;flex-shrink:0;">' + icon + '</span><span>' + message + '</span>';
-            document.body.appendChild(box);
-            setTimeout(function() { box.style.animation = 'infoFadeOut 0.3s ease-out forwards'; setTimeout(function() { if (box.parentNode) document.body.removeChild(box); document.head.removeChild(style); }, 300); }, 2500);
-        }
-        function switchToCodeLogin() { document.getElementById('codeLoginForm').style.display='block'; document.getElementById('passwordLoginForm').style.display='none'; document.getElementById('registerForm').style.display='none'; }
-        function switchToPasswordLogin() { document.getElementById('codeLoginForm').style.display='none'; document.getElementById('passwordLoginForm').style.display='block'; document.getElementById('registerForm').style.display='none'; }
-        function showRegisterForm() { document.getElementById('codeLoginForm').style.display='none'; document.getElementById('passwordLoginForm').style.display='none'; document.getElementById('registerForm').style.display='block'; }
-        var countdownTimer = null;
-        async function getCode(phoneInputId, btnId) {
-            var input = document.getElementById(phoneInputId), btn = document.getElementById(btnId);
-            if (!input || !btn) { showInfo('表单元素不存在'); return; }
-            var phone = input.value.trim();
-            if (!phone) { showInfo('请输入手机号'); return; }
-            if (!/^1[3-9]\d{9}$/.test(phone)) { showInfo('手机号格式不正确'); return; }
-            try {
-                var res = await fetch('/api/send_code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone }) });
-                var data = await res.json();
-                if (data.success) { showInfo('验证码已发送'); var c = 60; btn.disabled = true; btn.style.opacity = '0.6'; countdownTimer = setInterval(function() { c--; if (c <= 0) { clearInterval(countdownTimer); btn.disabled = false; btn.style.opacity = '1'; btn.textContent = '获取验证码'; } else { btn.textContent = c + 's'; } }, 1000); } else { showInfo(data.detail || '发送失败'); }
-            } catch (e) { showInfo('网络错误'); }
-        }
-        async function codeLogin() {
-            var phone = document.getElementById('codePhone').value.trim(), code = document.getElementById('smsCode').value.trim(), invite = document.getElementById('codeInviteCode').value.trim();
-            if (!phone || !code) { showInfo('请填写手机号和验证码'); return; }
-            if (!document.getElementById('codeLoginAgreeCheckbox').checked) { showInfo('请先阅读并同意隐私政策和用户协议'); return; }
-            try {
-                var res = await fetch('/api/login_code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, invite_code: invite }) });
-                var data = await res.json();
-                if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showInfo('登录成功！'); updateNav(); } else { showInfo(data.detail || '登录失败'); }
-            } catch (e) { showInfo('网络错误'); }
-        }
-        async function passwordLogin() {
-            var phone = document.getElementById('passwordPhone').value.trim(), pwd = document.getElementById('password').value;
-            if (!phone || !pwd) { showInfo('请填写手机号和密码'); return; }
-            try {
-                var res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, password: pwd }) });
-                var data = await res.json();
-                if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showInfo('登录成功！'); updateNav(); } else { showInfo(data.detail || '登录失败'); }
-            } catch (e) { showInfo('网络错误'); }
-        }
-        async function register() {
-            var phone = document.getElementById('regPhone').value.trim(), code = document.getElementById('regCode').value.trim(), password = document.getElementById('regPassword').value, inviteCode = document.getElementById('regInviteCode').value.trim();
-            if (!phone || !code || !password) { showInfo('请填写手机号、验证码和密码'); return; }
-            if (password.length < 6) { showInfo('密码至少6位'); return; }
-            if (!document.getElementById('agreeCheckbox').checked) { showInfo('请先阅读并同意隐私政策和用户协议'); return; }
-            try {
-                var res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, password: password, invite_code: inviteCode }) });
-                var data = await res.json();
-                if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showInfo('注册成功！'); updateNav(); switchToPasswordLogin(); } else { showInfo(data.detail || '注册失败'); }
-            } catch (e) { showInfo('网络错误'); }
-        }
-        document.getElementById('getCodeBtn')?.addEventListener('click', function() { getCode('codePhone', 'getCodeBtn'); });
-        document.getElementById('regGetCodeBtn')?.addEventListener('click', function() { getCode('regPhone', 'regGetCodeBtn'); });
-        document.getElementById('codeLoginBtn')?.addEventListener('click', codeLogin);
-        document.getElementById('passwordLoginBtn')?.addEventListener('click', passwordLogin);
-        document.getElementById('registerBtn')?.addEventListener('click', register);
-        document.getElementById('logoutBtn')?.addEventListener('click', logout);
-        window.addEventListener('DOMContentLoaded', async function() {
-            document.getElementById('searchInput').value = '';
-            setTimeout(function() { document.getElementById('searchInput').value = ''; }, 100);
-            await updateNav();
-            document.getElementById('reviewLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/index copy.html', '先登录一下，开启你的专属复盘～'); });
-            document.getElementById('mockLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～'); });
-            document.getElementById('buyLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～'); });
-        });
-
-        // 二维码放大功能
-        function showQrCode(imgSrc, title) {
-            const modal = document.getElementById('qrModal');
-            const modalTitle = document.getElementById('qrModalTitle');
-            const modalImage = document.getElementById('qrModalImage');
-            
-            modalTitle.textContent = title;
-            modalImage.src = imgSrc;
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-        
-        function closeQrModal() {
-            const modal = document.getElementById('qrModal');
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-        
-        // 点击模态框外部关闭
-        document.getElementById('qrModal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeQrModal();
-            }
-        });
+        document.getElementById('logoutBtn').addEventListener('click', function() { localStorage.removeItem('token'); window.location.href = '/'; });
+        window.addEventListener('DOMContentLoaded', function() { updateNav(); });
     </script>
 
     <div class="contact-card">

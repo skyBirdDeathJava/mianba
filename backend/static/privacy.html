@@ -386,7 +386,7 @@
         function copyToClipboard(text) { navigator.clipboard.writeText(text).then(function() { showInfo('已复制'); }); }
         function showQrCode(imgSrc, title) { document.getElementById('qrModalImage').src = imgSrc; document.getElementById('qrModalTitle').textContent = title; document.getElementById('qrModal').classList.add('active'); }
         function closeQrModal() { document.getElementById('qrModal').classList.remove('active'); }
-        document.getElementById('logoutBtn').addEventListener('click', function() { localStorage.removeItem('token'); location.reload(); });
+        document.getElementById('logoutBtn').addEventListener('click', function() { localStorage.removeItem('token'); window.location.href = '/'; });
         document.getElementById('qrModal').addEventListener('click', function(e) { if (e.target === this) closeQrModal(); });
         window.addEventListener('DOMContentLoaded', function() { updateNav(); });
     </script>

@@ -1330,7 +1330,7 @@
 
     function logout() {
         localStorage.removeItem('token');
-        location.reload();
+        window.location.href = '/';
     }
 
     function openAuthModal() { var m = document.getElementById('authModal'); if (m) m.classList.add('active'); }
