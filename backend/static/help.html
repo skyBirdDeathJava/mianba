@@ -1036,14 +1036,14 @@
         function closeModalOverlay(event) { if (event.target.id === 'modalOverlay') closeContactModal(); }
 
         function copyText(text) {
-            navigator.clipboard.writeText(text).then(() => { alert('已复制：' + text); }).catch(() => {
-                const textarea = document.createElement('textarea');
+            navigator.clipboard.writeText(text).then(function() { showInfo('已复制'); }).catch(function() {
+                var textarea = document.createElement('textarea');
                 textarea.value = text;
                 document.body.appendChild(textarea);
                 textarea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textarea);
-                alert('已复制');
+                showInfo('已复制');
             });
         }
 
@@ -1057,6 +1057,17 @@
         function closeQrModal() {
             document.getElementById('qrModal').classList.remove('active');
             document.body.style.overflow = '';
+        }
+
+        function showInfo(msg) {
+            var icon = '💬', type = 'info', tc = {success:'#16a34a',error:'#dc2626',warning:'#d97706',info:'#ea580c'}, bc = {success:'#4ade80',error:'#f87171',warning:'#fbbf24',info:'#fb923c'};
+            if (/成功|已复制/.test(msg)) { icon='✅'; type='success'; } else if (/失败|错误/.test(msg)) { icon='⚠️'; type='error'; } else if (/登录/.test(msg)) { icon='🔒'; type='warning'; }
+            var box = document.createElement('div');
+            box.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:#fff;color:' + tc[type] + ';padding:10px 22px;border-radius:14px;border-left:3px solid ' + bc[type] + ';box-shadow:0 8px 32px rgba(0,0,0,0.10);z-index:10000;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;transition:all 0.45s cubic-bezier(0.16,1,0.3,1);pointer-events:none;white-space:nowrap;';
+            requestAnimationFrame(function() { box.style.transform = 'translateX(-50%) translateY(0)'; });
+            box.innerHTML = '<span style="font-size:17px">' + icon + '</span><span>' + msg + '</span>';
+            document.body.appendChild(box);
+            setTimeout(function() { box.style.transition = 'all 0.3s ease-out'; box.style.transform = 'translateX(-50%) translateY(-20px)'; box.style.opacity = '0'; setTimeout(function() { if (box.parentNode) document.body.removeChild(box); }, 300); }, 2500);
         }
 
         document.getElementById('qrModal').addEventListener('click', function(e) { if (e.target === this) closeQrModal(); });

@@ -182,8 +182,9 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
 
     如果传入 duration_min，则会跳过 max_duration < duration_min 的配额项
     """
-    _clean_expired_items(user_id)
-    with get_db() as conn:
+    with _get_user_lock(user_id):
+        _clean_expired_items(user_id)
+        with get_db() as conn:
         now = datetime.now()
         
         remaining = amount
@@ -378,30 +379,54 @@ def get_user_membership(user_id: str):
 
 def set_user_membership(user_id: str, plan_id: str, duration_days: int = None):
     with get_db() as conn:
-        expire_at = None
-        if duration_days:
-            expire_at = datetime.now() + timedelta(days=duration_days)
+        existing = get_one(conn, "user_membership", {"user_id": user_id})
+        
+        old_expire_at = None
+        old_plan_id = None
+        if existing:
+            old_expire_at = existing.get("expire_at")
+            old_plan_id = existing.get("plan_id")
+        
+        now = datetime.now()
+        
+        # 终身会员：永不过期
+        if plan_id == "lifetime":
+            expire_at = None
+        elif duration_days:
+            # 计算旧会员的剩余到期时间（如果还没过期）
+            base_time = now
+            if old_expire_at and old_expire_at > now:
+                base_time = old_expire_at
+            expire_at = base_time + timedelta(days=duration_days)
+        else:
+            expire_at = None
+        
+        # 降级保护：如果新 plan 等级低于旧 plan，保留更高的等级
+        priority = {"lifetime": 5, "annual": 4, "quarterly": 3, "monthly": 2, "basic": 1}
+        final_plan_id = plan_id
+        if old_plan_id and priority.get(old_plan_id, 0) > priority.get(plan_id, 0):
+            final_plan_id = old_plan_id
+        
         data = {
-            "plan_id": plan_id,
+            "plan_id": final_plan_id,
             "expire_at": expire_at,
-            "started_at": datetime.now(),
+            "started_at": now,
             "review_used": 0,
             "mock_used": 0
         }
         
-        existing = get_one(conn, "user_membership", {"user_id": user_id})
         if existing:
             update(conn, "user_membership", data, {"user_id": user_id})
         else:
             data["user_id"] = user_id
-            data["created_at"] = datetime.now()
+            data["created_at"] = now
             data["last_review_date"] = None
             data["last_mock_date"] = None
             insert(conn, "user_membership", data)
         
         # 同步更新 users 表的 membership_type 字段
         try:
-            update(conn, "users", {"membership_type": plan_id}, {"user_id": user_id})
+            update(conn, "users", {"membership_type": final_plan_id}, {"user_id": user_id})
         except:
             pass
         

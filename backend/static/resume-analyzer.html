@@ -1936,7 +1936,7 @@
 
         function copyText(text) {
             navigator.clipboard.writeText(text).then(function() {
-                alert('已复制：' + text);
+                showToast('已复制');
             }).catch(function() {
                 var textarea = document.createElement('textarea');
                 textarea.value = text;
@@ -1944,7 +1944,7 @@
                 textarea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textarea);
-                alert('已复制');
+                showToast('已复制');
             });
         }
 
