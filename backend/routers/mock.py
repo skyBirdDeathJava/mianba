@@ -10,7 +10,7 @@ from services.mock_service import (
     check_session_time_expired
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota
+from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key
@@ -45,6 +45,10 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
     benefit_type = level if level else "basic"
 
+    # 创建 pending_op 兜底记录：配额已扣，若后续流程中断则定时任务自动退款
+    pending_op_id = await loop.run_in_executor(None, create_pending_op,
+        user["user_id"], "mock", benefit_type)
+
     try:
         if req.record_type == "interview":
             record = await loop.run_in_executor(None, get_interview_record, req.record_id, user["user_id"])
@@ -77,6 +81,8 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
         max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"], level)
         session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
         previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
+        # 流程正常完成，清除 pending_op
+        await loop.run_in_executor(None, complete_pending_op, pending_op_id)
         return {
             "success": True,
             "session_id": session_id,
@@ -86,9 +92,11 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
             "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
         }
     except HTTPException:
+        await loop.run_in_executor(None, fail_pending_op, pending_op_id)
         await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise
     except Exception as e:
+        await loop.run_in_executor(None, fail_pending_op, pending_op_id)
         await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise HTTPException(500, f"创建模拟面试失败: {str(e)}")
 

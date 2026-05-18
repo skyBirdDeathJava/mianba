@@ -117,7 +117,7 @@ POSITION_RUBRICS = {
 - 表达专业性（0-10分）：语言是否简洁专业，是否有过多不专业的词汇表达"""
     },
     "行政/人力/财务": {
-        "keywords": ["hr", "人力", "行政", "财务", "会计", "出纳", "招聘", "培训", "绩效", "薪酬", "税务", "审计", "合规", "总助", "秘书", "人事", "行政管理"],
+        "keywords": ["hr", "人力", "行政", "财务", "会计", "出纳", "招聘", "培训", "绩效", "薪酬", "薪酬", "税务", "审计", "合规", "总助", "秘书", "人事", "行政管理"],
         "project_audit": """
 项目/工作经历审计标准（职能岗位专用）：
 1. 流程优化能力：是否体现对工作流程的优化和改进，是否提高了效率
@@ -146,14 +146,102 @@ def detect_position_type(resume_text: str, jd_text: str) -> str:
 
 def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
     """构建简历分析提示词，自动适配岗位类型"""
-    jd_section = f"【岗位描述】：\n{jd_text}\n\n" if jd_text else ""
-    
     position_type = detect_position_type(resume_text, jd_text)
     rubrics = POSITION_RUBRICS.get(position_type, POSITION_RUBRICS["技术开发"])
     
-    prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。请分析以下简历，自动适配目标岗位类型，并提供专业建议。
+    if jd_text:
+        prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。
+用户提供了目标岗位描述，你的核心任务是**以该岗位描述为基准**，对简历进行精准匹配分析，并给出针对性的修改建议。
 
-{jd_section}【简历内容】：
+## 目标岗位描述（以此为准）
+{jd_text}
+
+## 简历内容
+{resume_text}
+
+## 分析步骤
+
+**第一步：JD要求拆解**
+逐条列出岗位描述中的关键要求，分类为：
+- 硬性技能/技术栈要求
+- 项目/工作/行业经验要求
+- 学历/资质要求
+- 软性素质要求
+
+**第二步：逐项匹配分析**
+将第一步拆解出的每一条JD要求，与简历内容逐一对比：
+- ✅ 匹配项：简历中哪些内容满足了该要求（引用简历原文）
+- ❌ 缺失项：简历中缺少哪些JD要求的内容
+- ⚠️ 待优化项：简历有相关内容但表达不够精准/不够突出
+
+**第三步：按岗位类型执行差异化评分**
+{rubrics["scoring"]}
+
+**第四步：项目/工作经历深度审计**
+{rubrics["project_audit"]}
+
+请按以下JSON格式输出分析报告，**建议必须紧密围绕JD要求**：
+{{
+    "overall_evaluation": "总体评价文本（100-200字），开头说明目标岗位类型，然后明确指出该简历与目标岗位的整体匹配程度（高/中/低），以及核心差距在哪里",
+    "total_score": 0-100的总分,
+    "strengths": ["优势亮点1（注明匹配了JD中哪项要求）", "优势亮点2", "优势亮点3", "优势亮点4", "优势亮点5"],
+    "radar_data": [
+        {{"name": "项目/工作经历", "value": 0-40}},
+        {{"name": "岗位匹配度", "value": 0-20}},
+        {{"name": "内容完整性", "value": 0-15}},
+        {{"name": "结构清晰度", "value": 0-15}},
+        {{"name": "表达专业性", "value": 0-10}}
+    ],
+    "dimension_scores": [
+        {{"name": "项目/工作经历", "score": 0-40, "max_score": 40}},
+        {{"name": "岗位匹配度", "score": 0-20, "max_score": 20}},
+        {{"name": "内容完整性", "score": 0-15, "max_score": 15}},
+        {{"name": "结构清晰度", "score": 0-15, "max_score": 15}},
+        {{"name": "表达专业性", "score": 0-10, "max_score": 10}}
+    ],
+    "high_priority_suggestions": [
+        {{
+            "category": "JD匹配/项目/表达/内容/技能",
+            "title": "问题标题",
+            "description": "JD要求了什么 → 简历现状是什么 → 存在什么差距",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ],
+    "medium_priority_suggestions": [
+        {{
+            "category": "JD匹配/项目/表达/内容/技能",
+            "title": "问题标题",
+            "description": "JD要求了什么 → 简历现状是什么 → 存在什么差距",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ],
+    "low_priority_suggestions": [
+        {{
+            "category": "项目/表达/内容/技能",
+            "title": "问题标题",
+            "description": "问题详细描述",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ]
+}}
+
+输出要求：
+1. overall_evaluation：100-200字，开头说明目标岗位类型，明确匹配程度（高/中/低），列举核心差距
+2. total_score：0-100，严格按照岗位评分标准打分
+3. strengths：5个优势亮点，务必注明匹配了JD中哪项要求
+4. radar_data & dimension_scores：五个维度的分数，其中"岗位匹配度"严格按简历与JD的契合度打分
+5. high_priority_suggestions：3-5条，**优先列出因不满足JD要求而产生的修改建议**
+6. medium_priority_suggestions：2-4条，其他重要性较低的优化建议
+7. low_priority_suggestions：1-2条
+8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
+9. 禁止虚构简历中不存在的业务背景来凑JD匹配
+10. 严禁输出任何JSON之外的文字
+
+只返回JSON，不要有其他文字。"""
+    else:
+        prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。请分析以下简历，自动适配目标岗位类型，并提供专业建议。
+
+【简历内容】：
 {resume_text}
 
 第一步：判断岗位类型
@@ -169,7 +257,7 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 
 请按以下JSON格式输出分析报告：
 {{
-    "overall_evaluation": "总体评价文本（100-200字），需要在开头说明判断的岗位类型",
+    "overall_evaluation": "总体评价文本（100-200字），需说明判断的岗位类型",
     "total_score": 0-100的总分,
     "strengths": ["优势亮点1", "优势亮点2", "优势亮点3", "优势亮点4", "优势亮点5"],
     "radar_data": [
@@ -213,14 +301,14 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 }}
 
 输出要求：
-1. overall_evaluation：给出100-200字的总体评价，需说明识别到的岗位类型
-2. total_score：总分0-100，严格按照上面的岗位评分标准打分
+1. overall_evaluation：100-200字总体评价，说明识别到的岗位类型
+2. total_score：0-100，严格按评分标准打分
 3. strengths：5个优势亮点，每个不超过30字
 4. radar_data & dimension_scores：五个维度的分数，注意字段名随岗位类型自动调整（技术岗用"项目经验"/"技能匹配"，其他岗用"项目/工作经历"/"岗位匹配度"）
-5. high_priority_suggestions：高优先级建议，3-5条，主要关注项目/工作经历深度和量化成果
-6. medium_priority_suggestions：中优先级建议，3-5条，主要关注岗位匹配度和内容表达
-7. low_priority_suggestions：低优先级建议，1-2条，仅在有严重问题时才提及格式或排版
-8. 每个建议必须包含recommendation字段，严格按照格式输出："原句：[原句内容]\n优化句：[优化后内容]"，不要使用其他格式
+5. high_priority_suggestions：3-5条，主要关注项目/工作经历深度和量化成果
+6. medium_priority_suggestions：3-5条，主要关注岗位匹配度和内容表达
+7. low_priority_suggestions：1-2条，仅在有严重问题时才提及格式或排版
+8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
 9. 禁止虚构简历中不存在的业务背景
 10. 严禁输出任何JSON之外的文字
 

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>面试进阶套餐 - 面吧 | 助力Offer的升级计划</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
     <link rel="icon" href="/static/mianbar.png" type="image/png">
     <style>
         * {
@@ -1157,29 +1158,6 @@
                 </div>
             </div>
             <div class="pricing-grid">
-                <!-- 测试商品 -->
-                <div class="pricing-card" data-product-id="test_01" data-type="times" data-price="0.1" data-times="1" data-max-duration="60">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试商品</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次复盘 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长60分钟</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <!-- 快速复盘 -->
                 <div class="pricing-card" data-product-id="single_30min" data-type="times" data-price="6.9" data-times="1" data-max-duration="30">
                     <div class="package-name">快速复盘</div>
@@ -1362,31 +1340,6 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <!-- 测试模拟体验 -->
-                <div class="pricing-card" data-product-id="test_mock_single" data-type="mock" data-price="0.1" data-times="1">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试模拟体验</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次模拟 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
                     <div class="popular-badge">🔥 高性价比 · 限时热卖</div>
                     <div class="package-name">进阶5次模拟</div>
@@ -1487,34 +1440,6 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <!-- 测试初试锋芒 -->
-                <div class="pricing-card" data-product-id="test_bundle_1" data-type="bundle" data-price="0.1" data-review-times="1" data-mock-times="1">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试初试锋芒</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次复盘 + 1次模拟 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
                     <div class="package-name">实力进阶</div>
@@ -1590,29 +1515,6 @@
                 </div>
             </div>
             <div class="pricing-grid">
-                <!-- 测试会员 -->
-                <div class="pricing-card" data-product-id="test_membership" data-type="membership" data-price="0.1">
-                    <div style="position: absolute; top: -8px; right: -8px; background: #ff6b6b; color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; transform: rotate(15deg);">🧪 测试商品</div>
-                    <div class="package-name">🔧 测试会员</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">30天有效 · 每日复盘1次+模拟1次（与月卡权益一致）</div>
-                    <div class="unit-price">仅需 0.1 元</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <button class="btn-buy" onclick="buyPackage(this)">🧪 测试购买</button>
-                </div>
                 <!-- 月度会员 -->
                 <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="79.9">
                     <div class="package-name">面侠·月卡</div>
@@ -2336,11 +2238,9 @@
             { name: "精选5次复盘" },
             { name: "尊享10次复盘" },
             { name: "模拟体验" },
-            { name: "测试模拟体验" },
             { name: "进阶5次模拟" },
             { name: "精英10次模拟" },
             { name: "初试锋芒组合包" },
-            { name: "测试初试锋芒组合包" },
             { name: "实力进阶组合包" },
             { name: "王者之路组合包" },
             { name: "面侠·月卡" },

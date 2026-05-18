@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>意见反馈 - 面吧</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
     <link rel="icon" href="/static/mianbar.png" type="image/png">
     <style>
         * {
@@ -282,14 +283,10 @@
             color: #555;
             font-size: 14px;
             line-height: 1.55;
-            flex: 1;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
             margin-bottom: 12px;
             width: 100%;
             text-align: left;
+            word-break: break-word;
         }
         .admin-reply {
             background: linear-gradient(135deg, #fff8f0, #fff5e6);
@@ -313,25 +310,6 @@
             font-size: 12px;
             color: #666;
             line-height: 1.5;
-        }
-        .reply-time {
-            font-size: 10px;
-            color: #aaa;
-            margin-top: 4px;
-            text-align: right;
-        }
-        .feedback-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 8px;
-            padding-top: 10px;
-            border-top: 1px solid #f0f0f0;
-        }
-        .feedback-time {
-            font-size: 11px;
-            color: #bbb;
         }
         .empty-state {
             text-align: center;
@@ -1276,7 +1254,6 @@
                     <div class="admin-reply">
                         <div class="reply-label">✨ 作者回复</div>
                         <div class="reply-text">${escapeHtml(item.admin_reply)}</div>
-                        <div class="reply-time">${formatDate(item.admin_reply_at)}</div>
                     </div>
                 ` : '';
 
@@ -1298,9 +1275,6 @@
                         <div class="feedback-content">${escapeHtml(item.content)}</div>
                         ${adminReplyHtml}
                         ${replyBtnHtml}
-                        <div class="feedback-footer">
-                            <span class="feedback-time">${formatDate(item.created_at)}</span>
-                        </div>
                     </div>
                 `;
             }).join('');
@@ -1746,7 +1720,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            <p>© 2025 面吧 版权所有 | 让每一次面试都有回响</p>
         </div>
     </div>
 </footer>

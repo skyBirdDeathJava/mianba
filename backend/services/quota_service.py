@@ -670,6 +670,13 @@ def get_user_max_review_duration(user_id: str) -> int:
                               condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                               condition_values=[user_id, "review", "basic", now])
         if basic_items:
+            max_duration = 0
+            for rec in basic_items:
+                dur = rec.get("max_duration")
+                if dur:
+                    max_duration = max(max_duration, dur)
+            if max_duration > 0:
+                return max_duration
             return 30
     
     return 0
@@ -678,12 +685,13 @@ def get_user_max_mock_duration(user_id: str, level: str = None) -> int:
     """根据实际消耗的配额等级返回模拟面试时长限制
     - membership: 不限时
     - premium: 不限时
-    - basic: 30分钟
+    - basic: 根据 max_duration 值，None 为不限时
     """
     if level:
         if level == "basic":
-            return 30
-        return 0
+            pass
+        else:
+            return 0
 
     m = get_user_membership(user_id)
     if m.get("plan_id"):
@@ -712,6 +720,14 @@ def get_user_max_mock_duration(user_id: str, level: str = None) -> int:
                               condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                               condition_values=[user_id, "mock", "basic", now])
         if basic_items:
+            max_duration = 0
+            for rec in basic_items:
+                dur = rec.get("max_duration")
+                if dur is None:
+                    return 0
+                max_duration = max(max_duration, dur)
+            if max_duration > 0:
+                return max_duration
             return 30
 
     return 0
@@ -853,11 +869,11 @@ def get_user_quota_items(user_id: str):
                 if not product_name:
                     if source == "register":
                         if quota_type == "review":
-                            product_name = "注册赠送 快速复盘"
+                            product_name = "🎁 注册赠送 深度复盘"
                         elif quota_type == "resume_eval":
-                            product_name = "注册赠送 简历评估"
+                            product_name = "🎁 注册赠送 简历评估"
                         else:
-                            product_name = "注册赠送 标准模拟"
+                            product_name = "🎁 注册赠送 深度模拟"
                     elif source == "invite":
                         if quota_type == "review":
                             product_name = "邀请奖励 快速复盘"
@@ -912,20 +928,22 @@ def get_user_quota_items(user_id: str):
         for pkg in package_map.values():
             max_dur = pkg["max_duration"]
             duration_text = ""
-            if pkg["level"] == "basic":
-                if pkg["review_times"] > 0 and pkg["mock_times"] > 0:
-                    duration_text = "⏱️ 录音时长最长30分钟/次   ⏰ 模拟时长最长30分钟/次"
-                elif pkg["review_times"] > 0:
-                    duration_text = "⏱️ 录音时长最长30分钟/次"
-                elif pkg["mock_times"] > 0:
-                    duration_text = "⏰ 模拟时长最长30分钟/次"
-            else:
-                if pkg["review_times"] > 0 and pkg["mock_times"] > 0:
-                    duration_text = f"⏱️ 录音时长最长{max_dur if max_dur else 90}分钟/次   ⏰ 模拟时长不限"
-                elif pkg["review_times"] > 0:
-                    duration_text = f"⏱️ 录音时长最长{max_dur if max_dur else 90}分钟/次"
-                elif pkg["mock_times"] > 0:
-                    duration_text = "⏰ 模拟时长不限"
+            if pkg["review_times"] > 0:
+                if max_dur:
+                    duration_text += f"⏱️ 录音时长最长{max_dur}分钟/次"
+                else:
+                    duration_text += "⏱️ 录音时长最长30分钟/次"
+            if pkg["mock_times"] > 0:
+                if duration_text:
+                    duration_text += "   "
+                if max_dur is None:
+                    duration_text += "⏰ 模拟时长不限"
+                elif pkg.get("source") == "register":
+                    duration_text += "⏰ 模拟时长不限"
+                else:
+                    duration_text += "⏰ 模拟时长最长30分钟/次"
+            if not duration_text and pkg["resume_eval_times"] > 0:
+                duration_text = "⏱️ 每次评估时长不限"
             
             badges = []
             

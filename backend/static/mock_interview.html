@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>真实场景模拟面试 - 面吧</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
     <link rel="icon" href="/static/mianbar.png" type="image/png">
+    <link rel="preload" href="/static/mock_interview_room.png" as="image">
     <!-- vConsole 仅在开发环境使用
     <!-- <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
     <!-- <script>
@@ -1336,8 +1338,11 @@
                     }
                     isOpeningSpoken = true;
                     readyBtn.disabled = false;
-                } else { showToast(data.detail || '创建模拟面试失败'); }
-            } catch (e) { console.error(e); showToast('创建面试会话失败'); }
+                } else { showToast(data.detail || '创建模拟面试失败，已扣除的次数将在10分钟内自动退还'); }
+            } catch (e) { 
+                console.error(e); 
+                showToast('系统繁忙，创建面试会话失败，已扣除的次数将在10分钟内自动退还'); 
+            }
         }
 
         // ========== 流式 TTS：边收边播 ==========
@@ -3287,9 +3292,6 @@
             function restoreNavbar() {
                 try { document.querySelector('.navbar').style.display = ''; } catch(e) {}
                 try { document.querySelector('.site-footer').style.display = ''; } catch(e) {}
-                try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
-                try { document.querySelector('.container').style.padding = ''; } catch(e) {}
-                try { document.querySelectorAll('.card').forEach(el => { el.style.borderRadius = ''; el.style.minHeight = ''; el.style.boxShadow = ''; }); } catch(e) {}
             }
 
             document.addEventListener('fullscreenchange', () => {
