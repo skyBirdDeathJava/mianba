@@ -1252,7 +1252,7 @@
     
     .footer-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 40px;
         margin-bottom: 40px;
     }
@@ -1676,7 +1676,7 @@
         <div class="feature-card" id="shareCard" data-aos="fade-up" data-aos-delay="300">
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
-            <p>邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
+            <p>邀请好友注册，你获1次复盘+10面豆，好友获2次复盘+2次AI模拟面试+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
         </div>
     </div>
 
@@ -1788,14 +1788,8 @@
                     <ul>
                         <li><a href="/help.html">帮助中心</a></li>
                         <li><a href="/feedback.html">意见反馈</a></li>
-                    </ul>
-                </div>
-
-                <!-- 实用工具 -->
-                <div class="footer-col">
-                    <h4>实用工具</h4>
-                    <ul>
-                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                        <li><a href="/privacy.html">隐私政策</a></li>
+                        <li><a href="/terms.html">用户协议</a></li>
                     </ul>
                 </div>
 
@@ -1884,7 +1878,7 @@
                             📋
                         </button>
                     </div>
-                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆，邀请无上限，福利无上限！</p>
+                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，你获1次复盘+10面豆，好友获2次复盘+2次AI模拟面试+2次简历评估+10面豆，邀请无上限，福利无上限！</p>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1922,6 +1916,12 @@
                     <div class="input-group">
                         <label>邀请码（可选）</label>
                         <input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～">
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0;">
+                        <input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+                        <label for="codeLoginAgreeCheckbox" style="font-size: 13px; color: #666; cursor: pointer; line-height: 1.5;">
+                            我已阅读并同意 <a href="/privacy.html" target="_blank" style="color: #667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color: #667eea;">《用户协议》</a>
+                        </label>
                     </div>
                     <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
                     <div class="switch-text" style="font-size: 12px; color: #999; margin-top: 12px;">
@@ -1969,6 +1969,12 @@
                     <div class="input-group">
                         <label>邀请码（可选）</label>
                         <input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～">
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0;">
+                        <input type="checkbox" id="agreeCheckbox" style="margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+                        <label for="agreeCheckbox" style="font-size: 13px; color: #666; cursor: pointer; line-height: 1.5;">
+                            我已阅读并同意 <a href="/privacy.html" target="_blank" style="color: #667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color: #667eea;">《用户协议》</a>
+                        </label>
                     </div>
                     <button class="submit-btn" id="registerBtn">注册</button>
                     <div class="switch-text">
@@ -2163,6 +2169,10 @@
                 showInfo('请填写手机号和验证码');
                 return;
             }
+            if (!document.getElementById('codeLoginAgreeCheckbox').checked) {
+                showInfo('请先阅读并同意隐私政策和用户协议');
+                return;
+            }
             try {
                 const res = await fetch('/api/login_by_phone', {
                     method: 'POST',
@@ -2226,6 +2236,10 @@
             }
             if (password.length < 6) {
                 showInfo('密码至少6位');
+                return;
+            }
+            if (!document.getElementById('agreeCheckbox').checked) {
+                showInfo('请先阅读并同意隐私政策和用户协议');
                 return;
             }
             try {
@@ -2926,6 +2940,14 @@ ${url}
             if (urlParams.get('expired') === '1') {
                 showInfo('身份已过期，请重新登录');
                 setTimeout(openAuthModal, 600);
+                window.history.replaceState({}, '', '/home.html');
+            }
+            if (urlParams.get('login') === '1') {
+                var msg = urlParams.get('msg');
+                if (msg) {
+                    setTimeout(function() { showInfo(msg); }, 300);
+                }
+                setTimeout(openAuthModal, 800);
                 window.history.replaceState({}, '', '/home.html');
             }
 
