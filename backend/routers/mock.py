@@ -10,7 +10,7 @@ from services.mock_service import (
     check_session_time_expired
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
+from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
@@ -40,10 +40,13 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
     loop = asyncio.get_event_loop()
 
     # 先扣减配额，后续失败则退还
-    success, level = await loop.run_in_executor(None, check_and_deduct_mock_with_level, user["user_id"])
+    success, level, max_duration = await loop.run_in_executor(None, check_and_deduct_mock_with_level, user["user_id"])
     if not success:
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
     benefit_type = level if level else "basic"
+
+    if max_duration is None:
+        max_duration = 0
 
     # 创建 pending_op 兜底记录：配额已扣，若后续流程中断则定时任务自动退款
     pending_op_id = await loop.run_in_executor(None, create_pending_op,
@@ -78,7 +81,6 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
         original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-        max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"], level)
         session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
         previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
         # 流程正常完成，清除 pending_op

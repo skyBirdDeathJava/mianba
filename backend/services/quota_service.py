@@ -239,7 +239,7 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
             return True
 
 def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, premium_first: bool = False, duration_desc: bool = False) -> tuple:
-    """返回 (success, level)，顺序：basic → premium
+    """返回 (success, level, max_duration)，顺序：basic → premium
 
     premium_first=True 时先扣 premium 再扣 basic（用于模拟面试）
     duration_desc=True 时同级别内 max_duration 降序（长的优先，用于模拟面试）
@@ -251,6 +251,7 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
             now = datetime.now()
             remaining = amount
             used_level = None
+            used_max_duration = None
             
             first_level, second_level = ("premium", "basic") if premium_first else ("basic", "premium")
             
@@ -274,6 +275,8 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                 update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
                 remaining -= deduct
                 used_level = first_level
+                if used_max_duration is None:
+                    used_max_duration = rec_max_dur
             
             # 2. 再扣第二优先级
             if remaining > 0:
@@ -297,13 +300,15 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                     remaining -= deduct
                     if used_level is None:
                         used_level = second_level
+                    if used_max_duration is None:
+                        used_max_duration = rec_max_dur
             
             if remaining > 0:
-                return False, None
+                return False, None, None
             
             clear_quota_caches(user_id)
             update_total_quotas(user_id)
-            return True, used_level
+            return True, used_level, used_max_duration
 
 def has_quota(user_id: str, quota_type: str) -> bool:
     """检查是否有可用配额（不扣减）"""
@@ -489,7 +494,7 @@ def check_and_deduct_review(user_id: str, duration_min: int = None) -> bool:
     return consume_membership_quota(user_id, "review")
 
 def check_and_deduct_review_with_level(user_id: str, duration_min: int = None) -> tuple:
-    success, level = deduct_quota_with_level(user_id, "review", 1, duration_min=duration_min)
+    success, level, _ = deduct_quota_with_level(user_id, "review", 1, duration_min=duration_min)
     if success:
         return True, level
     if consume_membership_quota(user_id, "review"):
@@ -600,13 +605,13 @@ def check_and_deduct_mock(user_id: str) -> bool:
         return deduct_quota(user_id, "mock", 1, duration_desc=True)
 
 def check_and_deduct_mock_with_level(user_id: str) -> tuple:
-    """返回 (success, level)，模拟面试顺序：会员日额度 → premium（不限时优先）→ basic"""
+    """返回 (success, level, max_duration)，模拟面试顺序：会员日额度 → premium（不限时优先）→ basic"""
     if consume_membership_quota(user_id, "mock"):
-        return True, "membership"
-    success, level = deduct_quota_with_level(user_id, "mock", 1, premium_first=True, duration_desc=True)
+        return True, "membership", None
+    success, level, max_duration = deduct_quota_with_level(user_id, "mock", 1, premium_first=True, duration_desc=True)
     if success:
-        return True, level
-    return False, None
+        return True, level, max_duration
+    return False, None, None
 
 def check_and_deduct_resume_eval(user_id: str) -> bool:
     return deduct_quota(user_id, "resume_eval", 1)
