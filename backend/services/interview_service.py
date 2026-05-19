@@ -42,8 +42,13 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = N
         worker_vad_model = load_silero_vad(onnx=True)
         wav_list = process_vad(wav, worker_vad_model, segment_threshold_s=300)
         print(f"[INFO] VAD done, segments: {len(wav_list)}")
+        del worker_vad_model
     else:
         wav_list = [(0, len(wav), wav)]
+
+    del wav
+    import gc
+    gc.collect()
 
     tmp_dir = tempfile.mkdtemp(prefix="qwen3_asr_")
     wav_name = os.path.basename(file_path)
@@ -54,6 +59,9 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = N
             wav_path = os.path.join(tmp_dir, f"{wav_name}_{idx}.wav")
             save_audio_file(wav_data, wav_path)
             wav_path_list.append(wav_path)
+
+        del wav_list
+        gc.collect()
 
         if num_threads is None:
             num_threads = 4
@@ -69,6 +77,9 @@ def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = N
                 language, recog_text = future.result()
                 results.append((idx, recog_text))
                 languages.append(language)
+                completed_path = wav_path_list[idx]
+                if os.path.exists(completed_path):
+                    os.remove(completed_path)
 
         results.sort(key=lambda x: x[0])
         full_text = " ".join(text for _, text in results)

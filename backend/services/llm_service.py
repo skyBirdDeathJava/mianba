@@ -193,8 +193,8 @@ def build_analysis_prompt(
     dialogue_text = clean_asr_text(dialogue_text)
     return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[对话] {dialogue_text}"
 
-CHUNK_SIZE = 15000
-CHUNK_OVERLAP = 2000
+CHUNK_SIZE = 8000
+CHUNK_OVERLAP = 3000
 
 def split_dialogue_chunks(dialogue_text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list:
     if len(dialogue_text) <= chunk_size:
@@ -219,38 +219,66 @@ async def extract_qa_from_chunk(chunk: str, chunk_idx: int, total_chunks: int) -
     prompt = f"[对话片段 {chunk_idx+1}/{total_chunks}] {chunk}"
     if not deepseek_v4_client:
         raise HTTPException(500, "DeepSeek V4 客户端未初始化")
-    for attempt in range(3):
-        try:
-            response = await deepseek_v4_client.chat.completions.create(
-                model=DEEPSEEK_V4_MODEL,
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_ONLY},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0,
-                max_tokens=32000,
-            )
-            content = response.choices[0].message.content or ""
-            finish_reason = response.choices[0].finish_reason
-            if finish_reason == "length":
-                print(f"[CHUNK {chunk_idx+1}/{total_chunks}] WARN: response truncated (finish_reason=length)")
-            json_str = extract_json_from_text(content)
-            result = json.loads(json_str) if json_str else {}
-            print(f"[CHUNK {chunk_idx+1}/{total_chunks}] extracted {len(result.get('qa_pairs', []))} QA pairs")
-            return result
-        except Exception as e:
-            print(f"[CHUNK {chunk_idx+1}/{total_chunks}] attempt {attempt+1} failed: {e}")
-            if attempt == 2:
-                return {"speaker_roles": {}, "qa_pairs": []}
-            import asyncio
-            await asyncio.sleep(2)
+
+    all_extracted = []
+    merged_roles = {}
+    continuation_prompt = None
+
+    for round_idx in range(3):
+        for attempt in range(3):
+            try:
+                user_msg = continuation_prompt if continuation_prompt else prompt
+                response = await deepseek_v4_client.chat.completions.create(
+                    model=DEEPSEEK_V4_MODEL,
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_ONLY},
+                        {"role": "user", "content": user_msg}
+                    ],
+                    temperature=0,
+                    max_tokens=32000,
+                )
+                content = response.choices[0].message.content or ""
+                finish_reason = response.choices[0].finish_reason
+                json_str = extract_json_from_text(content)
+                result = json.loads(json_str) if json_str else {}
+                round_pairs = result.get("qa_pairs", [])
+                round_roles = result.get("speaker_roles", {})
+
+                merged_roles.update(round_roles)
+                all_extracted.extend(round_pairs)
+
+                print(f"[CHUNK {chunk_idx+1}/{total_chunks}] round {round_idx+1}: extracted {len(round_pairs)} pairs, finish_reason={finish_reason}")
+
+                if finish_reason != "length" or not round_pairs:
+                    return {"speaker_roles": merged_roles, "qa_pairs": all_extracted}
+
+                extracted_questions = [p.get("question", {}).get("text", "")[:50] for p in all_extracted if p.get("question", {}).get("text")]
+                continuation_prompt = f"""[对话片段 {chunk_idx+1}/{total_chunks} - 续取] 
+之前已提取了以下问题（请勿重复提取）：
+{chr(10).join(f'- {q}' for q in extracted_questions)}
+
+请继续从原文中提取剩余的问答对，只输出尚未提取的部分。
+格式要求与之前相同：{{"speaker_roles":{{...}},"qa_pairs":[...]}}
+如果已无剩余问答对，返回空列表：{{"speaker_roles":{{}},"qa_pairs":[]}}
+
+原文：
+{chunk}"""
+                break
+            except Exception as e:
+                print(f"[CHUNK {chunk_idx+1}/{total_chunks}] attempt {attempt+1} failed: {e}")
+                if attempt == 2:
+                    return {"speaker_roles": merged_roles, "qa_pairs": all_extracted}
+                import asyncio
+                await asyncio.sleep(2)
+
+    return {"speaker_roles": merged_roles, "qa_pairs": all_extracted}
 
 def deduplicate_qa_pairs(all_pairs: list) -> list:
     import re
     def normalize(text):
         text = re.sub(r'[，。、！？；：""''…—\s]', '', text)
         text = text.replace('嗯', '').replace('啊', '').replace('那个', '').replace('就是', '')
-        return text[:60]
+        return text
 
     seen = set()
     deduped = []
@@ -318,7 +346,7 @@ optimized_answer包含三段，用\\n\\n换行分隔：
             json_str = extract_json_from_text(result_str)
             scored = json.loads(json_str) if json_str else {}
             scored_pairs = scored.get("qa_pairs", [])
-            if len(scored_pairs) >= len(qa_pairs) * 0.8:
+            if len(scored_pairs) >= len(qa_pairs) * 0.95:
                 scored["speaker_roles"] = merged_roles
                 print(f"[CHUNKED ANALYSIS] scored {len(scored_pairs)}/{len(qa_pairs)} pairs")
                 return scored
