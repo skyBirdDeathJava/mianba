@@ -2,7 +2,7 @@ import os
 import uuid
 from datetime import datetime
 import oss2
-from config import OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET, OSS_ENDPOINT
+from config import OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET, OSS_ENDPOINT, OSS_ACCEL_ENDPOINT
 
 def get_oss_bucket():
     auth = oss2.Auth(OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET)
@@ -46,9 +46,10 @@ def generate_presigned_url(object_key, expires=3600):
         return None
 
 def generate_presigned_upload_url(object_key, expires=3600, content_type=None):
-    """生成客户端直传 OSS 的 presigned PUT URL"""
+    """生成客户端直传 OSS 的 presigned PUT URL（使用加速域名）"""
     try:
-        bucket = get_oss_bucket()
+        auth = oss2.Auth(OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET)
+        bucket = oss2.Bucket(auth, OSS_ACCEL_ENDPOINT, OSS_BUCKET)
         headers = {}
         if content_type:
             headers['Content-Type'] = content_type
