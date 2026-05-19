@@ -153,6 +153,13 @@ def process_payment_callback(params: dict, raw_query_string: str = None):
         print(f"[ERROR] Order not found: {order_id}")
         return {"success": False, "message": "订单不存在"}
     
+    if money is not None:
+        callback_amount = float(money)
+        order_amount = float(order.get("amount", 0))
+        if abs(callback_amount - order_amount) > 0.01:
+            print(f"[ERROR] Amount mismatch: callback={callback_amount}, order={order_amount}, order_id={order_id}")
+            return {"success": False, "message": "金额不一致"}
+    
     # 原子化幂等检查：只有 status='pending' 的订单才能被更新为 'paid'
     # 如果影响行数为0，说明已被其他并发回调处理，无需重复发放
     with get_db() as conn:

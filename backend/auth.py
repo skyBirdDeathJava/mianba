@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 from datetime import datetime, timedelta
 from jose import jwt, JWTError
 from fastapi import HTTPException, Header
@@ -11,10 +12,13 @@ def get_mysql_conn():
     return pymysql.connect(**MYSQL_CONFIG)
 
 def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+    return hmac.new(SECRET_KEY.encode('utf-8'), password.encode('utf-8'), hashlib.sha256).hexdigest()
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return hash_password(plain) == hashed
+    if hmac.compare_digest(hash_password(plain), hashed):
+        return True
+    legacy = hashlib.sha256(plain.encode('utf-8')).hexdigest()
+    return hmac.compare_digest(legacy, hashed)
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()

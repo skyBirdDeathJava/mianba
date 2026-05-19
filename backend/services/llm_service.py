@@ -47,6 +47,8 @@ optimized_answer包含三段，用\n\n换行分隔：
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。非常重要的是：优先完整提取所有问答对,宁多勿漏，面试官说的每一句提问/指令都要提取为一个QA对。反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer，按同样规则评分，score单独计算"""
 
+SYSTEM_PROMPT_RESUME = "你是资深HR和简历优化专家。仅输出JSON，无多余文字。严格按照用户指令中的评分标准和输出格式执行分析。"
+
 SYSTEM_PROMPT_EXTRACT_FULL = """你是资深面试专家。仅输出JSON，无多余文字。
 
 你的唯一任务是：从完整面试对话文本中提取所有问答对。不要评分，不要写参考回答，不要写summary。
@@ -128,20 +130,20 @@ async def call_doubao_llm_async(prompt: str) -> str:
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, call_doubao_llm, prompt)
 
-def call_deepseek_llm(prompt: str) -> str:
+def call_deepseek_llm(prompt: str, system_prompt: str = SYSTEM_PROMPT_WITH_RULES) -> str:
     """调用 deepseek-v4-flash（通过阿里云百炼），作为备用长文本模型"""
     if not qwen_client:
         raise HTTPException(500, "DeepSeek 客户端未初始化（依赖阿里云百炼）")
-    get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
+    get_cached_system_prompt(system_prompt)
     response = qwen_client.chat.completions.create(
         model="deepseek-v4-flash",
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt}
         ],
-        temperature=0,
         max_tokens=50000,
-        stop=["\n\n\n"]
+        response_format={"type": "json_object"},
+        extra_body={"thinking": {"type": "disabled"}},
     )
     result_text = response.choices[0].message.content
     finish_reason = response.choices[0].finish_reason
@@ -149,30 +151,30 @@ def call_deepseek_llm(prompt: str) -> str:
         print(f"[WARN] DeepSeek DashScope response truncated (finish_reason=length), response_len={len(result_text)}")
     return result_text
 
-async def call_deepseek_llm_async(prompt: str) -> str:
+async def call_deepseek_llm_async(prompt: str, system_prompt: str = SYSTEM_PROMPT_WITH_RULES) -> str:
     """异步版本，不阻塞事件循环"""
     import asyncio
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, call_deepseek_llm, prompt)
+    return await loop.run_in_executor(None, lambda: call_deepseek_llm(prompt, system_prompt=system_prompt))
 
-async def call_deepseek_v4_flash(prompt: str) -> str:
+async def call_deepseek_v4_flash(prompt: str, system_prompt: str = SYSTEM_PROMPT_WITH_RULES) -> str:
     """调用 DeepSeek V4 Flash 官方API，异步响应
-    使用 AsyncOpenAI 客户端，max_tokens=48000
+    使用 AsyncOpenAI 客户端，max_tokens=50000
     """
     if not deepseek_v4_client:
         print("[WARN] DeepSeek V4 client not initialized, falling back to Ark SDK")
-        return await call_deepseek_llm_async(prompt)
+        return await call_deepseek_llm_async(prompt, system_prompt=system_prompt)
     try:
-        get_cached_system_prompt(SYSTEM_PROMPT_WITH_RULES)
+        get_cached_system_prompt(system_prompt)
         response = await deepseek_v4_client.chat.completions.create(
             model=DEEPSEEK_V4_MODEL,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT_WITH_RULES},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0,
             max_tokens=50000,
-            stop=["\n\n\n"]
+            response_format={"type": "json_object"},
+            extra_body={"thinking": {"type": "disabled"}},
         )
         full_content = response.choices[0].message.content or ""
         if not full_content:
@@ -182,7 +184,7 @@ async def call_deepseek_v4_flash(prompt: str) -> str:
         raise
     except Exception as e:
         print(f"[ERROR] DeepSeek V4 Flash call failed: {e}, falling back to Ark SDK")
-        return await call_deepseek_llm_async(prompt)
+        return await call_deepseek_llm_async(prompt, system_prompt=system_prompt)
 
 def call_qwen_long(prompt: str) -> str:
     if not qwen_client:
@@ -250,8 +252,9 @@ async def extract_qa_from_chunk(chunk: str, chunk_idx: int, total_chunks: int) -
                         {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_ONLY},
                         {"role": "user", "content": user_msg}
                     ],
-                    temperature=0,
                     max_tokens=32000,
+                    response_format={"type": "json_object"},
+                    extra_body={"thinking": {"type": "disabled"}},
                 )
                 content = response.choices[0].message.content or ""
                 finish_reason = response.choices[0].finish_reason
@@ -328,8 +331,9 @@ async def analyze_dialogue_chunked(dialogue_text: str, resume_text: str = "", pr
                     {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_FULL},
                     {"role": "user", "content": f"[完整对话] {dialogue_text}"}
                 ],
-                temperature=0,
                 max_tokens=50000,
+                response_format={"type": "json_object"},
+                extra_body={"thinking": {"type": "disabled"}},
             )
             content = response.choices[0].message.content or ""
             finish_reason = response.choices[0].finish_reason
@@ -437,9 +441,9 @@ async def call_deepseek_v4_flash_for_qa(prompt: str) -> str:
                 {"role": "system", "content": SYSTEM_PROMPT_FOR_MANUAL_QA},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0,
             max_tokens=50000,
-            stop=["\n\n\n"]
+            response_format={"type": "json_object"},
+            extra_body={"thinking": {"type": "disabled"}},
         )
         full_content = response.choices[0].message.content or ""
         if not full_content:

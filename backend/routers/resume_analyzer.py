@@ -5,7 +5,7 @@ import os
 import uuid
 import json
 from datetime import datetime
-from services.llm_service import call_deepseek_v4_flash
+from services.llm_service import call_deepseek_v4_flash, SYSTEM_PROMPT_RESUME
 from utils.helpers import extract_json_from_text, safe_json_loads
 from config import TEMP_DIR
 from auth import get_current_user_optional, get_current_user
@@ -358,7 +358,7 @@ async def analyze_resume(
         prompt = build_resume_analysis_prompt(resume_text, jd_text)
         
         # 调用DeepSeek
-        response_text = await call_deepseek_v4_flash(prompt)
+        response_text = await call_deepseek_v4_flash(prompt, system_prompt=SYSTEM_PROMPT_RESUME)
         
         print(f"[DEBUG] LLM Response: {response_text[:800]}")
         

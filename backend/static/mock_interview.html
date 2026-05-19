@@ -208,7 +208,7 @@
             overflow: hidden;
             box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.1);
             transition: all 0.3s ease;
-            animation: breathe 4s ease-in-out infinite, blink 4s ease-in-out infinite;
+            animation: breathe 4s ease-in-out infinite;
             position: relative;
             z-index: 2;
             pointer-events: none;
@@ -229,7 +229,7 @@
             width: 280px;
             height: 400px;
             border-radius: 20px;
-            animation: speakPulse 0.4s ease-in-out infinite, blink 4s ease-in-out infinite;
+            animation: speakPulse 0.4s ease-in-out infinite;
             box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.1);
         }
         #stepIntro .interviewer-avatar img {
@@ -240,12 +240,7 @@
             0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(255,107,107,0.2); }
             50% { transform: scale(1.02); box-shadow: 0 16px 40px rgba(255,107,107,0.3); }
         }
-        @keyframes blink {
-            0%, 96%, 100% { transform: scaleY(1); }
-            97% { transform: scaleY(0.08); }
-            98% { transform: scaleY(1); }
-        }
-        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite, blink 4s ease-in-out infinite; }
+        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite; }
         @keyframes speakPulse {
             0% { transform: scale(1) scaleY(1); filter: brightness(1); }
             50% { transform: scale(1.08) scaleY(1); filter: brightness(1.05); }
@@ -2301,6 +2296,7 @@
         function startThinkTimer() {
             if (thinkTimerInterval) clearInterval(thinkTimerInterval);
             thinkTimeLeft = 60;
+            _setAvatarExpr('thinking');
             const updateThinkDisplay = () => {
                 const mins = Math.floor(thinkTimeLeft / 60);
                 const secs = thinkTimeLeft % 60;
