@@ -47,6 +47,21 @@ optimized_answer包含三段，用\n\n换行分隔：
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。非常重要的是：优先完整提取所有问答对,宁多勿漏，面试官说的每一句提问/指令都要提取为一个QA对。反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer，按同样规则评分，score单独计算"""
 
+SYSTEM_PROMPT_EXTRACT_ONLY = """你是资深面试专家。仅输出JSON，无多余文字。
+
+你的唯一任务是：从对话文本中完整提取所有问答对。不要评分，不要写参考回答，不要写summary。
+
+规则：
+1.识别说话人角色(面试官/候选人)，输出speaker_roles映射
+2.提取每个面试官提问（含问句、祈使句、指令句如"请介绍"、"说说"、"谈谈"等），以及候选人对应的回答
+3.面试官说的每一句提问/指令都必须提取为一个QA对，宁多勿漏
+4.反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer
+
+JSON格式：
+{"speaker_roles":{},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题原文"},"answer":{"speaker":"说话人1","text":"回答原文"},"answer_type":"candidate"}]}
+
+约束：不换行缩进。忽略语气词(嗯、啊、那个等)。只提取，不评分，不优化。保留问题原文和回答原文，不要省略或概括。"""
+
 # 手动面经/语音输入专用系统提示词（用户已提供结构化 QA 对，无需提取）
 SYSTEM_PROMPT_FOR_MANUAL_QA = """你是资深面试专家。仅输出JSON，无多余文字。
 
@@ -173,6 +188,147 @@ def build_analysis_prompt(
     dialogue_text = clean_asr_text(dialogue_text)
     return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[对话] {dialogue_text}"
 
+CHUNK_SIZE = 8000
+CHUNK_OVERLAP = 500
+
+def split_dialogue_chunks(dialogue_text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list:
+    if len(dialogue_text) <= chunk_size:
+        return [dialogue_text]
+    chunks = []
+    start = 0
+    while start < len(dialogue_text):
+        end = start + chunk_size
+        chunk = dialogue_text[start:end]
+        if end < len(dialogue_text):
+            last_newline = chunk.rfind('\n')
+            if last_newline > chunk_size * 0.5:
+                chunk = chunk[:last_newline]
+                end = start + last_newline
+        chunks.append(chunk)
+        if end >= len(dialogue_text):
+            break
+        start = end - overlap
+    return chunks
+
+async def extract_qa_from_chunk(chunk: str, chunk_idx: int, total_chunks: int) -> dict:
+    prompt = f"[对话片段 {chunk_idx+1}/{total_chunks}] {chunk}"
+    if not deepseek_v4_client:
+        raise HTTPException(500, "DeepSeek V4 客户端未初始化")
+    for attempt in range(3):
+        try:
+            response = await deepseek_v4_client.chat.completions.create(
+                model=DEEPSEEK_V4_MODEL,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_ONLY},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=0,
+                max_tokens=32000,
+            )
+            content = response.choices[0].message.content or ""
+            finish_reason = response.choices[0].finish_reason
+            if finish_reason == "length":
+                print(f"[CHUNK {chunk_idx+1}/{total_chunks}] WARN: response truncated (finish_reason=length)")
+            json_str = extract_json_from_text(content)
+            result = json.loads(json_str) if json_str else {}
+            print(f"[CHUNK {chunk_idx+1}/{total_chunks}] extracted {len(result.get('qa_pairs', []))} QA pairs")
+            return result
+        except Exception as e:
+            print(f"[CHUNK {chunk_idx+1}/{total_chunks}] attempt {attempt+1} failed: {e}")
+            if attempt == 2:
+                return {"speaker_roles": {}, "qa_pairs": []}
+            import asyncio
+            await asyncio.sleep(2)
+
+def deduplicate_qa_pairs(all_pairs: list) -> list:
+    seen = set()
+    deduped = []
+    for pair in all_pairs:
+        q_text = pair.get("question", {}).get("text", "").strip()[:80]
+        if not q_text or q_text in seen:
+            continue
+        seen.add(q_text)
+        deduped.append(pair)
+    return deduped
+
+async def analyze_dialogue_chunked(dialogue_text: str, resume_text: str = "", project_text: str = "") -> dict:
+    dialogue_text = clean_asr_text(dialogue_text)
+    chunks = split_dialogue_chunks(dialogue_text)
+    print(f"[CHUNKED ANALYSIS] text_len={len(dialogue_text)}, chunks={len(chunks)}")
+
+    if len(chunks) == 1:
+        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
+        result_str = await call_deepseek_v4_flash(prompt)
+        json_str = extract_json_from_text(result_str)
+        return json.loads(json_str) if json_str else {}
+
+    import asyncio
+    tasks = [extract_qa_from_chunk(chunk, i, len(chunks)) for i, chunk in enumerate(chunks)]
+    chunk_results = await asyncio.gather(*tasks)
+
+    all_qa_pairs = []
+    merged_roles = {}
+    for result in chunk_results:
+        merged_roles.update(result.get("speaker_roles", {}))
+        all_qa_pairs.extend(result.get("qa_pairs", []))
+
+    qa_pairs = deduplicate_qa_pairs(all_qa_pairs)
+    print(f"[CHUNKED ANALYSIS] total extracted={len(all_qa_pairs)}, after dedup={len(qa_pairs)}")
+
+    if not qa_pairs:
+        return {"speaker_roles": merged_roles, "qa_pairs": [], "summary": {"strengths": [], "improvements": []}}
+
+    scoring_prompt = f"""[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}
+
+以下是从面试对话中提取的{len(qa_pairs)}个问答对，请对每个问答对进行评分和优化。
+
+先构思参考回答，对比候选人原回答评分(0-100)：要点覆盖70分(全63-70/多49-62/半35-48/少0-34)+逻辑表达30分(优25-30/中17-24/差8-16/乱0-7)。
+
+JSON格式：
+{{"qa_pairs":[{{"question":{{"speaker":"面试官","text":"问题"}},"answer":{{"speaker":"候选人","text":"回答"}},"answer_type":"candidate","score":85,"optimized_answer":"【专家评价】...\\n\\n【回答思路】...\\n\\n【参考回答】..."}}],"summary":{{"strengths":[],"improvements":[]}}}}
+
+optimized_answer包含三段，用\\n\\n换行分隔：
+【专家评价】评原回答优缺点，指出与参考回答的差距。
+【回答思路】分点罗列回答思路，150字以内。
+【参考回答】结合用户背景的口语回答，用户可一字不改直接使用。说人话，像聊天，别像念简历，表达有逻辑性和连贯性。简单问题简短精炼，复杂问题(原回答超过100字视为复杂)展开讲清楚——说说出为什么那样做、怎么做的、遇到了什么、结果怎样。禁用数字序号和"第一第二"这类结构词，开头"好的面试官..."自然引出即可。能一句话说清楚的，别用三句。技术名词后可以带一句白话解释，确保面试官听懂。
+
+约束：不换行缩进。忽略语气词。必须对每个qa_pair都评分和优化，不要遗漏。
+
+[问答对数据]
+{json.dumps(qa_pairs, ensure_ascii=False)}"""
+
+    for attempt in range(3):
+        try:
+            result_str = await call_deepseek_v4_flash(scoring_prompt)
+            json_str = extract_json_from_text(result_str)
+            scored = json.loads(json_str) if json_str else {}
+            scored_pairs = scored.get("qa_pairs", [])
+            if len(scored_pairs) >= len(qa_pairs) * 0.8:
+                scored["speaker_roles"] = merged_roles
+                print(f"[CHUNKED ANALYSIS] scored {len(scored_pairs)}/{len(qa_pairs)} pairs")
+                return scored
+            print(f"[CHUNKED ANALYSIS] scoring incomplete {len(scored_pairs)}/{len(qa_pairs)}, retrying...")
+        except Exception as e:
+            print(f"[CHUNKED ANALYSIS] scoring attempt {attempt+1} failed: {e}")
+            if attempt < 2:
+                await asyncio.sleep(2)
+
+    final_pairs = []
+    scored_list = scored.get("qa_pairs", []) if 'scored' in dir() else []
+    scored_map = {}
+    for sp in scored_list:
+        sq = sp.get("question", {}).get("text", "").strip()[:80]
+        scored_map[sq] = sp
+    for pair in qa_pairs:
+        q_key = pair.get("question", {}).get("text", "").strip()[:80]
+        if q_key in scored_map:
+            final_pairs.append(scored_map[q_key])
+        else:
+            pair["score"] = 50
+            pair["optimized_answer"] = "【专家评价】未能完成评分\n\n【回答思路】请参考面试复盘\n\n【参考回答】请结合自身经验重新组织回答"
+            final_pairs.append(pair)
+    return {"speaker_roles": merged_roles, "qa_pairs": final_pairs, "summary": scored.get("summary", {"strengths": [], "improvements": []})}
+
 def build_qa_analysis_prompt(
     qa_pairs: list,
     resume_text: str = "",
@@ -187,10 +343,10 @@ def build_qa_analysis_prompt(
             q = q.get("text", "")
         if isinstance(a, dict):
             a = a.get("text", "")
-        if len(q) > 200:
-            q = q[:200] + "..."
-        if len(a) > 2000:
-            a = a[:2000] + "..."
+        if len(q) > 100:
+            q = q[:100] + "..."
+        if len(a) > 1000:
+            a = a[:1000] + "..."
         truncated.append({"question": q, "answer": a})
     return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[结构化QA数据]\n{json.dumps(truncated, ensure_ascii=False, indent=2)}"
 

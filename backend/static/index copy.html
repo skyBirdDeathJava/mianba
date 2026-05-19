@@ -2622,10 +2622,10 @@
             item.innerHTML = `
                 <span class="qa-index">Q${index}</span>
                 <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;" maxlength="50">
+                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;" maxlength="100">
                 </div>
                 <div style="display: flex; gap: 8px; align-items: flex-start;">
-                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;" maxlength="500"></textarea>
+                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;" maxlength="1000"></textarea>
                 </div>
                 <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
                 <div class="voice-hint" style="font-size: 11px; color: #999; margin-top: 4px; padding-left: 8px;">💡 手机端可使用键盘语音输入（长按空格键/点击键盘话筒）</div>
@@ -2666,10 +2666,10 @@
             item.innerHTML = `
                 <span class="qa-index">Q${index}</span>
                 <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;" value="${escapeHtml(question)}" maxlength="50">
+                    <input type="text" placeholder="面试问题（必填）" class="question-input" style="flex: 1;" value="${escapeHtml(question)}" maxlength="100">
                 </div>
                 <div style="display: flex; gap: 8px; align-items: flex-start;">
-                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;" maxlength="500">${escapeHtml(answer)}</textarea>
+                    <textarea placeholder="你的回答（选填）" rows="2" class="answer-input" style="flex: 1;" maxlength="1000">${escapeHtml(answer)}</textarea>
                 </div>
                 <button class="remove-qa-btn" onclick="removeQaItem(this)">✕</button>
                 <div class="voice-hint" style="font-size: 11px; color: #999; margin-top: 4px; padding-left: 8px;">💡 手机端可使用键盘语音输入（长按空格键/点击键盘话筒）</div>
