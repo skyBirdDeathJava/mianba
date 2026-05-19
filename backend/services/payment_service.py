@@ -3,7 +3,7 @@ import hashlib
 import requests
 from datetime import datetime
 from database import get_db
-from db_operations import insert, update, get_one
+from db_operations import insert, update, get_one, execute_update
 from config import ZPAY_PID, ZPAY_KEY, ZPAY_NOTIFY_URL, ZPAY_API_URL, ZPAY_TYPE
 from services.quota_service import grant_user_benefits
 from services.product_service import get_product
@@ -153,13 +153,15 @@ def process_payment_callback(params: dict, raw_query_string: str = None):
         print(f"[ERROR] Order not found: {order_id}")
         return {"success": False, "message": "订单不存在"}
     
-    if order["status"] == "paid":
-        print(f"[INFO] Order already paid: {order_id}")
-        return {"success": True}
+    # 原子化幂等检查：只有 status='pending' 的订单才能被更新为 'paid'
+    # 如果影响行数为0，说明已被其他并发回调处理，无需重复发放
+    with get_db() as conn:
+        result = execute_update(conn, "UPDATE orders SET status='paid', updated_at=%s WHERE order_id=%s AND status='pending'", [datetime.now(), order_id])
+        if result == 0:
+            print(f"[INFO] Order already paid (concurrent callback): {order_id}")
+            return {"success": True}
 
-    # 先发放配额，再更新状态（防止发放失败后无法重试）
     quantity = order.get("quantity", 1)
     grant_user_benefits(order["user_id"], order["product_id"], order_id=order_id, quantity=quantity)
-    update_order_status(order_id, "paid")
     print(f"[INFO] Payment processed successfully for order: {order_id}, quantity: {quantity}")
     return {"success": True}

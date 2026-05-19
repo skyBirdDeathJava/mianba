@@ -185,35 +185,17 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
     with _get_user_lock(user_id):
         _clean_expired_items(user_id)
         with get_db() as conn:
-        now = datetime.now()
-        
-        remaining = amount
-        
-        # 1. 先扣减 basic 级别（免费赠送的，如注册/兑换）
-        basic_records = get_all(conn, "user_quota_items",
-                                condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                condition_values=[user_id, quota_type, "basic", now])
-        basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
-        
-        for rec in basic_records:
-            if remaining <= 0:
-                break
-            rec_max_dur = rec.get("max_duration")
-            if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
-                continue
-            deduct = min(rec["remaining"], remaining)
-            new_remaining = rec["remaining"] - deduct
-            update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
-            remaining -= deduct
-        
-        # 2. 如果还有剩余，扣减 premium 级别（购买的次数包），按 max_duration(短→长) 再按过期时间(先过期)
-        if remaining > 0:
-            premium_records = get_all(conn, "user_quota_items",
-                                      condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
-                                      condition_values=[user_id, quota_type, "premium", now])
-            premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+            now = datetime.now()
             
-            for rec in premium_records:
+            remaining = amount
+            
+            # 1. 先扣减 basic 级别（免费赠送的，如注册/兑换）
+            basic_records = get_all(conn, "user_quota_items",
+                                    condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                    condition_values=[user_id, quota_type, "basic", now])
+            basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+            
+            for rec in basic_records:
                 if remaining <= 0:
                     break
                 rec_max_dur = rec.get("max_duration")
@@ -223,13 +205,31 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                 new_remaining = rec["remaining"] - deduct
                 update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
                 remaining -= deduct
-        
-        if remaining > 0:
-            return False
-        
-        clear_quota_caches(user_id)
-        update_total_quotas(user_id)
-        return True
+            
+            # 2. 如果还有剩余，扣减 premium 级别（购买的次数包），按 max_duration(短→长) 再按过期时间(先过期)
+            if remaining > 0:
+                premium_records = get_all(conn, "user_quota_items",
+                                          condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
+                                          condition_values=[user_id, quota_type, "premium", now])
+                premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                
+                for rec in premium_records:
+                    if remaining <= 0:
+                        break
+                    rec_max_dur = rec.get("max_duration")
+                    if duration_min is not None and rec_max_dur is not None and rec_max_dur < duration_min:
+                        continue
+                    deduct = min(rec["remaining"], remaining)
+                    new_remaining = rec["remaining"] - deduct
+                    update(conn, "user_quota_items", {"remaining": new_remaining, "updated_at": datetime.now()}, {"id": rec["id"]})
+                    remaining -= deduct
+            
+            if remaining > 0:
+                return False
+            
+            clear_quota_caches(user_id)
+            update_total_quotas(user_id)
+            return True
 
 def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, premium_first: bool = False) -> tuple:
     """返回 (success, level)，顺序：basic → premium
@@ -884,21 +884,23 @@ def get_user_quota_items(user_id: str):
             if key not in package_map:
                 product_name = None
                 max_duration = rec.get("max_duration")
+                item_level = rec.get("level", "basic")
+                item_source = rec.get("source", "unknown")
                 if product_id:
                     product = get_product(product_id)
                     if product:
                         product_name = product.get("name")
                         if max_duration is None:
                             max_duration = product.get("max_duration")
-                
+
                 if not product_name:
                     if source == "register":
                         if quota_type == "review":
-                            product_name = "🎁 注册赠送 深度复盘"
+                            product_name = "注册赠送 深度复盘"
                         elif quota_type == "resume_eval":
-                            product_name = "🎁 注册赠送 简历评估"
+                            product_name = "注册赠送 简历评估"
                         else:
-                            product_name = "🎁 注册赠送 深度模拟"
+                            product_name = "注册赠送 深度模拟"
                     elif source == "invite":
                         if quota_type == "review":
                             product_name = "邀请奖励 快速复盘"
@@ -913,9 +915,17 @@ def get_user_quota_items(user_id: str):
                             product_name = "兑换 简历评估"
                         else:
                             product_name = "兑换 标准模拟"
+                    elif source == "purchase":
+                        if quota_type == "review":
+                            dur_map = {30: "快速复盘", 45: "标准复盘", 60: "高级复盘", 90: "深度复盘"}
+                            product_name = dur_map.get(max_duration, "复盘")
+                        elif quota_type == "resume_eval":
+                            product_name = "简历评估"
+                        else:
+                            product_name = "标准模拟"
                     else:
                         if quota_type == "review":
-                            product_name = "快速复盘"
+                            product_name = f"{'专业' if item_level == 'premium' else '快速'}复盘"
                         elif quota_type == "resume_eval":
                             product_name = "简历评估"
                         else:
@@ -954,31 +964,27 @@ def get_user_quota_items(user_id: str):
             max_dur = pkg["max_duration"]
             duration_text = ""
             if pkg["review_times"] > 0:
-                if max_dur:
-                    duration_text += f"⏱️ 录音时长最长{max_dur}分钟/次"
-                else:
-                    duration_text += "⏱️ 录音时长最长30分钟/次"
+                dur = max_dur if max_dur is not None else 30
+                duration_text += f"⏱️ 录音时长最长{dur}分钟/次"
             if pkg["mock_times"] > 0:
                 if duration_text:
                     duration_text += "   "
                 if max_dur is None:
                     duration_text += "⏰ 模拟时长不限"
-                elif pkg.get("source") == "register":
-                    duration_text += "⏰ 模拟时长不限"
                 else:
-                    duration_text += "⏰ 模拟时长最长30分钟/次"
+                    duration_text += f"⏰ 模拟时长最长{max_dur}分钟/次"
             if not duration_text and pkg["resume_eval_times"] > 0:
                 duration_text = "⏱️ 每次评估时长不限"
             
             badges = []
             
-            # 只有购买的次数包才展示权益标签，免费/兑换/赠送的不展示
-            if pkg["product_id"]:
-                is_premium = pkg["level"] == "premium"
+            # 只有付费购买的 premium 次数包才展示权益标签，免费/兑换/赠送/会员赠品均不展示
+            is_purchased_premium = pkg["product_id"] and pkg["source"] == "purchase" and pkg["level"] == "premium"
+            if is_purchased_premium:
                 has_review = pkg["review_times"] > 0
                 has_mock = pkg["mock_times"] > 0
                 has_resume = pkg["resume_eval_times"] > 0
-                
+
                 if has_review:
                     badges.append("🎙️ 资深专家复盘")
                     badges.append(f"⏱️ 录音最长{max_dur if max_dur else 30}分钟")
@@ -990,12 +996,11 @@ def get_user_quota_items(user_id: str):
                     badges.append("🎬 面试视频回放")
                 if not has_resume:
                     badges.append("📆 报告永久保存")
-                    if is_premium:
-                        badges.append("✍️ 全文复制")
-                        badges.append("💾 导出PDF")
-                        badges.append("✨ 无水印")
-                        badges.append("🚀 优先处理")
-                
+                    badges.append("✍️ 全文复制")
+                    badges.append("💾 导出PDF")
+                    badges.append("✨ 无水印")
+                    badges.append("🚀 优先处理")
+
                 if has_resume:
                     badges = []
             
