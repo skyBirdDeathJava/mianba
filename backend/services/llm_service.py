@@ -47,6 +47,22 @@ optimized_answer包含三段，用\n\n换行分隔：
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。非常重要的是：优先完整提取所有问答对,宁多勿漏，面试官说的每一句提问/指令都要提取为一个QA对。反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer，按同样规则评分，score单独计算"""
 
+SYSTEM_PROMPT_EXTRACT_FULL = """你是资深面试专家。仅输出JSON，无多余文字。
+
+你的唯一任务是：从完整面试对话文本中提取所有问答对。不要评分，不要写参考回答，不要写summary。
+
+规则：
+1.识别说话人角色(面试官/候选人)，输出speaker_roles映射
+2.提取每个面试官提问（含问句、祈使句、指令句如"请介绍"、"说说"、"谈谈"等），以及候选人对应的回答
+3.面试官说的每一句提问/指令都必须提取为一个QA对，宁多勿漏
+4.反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer
+5.不要跳过任何问答对，宁可多提取也不要遗漏
+
+JSON格式：
+{"speaker_roles":{},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题原文"},"answer":{"speaker":"说话人1","text":"回答原文"},"answer_type":"candidate"}]}
+
+约束：不换行缩进。忽略语气词(嗯、啊、那个等)。只提取，不评分，不优化。保留问题原文和回答原文，不要省略或概括。"""
+
 SYSTEM_PROMPT_EXTRACT_ONLY = """你是资深面试专家。仅输出JSON，无多余文字。
 
 你的唯一任务是：从对话文本中完整提取所有问答对。不要评分，不要写参考回答，不要写summary。
@@ -296,27 +312,42 @@ def deduplicate_qa_pairs(all_pairs: list) -> list:
 
 async def analyze_dialogue_chunked(dialogue_text: str, resume_text: str = "", project_text: str = "") -> dict:
     dialogue_text = clean_asr_text(dialogue_text)
-    chunks = split_dialogue_chunks(dialogue_text)
-    print(f"[CHUNKED ANALYSIS] text_len={len(dialogue_text)}, chunks={len(chunks)}")
+    print(f"[ANALYSIS] text_len={len(dialogue_text)}, single-pass extraction")
 
-    if len(chunks) == 1:
-        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
-        result_str = await call_deepseek_v4_flash(prompt)
-        json_str = extract_json_from_text(result_str)
-        return json.loads(json_str) if json_str else {}
+    if not deepseek_v4_client:
+        raise HTTPException(500, "DeepSeek V4 客户端未初始化")
 
-    import asyncio
-    tasks = [extract_qa_from_chunk(chunk, i, len(chunks)) for i, chunk in enumerate(chunks)]
-    chunk_results = await asyncio.gather(*tasks)
-
-    all_qa_pairs = []
     merged_roles = {}
-    for result in chunk_results:
-        merged_roles.update(result.get("speaker_roles", {}))
-        all_qa_pairs.extend(result.get("qa_pairs", []))
+    qa_pairs = []
 
-    qa_pairs = deduplicate_qa_pairs(all_qa_pairs)
-    print(f"[CHUNKED ANALYSIS] total extracted={len(all_qa_pairs)}, after dedup={len(qa_pairs)}")
+    for attempt in range(3):
+        try:
+            response = await deepseek_v4_client.chat.completions.create(
+                model=DEEPSEEK_V4_MODEL,
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT_EXTRACT_FULL},
+                    {"role": "user", "content": f"[完整对话] {dialogue_text}"}
+                ],
+                temperature=0,
+                max_tokens=50000,
+            )
+            content = response.choices[0].message.content or ""
+            finish_reason = response.choices[0].finish_reason
+            json_str = extract_json_from_text(content)
+            result = json.loads(json_str) if json_str else {}
+            qa_pairs = result.get("qa_pairs", [])
+            merged_roles = result.get("speaker_roles", {})
+
+            print(f"[EXTRACT] extracted {len(qa_pairs)} pairs, finish_reason={finish_reason}")
+            break
+        except Exception as e:
+            print(f"[EXTRACT] attempt {attempt+1} failed: {e}")
+            if attempt == 2:
+                break
+            import asyncio
+            await asyncio.sleep(2)
+
+    print(f"[ANALYSIS] total extracted={len(qa_pairs)}")
 
     if not qa_pairs:
         return {"speaker_roles": merged_roles, "qa_pairs": [], "summary": {"strengths": [], "improvements": []}}
@@ -348,12 +379,13 @@ optimized_answer包含三段，用\\n\\n换行分隔：
             scored_pairs = scored.get("qa_pairs", [])
             if len(scored_pairs) >= len(qa_pairs) * 0.95:
                 scored["speaker_roles"] = merged_roles
-                print(f"[CHUNKED ANALYSIS] scored {len(scored_pairs)}/{len(qa_pairs)} pairs")
+                print(f"[ANALYSIS] scored {len(scored_pairs)}/{len(qa_pairs)} pairs")
                 return scored
-            print(f"[CHUNKED ANALYSIS] scoring incomplete {len(scored_pairs)}/{len(qa_pairs)}, retrying...")
+            print(f"[ANALYSIS] scoring incomplete {len(scored_pairs)}/{len(qa_pairs)}, retrying...")
         except Exception as e:
-            print(f"[CHUNKED ANALYSIS] scoring attempt {attempt+1} failed: {e}")
+            print(f"[ANALYSIS] scoring attempt {attempt+1} failed: {e}")
             if attempt < 2:
+                import asyncio
                 await asyncio.sleep(2)
 
     final_pairs = []

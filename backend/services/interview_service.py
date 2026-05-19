@@ -1,94 +1,46 @@
 import uuid
 import json
 import os
-import shutil
-import tempfile
-import concurrent.futures
+import sys
+import subprocess
 from datetime import datetime
-from collections import Counter
 from database import get_db
 from db_operations import insert, update, delete, get_one, get_all
-from config import DASHSCOPE_API_KEY
 from fastapi import HTTPException
 from typing import Dict, Any, List
 
 
 def recognize_audio_qwen(file_path: str, context: str = "", num_threads: int = None) -> Dict[str, Any]:
-    """使用 Qwen3-ASR-Toolkit 进行语音识别
-    内部流程：
-      1. load_audio 加载并重采样为 16kHz 单声道
-      2. 若音频 > 3分钟，VAD 智能分割（默认目标 120s/段）
-      3. 多线程并发调用 qwen3-asr-flash API
-      4. 按原始顺序拼接聚合
-    支持本地文件直接处理，无需预先上传到云存储。
-    """
-    import dashscope
-    from qwen3_asr_toolkit.qwen3asr import QwenASR
-    from qwen3_asr_toolkit.audio_tools import load_audio, process_vad, save_audio_file, WAV_SAMPLE_RATE
-    from silero_vad import load_silero_vad
-
-    if not DASHSCOPE_API_KEY:
-        raise HTTPException(500, "DASHSCOPE_API_KEY 未配置")
-    dashscope.api_key = DASHSCOPE_API_KEY
-
-    qwen3asr = QwenASR(model="qwen3-asr-flash")
-
-    wav = load_audio(file_path)
-    total_duration = len(wav) / WAV_SAMPLE_RATE
-    print(f"[INFO] Qwen3-ASR loaded: duration={total_duration:.2f}s")
-
-    if total_duration >= 180:
-        print(f"[INFO] Audio > 3min, VAD segmenting...")
-        worker_vad_model = load_silero_vad(onnx=True)
-        wav_list = process_vad(wav, worker_vad_model, segment_threshold_s=300)
-        print(f"[INFO] VAD done, segments: {len(wav_list)}")
-        del worker_vad_model
-    else:
-        wav_list = [(0, len(wav), wav)]
-
-    del wav
-    import gc
-    gc.collect()
-
-    tmp_dir = tempfile.mkdtemp(prefix="qwen3_asr_")
-    wav_name = os.path.basename(file_path)
-    wav_path_list = []
+    worker_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr_worker.py")
+    threads = num_threads or 4
 
     try:
-        for idx, (_, _, wav_data) in enumerate(wav_list):
-            wav_path = os.path.join(tmp_dir, f"{wav_name}_{idx}.wav")
-            save_audio_file(wav_data, wav_path)
-            wav_path_list.append(wav_path)
+        proc = subprocess.run(
+            [sys.executable, worker_script, file_path, context, str(threads)],
+            capture_output=True,
+            text=True,
+            timeout=600
+        )
 
-        del wav_list
-        gc.collect()
+        if proc.returncode != 0:
+            stderr_info = proc.stderr.strip()[-500:] if proc.stderr else ""
+            raise Exception(f"ASR worker exited with code {proc.returncode}: {stderr_info}")
 
-        if num_threads is None:
-            num_threads = 4
-        results = []
-        languages = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=num_threads) as executor:
-            future_dict = {
-                executor.submit(qwen3asr.asr, wav_path, context): idx
-                for idx, wav_path in enumerate(wav_path_list)
-            }
-            for future in concurrent.futures.as_completed(future_dict):
-                idx = future_dict[future]
-                language, recog_text = future.result()
-                results.append((idx, recog_text))
-                languages.append(language)
-                completed_path = wav_path_list[idx]
-                if os.path.exists(completed_path):
-                    os.remove(completed_path)
+        output_lines = proc.stdout.strip().split('\n')
+        for line in reversed(output_lines):
+            line = line.strip()
+            if line:
+                try:
+                    data = json.loads(line)
+                    if "error" in data:
+                        raise Exception(data["error"])
+                    return data
+                except json.JSONDecodeError:
+                    continue
 
-        results.sort(key=lambda x: x[0])
-        full_text = " ".join(text for _, text in results)
-        full_text = full_text.strip()
-        detected_lang = Counter(languages).most_common(1)[0][0] if languages else "zh"
-        print(f"[INFO] Qwen3-ASR completed: full_text_len={len(full_text)}, lang={detected_lang}")
-        return {"full_text": full_text, "raw_text": ""}
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise Exception(f"ASR worker returned no valid output. stderr: {proc.stderr.strip()[-500:]}")
+    except subprocess.TimeoutExpired:
+        raise Exception("ASR processing timed out (600s)")
 
 
 def save_interview_record(user_id: str, audio_filename: str, audio_duration: int, oss_url: str, asr_task_id: str,
