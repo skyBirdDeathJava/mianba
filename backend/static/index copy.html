@@ -591,45 +591,56 @@
         .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
 
         /* 进度条 */
-        .progress-container {
-            width: 100%;
-            max-width: 280px;
-            margin: 16px auto 0;
-        }
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background: #f0f0f0;
-            border-radius: 4px;
-            overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
-        }
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ff6b6b, #f97316, #667eea, #764ba2, #ff6b6b);
-            background-size: 200% 100%;
-            border-radius: 4px;
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            animation: shimmer 2s linear infinite;
-            position: relative;
-        }
-        .progress-fill::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            animation: shimmer 1.5s linear infinite;
-        }
-        .progress-text {
-            margin-top: 8px;
-            font-size: 12px;
-            color: #bbb;
-            font-weight: 500;
-            font-variant-numeric: tabular-nums;
-        }
+.progress-container {
+    width: 100%;
+    max-width: 280px;
+    margin: 16px auto 0;
+}
+.progress-bar {
+    width: 100%;
+    height: 4px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b, #f97316, #667eea, #764ba2, #ff6b6b);
+    background-size: 200% 100%;
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: shimmer 2s linear infinite;
+    position: relative;
+}
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 1.5s linear infinite;
+}
+.progress-fill.progress-paused {
+    transition: none;
+    animation: progress-breathe 1.5s ease-in-out infinite;
+}
+.progress-fill.progress-paused::after {
+    display: none;
+}
+@keyframes progress-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+.progress-text {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #bbb;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
 
         /* 加载提示 */
         .loading-tips {
@@ -2851,12 +2862,16 @@
             if (progressText) progressText.textContent = `${percent}%`;
             if (loadingMessage) loadingMessage.textContent = message;
             let newSubMsg = '';
-            if (percent < 30) {
+            if (percent < 20) {
+                newSubMsg = '📡 正在接收录音信号...';
+            } else if (percent < 35) {
                 newSubMsg = '🔍 让我康康你都说了些啥...';
-            } else if (percent < 60) {
-                newSubMsg = '✍️ 逐题打分中，下手有点狠别介意哈...';
-            } else if (percent < 90) {
+            } else if (percent < 55) {
+                newSubMsg = '✍️ 逐题分析中，下手有点狠别介意哈...';
+            } else if (percent < 70) {
                 newSubMsg = '💡 给你薅点干货优化建议，马上出炉！';
+            } else if (percent < 90) {
+                newSubMsg = '✨ 发现宝藏！正在为你提炼精辟回答～';
             } else {
                 newSubMsg = '🎉 完工！来看看你的专属复盘报告吧～';
             }
@@ -3333,11 +3348,41 @@
             }
         };
 
+        function uploadFileWithXhr(url, file) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('PUT', url, true);
+                xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+                xhr.onload = () => xhr.status === 200 ? resolve() : reject(new Error('上传到 OSS 失败'));
+                xhr.onerror = () => reject(new Error('网络错误'));
+                xhr.send(file);
+            });
+        }
+
         async function preUploadAudioToOss() {
             if (!audioFile) return;
             audioOssObjectKey = null;
             audioOssUploading = true;
-            audioFileList.innerHTML = `<div class="file-tag">🎙️ ${audioFile.name} (上传中...)</div>`;
+
+            const uploadMessages = [
+                '📤 正在发射录音到云端… 咻~',
+                '📤 录音正在坐飞机过海… 请系好安全带',
+                '📤 别急，录音在云层里穿梭呢…',
+                '📤 上传中… 马上就到！',
+                '📤 再等等，快好了！',
+                '📤 录音正在穿越海底光缆…',
+                '📤 你的录音已经在路上了！',
+            ];
+
+            audioFileList.innerHTML = `
+                <div class="file-tag" style="display:flex;flex-direction:column;width:100%;padding:8px 12px;border-radius:16px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span>🎙️ ${audioFile.name} (正在上传中)</span>
+                    </div>
+                    <div id="uploadMessage" style="font-size:11px;color:#999;margin-top:4px;margin-left:2px;"></div>
+                </div>
+            `;
+
             audioOssUploadPromise = (async () => {
                 try {
                     const token = localStorage.getItem('token');
@@ -3351,12 +3396,18 @@
                     const urlData = await urlRes.json();
                     if (!urlData.success) throw new Error('获取上传链接失败');
 
-                    const putRes = await fetch(urlData.upload_url, {
-                        method: 'PUT',
-                        body: audioFile,
-                        headers: { 'Content-Type': audioFile.type || 'application/octet-stream' }
-                    });
-                    if (!putRes.ok) throw new Error('音频预上传到 OSS 失败');
+                    const msgEl = document.getElementById('uploadMessage');
+
+                    let msgIdx = 0;
+                    msgEl.textContent = uploadMessages[0];
+                    const msgTimer = setInterval(() => {
+                        msgIdx = (msgIdx + 1) % uploadMessages.length;
+                        if (msgEl) msgEl.textContent = uploadMessages[msgIdx];
+                    }, 3000);
+
+                    await uploadFileWithXhr(urlData.upload_url, audioFile);
+
+                    clearInterval(msgTimer);
 
                     audioOssObjectKey = urlData.object_key;
                     audioFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">🎙️ ${audioFile.name} (已就绪)</div>`;
@@ -3389,14 +3440,31 @@
                 const token = localStorage.getItem('token');
                 const filename = audioFile.name;
 
-                updateProgress(20, '🎧 竖起耳朵听你在说啥...');
-                let simProgress = 22;
+                const progressStages = [
+                    [0, 18, '🚀 咻～ 传输中，已使出吃奶的速度！'],
+                    [18, 35, '🎧 竖起耳朵听你在说啥...'],
+                    [35, 53, '📤 正在认真倾听您的录音，内容质量很高呢～'],
+                    [53, 70, '🔍 专家正在仔细评阅中...'],
+                    [70, 89, '✨ 挖到宝了！正在提炼优化建议...'],
+                    [89, 99, '📄 正在排版你的专属复盘报告...'],
+                ];
+
+                function getStageMsg(pct) {
+                    for (const [s, e, m] of progressStages) {
+                        if (pct >= s && pct < e) return m;
+                    }
+                    return '';
+                }
+
+                const progressFill = document.getElementById('progressFill');
+                let simProgress = 0;
+                let progressPaused = false;
                 const simTimer = setInterval(() => {
-                    simProgress += 3;
-                    if (simProgress > 58) simProgress = 58;
-                    if (simProgress <= 40) updateProgress(simProgress, '📤 正在认真倾听您的录音，内容质量很高呢～');
-                    else updateProgress(simProgress, '🚀 咻～ 传输中，已使出吃奶的速度！');
-                }, 600);
+                    if (progressPaused) return;
+                    simProgress += 0.5;
+                    if (simProgress > 99) simProgress = 99;
+                    updateProgress(Math.round(simProgress), getStageMsg(Math.round(simProgress)));
+                }, 150);
 
                 if (audioOssUploading && audioOssUploadPromise) {
                     await audioOssUploadPromise;
@@ -3405,27 +3473,14 @@
                 const ossKey = audioOssObjectKey;
                 if (!ossKey) {
                     clearInterval(simTimer);
-                    updateProgress(25, '📤 正在上传录音到云端...');
-                    const urlRes = await fetch('/api/upload/get_upload_url', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ filename: filename, content_type: audioFile.type || 'audio/mpeg' })
-                    });
-                    if (!urlRes.ok) throw new Error('获取上传链接失败');
-                    const urlData = await urlRes.json();
-                    if (!urlData.success) throw new Error('获取上传链接失败');
-
-                    const putRes = await fetch(urlData.upload_url, {
-                        method: 'PUT',
-                        body: audioFile,
-                        headers: { 'Content-Type': audioFile.type || 'application/octet-stream' }
-                    });
-                    if (!putRes.ok) throw new Error('上传到 OSS 失败');
-
-                    audioOssObjectKey = urlData.object_key;
+                    throw new Error('录音上传失败，请重新选择文件');
                 }
 
-                // 等待模拟进度跑到 37%，让用户看到动画
+                if (simProgress < 35) {
+                    simProgress = 35;
+                    updateProgress(35, getStageMsg(35));
+                }
+
                 await new Promise(resolve => {
                     const waitTimer = setInterval(() => {
                         if (simProgress >= 55) {
@@ -3435,9 +3490,9 @@
                     }, 100);
                 });
 
-                clearInterval(simTimer);
-                // 确认上传（触发 ASR 识别）
-                updateProgress(60, '🔍 专家正在仔细评阅中...');
+                progressPaused = true;
+                if (progressFill) progressFill.classList.add('progress-paused');
+                updateProgress(62, getStageMsg(62));
                 const confirmRes = await fetch('/api/upload/confirm_upload', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -3450,9 +3505,10 @@
                 const confirmData = await confirmRes.json();
                 currentRecordId = confirmData.record_id;
 
-                await new Promise(resolve => setTimeout(resolve, 500));
-                updateProgress(60, '🧠 专家仔细评阅中');
-                updateProgress(70, '✨ 挖到宝了！正在提炼优化建议...');
+                simProgress = 70;
+                if (progressFill) progressFill.classList.remove('progress-paused');
+                progressPaused = false;
+                updateProgress(70, getStageMsg(70));
 
                 const analyzeRes = await fetchWithAuth('/api/analyze', {
                     method: 'POST',
@@ -3468,8 +3524,14 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
-                updateProgress(90, '📄 正在排版你的专属复盘报告...');
+                progressPaused = true;
+                simProgress = 90;
+                if (progressFill) progressFill.classList.add('progress-paused');
+                updateProgress(90, getStageMsg(90));
                 analysisResult = await analyzeRes.json();
+
+                clearInterval(simTimer);
+                if (progressFill) progressFill.classList.remove('progress-paused');
                 updateProgress(100, '🎉 搞定！你的复盘报告热乎出炉啦！');
                 await new Promise(resolve => setTimeout(resolve, 300));
                 currentRecordId = analysisResult.record_id;
