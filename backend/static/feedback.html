@@ -1356,7 +1356,7 @@
     async function codeLogin() {
         var phone = document.getElementById('codePhone').value.trim(), code = document.getElementById('smsCode').value.trim(), invite = document.getElementById('codeInviteCode').value.trim();
         if (!phone || !code) { showToast('请填写手机号和验证码'); return; }
-        if (!document.getElementById('codeLoginAgreeCheckbox').checked) { showToast('请先阅读并同意隐私政策和用户协议'); return; }
+        if (!document.getElementById('codeLoginAgreeCheckbox').checked) { showToast('请先阅读并同意隐私协议和服务条款'); return; }
         try {
             var res = await fetch('/api/login_code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, invite_code: invite }) });
             var data = await res.json();
@@ -1376,7 +1376,7 @@
         var phone = document.getElementById('regPhone').value.trim(), code = document.getElementById('regCode').value.trim(), password = document.getElementById('regPassword').value, inviteCode = document.getElementById('regInviteCode').value.trim();
         if (!phone || !code || !password) { showToast('请填写手机号、验证码和密码'); return; }
         if (password.length < 6) { showToast('密码至少6位'); return; }
-        if (!document.getElementById('agreeCheckbox').checked) { showToast('请先阅读并同意隐私政策和用户协议'); return; }
+        if (!document.getElementById('agreeCheckbox').checked) { showToast('请先阅读并同意隐私协议和服务条款'); return; }
         try {
             var res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, password: password, invite_code: inviteCode }) });
             var data = await res.json();
@@ -1632,8 +1632,8 @@
             <div class="footer-col">
                 <h4>法律声明</h4>
                 <ul>
-                    <li><a href="/privacy.html">隐私政策</a></li>
-                    <li><a href="/terms.html">用户协议</a></li>
+                    <li><a href="/privacy.html">隐私协议</a></li>
+                    <li><a href="/terms.html">服务条款</a></li>
                 </ul>
             </div>
 
@@ -1683,7 +1683,7 @@
                 <div class="input-group"><label>手机号</label><input type="tel" id="codePhone" placeholder="请输入手机号"></div>
                 <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="getCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
                 <div class="input-group"><label>邀请码（可选）</label><input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
-                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="codeLoginAgreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
+                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="codeLoginAgreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《服务条款》</a></label></div>
                 <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
                 <div class="switch-text" style="font-size:12px;color:#999;margin-top:12px;">未注册手机号验证后自动注册</div>
                 <div class="switch-text">使用 <a onclick="switchToPasswordLogin()">密码登录</a></div>
@@ -1700,7 +1700,7 @@
                 <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="regGetCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
                 <div class="input-group"><label>密码</label><input type="password" id="regPassword" placeholder="请输入密码（至少6位）"></div>
                 <div class="input-group"><label>邀请码（可选）</label><input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
-                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="agreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="agreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私政策》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《用户协议》</a></label></div>
+                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="agreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="agreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《服务条款》</a></label></div>
                 <button class="submit-btn" id="registerBtn">注册</button>
                 <div class="switch-text">已有账号？ <a onclick="switchToPasswordLogin()">去登录</a></div>
             </div>

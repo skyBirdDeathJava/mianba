@@ -195,9 +195,9 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                                     condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                     condition_values=[user_id, quota_type, "basic", now])
             if duration_desc:
-                basic_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                basic_records.sort(key=lambda x: (-(x.get("max_duration") if x.get("max_duration") is not None else 99999), x.get("expires_at") is None, x.get("expires_at") or now))
             else:
-                basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                basic_records.sort(key=lambda x: (x.get("max_duration") if x.get("max_duration") is not None else 9999, x.get("expires_at") is None, x.get("expires_at") or now))
             
             for rec in basic_records:
                 if remaining <= 0:
@@ -216,9 +216,9 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                                           condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                           condition_values=[user_id, quota_type, "premium", now])
                 if duration_desc:
-                    premium_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                    premium_records.sort(key=lambda x: (-(x.get("max_duration") if x.get("max_duration") is not None else 99999), x.get("expires_at") is None, x.get("expires_at") or now))
                 else:
-                    premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                    premium_records.sort(key=lambda x: (x.get("max_duration") if x.get("max_duration") is not None else 9999, x.get("expires_at") is None, x.get("expires_at") or now))
                 
                 for rec in premium_records:
                     if remaining <= 0:
@@ -259,9 +259,9 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                                     condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                     condition_values=[user_id, quota_type, first_level, now])
             if duration_desc:
-                first_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                first_records.sort(key=lambda x: (-(x.get("max_duration") if x.get("max_duration") is not None else 99999), x.get("expires_at") is None, x.get("expires_at") or now))
             else:
-                first_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                first_records.sort(key=lambda x: (x.get("max_duration") if x.get("max_duration") is not None else 9999, x.get("expires_at") is None, x.get("expires_at") or now))
             
             for rec in first_records:
                 if remaining <= 0:
@@ -281,9 +281,9 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                                           condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                           condition_values=[user_id, quota_type, second_level, now])
                 if duration_desc:
-                    second_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                    second_records.sort(key=lambda x: (-(x.get("max_duration") if x.get("max_duration") is not None else 99999), x.get("expires_at") is None, x.get("expires_at") or now))
                 else:
-                    second_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                    second_records.sort(key=lambda x: (x.get("max_duration") if x.get("max_duration") is not None else 9999, x.get("expires_at") is None, x.get("expires_at") or now))
                 
                 for rec in second_records:
                     if remaining <= 0:
