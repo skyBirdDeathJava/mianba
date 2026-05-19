@@ -2222,7 +2222,7 @@
             recordedVideoChunks = [];
             try {
                 const mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
-                videoRecorder = new MediaRecorder(stream, { mimeType });
+                videoRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 500000 });
                 videoRecorder.ondataavailable = (event) => {
                     if (event.data.size > 0) recordedVideoChunks.push(event.data);
                 };
@@ -2231,7 +2231,7 @@
                     const blob = new Blob(recordedVideoChunks, { type: mimeType });
                     uploadMockVideo(blob);
                 };
-                videoRecorder.start(1000);
+                videoRecorder.start(5000);
                 isVideoRecording = true;
                 console.log('视频录制已启动');
             } catch (err) {
@@ -2503,11 +2503,8 @@
         async function finishInterviewAndUpload() {
             if (isFinishing) return;
             isFinishing = true;
-            // 退出面试模式：恢复导航栏和底部
             try { document.querySelector('.navbar').style.display = ''; } catch(e) {}
             try { document.querySelector('.site-footer').style.display = ''; } catch(e) {}
-            try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
-            try { document.querySelector('.container').style.padding = ''; } catch(e) {}
             try { document.querySelectorAll('.card').forEach(el => { el.style.borderRadius = ''; el.style.minHeight = ''; el.style.boxShadow = ''; }); } catch(e) {}
             // 退出浏览器全屏
             try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(e) {}
@@ -2705,6 +2702,8 @@
         }
 
         function displayReport(report) {
+            try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
+            try { document.querySelector('.container').style.padding = ''; } catch(e) {}
             document.getElementById('stepSelect').style.display = 'none';
             document.getElementById('stepIntro').style.display = 'none';
             document.getElementById('stepInterview').style.display = 'none';

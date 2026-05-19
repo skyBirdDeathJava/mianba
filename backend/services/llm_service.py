@@ -56,6 +56,11 @@ SYSTEM_PROMPT_EXTRACT_ONLY = """你是资深面试专家。仅输出JSON，无�
 2.提取每个面试官提问（含问句、祈使句、指令句如"请介绍"、"说说"、"谈谈"等），以及候选人对应的回答
 3.面试官说的每一句提问/指令都必须提取为一个QA对，宁多勿漏
 4.反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer
+5.这是对话的一个片段，可能不包含完整上下文。即使问题或回答看起来不完整，也必须提取
+6.特别注意：如果这是对话的第一个片段（以"请自我介绍"、"你好"等开场白开头），里面包含完整的面试开场（自我介绍、项目介绍等），必须正常提取所有QA对，不要当作跨片段残留处理
+7.只有当片段开头明显是某句话的中间部分（没有对应的上文问题）时，才将answer的question填"[上一片段的问题]"
+8.如果片段结尾有问题没有回答，也要提取该问题，answer填"[回答在下一片段]"
+9.不要因为信息不完整就跳过任何问答对，宁可多提取也不要遗漏
 
 JSON格式：
 {"speaker_roles":{},"qa_pairs":[{"question":{"speaker":"说话人0","text":"问题原文"},"answer":{"speaker":"说话人1","text":"回答原文"},"answer_type":"candidate"}]}
@@ -188,8 +193,8 @@ def build_analysis_prompt(
     dialogue_text = clean_asr_text(dialogue_text)
     return f"[背景] 简历:{resume_text or '无'} 项目:{project_text or '无'}\n[对话] {dialogue_text}"
 
-CHUNK_SIZE = 8000
-CHUNK_OVERLAP = 500
+CHUNK_SIZE = 15000
+CHUNK_OVERLAP = 2000
 
 def split_dialogue_chunks(dialogue_text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list:
     if len(dialogue_text) <= chunk_size:
@@ -241,13 +246,23 @@ async def extract_qa_from_chunk(chunk: str, chunk_idx: int, total_chunks: int) -
             await asyncio.sleep(2)
 
 def deduplicate_qa_pairs(all_pairs: list) -> list:
+    import re
+    def normalize(text):
+        text = re.sub(r'[，。、！？；：""''…—\s]', '', text)
+        text = text.replace('嗯', '').replace('啊', '').replace('那个', '').replace('就是', '')
+        return text[:60]
+
     seen = set()
     deduped = []
     for pair in all_pairs:
-        q_text = pair.get("question", {}).get("text", "").strip()[:80]
-        if not q_text or q_text in seen:
+        q_text = pair.get("question", {}).get("text", "").strip()
+        if not q_text or q_text in ["[上一片段的问题]"]:
+            deduped.append(pair)
             continue
-        seen.add(q_text)
+        norm_key = normalize(q_text)
+        if not norm_key or norm_key in seen:
+            continue
+        seen.add(norm_key)
         deduped.append(pair)
     return deduped
 

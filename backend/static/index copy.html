@@ -1936,7 +1936,7 @@
                                     <div class="icon-center" id="loadingIcon">🧠</div>
                                 </div>
                                 <div class="loading-message" id="loadingMessage">正在准备复盘...</div>
-                                <div class="loading-sub-message" id="loadingSubMessage">正在深度分析你的面试表现</div>
+                                <div class="loading-sub-message" id="loadingSubMessage">正在深度复盘你的面试表现</div>
                                 <div class="loading-dots">
                                     <span></span><span></span><span></span>
                                 </div>
@@ -3520,7 +3520,7 @@
                 const simTimer = setInterval(() => {
                     if (progressPaused) return;
                     simProgress += 0.5;
-                    if (simProgress > 99) simProgress = 99;
+                    if (simProgress > 89) simProgress = 89;
                     updateProgress(Math.round(simProgress), getStageMsg(Math.round(simProgress)));
                 }, 150);
 
@@ -3541,7 +3541,7 @@
 
                 await new Promise(resolve => {
                     const waitTimer = setInterval(() => {
-                        if (simProgress >= 55) {
+                        if (simProgress >= 62) {
                             clearInterval(waitTimer);
                             resolve();
                         }
@@ -3550,7 +3550,7 @@
 
                 progressPaused = true;
                 if (progressFill) progressFill.classList.add('progress-paused');
-                updateProgress(62, getStageMsg(62));
+                updateProgress(Math.round(simProgress), getStageMsg(Math.round(simProgress)));
                 const confirmRes = await fetch('/api/upload/confirm_upload', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -3584,12 +3584,12 @@
 
                 clearInterval(simTimer);
                 progressPaused = true;
-                simProgress = 90;
                 if (progressFill) progressFill.classList.add('progress-paused');
                 updateProgress(90, '📄 正在排版你的专属复盘报告...');
                 analysisResult = await analyzeRes.json();
 
                 if (progressFill) progressFill.classList.remove('progress-paused');
+                progressPaused = false;
                 updateProgress(100, '🎉 搞定！你的复盘报告热乎出炉啦！');
                 await new Promise(resolve => setTimeout(resolve, 500));
                 currentRecordId = analysisResult.record_id;

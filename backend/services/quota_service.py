@@ -177,10 +177,11 @@ def add_quota(user_id: str, quota_type: str, amount: int, expires_days: int = No
         clear_quota_caches(user_id)
         update_total_quotas(user_id)
 
-def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None) -> bool:
+def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, duration_desc: bool = False) -> bool:
     """扣减配额，顺序：basic（免费赠送）→ premium（次数包），同级别按过期时间升序
 
     如果传入 duration_min，则会跳过 max_duration < duration_min 的配额项
+    duration_desc=True 时同级别内 max_duration 降序（长的优先，用于模拟面试）
     """
     with _get_user_lock(user_id):
         _clean_expired_items(user_id)
@@ -193,7 +194,10 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
             basic_records = get_all(conn, "user_quota_items",
                                     condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                     condition_values=[user_id, quota_type, "basic", now])
-            basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+            if duration_desc:
+                basic_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+            else:
+                basic_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
             
             for rec in basic_records:
                 if remaining <= 0:
@@ -211,7 +215,10 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
                 premium_records = get_all(conn, "user_quota_items",
                                           condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                           condition_values=[user_id, quota_type, "premium", now])
-                premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                if duration_desc:
+                    premium_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                else:
+                    premium_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
                 
                 for rec in premium_records:
                     if remaining <= 0:
@@ -231,10 +238,11 @@ def deduct_quota(user_id: str, quota_type: str, amount: int = 1, duration_min: i
             update_total_quotas(user_id)
             return True
 
-def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, premium_first: bool = False) -> tuple:
+def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, duration_min: int = None, premium_first: bool = False, duration_desc: bool = False) -> tuple:
     """返回 (success, level)，顺序：basic → premium
 
     premium_first=True 时先扣 premium 再扣 basic（用于模拟面试）
+    duration_desc=True 时同级别内 max_duration 降序（长的优先，用于模拟面试）
     如果传入 duration_min，则会跳过 max_duration < duration_min 的配额项
     """
     with _get_user_lock(user_id):
@@ -250,7 +258,10 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
             first_records = get_all(conn, "user_quota_items",
                                     condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                     condition_values=[user_id, quota_type, first_level, now])
-            first_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+            if duration_desc:
+                first_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+            else:
+                first_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
             
             for rec in first_records:
                 if remaining <= 0:
@@ -269,7 +280,10 @@ def deduct_quota_with_level(user_id: str, quota_type: str, amount: int = 1, dura
                 second_records = get_all(conn, "user_quota_items",
                                           condition_expr="user_id = %s AND quota_type = %s AND remaining > 0 AND level = %s AND (expires_at IS NULL OR expires_at > %s)",
                                           condition_values=[user_id, quota_type, second_level, now])
-                second_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
+                if duration_desc:
+                    second_records.sort(key=lambda x: (-(x.get("max_duration") or 0), x.get("expires_at") is not None, x.get("expires_at") or now))
+                else:
+                    second_records.sort(key=lambda x: (x.get("max_duration") or 9999, x.get("expires_at") is not None, x.get("expires_at") or now))
                 
                 for rec in second_records:
                     if remaining <= 0:
@@ -583,13 +597,13 @@ def check_and_deduct_mock(user_id: str) -> bool:
     with _get_user_lock(user_id):
         if consume_membership_quota(user_id, "mock"):
             return True
-        return deduct_quota(user_id, "mock", 1)
+        return deduct_quota(user_id, "mock", 1, duration_desc=True)
 
 def check_and_deduct_mock_with_level(user_id: str) -> tuple:
-    """返回 (success, level)，模拟面试顺序：会员日额度 → premium（不限时）→ basic（30分钟限制）"""
+    """返回 (success, level)，模拟面试顺序：会员日额度 → premium（不限时优先）→ basic"""
     if consume_membership_quota(user_id, "mock"):
         return True, "membership"
-    success, level = deduct_quota_with_level(user_id, "mock", 1, premium_first=True)
+    success, level = deduct_quota_with_level(user_id, "mock", 1, premium_first=True, duration_desc=True)
     if success:
         return True, level
     return False, None
