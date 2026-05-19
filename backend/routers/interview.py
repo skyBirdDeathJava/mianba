@@ -8,7 +8,7 @@ from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
-from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, download_from_oss
+from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, download_from_oss, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text, safe_json_loads
@@ -489,6 +489,42 @@ async def get_upload_url(req: GetUploadUrlRequest, user: dict = Depends(get_curr
     if not upload_url:
         raise HTTPException(500, "生成上传链接失败")
     return {"success": True, "upload_url": upload_url, "object_key": object_key}
+
+class InitMultipartRequest(BaseModel):
+    filename: str
+    content_type: str = "application/octet-stream"
+
+@router.post("/api/upload/init_multipart")
+async def api_init_multipart(req: InitMultipartRequest, user: dict = Depends(get_current_user)):
+    object_key = build_object_key(req.filename, user_id=user["user_id"], directory="audio/review")
+    upload_id = init_multipart_upload(object_key)
+    if not upload_id:
+        raise HTTPException(500, "初始化分片上传失败")
+    return {"success": True, "object_key": object_key, "upload_id": upload_id}
+
+class UploadPartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    part_number: int
+
+@router.post("/api/upload/upload_part")
+async def api_upload_part(req: UploadPartRequest, user: dict = Depends(get_current_user)):
+    upload_url = generate_part_upload_url(req.object_key, req.upload_id, req.part_number)
+    if not upload_url:
+        raise HTTPException(500, "生成分片上传链接失败")
+    return {"success": True, "upload_url": upload_url}
+
+class CompleteMultipartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    parts: list
+
+@router.post("/api/upload/complete_multipart")
+async def api_complete_multipart(req: CompleteMultipartRequest, user: dict = Depends(get_current_user)):
+    ok = complete_multipart_upload(req.object_key, req.upload_id, req.parts)
+    if not ok:
+        raise HTTPException(500, "合并分片失败")
+    return {"success": True, "object_key": req.object_key}
 
 @router.post("/api/upload/confirm_upload")
 async def confirm_upload(req: ConfirmUploadRequest, user: dict = Depends(get_current_user)):

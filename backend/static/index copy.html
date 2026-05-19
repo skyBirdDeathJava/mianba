@@ -3348,14 +3348,20 @@
             }
         };
 
-        function uploadFileWithXhr(url, file) {
+        function uploadPartWithXhr(url, blob) {
             return new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
                 xhr.open('PUT', url, true);
-                xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-                xhr.onload = () => xhr.status === 200 ? resolve() : reject(new Error('上传到 OSS 失败'));
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const etag = xhr.getResponseHeader('ETag');
+                        resolve(etag);
+                    } else {
+                        reject(new Error('分片上传失败'));
+                    }
+                };
                 xhr.onerror = () => reject(new Error('网络错误'));
-                xhr.send(file);
+                xhr.send(blob);
             });
         }
 
@@ -3377,7 +3383,7 @@
             audioFileList.innerHTML = `
                 <div class="file-tag" style="display:flex;flex-direction:column;width:100%;padding:8px 12px;border-radius:16px;">
                     <div style="display:flex;align-items:center;gap:6px;">
-                        <span>🎙️ ${audioFile.name} (正在上传中)</span>
+                        <span>🎙️ ${audioFile.name} (上传中)</span>
                     </div>
                     <div id="uploadMessage" style="font-size:11px;color:#999;margin-top:4px;margin-left:2px;"></div>
                 </div>
@@ -3387,15 +3393,6 @@
                 try {
                     const token = localStorage.getItem('token');
                     const filename = audioFile.name;
-                    const urlRes = await fetch('/api/upload/get_upload_url', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ filename: filename, content_type: audioFile.type || 'audio/mpeg' })
-                    });
-                    if (!urlRes.ok) throw new Error('获取上传链接失败');
-                    const urlData = await urlRes.json();
-                    if (!urlData.success) throw new Error('获取上传链接失败');
-
                     const msgEl = document.getElementById('uploadMessage');
 
                     let msgIdx = 0;
@@ -3405,13 +3402,74 @@
                         if (msgEl) msgEl.textContent = uploadMessages[msgIdx];
                     }, 3000);
 
-                    await uploadFileWithXhr(urlData.upload_url, audioFile);
+                    const initRes = await fetch('/api/upload/init_multipart', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ filename: filename, content_type: audioFile.type || 'audio/mpeg' })
+                    });
+                    if (!initRes.ok) throw new Error('初始化分片上传失败');
+                    const initData = await initRes.json();
+                    if (!initData.success) throw new Error('初始化分片上传失败');
+
+                    const objectKey = initData.object_key;
+                    const uploadId = initData.upload_id;
+
+                    const PART_SIZE = 5 * 1024 * 1024;
+                    const totalSize = audioFile.size;
+                    const totalParts = Math.ceil(totalSize / PART_SIZE);
+                    const CONCURRENCY = 5;
+
+                    const parts = [];
+                    let completedCount = 0;
+
+                    async function uploadPart(partNumber) {
+                        const start = (partNumber - 1) * PART_SIZE;
+                        const end = Math.min(start + PART_SIZE, totalSize);
+                        const blob = audioFile.slice(start, end);
+
+                        const urlRes = await fetch('/api/upload/upload_part', {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ object_key: objectKey, upload_id: uploadId, part_number: partNumber })
+                        });
+                        if (!urlRes.ok) throw new Error(`获取分片${partNumber}上传链接失败`);
+                        const urlData = await urlRes.json();
+                        if (!urlData.success) throw new Error(`获取分片${partNumber}上传链接失败`);
+
+                        const etag = await uploadPartWithXhr(urlData.upload_url, blob);
+                        completedCount++;
+                        if (msgEl) msgEl.textContent = uploadMessages[completedCount % uploadMessages.length];
+                        return { part_number: partNumber, etag: etag };
+                    }
+
+                    const queue = [];
+                    for (let i = 1; i <= totalParts; i++) {
+                        queue.push(i);
+                    }
+
+                    const results = [];
+                    while (queue.length > 0) {
+                        const batch = queue.splice(0, CONCURRENCY);
+                        const batchResults = await Promise.all(batch.map(pn => uploadPart(pn)));
+                        results.push(...batchResults);
+                    }
+
+                    results.sort((a, b) => a.part_number - b.part_number);
+
+                    const completeRes = await fetch('/api/upload/complete_multipart', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ object_key: objectKey, upload_id: uploadId, parts: results })
+                    });
+                    if (!completeRes.ok) throw new Error('合并分片失败');
+                    const completeData = await completeRes.json();
+                    if (!completeData.success) throw new Error('合并分片失败');
 
                     clearInterval(msgTimer);
 
-                    audioOssObjectKey = urlData.object_key;
+                    audioOssObjectKey = objectKey;
                     audioFileList.innerHTML = `<div class="file-tag" style="border: 2px solid #4caf50;">🎙️ ${audioFile.name} (已就绪)</div>`;
-                    console.log('[OSS] 音频预上传成功', audioOssObjectKey);
+                    console.log('[OSS] 音频分片上传成功', audioOssObjectKey);
                 } catch (e) {
                     console.error('[OSS] 音频预上传失败', e);
                     audioOssObjectKey = null;
