@@ -2247,51 +2247,112 @@
             }
         }
 
+        function uploadPartWithXhr(url, blob) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('PUT', url, true);
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const etag = xhr.getResponseHeader('ETag');
+                        resolve(etag);
+                    } else {
+                        reject(new Error('分片上传失败'));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('网络错误'));
+                xhr.send(blob);
+            });
+        }
+
         async function uploadMockVideo(blob) {
             if (!currentSessionId) return;
             try {
-                // 1. 获取 OSS 直传 presigned URL
                 const token = localStorage.getItem('token');
-                const urlRes = await fetch('/api/mock/get_upload_url', {
+                const videoHint = document.getElementById('mockVideoUploadHint');
+                if (videoHint) {
+                    videoHint.innerHTML = '<div style="color:#999;font-size:13px;">🎥 视频上传中…</div>';
+                }
+
+                const initRes = await fetch('/api/mock/init_multipart', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ session_id: currentSessionId, content_type: blob.type || 'video/webm' })
                 });
-                if (!urlRes.ok) {
-                    const errData = await urlRes.json().catch(() => ({ detail: '获取上传链接失败' }));
-                    throw new Error(errData.detail || '获取上传链接失败');
+                if (!initRes.ok) throw new Error('初始化分片上传失败');
+                const initData = await initRes.json();
+                if (!initData.success) throw new Error('初始化分片上传失败');
+
+                const objectKey = initData.object_key;
+                const uploadId = initData.upload_id;
+
+                const PART_SIZE = 10 * 1024 * 1024;
+                const totalSize = blob.size;
+                const totalParts = Math.ceil(totalSize / PART_SIZE);
+                const CONCURRENCY = 5;
+
+                async function uploadPart(partNumber) {
+                    const start = (partNumber - 1) * PART_SIZE;
+                    const end = Math.min(start + PART_SIZE, totalSize);
+                    const partBlob = blob.slice(start, end);
+
+                    const urlRes = await fetch('/api/mock/upload_part', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ object_key: objectKey, upload_id: uploadId, part_number: partNumber })
+                    });
+                    if (!urlRes.ok) throw new Error(`获取分片${partNumber}上传链接失败`);
+                    const urlData = await urlRes.json();
+                    if (!urlData.success) throw new Error(`获取分片${partNumber}上传链接失败`);
+
+                    const etag = await uploadPartWithXhr(urlData.upload_url, partBlob);
+                    return { part_number: partNumber, etag: etag };
                 }
-                const urlData = await urlRes.json();
-                if (!urlData.success) throw new Error('获取上传链接失败');
 
-                // 2. 直接上传到 OSS
-                const putRes = await fetch(urlData.upload_url, {
-                    method: 'PUT',
-                    body: blob,
-                    headers: { 'Content-Type': blob.type || 'video/webm' }
-                });
-                if (!putRes.ok) throw new Error('视频上传到 OSS 失败');
+                const queue = [];
+                for (let i = 1; i <= totalParts; i++) {
+                    queue.push(i);
+                }
 
-                // 3. 确认上传，生成回放 URL
-                const confirmRes = await fetch('/api/mock/confirm_upload', {
+                const results = [];
+                while (queue.length > 0) {
+                    const batch = queue.splice(0, CONCURRENCY);
+                    const batchResults = await Promise.all(batch.map(pn => uploadPart(pn)));
+                    results.push(...batchResults);
+                    if (videoHint) {
+                        const done = results.length;
+                        videoHint.innerHTML = `<div style="color:#999;font-size:13px;">🎥 视频上传中…</div>`;
+                    }
+                }
+
+                results.sort((a, b) => a.part_number - b.part_number);
+
+                const completeRes = await fetch('/api/mock/complete_multipart', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ session_id: currentSessionId, object_key: urlData.object_key })
+                    body: JSON.stringify({ session_id: currentSessionId, object_key: objectKey, upload_id: uploadId, parts: results })
                 });
-                const confirmData = await confirmRes.json();
+                if (!completeRes.ok) throw new Error('合并分片失败');
+                const confirmData = await completeRes.json();
+
                 if (confirmData.success) {
                     console.log('视频上传成功', confirmData.video_url);
                     window.mockVideoUrl = confirmData.video_url;
-                    const videoHint = document.getElementById('mockVideoUploadHint');
                     if (videoHint) {
                         videoHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px; margin-top: 4px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
                     }
                     if (window._removeVideoProtection) window._removeVideoProtection();
                 } else {
                     console.error('视频确认上传失败', confirmData);
+                    if (videoHint) {
+                        videoHint.innerHTML = '<div style="color:#f44336;font-size:13px;">视频上传失败，请重试</div>';
+                    }
                 }
             } catch (e) {
                 console.error('上传视频异常', e);
+                const videoHint = document.getElementById('mockVideoUploadHint');
+                if (videoHint) {
+                    videoHint.innerHTML = '<div style="color:#f44336;font-size:13px;">视频上传失败，请重试</div>';
+                }
             }
         }
 

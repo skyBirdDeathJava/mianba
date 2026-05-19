@@ -3582,16 +3582,16 @@
                     throw new Error(errorData.detail || '复盘失败');
                 }
 
+                clearInterval(simTimer);
                 progressPaused = true;
                 simProgress = 90;
                 if (progressFill) progressFill.classList.add('progress-paused');
-                updateProgress(90, getStageMsg(90));
+                updateProgress(90, '📄 正在排版你的专属复盘报告...');
                 analysisResult = await analyzeRes.json();
 
-                clearInterval(simTimer);
                 if (progressFill) progressFill.classList.remove('progress-paused');
                 updateProgress(100, '🎉 搞定！你的复盘报告热乎出炉啦！');
-                await new Promise(resolve => setTimeout(resolve, 300));
+                await new Promise(resolve => setTimeout(resolve, 500));
                 currentRecordId = analysisResult.record_id;
                 switchView('result');
                 await loadHistoryDetail(currentRecordId);

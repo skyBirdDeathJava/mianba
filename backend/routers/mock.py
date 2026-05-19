@@ -13,7 +13,7 @@ from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
-from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key
+from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
 from database import get_db
 from db_operations import update, get_all, get_one
 from datetime import datetime
@@ -459,6 +459,55 @@ async def get_mock_session_video(session_id: str, user: dict = Depends(get_curre
 class GetUploadUrlRequest(BaseModel):
     session_id: str
     content_type: str = "video/webm"
+
+class MockInitMultipartRequest(BaseModel):
+    session_id: str
+    content_type: str = "video/webm"
+
+class MockUploadPartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    part_number: int
+
+class MockCompleteMultipartRequest(BaseModel):
+    session_id: str
+    object_key: str
+    upload_id: str
+    parts: list
+
+@router.post("/api/mock/init_multipart")
+async def api_mock_init_multipart(req: MockInitMultipartRequest, user: dict = Depends(get_current_user)):
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    filename = f"mock_video_{req.session_id}.webm"
+    object_key = build_object_key(filename, user_id=user["user_id"], directory="video/mock")
+    upload_id = init_multipart_upload(object_key)
+    if not upload_id:
+        raise HTTPException(500, "初始化分片上传失败")
+    return {"success": True, "object_key": object_key, "upload_id": upload_id}
+
+@router.post("/api/mock/upload_part")
+async def api_mock_upload_part(req: MockUploadPartRequest, user: dict = Depends(get_current_user)):
+    upload_url = generate_part_upload_url(req.object_key, req.upload_id, req.part_number)
+    if not upload_url:
+        raise HTTPException(500, "生成分片上传链接失败")
+    return {"success": True, "upload_url": upload_url}
+
+@router.post("/api/mock/complete_multipart")
+async def api_mock_complete_multipart(req: MockCompleteMultipartRequest, user: dict = Depends(get_current_user)):
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    ok = complete_multipart_upload(req.object_key, req.upload_id, req.parts)
+    if not ok:
+        raise HTTPException(500, "合并分片失败")
+    presigned_url = generate_presigned_url(req.object_key, expires=604800)
+    if not presigned_url:
+        raise HTTPException(500, "生成视频链接失败")
+    with get_db() as conn:
+        update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": req.session_id})
+    return {"success": True, "video_url": presigned_url}
 
 class ConfirmUploadRequest(BaseModel):
     session_id: str
