@@ -47,7 +47,15 @@ optimized_answer包含三段，用\n\n换行分隔：
 
 约束：不换行缩进。非候选人回答不输出score/optimized_answer。忽略语气词(嗯、啊、那个等)。非常重要的是：优先完整提取所有问答对,宁多勿漏，面试官说的每一句提问/指令都要提取为一个QA对。反问环节：面试官问"你有什么问题想问吗"等，候选人的提问仍属于answer，按同样规则评分，score单独计算"""
 
-SYSTEM_PROMPT_RESUME = "你是资深HR和简历优化专家。仅输出JSON，无多余文字。严格按照用户指令中的评分标准和输出格式执行分析。"
+SYSTEM_PROMPT_RESUME = """你是横跨技术、产品、运营、设计、市场、职能等多行业的资深HR和简历优化专家。仅输出JSON，无多余文字。
+
+你的分析要求：
+1. 深度思考：对简历中每段经历、每个技能描述进行细致评估，不流于表面套模板
+2. 具体量化：评分必须有明确依据，建议必须具体可执行，直接引用简历原文作为论据
+3. 建设性反馈：既要指出不足，也要提供"原句→优化句"的可落地方案
+4. 岗位精准匹配：有JD时严格按JD逐条对标，无JD时自动判断岗位类型按标准分析
+
+严格按照用户指令中的评分标准和输出格式执行分析。"""
 
 SYSTEM_PROMPT_EXTRACT_FULL = """你是资深面试专家。仅输出JSON，无多余文字。
 
@@ -184,6 +192,31 @@ async def call_deepseek_v4_flash(prompt: str, system_prompt: str = SYSTEM_PROMPT
         raise
     except Exception as e:
         print(f"[ERROR] DeepSeek V4 Flash call failed: {e}, falling back to Ark SDK")
+        return await call_deepseek_llm_async(prompt, system_prompt=system_prompt)
+
+async def call_deepseek_v4_flash_for_resume(prompt: str, system_prompt: str = SYSTEM_PROMPT_RESUME) -> str:
+    """调用 DeepSeek V4 Flash 进行简历评估，不禁用thinking模式，不强制JSON格式约束"""
+    if not deepseek_v4_client:
+        print("[WARN] DeepSeek V4 client not initialized, falling back to Ark SDK")
+        return await call_deepseek_llm_async(prompt, system_prompt=system_prompt)
+    try:
+        get_cached_system_prompt(system_prompt)
+        response = await deepseek_v4_client.chat.completions.create(
+            model=DEEPSEEK_V4_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt}
+            ],
+            max_tokens=50000,
+        )
+        full_content = response.choices[0].message.content or ""
+        if not full_content:
+            raise HTTPException(500, "DeepSeek V4 Flash 返回为空")
+        return full_content
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"[ERROR] DeepSeek V4 Flash resume call failed: {e}, falling back to Ark SDK")
         return await call_deepseek_llm_async(prompt, system_prompt=system_prompt)
 
 def call_qwen_long(prompt: str) -> str:
