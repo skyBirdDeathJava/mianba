@@ -402,6 +402,23 @@ async def get_mock_report_detail(report_id: str, user: dict = Depends(get_curren
 
     return {"success": True, "report": report}
 
+def _update_video_url(session_id: str, user_id: str, video_url: str):
+    with get_db() as conn:
+        update(conn, "mock_sessions", {"video_url": video_url}, {"session_id": session_id})
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT record_id FROM mock_sessions WHERE session_id = %s AND user_id = %s",
+            [session_id, user_id]
+        )
+        row = cursor.fetchone()
+        record_id = row.get("record_id") if row else None
+        if record_id:
+            cursor.execute(
+                "UPDATE mock_interview_reports SET video_url = %s WHERE record_id = %s AND user_id = %s",
+                [video_url, record_id, user_id]
+            )
+        conn.commit()
+
 @router.post("/api/mock/upload_video")
 async def upload_mock_video(
     session_id: str = Form(...),
@@ -436,8 +453,7 @@ async def upload_mock_video(
         if not presigned_url:
             raise HTTPException(500, "生成视频链接失败")
 
-        with get_db() as conn:
-            update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": session_id})
+        _update_video_url(session_id, user["user_id"], presigned_url)
 
         return {"success": True, "video_url": presigned_url}
 
@@ -507,8 +523,7 @@ async def api_mock_complete_multipart(req: MockCompleteMultipartRequest, user: d
     presigned_url = generate_presigned_url(req.object_key, expires=604800)
     if not presigned_url:
         raise HTTPException(500, "生成视频链接失败")
-    with get_db() as conn:
-        update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": req.session_id})
+    _update_video_url(req.session_id, user["user_id"], presigned_url)
     return {"success": True, "video_url": presigned_url}
 
 class ConfirmUploadRequest(BaseModel):
@@ -537,6 +552,5 @@ async def confirm_mock_upload(req: ConfirmUploadRequest, user: dict = Depends(ge
     presigned_url = generate_presigned_url(req.object_key, expires=604800)
     if not presigned_url:
         raise HTTPException(500, "生成视频链接失败")
-    with get_db() as conn:
-        update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": req.session_id})
+    _update_video_url(req.session_id, user["user_id"], presigned_url)
     return {"success": True, "video_url": presigned_url}

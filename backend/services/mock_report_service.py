@@ -44,7 +44,18 @@ def _format_datetime_fields(report: dict) -> dict:
 
 def create_mock_report(user_id: str, record_id: str, audio_filename: str, title: str, qa_pairs: list, total_score: int, max_score: int, audio_urls: list = None):
     report_id = str(uuid.uuid4())
+    video_url = None
     with get_db() as conn:
+        from pymysql.cursors import DictCursor
+        cursor = conn.cursor(DictCursor)
+        cursor.execute(
+            "SELECT video_url FROM mock_sessions WHERE record_id = %s AND user_id = %s ORDER BY created_at DESC LIMIT 1",
+            [record_id, user_id]
+        )
+        session = cursor.fetchone()
+        if session:
+            video_url = session.get("video_url")
+
         insert(conn, "mock_interview_reports", {
             "report_id": report_id,
             "user_id": user_id,
@@ -55,6 +66,7 @@ def create_mock_report(user_id: str, record_id: str, audio_filename: str, title:
             "audio_urls": audio_urls or [],
             "total_score": total_score,
             "max_score": max_score,
+            "video_url": video_url,
             "status": "completed",
             "created_at": datetime.now(),
             "updated_at": datetime.now()
@@ -162,18 +174,6 @@ def get_mock_report(report_id: str, user_id: str):
         
         if report and report.get("qa_pairs"):
             report["qa_pairs"] = _clean_qa_pairs(report["qa_pairs"])
-        
-        if report and report.get("record_id"):
-            from pymysql.cursors import DictCursor
-            cursor = conn.cursor(DictCursor)
-            cursor.execute(
-                "SELECT * FROM mock_sessions WHERE record_id = %s AND user_id = %s ORDER BY created_at DESC LIMIT 1",
-                [report["record_id"], user_id]
-            )
-            session = cursor.fetchone()
-            if session:
-                report["video_url"] = session.get("video_url")
-                report["session_id"] = session.get("session_id")
         
         return report
 

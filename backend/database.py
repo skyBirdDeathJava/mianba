@@ -527,6 +527,14 @@ def init_db():
                 pass
         conn.commit()
 
+        # 迁移：为 mock_interview_reports 增加 video_url 列
+        try:
+            cursor.execute("ALTER TABLE mock_interview_reports ADD COLUMN video_url TEXT")
+            print("[MIGRATION] Added video_url column to mock_interview_reports")
+        except:
+            pass
+        conn.commit()
+
         print("[OK] Database initialized (MySQL) - 所有表已就绪")
         # 初始化商品和套餐
         from services.product_service import init_products_and_plans
