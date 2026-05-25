@@ -1275,7 +1275,7 @@
                     <div id="uploadPlaceholder">
                         <div class="upload-icon">&#128196;</div>
                         <div class="upload-text">点击或拖拽上传简历</div>
-                        <div class="upload-subtext">支持 PDF 格式，最大 2MB</div>
+                        <div class="upload-subtext">支持 PDF / 图片格式，最大 2MB</div>
                     </div>
                     <div id="fileSelected" class="file-selected">
                         <span style="font-size:32px;">&#128196;</span>
@@ -1286,7 +1286,7 @@
                         <button class="clear-btn" onclick="event.stopPropagation(); clearFile()">&times;</button>
                     </div>
                 </div>
-                <input type="file" id="resumeFile" accept=".pdf" class="hide" onchange="handleFileSelect(event)">
+                <input type="file" id="resumeFile" accept=".pdf,.jpg,.jpeg,.png" class="hide" onchange="handleFileSelect(event)">
 
                 <div class="jd-input-container">
                     <label class="jd-label">
@@ -1596,8 +1596,10 @@
 
         function handleFile(file) {
             if (!file || !file.name) return;
-            if (!file.name.toLowerCase().endsWith('.pdf')) {
-                showToast('📄 简历仅支持 PDF 格式哟～');
+            var ext = file.name.toLowerCase().split('.').pop();
+            var allowed = ['pdf', 'jpg', 'jpeg', 'png'];
+            if (allowed.indexOf(ext) === -1) {
+                showToast('📄 简历仅支持 PDF / 图片格式哟～');
                 return;
             }
             if (file.size > 2 * 1024 * 1024) {

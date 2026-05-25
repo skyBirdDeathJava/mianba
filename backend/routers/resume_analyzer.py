@@ -6,6 +6,7 @@ import uuid
 import json
 from datetime import datetime
 from services.llm_service import call_deepseek_v4_flash_for_resume, SYSTEM_PROMPT_RESUME
+from services.background_service import extract_text_from_resume
 from utils.helpers import extract_json_from_text, safe_json_loads
 from config import TEMP_DIR
 from auth import get_current_user_optional, get_current_user
@@ -235,7 +236,9 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 7. low_priority_suggestions：1-2条，仅在内容有缺失时才提及
 8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
 9. 禁止虚构简历中不存在的业务背景来凑JD匹配
-10. 严禁输出任何JSON之外的文字
+10. 忽略错别字：简历可能通过OCR识别提取，存在识别误差导致的错别字，不要将错别字作为问题指出，也不要建议纠正错别字
+11. 忽略个人技能模块：不要对简历中"个人技能"/"专业技能"/"技能清单"等技能罗列模块的内容提建议，该模块仅做匹配度参考
+12. 严禁输出任何JSON之外的文字
 
 只返回JSON，不要有其他文字。"""
     else:
@@ -310,7 +313,9 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 7. low_priority_suggestions：1-2条，仅在内容有缺失时才提及
 8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
 9. 禁止虚构简历中不存在的业务背景
-10. 严禁输出任何JSON之外的文字
+10. 忽略错别字：简历可能通过OCR识别提取，存在识别误差导致的错别字，不要将错别字作为问题指出，也不要建议纠正错别字
+11. 忽略个人技能模块：不要对简历中"个人技能"/"专业技能"/"技能清单"等技能罗列模块的内容提建议，该模块仅做匹配度参考
+12. 严禁输出任何JSON之外的文字
 
 只返回JSON，不要有其他文字。"""
     return prompt
@@ -327,8 +332,10 @@ async def analyze_resume(
         raise HTTPException(status_code=402, detail="简历评估次数用完啦～去签到或兑换面豆再试一次吧 💕")
     
     # 验证文件类型
-    if not resume_file.filename.lower().endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="仅支持PDF格式简历")
+    allowed_extensions = ('.pdf', '.jpg', '.jpeg', '.png')
+    file_ext = os.path.splitext(resume_file.filename)[1].lower()
+    if file_ext not in allowed_extensions:
+        raise HTTPException(status_code=400, detail="仅支持 PDF / 图片格式简历")
     
     # 检查文件大小（2MB）
     MAX_SIZE = 2 * 1024 * 1024
@@ -338,18 +345,21 @@ async def analyze_resume(
     
     # 保存临时文件
     os.makedirs(TEMP_DIR, exist_ok=True)
-    temp_filename = f"{uuid.uuid4()}.pdf"
+    temp_filename = f"{uuid.uuid4()}{file_ext}"
     temp_path = os.path.join(TEMP_DIR, temp_filename)
     
     try:
         with open(temp_path, "wb") as f:
             f.write(file_content)
         
-        # 提取文本
-        resume_text = extract_text_from_pdf(temp_path)
+        # 提取文本（PDF用pdfplumber，图片用OCR）
+        if file_ext == '.pdf':
+            resume_text = extract_text_from_pdf(temp_path)
+        else:
+            resume_text = extract_text_from_resume(temp_path, file_ext)
         
         if not resume_text:
-            raise HTTPException(status_code=400, detail="未能从PDF中提取到文本内容")
+            raise HTTPException(status_code=400, detail="未能从文件中提取到文本内容，请确认文件内容清晰可读")
         
         # 检测岗位类型
         position_type = detect_position_type(resume_text, jd_text)
