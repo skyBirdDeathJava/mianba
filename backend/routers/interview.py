@@ -4,11 +4,11 @@ from typing import Optional
 from datetime import datetime
 from auth import get_current_user, get_current_user_optional
 from services.interview_service import recognize_audio_qwen, save_interview_record, update_interview_result, get_interview_records, save_text_interview_record, format_qa_pairs_to_dialogue, delete_interview_record, add_feedback, get_interview_record
-from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt, build_qa_analysis_prompt, call_deepseek_v4_flash_for_qa
+from services.llm_service import call_doubao_llm, call_deepseek_llm, call_doubao_llm_async, call_deepseek_llm_async, call_deepseek_v4_flash, build_analysis_prompt, build_qa_analysis_prompt, call_deepseek_v4_flash_for_qa, analyze_dialogue_chunked
 from services.user_service import get_user_info
 from services.background_service import get_active_backgrounds
 from services.quota_service import check_and_deduct_review_with_level, has_review_quota, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
-from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, download_from_oss
+from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, download_from_oss, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
 from models import AnalyzeRequest, AnalyzeTextRequest
 from config import TEMP_DIR
 from utils.helpers import extract_json_from_text, safe_json_loads
@@ -490,6 +490,42 @@ async def get_upload_url(req: GetUploadUrlRequest, user: dict = Depends(get_curr
         raise HTTPException(500, "生成上传链接失败")
     return {"success": True, "upload_url": upload_url, "object_key": object_key}
 
+class InitMultipartRequest(BaseModel):
+    filename: str
+    content_type: str = "application/octet-stream"
+
+@router.post("/api/upload/init_multipart")
+async def api_init_multipart(req: InitMultipartRequest, user: dict = Depends(get_current_user)):
+    object_key = build_object_key(req.filename, user_id=user["user_id"], directory="audio/review")
+    upload_id = init_multipart_upload(object_key)
+    if not upload_id:
+        raise HTTPException(500, "初始化分片上传失败")
+    return {"success": True, "object_key": object_key, "upload_id": upload_id}
+
+class UploadPartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    part_number: int
+
+@router.post("/api/upload/upload_part")
+async def api_upload_part(req: UploadPartRequest, user: dict = Depends(get_current_user)):
+    upload_url = generate_part_upload_url(req.object_key, req.upload_id, req.part_number)
+    if not upload_url:
+        raise HTTPException(500, "生成分片上传链接失败")
+    return {"success": True, "upload_url": upload_url}
+
+class CompleteMultipartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    parts: list
+
+@router.post("/api/upload/complete_multipart")
+async def api_complete_multipart(req: CompleteMultipartRequest, user: dict = Depends(get_current_user)):
+    ok = complete_multipart_upload(req.object_key, req.upload_id, req.parts)
+    if not ok:
+        raise HTTPException(500, "合并分片失败")
+    return {"success": True, "object_key": req.object_key}
+
 @router.post("/api/upload/confirm_upload")
 async def confirm_upload(req: ConfirmUploadRequest, user: dict = Depends(get_current_user)):
     """客户端直传 OSS 成功后，从 OSS 下载文件并执行 ASR 识别"""
@@ -692,10 +728,8 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
         resume_text = backgrounds.get("resume", "")
         project_text = "\n".join(backgrounds.get("projects", []))
 
-        # 2. 截断长文本
+        # 2. LLM 分析（分块提取，不再截断）
         dialogue = req.dialogue_text
-        if len(dialogue) > 25000:
-            dialogue = dialogue[:5000] + "\n\n...(中间内容已省略)...\n\n" + dialogue[-5000:]
 
         # 3. 先扣减配额，再调用付费的 LLM
         if getattr(req, 'record_id', None):
@@ -708,16 +742,13 @@ async def _background_analyze(req: AnalyzeRequest, user_id: str, task_id: str):
             await publish_progress(task_id, 0, error="扣减次数失败，请稍后重试")
             return
 
-        # 4. LLM 分析
+        # 4. LLM 分析（分块提取+统一评分）
         await publish_progress(task_id, 30, "正在分析面试内容...")
-        prompt = build_analysis_prompt(dialogue, resume_text, project_text)
-        result_str = await call_deepseek_llm_async(prompt)
+        analysis = await analyze_dialogue_chunked(dialogue, resume_text, project_text)
 
         # 5. 解析结果
         await publish_progress(task_id, 80, "正在生成复盘报告...")
-        json_str = extract_json_from_text(result_str)
-        analysis = safe_json_loads(json_str)
-        if analysis is None:
+        if not analysis or not analysis.get("qa_pairs"):
             refund_quota(user_id, benefit_type, duration_min_bg)
             await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
             return
@@ -789,19 +820,11 @@ async def _background_process(file_path: str, filename: str, user_id: str, task_
         resume_text = backgrounds.get("resume", "")
         project_text = "\n".join(backgrounds.get("projects", []))
 
-        # 对长文本进行截断（保留前后文）
-        if len(dialogue_text) > 25000:
-            dialogue_text = dialogue_text[:4000] + "\n\n...(中间内容已省略，保留关键部分)...\n\n" + dialogue_text[-4000:]
-
-        prompt = build_analysis_prompt(dialogue_text, resume_text, project_text)
-
         await publish_progress(task_id, 60, "专家正在分析回答质量...")
-        result_str = await call_deepseek_v4_flash(prompt)
+        analysis = await analyze_dialogue_chunked(dialogue_text, resume_text, project_text)
 
         await publish_progress(task_id, 80, "正在生成复盘报告...")
-        json_str = extract_json_from_text(result_str)
-        analysis = safe_json_loads(json_str)
-        if analysis is None:
+        if not analysis or not analysis.get("qa_pairs"):
             refund_quota(user_id, benefit_type)
             await publish_progress(task_id, 0, error="AI分析结果解析失败，请稍后重试")
             return

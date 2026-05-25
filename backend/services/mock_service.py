@@ -4,7 +4,6 @@ from datetime import datetime
 from database import get_db
 from db_operations import insert, update, get_one, get_all
 from services.llm_service import call_doubao_llm
-from services.quota_service import get_user_max_mock_duration
 
 # JSON 字段列表
 _JSON_FIELDS = ["questions", "optimized_answers", "config"]

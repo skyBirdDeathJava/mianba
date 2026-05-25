@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>真实场景模拟面试 - 面吧</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
+    <link rel="icon" href="data:image/png;base64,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" type="image/png">
+    <link rel="icon" href="/static/mianbar.png" type="image/png">
+    <link rel="preload" href="/static/mock_interview_room.png" as="image">
     <!-- vConsole 仅在开发环境使用
     <!-- <script src="https://cdn.jsdelivr.net/npm/vconsole"></script>
     <!-- <script>
@@ -115,22 +119,64 @@
             100% { opacity: 1; transform: scale(1); }
         }
         .title { font-size: 28px; font-weight: 700; margin-bottom: 20px; text-align: center; }
-        .interviewer-box {
-            background: #fff5f5;
+        #stepInterview .interviewer-box,
+        #stepIntro .interviewer-box {
+            background: #fff5f5 url('/static/mock_interview_room.png') no-repeat top center;
+            background-size: cover;
             border-radius: 32px;
-            padding: 32px 24px;
+            padding: 40px 24px;
             margin-bottom: 24px;
             border-left: 4px solid #ff6b6b;
             text-align: center;
             position: relative;
             margin-top: 20px;
+            min-height: 560px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #stepInterview .interviewer-box::before,
+        #stepIntro .interviewer-box::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45%;
+            background: rgba(0,0,0,0.1);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            border-radius: 0 0 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+            mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 30%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 30%);
+        }
+        #stepInterview .interviewer-box > *,
+        #stepIntro .interviewer-box > * {
+            position: relative;
+            z-index: 1;
+        }
+        #stepInterview .interviewer-box .interviewer-name,
+        #stepInterview .interviewer-box .interviewer-title,
+        #stepIntro .interviewer-box .interviewer-name,
+        #stepIntro .interviewer-box .interviewer-title {
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 4px 20px rgba(0,0,0,0.3);
+        }
+        #stepInterview .camera-preview,
+        #stepIntro .camera-preview {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            z-index: 20;
         }
         .camera-preview {
             position: absolute;
             top: 16px;
             right: 20px;
-            width: 120px;
-            height: 90px;
+            width: 160px;
+            height: 120px;
             border-radius: 12px;
             overflow: hidden;
             background: #1a1a2e;
@@ -155,32 +201,46 @@
             background: #333;
         }
         .interviewer-avatar {
-            width: 180px;
-            height: 180px;
+            width: 280px;
+            height: 400px;
             margin: 0 auto 12px;
-            border-radius: 50%;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 8px 32px rgba(255,107,107,0.2);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.1);
             transition: all 0.3s ease;
-            animation: breathe 4s ease-in-out infinite, blink 4s ease-in-out infinite;
+            animation: breathe 4s ease-in-out infinite;
             position: relative;
             z-index: 2;
+            pointer-events: none;
+            cursor: default;
         }
         .interviewer-avatar img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
+        .interviewer-avatar .expr-layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        #stepIntro .interviewer-avatar {
+            width: 280px;
+            height: 400px;
+            border-radius: 20px;
+            animation: speakPulse 0.4s ease-in-out infinite;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 2px rgba(255,255,255,0.1);
+        }
+        #stepIntro .interviewer-avatar img {
+            object-fit: cover;
+            object-position: center center;
+        }
         @keyframes breathe {
             0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(255,107,107,0.2); }
             50% { transform: scale(1.02); box-shadow: 0 16px 40px rgba(255,107,107,0.3); }
         }
-        @keyframes blink {
-            0%, 96%, 100% { transform: scaleY(1); }
-            97% { transform: scaleY(0.08); }
-            98% { transform: scaleY(1); }
-        }
-        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite, blink 4s ease-in-out infinite; }
+        .interviewer-avatar.speaking { animation: speakPulse 0.4s ease-in-out infinite; }
         @keyframes speakPulse {
             0% { transform: scale(1) scaleY(1); filter: brightness(1); }
             50% { transform: scale(1.08) scaleY(1); filter: brightness(1.05); }
@@ -198,8 +258,14 @@
             50% { transform: rotate(3deg) scale(0.98); }
             100% { transform: rotate(0deg); }
         }
+        .interviewer-avatar.nodding { animation: nodHead 0.3s ease-in-out; }
+        @keyframes nodHead {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(4px); }
+            100% { transform: translateY(0); }
+        }
         .interviewer-name { font-weight: 600; font-size: 18px; margin: 8px 0 4px; color: #ff6b6b; }
-        .interviewer-title { font-size: 12px; color: #999; margin-bottom: 12px; }
+        .interviewer-title { font-size: 12px; color: #EE5A24; margin-bottom: 12px; }
         .speech-bubble {
             background: #fff;
             border-radius: 24px;
@@ -250,7 +316,7 @@
         }
         .question-text { display: none; }
         .answer-area { margin-top: 24px; text-align: center; }
-        .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .answer-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-right: 60px; }
         .timer { font-size: 24px; font-weight: 700; color: #ff6b6b; transition: color 0.3s; }
         .timer.warning { color: #f59e0b; }
         .timer.danger { color: #dc2626; animation: timer-bounce 0.5s ease-in-out infinite; }
@@ -571,7 +637,7 @@
         
         .footer-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: 1fr 1fr 1fr 1fr;
             gap: 40px;
             margin-bottom: 40px;
         }
@@ -952,10 +1018,17 @@
                 </div>
                 <div class="interviewer-box">
                     <div class="camera-preview" id="cameraPreviewIntro"><div class="placeholder">摄像头预览</div></div>
-                    <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
+                    <div class="interviewer-avatar" id="introAvatarWrap">
+                        <img class="expr-layer" data-expr="listen1" src="/static/wenwen_listen1.png?v=3" style="opacity:1;">
+                        <img class="expr-layer" data-expr="listen2" src="/static/wenwen_listen2.png?v=3" style="opacity:0;">
+                        <img class="expr-layer" data-expr="talk" src="/static/wenwen_talk.png?v=3" style="opacity:0;">
+                        <img class="expr-layer" data-expr="think1" src="/static/wenwen_think1.png?v=3" style="opacity:0;">
+                        <img class="expr-layer" data-expr="think2" src="/static/wenwen_think2.png?v=3" style="opacity:0;">
+                        <img class="expr-layer" data-expr="nod" src="/static/wenwen_node.png?v=3" style="opacity:0;">
+                    </div>
                     <div class="interviewer-name">文文</div>
                     <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
-                    <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
+                    <div style="font-size: 12px; color: #EE5A24; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
                     <div class="speech-bubble" id="introSpeechBubble">
                         <span id="introBubbleText"></span>
                         <div class="typing-dots" style="display: none;">...</div>
@@ -982,10 +1055,15 @@
                 <div style="font-size: 12px; color: #999; margin-top: -12px; margin-bottom: 12px; text-align: center;">💡 每轮：1分钟思考梳理 → 3分钟限时作答，思考结束后自动开始录音，可提前提交</div>
                 <div class="interviewer-box">
                         <div class="camera-preview" id="cameraPreviewInterview"><div class="placeholder">摄像头预览</div></div>
-                        <div class="interviewer-avatar"><img src="/static/avatar_interviewer.png" alt="文文"></div>
+                        <div class="interviewer-avatar" id="interviewAvatarWrap">
+                            <img class="expr-layer" data-expr="listen1" src="/static/wenwen_listen1.png?v=3" style="opacity:1;">
+                            <img class="expr-layer" data-expr="listen2" src="/static/wenwen_listen2.png?v=3" style="opacity:0;">
+                            <img class="expr-layer" data-expr="talk" src="/static/wenwen_talk.png?v=3" style="opacity:0;">
+                            <img class="expr-layer" data-expr="think1" src="/static/wenwen_think1.png?v=3" style="opacity:0;">
+                            <img class="expr-layer" data-expr="think2" src="/static/wenwen_think2.png?v=3" style="opacity:0;">
+                            <img class="expr-layer" data-expr="nod" src="/static/wenwen_node.png?v=3" style="opacity:0;">
+                        </div>
                         <div class="interviewer-name">文文</div>
-                        <div class="interviewer-title">资深面试官 · 大厂面试标准训练</div>
-                        <div style="font-size: 12px; color: #ff6b6b; margin-top: 4px;">还原真实面试 · 智能追问与评分</div>
                         <div class="speech-bubble" id="interviewSpeechBubble">
                             <span id="interviewBubbleText"></span>
                             <div class="typing-dots" style="display: none;">...</div>
@@ -1095,6 +1173,102 @@
         let cameraRedDotInterview, micRedDotInterview, networkRedDotInterview;
         let deviceModal, cameraStatusText, micStatusText, networkStatusText;
         let enterInterviewBtn, retryDeviceBtn;
+
+        let _avatarExprInterval = null;
+        const _SPEAK_SEQ = ['listen1', 'listen2', 'talk'];
+        const _LISTEN_SEQ = ['listen1', 'listen2', 'think1', 'think2', 'nod'];
+
+        function _shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function _showExpr(wrap, key) {
+            if (!wrap) return;
+            wrap.querySelectorAll('.expr-layer').forEach(img => {
+                img.style.opacity = img.dataset.expr === key ? '1' : '0';
+            });
+        }
+
+        function _setAvatarExpr(state) {
+            if (_avatarExprInterval) { clearInterval(_avatarExprInterval); _avatarExprInterval = null; }
+            const avatar = interviewerAvatar;
+            if (!avatar) return;
+            const wrap = avatar;
+
+            switch (state) {
+                case 'speaking': {
+                    let idx = 0;
+                    _showExpr(wrap, _SPEAK_SEQ[0]);
+                    _avatarExprInterval = setInterval(() => {
+                        idx = (idx + 1) % _SPEAK_SEQ.length;
+                        _showExpr(wrap, _SPEAK_SEQ[idx]);
+                    }, 2000);
+                    break;
+                }
+                case 'listening':
+                case 'nodding':
+                case 'thinking': {
+                    let seq = _shuffle(_LISTEN_SEQ);
+                    let idx = 0;
+                    _showExpr(wrap, seq[0]);
+                    _avatarExprInterval = setInterval(() => {
+                        idx++;
+                        if (idx >= seq.length) {
+                            seq = _shuffle(_LISTEN_SEQ);
+                            idx = 0;
+                        }
+                        const key = seq[idx];
+                        _showExpr(wrap, key);
+                        if (key === 'nod') {
+                            avatar.classList.add('nodding');
+                            setTimeout(() => avatar.classList.remove('nodding'), 600);
+                        }
+                    }, 2000);
+                    break;
+                }
+                default: {
+                    let idx = 0;
+                    _showExpr(wrap, _SPEAK_SEQ[0]);
+                    _avatarExprInterval = setInterval(() => {
+                        idx = (idx + 1) % _SPEAK_SEQ.length;
+                        _showExpr(wrap, _SPEAK_SEQ[idx]);
+                    }, 2000);
+                    break;
+                }
+            }
+        }
+
+        function _setupAvatarExprObserver() {
+            const avatar = interviewerAvatar;
+            if (!avatar) return;
+            _setAvatarExpr('default');
+            new MutationObserver(() => {
+                const cls = avatar.className;
+                let state = 'default';
+                if (cls.includes('speaking')) state = 'speaking';
+                else if (cls.includes('listening')) state = 'listening';
+                else if (cls.includes('thinking')) state = 'thinking';
+                else if (cls.includes('nodding')) state = 'nodding';
+                _setAvatarExpr(state);
+            }).observe(avatar, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        let _introExprInterval = null;
+        function _setupIntroAvatarExpr() {
+            const avatar = introAvatar;
+            if (!avatar) return;
+            let idx = 0;
+            _showExpr(avatar, _SPEAK_SEQ[0]);
+            _introExprInterval = setInterval(() => {
+                idx = (idx + 1) % _SPEAK_SEQ.length;
+                _showExpr(avatar, _SPEAK_SEQ[idx]);
+            }, 2000);
+        }
 
         // 初始化 DOM 元素
         function initDOMElements() {
@@ -1276,8 +1450,11 @@
                     }
                     isOpeningSpoken = true;
                     readyBtn.disabled = false;
-                } else { showToast(data.detail || '创建模拟面试失败'); }
-            } catch (e) { console.error(e); showToast('创建面试会话失败'); }
+                } else { showToast(data.detail || '创建模拟面试失败，已扣除的次数将在10分钟内自动退还'); }
+            } catch (e) { 
+                console.error(e); 
+                showToast('系统繁忙，创建面试会话失败，已扣除的次数将在10分钟内自动退还'); 
+            }
         }
 
         // ========== 流式 TTS：边收边播 ==========
@@ -1756,12 +1933,11 @@
             if (/失败|错误|网络/.test(msg)) return '⚠️';
             if (/登录/.test(msg)) return '🔒';
             if (/请上传|请选择|请填写|请输入|请完整|必答/.test(msg)) return '✍️';
-            if (/加载/.test(msg)) return '⏳';
+            if (/加载|正在|上传中/.test(msg)) return '⏳';
             if (/最多只能/.test(msg)) return '📊';
             if (/录音|麦克风|语音/.test(msg)) return '🎤';
             if (/文件|上传/.test(msg)) return '📁';
             if (/浏览器/.test(msg)) return '💡';
-            if (/正在/.test(msg)) return '⏳';
             return '💬';
         }
         function getToastType(msg) {
@@ -2120,6 +2296,7 @@
         function startThinkTimer() {
             if (thinkTimerInterval) clearInterval(thinkTimerInterval);
             thinkTimeLeft = 60;
+            _setAvatarExpr('thinking');
             const updateThinkDisplay = () => {
                 const mins = Math.floor(thinkTimeLeft / 60);
                 const secs = thinkTimeLeft % 60;
@@ -2157,7 +2334,7 @@
             recordedVideoChunks = [];
             try {
                 const mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
-                videoRecorder = new MediaRecorder(stream, { mimeType });
+                videoRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 500000 });
                 videoRecorder.ondataavailable = (event) => {
                     if (event.data.size > 0) recordedVideoChunks.push(event.data);
                 };
@@ -2166,7 +2343,7 @@
                     const blob = new Blob(recordedVideoChunks, { type: mimeType });
                     uploadMockVideo(blob);
                 };
-                videoRecorder.start(1000);
+                videoRecorder.start(5000);
                 isVideoRecording = true;
                 console.log('视频录制已启动');
             } catch (err) {
@@ -2182,46 +2359,112 @@
             }
         }
 
+        function uploadPartWithXhr(url, blob) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('PUT', url, true);
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const etag = xhr.getResponseHeader('ETag');
+                        resolve(etag);
+                    } else {
+                        reject(new Error('分片上传失败'));
+                    }
+                };
+                xhr.onerror = () => reject(new Error('网络错误'));
+                xhr.send(blob);
+            });
+        }
+
         async function uploadMockVideo(blob) {
             if (!currentSessionId) return;
             try {
-                // 1. 获取 OSS 直传 presigned URL
                 const token = localStorage.getItem('token');
-                const urlRes = await fetch('/api/mock/get_upload_url', {
+                const videoHint = document.getElementById('mockVideoUploadHint');
+                if (videoHint) {
+                    videoHint.innerHTML = '<div style="color:#999;font-size:13px;">🎥 视频上传中…</div>';
+                }
+
+                const initRes = await fetch('/api/mock/init_multipart', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ session_id: currentSessionId, content_type: blob.type || 'video/webm' })
                 });
-                if (!urlRes.ok) {
-                    const errData = await urlRes.json().catch(() => ({ detail: '获取上传链接失败' }));
-                    throw new Error(errData.detail || '获取上传链接失败');
+                if (!initRes.ok) throw new Error('初始化分片上传失败');
+                const initData = await initRes.json();
+                if (!initData.success) throw new Error('初始化分片上传失败');
+
+                const objectKey = initData.object_key;
+                const uploadId = initData.upload_id;
+
+                const PART_SIZE = 10 * 1024 * 1024;
+                const totalSize = blob.size;
+                const totalParts = Math.ceil(totalSize / PART_SIZE);
+                const CONCURRENCY = 5;
+
+                async function uploadPart(partNumber) {
+                    const start = (partNumber - 1) * PART_SIZE;
+                    const end = Math.min(start + PART_SIZE, totalSize);
+                    const partBlob = blob.slice(start, end);
+
+                    const urlRes = await fetch('/api/mock/upload_part', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ object_key: objectKey, upload_id: uploadId, part_number: partNumber })
+                    });
+                    if (!urlRes.ok) throw new Error(`获取分片${partNumber}上传链接失败`);
+                    const urlData = await urlRes.json();
+                    if (!urlData.success) throw new Error(`获取分片${partNumber}上传链接失败`);
+
+                    const etag = await uploadPartWithXhr(urlData.upload_url, partBlob);
+                    return { part_number: partNumber, etag: etag };
                 }
-                const urlData = await urlRes.json();
-                if (!urlData.success) throw new Error('获取上传链接失败');
 
-                // 2. 直接上传到 OSS
-                const putRes = await fetch(urlData.upload_url, {
-                    method: 'PUT',
-                    body: blob,
-                    headers: { 'Content-Type': blob.type || 'video/webm' }
-                });
-                if (!putRes.ok) throw new Error('视频上传到 OSS 失败');
+                const queue = [];
+                for (let i = 1; i <= totalParts; i++) {
+                    queue.push(i);
+                }
 
-                // 3. 确认上传，生成回放 URL
-                const confirmRes = await fetch('/api/mock/confirm_upload', {
+                const results = [];
+                while (queue.length > 0) {
+                    const batch = queue.splice(0, CONCURRENCY);
+                    const batchResults = await Promise.all(batch.map(pn => uploadPart(pn)));
+                    results.push(...batchResults);
+                    if (videoHint) {
+                        const done = results.length;
+                        videoHint.innerHTML = `<div style="color:#999;font-size:13px;">🎥 视频上传中…</div>`;
+                    }
+                }
+
+                results.sort((a, b) => a.part_number - b.part_number);
+
+                const completeRes = await fetch('/api/mock/complete_multipart', {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ session_id: currentSessionId, object_key: urlData.object_key })
+                    body: JSON.stringify({ session_id: currentSessionId, object_key: objectKey, upload_id: uploadId, parts: results })
                 });
-                const confirmData = await confirmRes.json();
+                if (!completeRes.ok) throw new Error('合并分片失败');
+                const confirmData = await completeRes.json();
+
                 if (confirmData.success) {
                     console.log('视频上传成功', confirmData.video_url);
                     window.mockVideoUrl = confirmData.video_url;
+                    if (videoHint) {
+                        videoHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px; margin-top: 4px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
+                    }
+                    if (window._removeVideoProtection) window._removeVideoProtection();
                 } else {
                     console.error('视频确认上传失败', confirmData);
+                    if (videoHint) {
+                        videoHint.innerHTML = '<div style="color:#f44336;font-size:13px;">视频上传失败，请重试</div>';
+                    }
                 }
             } catch (e) {
                 console.error('上传视频异常', e);
+                const videoHint = document.getElementById('mockVideoUploadHint');
+                if (videoHint) {
+                    videoHint.innerHTML = '<div style="color:#f44336;font-size:13px;">视频上传失败，请重试</div>';
+                }
             }
         }
 
@@ -2289,9 +2532,37 @@
                     }, 2500);
                     window._hintInterval = hintInterval;
                 }
+                startNodFeedback();
             } catch (err) {
                 showToast("无法获取麦克风权限，请检查浏览器设置");
                 updateProgressAndNext();
+            }
+        }
+
+        const NOD_WORDS = ['嗯嗯', '好的', '明白', '对的', '是的', '不错', '继续', '说得好'];
+        let nodIntervalId = null;
+        function startNodFeedback() {
+            stopNodFeedback();
+            if (!interviewerAvatar) return;
+            nodIntervalId = setInterval(() => {
+                if (!isRecording || !interviewerAvatar) return;
+                interviewerAvatar.classList.remove('listening');
+                interviewerAvatar.classList.add('nodding');
+                setTimeout(() => {
+                    if (interviewerAvatar) {
+                        interviewerAvatar.classList.remove('nodding');
+                        if (isRecording) interviewerAvatar.classList.add('listening');
+                    }
+                }, 1200);
+            }, 5000 + Math.floor(Math.random() * 5000));
+        }
+        function stopNodFeedback() {
+            if (nodIntervalId) {
+                clearInterval(nodIntervalId);
+                nodIntervalId = null;
+            }
+            if (interviewerAvatar) {
+                interviewerAvatar.classList.remove('nodding');
             }
         }
 
@@ -2318,6 +2589,7 @@
                 if (interviewerAvatar) interviewerAvatar.classList.remove('listening');
                 if (micRedDotInterview) micRedDotInterview.style.display = 'none';
                 if (listeningHint) { listeningHint.style.display = 'none'; if (window._hintInterval) clearInterval(window._hintInterval); }
+                stopNodFeedback();
             };
 
             if (mediaRecorder && mediaRecorder.state === 'recording') {
@@ -2343,11 +2615,8 @@
         async function finishInterviewAndUpload() {
             if (isFinishing) return;
             isFinishing = true;
-            // 退出面试模式：恢复导航栏和底部
             try { document.querySelector('.navbar').style.display = ''; } catch(e) {}
             try { document.querySelector('.site-footer').style.display = ''; } catch(e) {}
-            try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
-            try { document.querySelector('.container').style.padding = ''; } catch(e) {}
             try { document.querySelectorAll('.card').forEach(el => { el.style.borderRadius = ''; el.style.minHeight = ''; el.style.boxShadow = ''; }); } catch(e) {}
             // 退出浏览器全屏
             try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(e) {}
@@ -2545,6 +2814,8 @@
         }
 
         function displayReport(report) {
+            try { document.querySelector('.container').style.maxWidth = ''; } catch(e) {}
+            try { document.querySelector('.container').style.padding = ''; } catch(e) {}
             document.getElementById('stepSelect').style.display = 'none';
             document.getElementById('stepIntro').style.display = 'none';
             document.getElementById('stepInterview').style.display = 'none';
@@ -2635,77 +2906,112 @@
                     videoBtnContainer.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 查看面试回放</button>';
                     resultContent.appendChild(videoBtnContainer);
                 } else if (sessionIdForVideo) {
-                    const uploadHint = document.createElement('div');
-                    uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
-                    uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
-                    resultContent.appendChild(uploadHint);
+                    const isCurrentInterview = currentSessionId && report.session_id === currentSessionId;
+                    
+                    if (isCurrentInterview) {
+                        const uploadHint = document.createElement('div');
+                        uploadHint.id = 'mockVideoUploadHint';
+                        uploadHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
+                        uploadHint.innerHTML = '🎬 小视频正在赶来的路上，稍等它一下下～';
+                        resultContent.appendChild(uploadHint);
 
-                    // ====== 视频上传保护：阻止页面切换 ======
-                    let videoUploadProtected = true;
+                        let videoUploadProtected = true;
 
-                    const uploadBarrier = document.createElement('div');
-                    uploadBarrier.id = 'videoUploadBarrier';
-                    uploadBarrier.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
-                    uploadBarrier.innerHTML = '⏳ 视频上传中，请耐心等待... <span style="font-size:12px;font-weight:400;opacity:0.9;">（完成后自动消失）</span>';
-                    document.body.appendChild(uploadBarrier);
-                    document.querySelector('.navbar').style.top = '46px';
+                        const uploadBarrier = document.createElement('div');
+                        uploadBarrier.id = 'videoUploadBarrier';
+                        uploadBarrier.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
+                        uploadBarrier.innerHTML = '⏳ 视频上传中，请耐心等待... <span style="font-size:12px;font-weight:400;opacity:0.9;">（完成后自动消失）</span>';
+                        document.body.appendChild(uploadBarrier);
+                        document.querySelector('.navbar').style.top = '46px';
 
-                    const uploadBeforeUnload = (e) => {
-                        e.preventDefault();
-                        e.returnValue = '视频正在上传中，离开将丢失视频回放功能，确定要离开吗？';
-                    };
-                    window.addEventListener('beforeunload', uploadBeforeUnload);
-
-                    document.querySelectorAll('.nav-links a, .user-dropdown a').forEach(link => {
-                        link.addEventListener('click', function(e) {
-                            if (videoUploadProtected) {
-                                e.preventDefault();
-                                showToast('⏳ 视频上传中，请稍等片刻～');
-                            }
-                        });
-                    });
-                    const logoEl = document.querySelector('.logo');
-                    if (logoEl) {
-                        const originalLogoClick = logoEl.onclick;
-                        logoEl.onclick = function(e) {
-                            if (videoUploadProtected) {
-                                showToast('⏳ 视频上传中，请稍等片刻～');
-                                return;
-                            }
-                            if (originalLogoClick) originalLogoClick.call(this, e);
+                        const uploadBeforeUnload = (e) => {
+                            e.preventDefault();
+                            e.returnValue = '视频正在上传中，离开将丢失视频回放功能，确定要离开吗？';
                         };
-                    }
+                        window.addEventListener('beforeunload', uploadBeforeUnload);
 
-                    function removeUploadProtection() {
-                        videoUploadProtected = false;
-                        window.removeEventListener('beforeunload', uploadBeforeUnload);
-                        const barrier = document.getElementById('videoUploadBarrier');
-                        if (barrier) barrier.remove();
-                        document.querySelector('.navbar').style.top = '';
-                    }
+                        document.querySelectorAll('.nav-links a, .user-dropdown a').forEach(link => {
+                            link.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                }
+                            });
+                        });
+                        const logoEl = document.querySelector('.logo');
+                        if (logoEl) {
+                            const originalLogoClick = logoEl.onclick;
+                            logoEl.onclick = function(e) {
+                                if (videoUploadProtected) {
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                    return;
+                                }
+                                if (originalLogoClick) originalLogoClick.call(this, e);
+                            };
+                        }
+                        const newMockBtnEl = document.getElementById('newMockBtn');
+                        if (newMockBtnEl) {
+                            const clone = newMockBtnEl.cloneNode(true);
+                            newMockBtnEl.parentNode.replaceChild(clone, newMockBtnEl);
+                            clone.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                    return;
+                                }
+                                try { document.querySelector('.navbar').style.display = ''; } catch(ex) {}
+                                try { document.querySelector('.site-footer').style.display = ''; } catch(ex) {}
+                                try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(ex) {}
+                                location.href = '/mock_interview.html';
+                            });
+                        }
+                        const viewReportLink = document.querySelector('#stepResult a[href="/index copy.html"]');
+                        if (viewReportLink) {
+                            viewReportLink.addEventListener('click', function(e) {
+                                if (videoUploadProtected) {
+                                    e.preventDefault();
+                                    showToast('⏳ 视频上传中，请稍等片刻～');
+                                }
+                            });
+                        }
 
-                    const checkVideoUpload = setInterval(async () => {
-                        try {
-                            const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
-                            const data = await res.json();
-                            if (data.success && data.video_url) {
-                                clearInterval(checkVideoUpload);
-                                window.mockVideoUrl = data.video_url;
-                                uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
-                                removeUploadProtection();
+                        function removeUploadProtection() {
+                            videoUploadProtected = false;
+                            window.removeEventListener('beforeunload', uploadBeforeUnload);
+                            const barrier = document.getElementById('videoUploadBarrier');
+                            if (barrier) barrier.remove();
+                            document.querySelector('.navbar').style.top = '';
+                        }
+                        window._removeVideoProtection = removeUploadProtection;
+
+                        const checkVideoUpload = setInterval(async () => {
+                            try {
+                                const res = await fetchWithAuth('/api/mock/session_video/' + sessionIdForVideo);
+                                const data = await res.json();
+                                if (data.success && data.video_url) {
+                                    clearInterval(checkVideoUpload);
+                                    window.mockVideoUrl = data.video_url;
+                                    uploadHint.innerHTML = '<button class="submit-btn" style="width: auto; padding: 12px 24px;" onclick="playMockVideo()">🎥 咦？回放出来了！快戳我看看 📺</button>';
+                                    removeUploadProtection();
+                                }
+                            } catch (e) {
+                                console.error('检查视频上传状态失败', e);
                             }
-                        } catch (e) {
-                            console.error('检查视频上传状态失败', e);
-                        }
-                    }, 2000);
-                    window._checkVideoUploadTimer = checkVideoUpload;
-                    setTimeout(() => {
-                        clearInterval(checkVideoUpload);
-                        if (!window.mockVideoUrl) {
-                            uploadHint.innerHTML = '<span style="color: #999;">🎬 视频还在路上堵车呢... 刷新一下说不定就有惊喜 ✨</span>';
-                        }
-                        removeUploadProtection();
-                    }, 60000);
+                        }, 2000);
+                        setTimeout(() => {
+                            clearInterval(checkVideoUpload);
+                            if (!window.mockVideoUrl) {
+                                uploadHint.innerHTML = '<span style="color: #999;">🎬 视频上传超时，刷新页面或稍后重试</span>';
+                            }
+                            removeUploadProtection();
+                        }, 60000);
+                    } else {
+                        const noVideoHint = document.createElement('div');
+                        noVideoHint.style.cssText = 'margin-top: 16px; text-align: center; color: #999; font-size: 13px;';
+                        noVideoHint.innerHTML = '🎬 面试视频未能成功上传，暂无回放';
+                        resultContent.appendChild(noVideoHint);
+                    }
                 }
             }, 1000);
         }
@@ -3102,6 +3408,8 @@
         document.addEventListener('DOMContentLoaded', function() {
             // 初始化 DOM 元素
             initDOMElements();
+            _setupAvatarExprObserver();
+            _setupIntroAvatarExpr();
 
             // 绑定事件监听器
             if (startMockBtn) {
@@ -3137,9 +3445,40 @@
                 actionBtn.addEventListener('click', onActionButtonClick);
             }
 
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' || e.key === ' ') {
+                    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+                    e.preventDefault();
+                    if (actionBtn && !actionBtn.disabled) {
+                        actionBtn.click();
+                    }
+                }
+                if (e.key === 'Enter') {
+                    if (readyBtn && !readyBtn.disabled) {
+                        readyBtn.click();
+                    }
+                }
+            });
+
             if (newMockBtn) {
                 newMockBtn.addEventListener('click', () => { try { document.querySelector('.navbar').style.display = ''; } catch(e) {} try { document.querySelector('.site-footer').style.display = ''; } catch(e) {} try { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } else if (document.msExitFullscreen) { document.msExitFullscreen(); } } catch(e) {} location.href = '/mock_interview.html'; });
             }
+
+            function restoreNavbar() {
+                try { document.querySelector('.navbar').style.display = ''; } catch(e) {}
+                try { document.querySelector('.site-footer').style.display = ''; } catch(e) {}
+            }
+
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement) {
+                    restoreNavbar();
+                }
+            });
+            document.addEventListener('webkitfullscreenchange', () => {
+                if (!document.webkitFullscreenElement) {
+                    restoreNavbar();
+                }
+            });
 
             window.addEventListener('online', () => checkNetwork());
             window.addEventListener('offline', () => checkNetwork());
@@ -3207,16 +3546,16 @@
         }
 
         function copyText(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                alert('已复制：' + text);
-            }).catch(() => {
-                const textarea = document.createElement('textarea');
+            navigator.clipboard.writeText(text).then(function() {
+                showToast('已复制');
+            }).catch(function() {
+                var textarea = document.createElement('textarea');
                 textarea.value = text;
                 document.body.appendChild(textarea);
                 textarea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textarea);
-                alert('已复制');
+                showToast('已复制');
             });
         }
 
@@ -3281,11 +3620,11 @@
                     </ul>
                 </div>
 
-                <!-- 实用工具 -->
                 <div class="footer-col">
-                    <h4>实用工具</h4>
+                    <h4>法律声明</h4>
                     <ul>
-                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                        <li><a href="/privacy.html">隐私协议</a></li>
+                        <li><a href="/terms.html">服务条款</a></li>
                     </ul>
                 </div>
 

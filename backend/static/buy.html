@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>面试进阶套餐 - 面吧 | 助力Offer的升级计划</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
+    <link rel="icon" href="data:image/png;base64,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" type="image/png">
+    <link rel="icon" href="/static/mianbar.png" type="image/png">
     <style>
         * {
             margin: 0;
@@ -684,7 +687,7 @@
     
     .footer-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: 1fr 1fr 1fr 1fr;
         gap: 40px;
         margin-bottom: 40px;
     }
@@ -1156,29 +1159,6 @@
                 </div>
             </div>
             <div class="pricing-grid">
-                <!-- 测试商品 -->
-                <div class="pricing-card" data-product-id="test_01" data-type="times" data-price="0.1" data-times="1" data-max-duration="60">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试商品</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次复盘 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长60分钟</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <!-- 快速复盘 -->
                 <div class="pricing-card" data-product-id="single_30min" data-type="times" data-price="6.9" data-times="1" data-max-duration="30">
                     <div class="package-name">快速复盘</div>
@@ -1361,31 +1341,6 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <!-- 测试模拟体验 -->
-                <div class="pricing-card" data-product-id="test_mock_single" data-type="mock" data-price="0.1" data-times="1">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试模拟体验</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次模拟 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <div class="pricing-card" data-product-id="mock_pack5" data-type="mock" data-price="49.9" data-times="5">
                     <div class="popular-badge">🔥 高性价比 · 限时热卖</div>
                     <div class="package-name">进阶5次模拟</div>
@@ -1486,34 +1441,6 @@
                     </div>
                     <button class="btn-buy" onclick="buyPackage(this)">🎯 拿下Offer</button>
                 </div>
-                <!-- 测试初试锋芒 -->
-                <div class="pricing-card" data-product-id="test_bundle_1" data-type="bundle" data-price="0.1" data-review-times="1" data-mock-times="1">
-                    <div class="popular-badge">🔧 测试商品</div>
-                    <div class="package-name">测试初试锋芒</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">1次复盘 + 1次模拟 · 30天有效</div>
-                    <div class="unit-price">单次仅 ¥0.1</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" onclick="changeQuantity(this, -1)" disabled>-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" max="10" onchange="updateQuantity(this)">
-                        <button class="quantity-btn" onclick="changeQuantity(this, 1)">+</button>
-                    </div>
-                    <button class="btn-buy" onclick="buyPackage(this)">🎯 测试购买</button>
-                </div>
                 <div class="pricing-card" data-product-id="bundle_5" data-type="bundle" data-price="85.9" data-review-times="5" data-mock-times="5">
                     <div class="popular-badge">🔥 强烈推荐 · 限时热卖</div>
                     <div class="package-name">实力进阶</div>
@@ -1589,29 +1516,6 @@
                 </div>
             </div>
             <div class="pricing-grid">
-                <!-- 测试会员 -->
-                <div class="pricing-card" data-product-id="test_membership" data-type="membership" data-price="0.1">
-                    <div style="position: absolute; top: -8px; right: -8px; background: #ff6b6b; color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; transform: rotate(15deg);">🧪 测试商品</div>
-                    <div class="package-name">🔧 测试会员</div>
-                    <div class="package-price">¥0.1</div>
-                    <div class="package-desc">30天有效 · 每日复盘1次+模拟1次（与月卡权益一致）</div>
-                    <div class="unit-price">仅需 0.1 元</div>
-                    <ul class="package-features">
-                        <li><span class="premium-feature">🎙️ 每日1次资深专家复盘</span></li>
-                        <li><span class="premium-feature">🤖 每日1次AI真实面试模拟</span></li>
-                        <li><span class="premium-feature">⏱️ 录音时长最长90分钟</span></li>
-                        <li><span class="premium-feature">⏰ AI模拟时长不限</span></li>
-                        <li><span class="premium-feature">📝 逐题评分+反馈</span></li>
-                        <li><span class="premium-feature">🚀 优先处理通道</span></li>
-                        <li>📊 问答对提取</li>
-                        <li>🎬 面试视频回放</li>
-                        <li>📆 历史报告记录永久保存</li>
-                        <li>✍️ 全文复制</li>
-                        <li>💾 导出PDF</li>
-                        <li>✨ 无水印</li>
-                    </ul>
-                    <button class="btn-buy" onclick="buyPackage(this)">🧪 测试购买</button>
-                </div>
                 <!-- 月度会员 -->
                 <div class="pricing-card" data-product-id="monthly" data-type="membership" data-price="79.9">
                     <div class="package-name">面侠·月卡</div>
@@ -2090,11 +1994,11 @@
                     </ul>
                 </div>
 
-                <!-- 实用工具 -->
                 <div class="footer-col">
-                    <h4>实用工具</h4>
+                    <h4>法律声明</h4>
                     <ul>
-                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                        <li><a href="/privacy.html">隐私协议</a></li>
+                        <li><a href="/terms.html">服务条款</a></li>
                     </ul>
                 </div>
 
@@ -2335,11 +2239,9 @@
             { name: "精选5次复盘" },
             { name: "尊享10次复盘" },
             { name: "模拟体验" },
-            { name: "测试模拟体验" },
             { name: "进阶5次模拟" },
             { name: "精英10次模拟" },
             { name: "初试锋芒组合包" },
-            { name: "测试初试锋芒组合包" },
             { name: "实力进阶组合包" },
             { name: "王者之路组合包" },
             { name: "面侠·月卡" },

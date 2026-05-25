@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>面吧 - 面试复盘专家 | 资深面试官一对一深度解析</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
+    <link rel="icon" href="data:image/png;base64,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" type="image/png">
+    <link rel="icon" href="/static/mianbar.png" type="image/png">
     <style>
         * {
             margin: 0;
@@ -277,6 +280,56 @@
             line-height: 1.5;
         }
 
+        .stats-section {
+            margin: 40px 48px;
+            padding: 48px 40px;
+            background: #fff;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+        .stats-section h2 {
+            font-size: 28px;
+            margin-bottom: 36px;
+            color: #333;
+            font-weight: 700;
+        }
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 0;
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 160px;
+            padding: 0 32px;
+            position: relative;
+        }
+        .stat-item + .stat-item {
+            border-left: 1px solid #eee;
+        }
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+        .stat-item .stat-num {
+            font-size: 52px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.1;
+        }
+        .stat-item .stat-label {
+            font-size: 15px;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
         .features {
             padding: 60px 48px;
             display: flex;
@@ -313,41 +366,6 @@
         .feature-card p {
             color: #6c757d;
             font-size: 14px;
-        }
-
-        .expert-section {
-            background: #fff5f5;
-            border-radius: 48px;
-            margin: 40px 48px;
-            padding: 48px;
-            text-align: center;
-        }
-        .expert-section h2 {
-            font-size: 28px;
-            margin-bottom: 16px;
-        }
-        .expert-section p {
-            max-width: 800px;
-            margin: 0 auto 32px;
-            color: #5f6368;
-        }
-        .stats-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 32px;
-        }
-        .stat-item {
-            min-width: 120px;
-        }
-        .stat-number {
-            font-size: 32px;
-            font-weight: 800;
-            color: #FF6B6B;
-        }
-        .stat-label {
-            font-size: 14px;
-            color: #5f6368;
         }
 
         .target-audience {
@@ -973,8 +991,12 @@
             .hero { padding: 50px 20px; }
             .features { padding: 40px 20px; }
             .signin-section { margin: 20px; padding: 20px; }
-            .expert-section { margin: 20px; padding: 30px; }
+
             .promo-section { margin: 20px; padding: 24px; }
+            .stats-section { margin: 20px; padding: 32px 20px; }
+            .stats-grid { flex-direction: column; gap: 24px; }
+            .stat-item + .stat-item { border-left: none; padding-top: 24px; border-top: 1px solid #eee; }
+            .stat-item .stat-num { font-size: 42px; }
             .target-audience { margin: 20px; padding: 30px 20px; }
             .target-audience h2 { font-size: 24px; }
             .audience-grid { gap: 16px; }
@@ -1231,7 +1253,7 @@
     
     .footer-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: 1fr 1fr 1fr 1fr;
         gap: 40px;
         margin-bottom: 40px;
     }
@@ -1591,6 +1613,27 @@
         </p>
     </div>
 
+    <div class="stats-section" data-aos="fade-up">
+        <h2>📊 用数据说话</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-icon">👥</div>
+                <div class="stat-num">5,000+</div>
+                <div class="stat-label">求职者正在使用</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">📋</div>
+                <div class="stat-num">30,000+</div>
+                <div class="stat-label">份深度复盘报告生成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">💡</div>
+                <div class="stat-num">300,000+</div>
+                <div class="stat-label">条优化建议已送达</div>
+            </div>
+        </div>
+    </div>
+
     <div class="signin-section" id="signinSection" data-aos="fade-up">
         <div class="signin-header">
             <h2><span>📅</span> 每日签到</h2>
@@ -1634,30 +1677,7 @@
         <div class="feature-card" id="shareCard" data-aos="fade-up" data-aos-delay="300">
             <div class="feature-icon">📤</div>
             <h3>分享有礼</h3>
-            <p>邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
-        </div>
-    </div>
-
-    <div class="expert-section" data-aos="fade-up">
-        <h2>👨‍💼 我们的专家团队</h2>
-        <p>团队成员来自阿里、腾讯、字节等一线互联网大厂，人均10年以上面试官经验，深谙各厂选人标准和面试套路。已累计帮助<strong style="color:#EE5A24;">5,000+</strong>求职者通过面试、拿到心仪Offer，深知面试官最看重什么、最反感什么。</p>
-        <div class="stats-container">
-            <div class="stat-item">
-                <div class="stat-number">10+</div>
-                <div class="stat-label">年面试官经验</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">5,000+</div>
-                <div class="stat-label">学员成功上岸</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">98%</div>
-                <div class="stat-label">用户满意度</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">还原真实面试场景</div>
-            </div>
+            <p>邀请好友注册，你获1次复盘+10面豆，好友获2次复盘+2次AI模拟面试+2次简历评估+10面豆。不限次数，邀请越多福利越多！</p>
         </div>
     </div>
 
@@ -1772,11 +1792,11 @@
                     </ul>
                 </div>
 
-                <!-- 实用工具 -->
                 <div class="footer-col">
-                    <h4>实用工具</h4>
+                    <h4>法律声明</h4>
                     <ul>
-                        <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                        <li><a href="/privacy.html">隐私协议</a></li>
+                        <li><a href="/terms.html">服务条款</a></li>
                     </ul>
                 </div>
 
@@ -1865,7 +1885,7 @@
                             📋
                         </button>
                     </div>
-                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，你获1次复盘+10面豆，好友获1次复盘+2次简历评估+10面豆，邀请无上限，福利无上限！</p>
+                    <p style="margin-top: 20px; color: #666; font-size: 14px; line-height: 1.4; text-align: center;">邀请好友注册，你获1次复盘+10面豆，好友获2次复盘+2次AI模拟面试+2次简历评估+10面豆，邀请无上限，福利无上限！</p>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1903,6 +1923,12 @@
                     <div class="input-group">
                         <label>邀请码（可选）</label>
                         <input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～">
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0;">
+                        <input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+                        <label for="codeLoginAgreeCheckbox" style="font-size: 13px; color: #666; cursor: pointer; line-height: 1.5;">
+                            我已阅读并同意 <a href="/privacy.html" target="_blank" style="color: #667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color: #667eea;">《服务条款》</a>
+                        </label>
                     </div>
                     <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
                     <div class="switch-text" style="font-size: 12px; color: #999; margin-top: 12px;">
@@ -1950,6 +1976,12 @@
                     <div class="input-group">
                         <label>邀请码（可选）</label>
                         <input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～">
+                    </div>
+                    <div style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0;">
+                        <input type="checkbox" id="agreeCheckbox" style="margin-top: 3px; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+                        <label for="agreeCheckbox" style="font-size: 13px; color: #666; cursor: pointer; line-height: 1.5;">
+                            我已阅读并同意 <a href="/privacy.html" target="_blank" style="color: #667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color: #667eea;">《服务条款》</a>
+                        </label>
                     </div>
                     <button class="submit-btn" id="registerBtn">注册</button>
                     <div class="switch-text">
@@ -2144,6 +2176,10 @@
                 showInfo('请填写手机号和验证码');
                 return;
             }
+            if (!document.getElementById('codeLoginAgreeCheckbox').checked) {
+                showInfo('请先阅读并同意隐私协议和服务条款');
+                return;
+            }
             try {
                 const res = await fetch('/api/login_by_phone', {
                     method: 'POST',
@@ -2207,6 +2243,10 @@
             }
             if (password.length < 6) {
                 showInfo('密码至少6位');
+                return;
+            }
+            if (!document.getElementById('agreeCheckbox').checked) {
+                showInfo('请先阅读并同意隐私协议和服务条款');
                 return;
             }
             try {
@@ -2510,6 +2550,8 @@
                 showInfo('已复制');
             });
         }
+
+
         function requireLogin(url, msg) {
             if (hasToken()) {
                 window.location.href = url;
@@ -2588,7 +2630,7 @@
         function copyInviteCode() {
             const code = document.getElementById('modalInviteCode').textContent;
             if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
-                const shareText = `🎁 兄弟/姐妹，这个面试神器（限时内测版）真的绝了！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器（限额福利版）真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
@@ -2598,11 +2640,11 @@
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 限时内测福利（仅限前100名）
+🔥 限额福利（限前100名，先到先得）
 🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接抢占内测名额
+👇 点击链接抢占福利名额
 https://mianbar.cn?invite=${code}
 
 📌 注册时填邀请码 ${code} ，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️
@@ -2620,7 +2662,7 @@ https://mianbar.cn?invite=${code}
         function copyShareLink() {
             const code = document.getElementById('modalInviteCode').textContent;
             if (code && code !== '加载中...' && code !== '获取失败' && code !== '网络错误') {
-                const shareText = `🎁 兄弟/姐妹，这个面试神器（限时内测版）真的绝了！
+                const shareText = `🎁 兄弟/姐妹，这个面试神器（限额福利版）真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
@@ -2630,11 +2672,11 @@ https://mianbar.cn?invite=${code}
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 限时内测福利（仅限前100名）
+🔥 限额福利（限前100名，先到先得）
 🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接抢占内测名额
+👇 点击链接抢占福利名额
 https://mianbar.cn?invite=${code}
 
 📌 注册时填邀请码 ${code} ，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️
@@ -2656,7 +2698,7 @@ https://mianbar.cn?invite=${code}
                 return;
             }
             const url = `https://mianbar.cn?invite=${code}`;
-            const text = `🎁 兄弟/姐妹，这个面试神器（限时内测版）真的绝了！
+            const text = `🎁 兄弟/姐妹，这个面试神器（限额福利版）真的绝了！
 
 还在为面试发愁？上传录音或面经，资深面试官帮你逐题拆解，还能1:1还原面试实战，亲测有效👇
 
@@ -2666,11 +2708,11 @@ https://mianbar.cn?invite=${code}
 💡 专业复盘输出 — 不光告诉你哪里不行，还给可执行步骤+参考回答，照着改就行！
 🎮 模拟真实面试 — AI面试官逐题追问，开口实战练到不卡壳，还能回放视频复盘！
 
-🔥 限时内测福利（仅限前100名）
+🔥 限额福利（限前100名，先到先得）
 🎁 新用户注册即得：2次专家深度复盘 + 2次不限时AI模拟面试 + 2次简历评估
 🔑 填我的邀请码额外送10面豆 → 签到2天再换1次评估！
 
-👇 点击链接抢占内测名额
+👇 点击链接抢占福利名额
 ${url}
 
 📌 注册时填邀请码 ${code} ，白拿2次专家深度复盘+2次不限时AI模拟面试+2次简历评估+10面豆 ❤️
@@ -2905,6 +2947,14 @@ ${url}
             if (urlParams.get('expired') === '1') {
                 showInfo('身份已过期，请重新登录');
                 setTimeout(openAuthModal, 600);
+                window.history.replaceState({}, '', '/home.html');
+            }
+            if (urlParams.get('login') === '1') {
+                var msg = urlParams.get('msg');
+                if (msg) {
+                    setTimeout(function() { showInfo(msg); }, 300);
+                }
+                setTimeout(openAuthModal, 800);
                 window.history.replaceState({}, '', '/home.html');
             }
 

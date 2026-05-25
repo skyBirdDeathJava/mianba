@@ -10,10 +10,10 @@ from services.mock_service import (
     check_session_time_expired
 )
 from services.interview_service import get_interview_record
-from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, get_user_max_mock_duration, refund_quota
+from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
 from services.llm_service import recognize_audio_file
-from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key
+from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
 from database import get_db
 from db_operations import update, get_all, get_one
 from datetime import datetime
@@ -40,10 +40,17 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
     loop = asyncio.get_event_loop()
 
     # 先扣减配额，后续失败则退还
-    success, level = await loop.run_in_executor(None, check_and_deduct_mock_with_level, user["user_id"])
+    success, level, max_duration = await loop.run_in_executor(None, check_and_deduct_mock_with_level, user["user_id"])
     if not success:
         raise HTTPException(402, detail="模拟面试次数不足，请购买套餐或升级会员")
     benefit_type = level if level else "basic"
+
+    if max_duration is None:
+        max_duration = 0
+
+    # 创建 pending_op 兜底记录：配额已扣，若后续流程中断则定时任务自动退款
+    pending_op_id = await loop.run_in_executor(None, create_pending_op,
+        user["user_id"], "mock", benefit_type)
 
     try:
         if req.record_type == "interview":
@@ -74,9 +81,10 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
 
         original_record_id = req.record_id if req.record_type == "interview" else report.get("record_id", req.record_id)
 
-        max_duration = await loop.run_in_executor(None, get_user_max_mock_duration, user["user_id"], level)
         session_id = await loop.run_in_executor(None, create_mock_session, user["user_id"], original_record_id, questions, optimized_answers, max_duration)
         previous = await loop.run_in_executor(None, get_previous_session, user["user_id"], original_record_id)
+        # 流程正常完成，清除 pending_op
+        await loop.run_in_executor(None, complete_pending_op, pending_op_id)
         return {
             "success": True,
             "session_id": session_id,
@@ -86,9 +94,11 @@ async def create_mock_session_endpoint(req: CreateMockRequest, user: dict = Depe
             "previous_percentage": (previous.get("total_score") / (len(questions) * 10) * 100) if previous else None
         }
     except HTTPException:
+        await loop.run_in_executor(None, fail_pending_op, pending_op_id)
         await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise
     except Exception as e:
+        await loop.run_in_executor(None, fail_pending_op, pending_op_id)
         await loop.run_in_executor(None, partial(refund_quota, user["user_id"], benefit_type, quota_type="mock"))
         raise HTTPException(500, f"创建模拟面试失败: {str(e)}")
 
@@ -392,6 +402,23 @@ async def get_mock_report_detail(report_id: str, user: dict = Depends(get_curren
 
     return {"success": True, "report": report}
 
+def _update_video_url(session_id: str, user_id: str, video_url: str):
+    with get_db() as conn:
+        update(conn, "mock_sessions", {"video_url": video_url}, {"session_id": session_id})
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT record_id FROM mock_sessions WHERE session_id = %s AND user_id = %s",
+            [session_id, user_id]
+        )
+        row = cursor.fetchone()
+        record_id = row.get("record_id") if row else None
+        if record_id:
+            cursor.execute(
+                "UPDATE mock_interview_reports SET video_url = %s WHERE record_id = %s AND user_id = %s",
+                [video_url, record_id, user_id]
+            )
+        conn.commit()
+
 @router.post("/api/mock/upload_video")
 async def upload_mock_video(
     session_id: str = Form(...),
@@ -426,8 +453,7 @@ async def upload_mock_video(
         if not presigned_url:
             raise HTTPException(500, "生成视频链接失败")
 
-        with get_db() as conn:
-            update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": session_id})
+        _update_video_url(session_id, user["user_id"], presigned_url)
 
         return {"success": True, "video_url": presigned_url}
 
@@ -451,6 +477,54 @@ async def get_mock_session_video(session_id: str, user: dict = Depends(get_curre
 class GetUploadUrlRequest(BaseModel):
     session_id: str
     content_type: str = "video/webm"
+
+class MockInitMultipartRequest(BaseModel):
+    session_id: str
+    content_type: str = "video/webm"
+
+class MockUploadPartRequest(BaseModel):
+    object_key: str
+    upload_id: str
+    part_number: int
+
+class MockCompleteMultipartRequest(BaseModel):
+    session_id: str
+    object_key: str
+    upload_id: str
+    parts: list
+
+@router.post("/api/mock/init_multipart")
+async def api_mock_init_multipart(req: MockInitMultipartRequest, user: dict = Depends(get_current_user)):
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    filename = f"mock_video_{req.session_id}.webm"
+    object_key = build_object_key(filename, user_id=user["user_id"], directory="video/mock")
+    upload_id = init_multipart_upload(object_key)
+    if not upload_id:
+        raise HTTPException(500, "初始化分片上传失败")
+    return {"success": True, "object_key": object_key, "upload_id": upload_id}
+
+@router.post("/api/mock/upload_part")
+async def api_mock_upload_part(req: MockUploadPartRequest, user: dict = Depends(get_current_user)):
+    upload_url = generate_part_upload_url(req.object_key, req.upload_id, req.part_number)
+    if not upload_url:
+        raise HTTPException(500, "生成分片上传链接失败")
+    return {"success": True, "upload_url": upload_url}
+
+@router.post("/api/mock/complete_multipart")
+async def api_mock_complete_multipart(req: MockCompleteMultipartRequest, user: dict = Depends(get_current_user)):
+    session = get_mock_session(req.session_id, user["user_id"])
+    if not session:
+        raise HTTPException(404, "会话不存在")
+    ok = complete_multipart_upload(req.object_key, req.upload_id, req.parts)
+    if not ok:
+        raise HTTPException(500, "合并分片失败")
+    presigned_url = generate_presigned_url(req.object_key, expires=604800)
+    if not presigned_url:
+        raise HTTPException(500, "生成视频链接失败")
+    _update_video_url(req.session_id, user["user_id"], presigned_url)
+    return {"success": True, "video_url": presigned_url}
 
 class ConfirmUploadRequest(BaseModel):
     session_id: str
@@ -478,6 +552,5 @@ async def confirm_mock_upload(req: ConfirmUploadRequest, user: dict = Depends(ge
     presigned_url = generate_presigned_url(req.object_key, expires=604800)
     if not presigned_url:
         raise HTTPException(500, "生成视频链接失败")
-    with get_db() as conn:
-        update(conn, "mock_sessions", {"video_url": presigned_url}, {"session_id": req.session_id})
+    _update_video_url(req.session_id, user["user_id"], presigned_url)
     return {"success": True, "video_url": presigned_url}

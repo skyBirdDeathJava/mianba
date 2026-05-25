@@ -5,7 +5,8 @@ import os
 import uuid
 import json
 from datetime import datetime
-from services.llm_service import call_deepseek_v4_flash
+from services.llm_service import call_deepseek_v4_flash_for_resume, SYSTEM_PROMPT_RESUME
+from services.background_service import extract_text_from_resume
 from utils.helpers import extract_json_from_text, safe_json_loads
 from config import TEMP_DIR
 from auth import get_current_user_optional, get_current_user
@@ -58,15 +59,15 @@ POSITION_RUBRICS = {
 项目/工作经历审计标准（技术岗位专用）：
 1. 技术选型合理性：识别并纠正不合理的方案（例如：本地缓存应推荐 Caffeine 而非 HashMap；分布式锁应推荐 Redisson；复杂异步编排应使用 CompletableFuture）
 2. 业务场景融合：拒绝纯技术堆砌。描述必须遵循"技术实现 + 业务场景 + 结果量化"的模式
-3. 表达精炼度：单条描述建议不超过两行。动词开头（主导、优化、解决、搭建），删除"负责...的开发"等冗余词汇
-4. 深度技术点：优先挖掘 JVM 调优、多线程并发、分布式一致性、性能瓶颈解决等高价值信息""",
+3. 成果量化：优先挖掘 JVM 调优、多线程并发、分布式一致性、性能瓶颈解决等高价值信息，必须有明确的量化产出
+4. 深度技术点：优先挖掘高价值技术信息，评估方案的技术深度和合理性""",
         "scoring": """
 技术岗位评分标准（总分100）：
 - 项目/工作经历深度（0-40分）：是否体现了复杂问题排查（死锁、调优）或成熟中间件的深度运用。技术是否解决了实际业务痛点。是否有清晰的业务闭环描述。是否有明确的量化产出（如：响应时间从2s降至0.2s，QPS提升5倍）
 - 技能匹配度（0-20分）：技术栈专业度。区分"了解/熟悉/熟练掌握"，核心能力（高并发、分布式）是否突出
 - 内容完整性（0-15分）：模块顺序是否合理，信息是否完整
-- 结构清晰度（0-15分）：技术名词大小写是否绝对规范（如 Java, Spring Boot, MySQL, Redis, GitHub）
-- 表达专业性（0-10分）：语言是否简洁，是否有过多不专业的词汇表达"""
+- 结构清晰度（0-15分）：项目经历描述是否逻辑清晰、重点突出、主次分明
+- 表达专业性（0-10分）：语言是否简洁专业"""
     },
     "产品/运营": {
         "keywords": ["产品经理", "产品", "运营", "用户增长", "数据分析", "pm", "需求", "原型", "axure", "用户研究", "市场", "营销", "转化率", "留存", "gmv", "da", "用户调研"],
@@ -81,8 +82,8 @@ POSITION_RUBRICS = {
 - 项目/工作经历深度（0-40分）：是否有完整的业务闭环。是否有明确的数据量化成果。是否体现了产品思维或运营策略
 - 岗位匹配度（0-20分）：是否具备目标岗位所需的核心能力（产品sense/数据分析/用户运营等）
 - 内容完整性（0-15分）：模块顺序是否合理，信息是否完整
-- 结构清晰度（0-15分）：表达是否逻辑清晰，是否有明显的格式或排版问题
-- 表达专业性（0-10分）：语言是否简洁专业，是否有过多不专业的词汇表达"""
+- 结构清晰度（0-15分）：项目描述是否逻辑清晰、重点突出
+- 表达专业性（0-10分）：语言是否简洁专业"""
     },
     "设计/创意": {
         "keywords": ["ui", "ux", "设计师", "设计", "视觉", "交互", "figma", "sketch", "photoshop", "ae", "插画", "品牌", "创意", "用户界面", "体验设计", "平面"],
@@ -97,8 +98,8 @@ POSITION_RUBRICS = {
 - 项目/作品集深度（0-40分）：是否体现了设计思维和完整的项目流程。是否有数据验证设计效果。是否有品牌或系统化设计意识
 - 岗位匹配度（0-20分）：是否具备目标岗位所需的核心设计能力和工具技能
 - 内容完整性（0-15分）：模块顺序是否合理，是否有作品集链接或案例展示
-- 结构清晰度（0-15分）：表达是否逻辑清晰，是否有明显的格式问题
-- 表达专业性（0-10分）：语言是否简洁专业，是否有过多不专业的词汇表达"""
+- 结构清晰度（0-15分）：作品描述是否逻辑清晰、重点突出
+- 表达专业性（0-10分）：语言是否简洁专业"""
     },
     "市场/销售": {
         "keywords": ["销售", "市场", "商务", "bd", "客户经理", "渠道", "推广", "品牌", "公关", "市场营销", "营销", "业绩", "销售额", "客户", "招商"],
@@ -113,11 +114,11 @@ POSITION_RUBRICS = {
 - 工作经历深度（0-40分）：是否有明确的业绩指标和量化成果。是否有策略性思维和资源整合能力
 - 岗位匹配度（0-20分）：是否具备目标岗位所需的市场敏感度、销售技巧或商务能力
 - 内容完整性（0-15分）：模块顺序是否合理，信息是否完整
-- 结构清晰度（0-15分）：表达是否逻辑清晰，是否有明显的格式问题
-- 表达专业性（0-10分）：语言是否简洁专业，是否有过多不专业的词汇表达"""
+- 结构清晰度（0-15分）：工作描述是否逻辑清晰、重点突出
+- 表达专业性（0-10分）：语言是否简洁专业"""
     },
     "行政/人力/财务": {
-        "keywords": ["hr", "人力", "行政", "财务", "会计", "出纳", "招聘", "培训", "绩效", "薪酬", "税务", "审计", "合规", "总助", "秘书", "人事", "行政管理"],
+        "keywords": ["hr", "人力", "行政", "财务", "会计", "出纳", "招聘", "培训", "绩效", "薪酬", "薪酬", "税务", "审计", "合规", "总助", "秘书", "人事", "行政管理"],
         "project_audit": """
 项目/工作经历审计标准（职能岗位专用）：
 1. 流程优化能力：是否体现对工作流程的优化和改进，是否提高了效率
@@ -129,8 +130,8 @@ POSITION_RUBRICS = {
 - 工作经历深度（0-40分）：是否有流程优化、效率提升、成本控制等具体成果。是否有量化数据支撑
 - 岗位匹配度（0-20分）：是否具备目标岗位所需的专业技能和资质
 - 内容完整性（0-15分）：模块顺序是否合理，信息是否完整
-- 结构清晰度（0-15分）：表达是否逻辑清晰，是否有明显的格式问题
-- 表达专业性（0-10分）：语言是否简洁专业，是否有过多不专业的词汇表达"""
+- 结构清晰度（0-15分）：工作描述是否逻辑清晰、重点突出
+- 表达专业性（0-10分）：语言是否简洁专业"""
     }
 }
 
@@ -146,14 +147,104 @@ def detect_position_type(resume_text: str, jd_text: str) -> str:
 
 def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
     """构建简历分析提示词，自动适配岗位类型"""
-    jd_section = f"【岗位描述】：\n{jd_text}\n\n" if jd_text else ""
-    
     position_type = detect_position_type(resume_text, jd_text)
     rubrics = POSITION_RUBRICS.get(position_type, POSITION_RUBRICS["技术开发"])
     
-    prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。请分析以下简历，自动适配目标岗位类型，并提供专业建议。
+    if jd_text:
+        prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。
+用户提供了目标岗位描述，你的核心任务是**以该岗位描述为基准**，对简历进行精准匹配分析，并给出针对性的修改建议。
 
-{jd_section}【简历内容】：
+## 目标岗位描述（以此为准）
+{jd_text}
+
+## 简历内容
+{resume_text}
+
+## 分析步骤
+
+**第一步：JD要求拆解**
+逐条列出岗位描述中的关键要求，分类为：
+- 硬性技能/技术栈要求
+- 项目/工作/行业经验要求
+- 学历/资质要求
+- 软性素质要求
+
+**第二步：逐项匹配分析**
+将第一步拆解出的每一条JD要求，与简历内容逐一对比：
+- ✅ 匹配项：简历中哪些内容满足了该要求（引用简历原文）
+- ❌ 缺失项：简历中缺少哪些JD要求的内容
+- ⚠️ 待优化项：简历有相关内容但表达不够精准/不够突出
+
+**第三步：按岗位类型执行差异化评分**
+{rubrics["scoring"]}
+
+**第四步：项目/工作经历深度审计**
+{rubrics["project_audit"]}
+
+请按以下JSON格式输出分析报告，**建议必须紧密围绕JD要求**：
+{{
+    "overall_evaluation": "总体评价文本（100-200字），开头说明目标岗位类型，然后明确指出该简历与目标岗位的整体匹配程度（高/中/低），以及核心差距在哪里",
+    "total_score": 0-100的总分,
+    "strengths": ["优势亮点1（注明匹配了JD中哪项要求）", "优势亮点2", "优势亮点3", "优势亮点4", "优势亮点5"],
+    "radar_data": [
+        {{"name": "项目/工作经历", "value": 0-40}},
+        {{"name": "岗位匹配度", "value": 0-20}},
+        {{"name": "内容完整性", "value": 0-15}},
+        {{"name": "结构清晰度", "value": 0-15}},
+        {{"name": "表达专业性", "value": 0-10}}
+    ],
+    "dimension_scores": [
+        {{"name": "项目/工作经历", "score": 0-40, "max_score": 40}},
+        {{"name": "岗位匹配度", "score": 0-20, "max_score": 20}},
+        {{"name": "内容完整性", "score": 0-15, "max_score": 15}},
+        {{"name": "结构清晰度", "score": 0-15, "max_score": 15}},
+        {{"name": "表达专业性", "score": 0-10, "max_score": 10}}
+    ],
+    "high_priority_suggestions": [
+        {{
+            "category": "JD匹配/项目经历/技能匹配",
+            "title": "问题标题",
+            "description": "JD要求了什么 → 简历现状是什么 → 存在什么差距",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ],
+    "medium_priority_suggestions": [
+        {{
+            "category": "JD匹配/项目经历/技能匹配",
+            "title": "问题标题",
+            "description": "JD要求了什么 → 简历现状是什么 → 存在什么差距",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ],
+    "low_priority_suggestions": [
+        {{
+            "category": "项目经历/技能匹配",
+            "title": "问题标题",
+            "description": "问题详细描述",
+            "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
+        }}
+    ]
+}}
+
+输出要求：
+1. overall_evaluation：100-200字，开头说明目标岗位类型，明确匹配程度（高/中/低），列举核心差距
+2. total_score：0-100，严格按照岗位评分标准打分
+3. strengths：5个优势亮点，务必注明匹配了JD中哪项要求
+4. radar_data & dimension_scores：五个维度的分数，其中"岗位匹配度"严格按简历与JD的契合度打分
+5. high_priority_suggestions：3-5条，**优先列出因不满足JD要求而产生的修改建议，聚焦项目经历深度、技能匹配、量化成果**
+6. medium_priority_suggestions：2-4条，其他重要性较低的优化建议，关注业务相关性和内容完整性
+7. low_priority_suggestions：1-2条，仅在内容有缺失时才提及
+8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
+9. 禁止虚构简历中不存在的业务背景来凑JD匹配
+10. 忽略错别字：简历可能通过OCR识别提取，存在识别误差导致的错别字，不要将错别字作为问题指出，也不要建议纠正错别字
+11. 忽略个人技能模块：不要对简历中"个人技能"/"专业技能"/"技能清单"等技能罗列模块的内容提建议，该模块仅做匹配度参考
+12. 严禁输出任何JSON之外的文字
+
+只返回JSON，不要有其他文字。"""
+    else:
+        prompt = f"""你是一位横跨多行业的资深HR和简历优化专家。请分析以下简历，自动适配目标岗位类型，并提供专业建议。
+
+【简历内容】：
 {resume_text}
 
 第一步：判断岗位类型
@@ -169,7 +260,7 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 
 请按以下JSON格式输出分析报告：
 {{
-    "overall_evaluation": "总体评价文本（100-200字），需要在开头说明判断的岗位类型",
+    "overall_evaluation": "总体评价文本（100-200字），需说明判断的岗位类型",
     "total_score": 0-100的总分,
     "strengths": ["优势亮点1", "优势亮点2", "优势亮点3", "优势亮点4", "优势亮点5"],
     "radar_data": [
@@ -188,7 +279,7 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
     ],
     "high_priority_suggestions": [
         {{
-            "category": "项目/表达/内容/技能",
+            "category": "项目经历/技能匹配",
             "title": "问题标题",
             "description": "问题详细描述",
             "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
@@ -196,7 +287,7 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
     ],
     "medium_priority_suggestions": [
         {{
-            "category": "项目/表达/内容/技能",
+            "category": "项目经历/技能匹配",
             "title": "问题标题",
             "description": "问题详细描述",
             "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
@@ -204,7 +295,7 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
     ],
     "low_priority_suggestions": [
         {{
-            "category": "项目/表达/内容/技能",
+            "category": "项目经历/技能匹配",
             "title": "问题标题",
             "description": "问题详细描述",
             "recommendation": "具体改进建议，包含原句vs优化句的对比示例"
@@ -213,16 +304,18 @@ def build_resume_analysis_prompt(resume_text: str, jd_text: str = "") -> str:
 }}
 
 输出要求：
-1. overall_evaluation：给出100-200字的总体评价，需说明识别到的岗位类型
-2. total_score：总分0-100，严格按照上面的岗位评分标准打分
+1. overall_evaluation：100-200字总体评价，说明识别到的岗位类型
+2. total_score：0-100，严格按评分标准打分
 3. strengths：5个优势亮点，每个不超过30字
 4. radar_data & dimension_scores：五个维度的分数，注意字段名随岗位类型自动调整（技术岗用"项目经验"/"技能匹配"，其他岗用"项目/工作经历"/"岗位匹配度"）
-5. high_priority_suggestions：高优先级建议，3-5条，主要关注项目/工作经历深度和量化成果
-6. medium_priority_suggestions：中优先级建议，3-5条，主要关注岗位匹配度和内容表达
-7. low_priority_suggestions：低优先级建议，1-2条，仅在有严重问题时才提及格式或排版
-8. 每个建议必须包含recommendation字段，严格按照格式输出："原句：[原句内容]\n优化句：[优化后内容]"，不要使用其他格式
+5. high_priority_suggestions：3-5条，主要关注项目/工作经历深度和量化成果
+6. medium_priority_suggestions：3-5条，主要关注岗位匹配度和业务相关性
+7. low_priority_suggestions：1-2条，仅在内容有缺失时才提及
+8. 每条建议必须包含recommendation字段，格式：原句：[原句内容]\\n优化句：[优化后内容]
 9. 禁止虚构简历中不存在的业务背景
-10. 严禁输出任何JSON之外的文字
+10. 忽略错别字：简历可能通过OCR识别提取，存在识别误差导致的错别字，不要将错别字作为问题指出，也不要建议纠正错别字
+11. 忽略个人技能模块：不要对简历中"个人技能"/"专业技能"/"技能清单"等技能罗列模块的内容提建议，该模块仅做匹配度参考
+12. 严禁输出任何JSON之外的文字
 
 只返回JSON，不要有其他文字。"""
     return prompt
@@ -239,8 +332,10 @@ async def analyze_resume(
         raise HTTPException(status_code=402, detail="简历评估次数用完啦～去签到或兑换面豆再试一次吧 💕")
     
     # 验证文件类型
-    if not resume_file.filename.lower().endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="仅支持PDF格式简历")
+    allowed_extensions = ('.pdf', '.jpg', '.jpeg', '.png')
+    file_ext = os.path.splitext(resume_file.filename)[1].lower()
+    if file_ext not in allowed_extensions:
+        raise HTTPException(status_code=400, detail="仅支持 PDF / 图片格式简历")
     
     # 检查文件大小（2MB）
     MAX_SIZE = 2 * 1024 * 1024
@@ -250,18 +345,21 @@ async def analyze_resume(
     
     # 保存临时文件
     os.makedirs(TEMP_DIR, exist_ok=True)
-    temp_filename = f"{uuid.uuid4()}.pdf"
+    temp_filename = f"{uuid.uuid4()}{file_ext}"
     temp_path = os.path.join(TEMP_DIR, temp_filename)
     
     try:
         with open(temp_path, "wb") as f:
             f.write(file_content)
         
-        # 提取文本
-        resume_text = extract_text_from_pdf(temp_path)
+        # 提取文本（PDF用pdfplumber，图片用OCR）
+        if file_ext == '.pdf':
+            resume_text = extract_text_from_pdf(temp_path)
+        else:
+            resume_text = extract_text_from_resume(temp_path, file_ext)
         
         if not resume_text:
-            raise HTTPException(status_code=400, detail="未能从PDF中提取到文本内容")
+            raise HTTPException(status_code=400, detail="未能从文件中提取到文本内容，请确认文件内容清晰可读")
         
         # 检测岗位类型
         position_type = detect_position_type(resume_text, jd_text)
@@ -270,7 +368,7 @@ async def analyze_resume(
         prompt = build_resume_analysis_prompt(resume_text, jd_text)
         
         # 调用DeepSeek
-        response_text = await call_deepseek_v4_flash(prompt)
+        response_text = await call_deepseek_v4_flash_for_resume(prompt)
         
         print(f"[DEBUG] LLM Response: {response_text[:800]}")
         

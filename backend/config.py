@@ -31,6 +31,7 @@ OSS_ACCESS_KEY_ID = os.getenv("OSS_ACCESS_KEY_ID", "")
 OSS_ACCESS_KEY_SECRET = os.getenv("OSS_ACCESS_KEY_SECRET", "")
 OSS_BUCKET = os.getenv("OSS_BUCKET", "")
 OSS_ENDPOINT = os.getenv("OSS_ENDPOINT", "")
+OSS_ACCEL_ENDPOINT = os.getenv("OSS_ACCEL_ENDPOINT", "https://oss-accelerate.aliyuncs.com")
 
 # 火山引擎 OCR（VisualService）
 VISUAL_AK = os.getenv("VOLCENGINE_VISUAL_AK")

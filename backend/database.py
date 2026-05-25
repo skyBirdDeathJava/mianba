@@ -182,12 +182,17 @@ def init_db():
                 priority BOOLEAN DEFAULT FALSE,
                 history_keep_months INT,
                 product_id VARCHAR(100),
+                updated_at DATETIME,
                 INDEX idx_uuid (uuid),
                 INDEX idx_user_id (user_id),
                 INDEX idx_quota_type (quota_type),
                 INDEX idx_expires_at (expires_at)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
+        try:
+            cursor.execute("ALTER TABLE user_quota_items ADD COLUMN updated_at DATETIME")
+        except:
+            pass
 
         # 8. 订单表
         cursor.execute("""
@@ -520,6 +525,14 @@ def init_db():
                 cursor.execute(f"ALTER TABLE {tbl_col[0]} ADD COLUMN {tbl_col[1]} TINYINT(1) DEFAULT 0")
             except:
                 pass
+        conn.commit()
+
+        # 迁移：为 mock_interview_reports 增加 video_url 列
+        try:
+            cursor.execute("ALTER TABLE mock_interview_reports ADD COLUMN video_url TEXT")
+            print("[MIGRATION] Added video_url column to mock_interview_reports")
+        except:
+            pass
         conn.commit()
 
         print("[OK] Database initialized (MySQL) - 所有表已就绪")

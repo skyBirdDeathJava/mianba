@@ -76,12 +76,12 @@ async def payment_callback_endpoint(request: Request):
             return Response(content="success", media_type="text/plain")
         else:
             print(f"[ERROR] Callback failed: {result.get('message', 'Unknown error')}")
-            return Response(content="success", media_type="text/plain")
+            return Response(content="fail", media_type="text/plain")
     except Exception as e:
         print(f"[ERROR] Process callback error: {e}")
         import traceback
         traceback.print_exc()
-        return Response(content="success", media_type="text/plain")
+        return Response(content="fail", media_type="text/plain")
 
 @router.get("/api/orders")
 async def get_user_orders(page: int = 1, page_size: int = 20, user: dict = Depends(get_current_user)):

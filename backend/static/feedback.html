@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>意见反馈 - 面吧</title>
+    <link rel="preload" href="/static/mianbar.png" as="image" type="image/png">
+    <link rel="icon" href="data:image/png;base64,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" type="image/png">
+    <link rel="icon" href="/static/mianbar.png" type="image/png">
     <style>
         * {
             margin: 0;
@@ -281,14 +284,10 @@
             color: #555;
             font-size: 14px;
             line-height: 1.55;
-            flex: 1;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
             margin-bottom: 12px;
             width: 100%;
             text-align: left;
+            word-break: break-word;
         }
         .admin-reply {
             background: linear-gradient(135deg, #fff8f0, #fff5e6);
@@ -313,25 +312,6 @@
             color: #666;
             line-height: 1.5;
         }
-        .reply-time {
-            font-size: 10px;
-            color: #aaa;
-            margin-top: 4px;
-            text-align: right;
-        }
-        .feedback-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 8px;
-            padding-top: 10px;
-            border-top: 1px solid #f0f0f0;
-        }
-        .feedback-time {
-            font-size: 11px;
-            color: #bbb;
-        }
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -348,7 +328,7 @@
             padding: 10px 22px;
             border-radius: 14px;
             font-size: 14px;
-            z-index: 1000;
+            z-index: 10000;
             transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
             max-width: 90vw;
@@ -411,148 +391,20 @@
             color: #666;
             text-align: center;
         }
-        .contact-card {
-            position: fixed;
-            right: 20px;
-            bottom: 120px;
-            background: rgba(255,255,255,0.95);
-            border-radius: 24px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-            padding: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            z-index: 1000;
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255,107,107,0.2);
-            transition: all 0.2s;
-        }
-        .contact-card:hover {
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-        }
-        .contact-card .contact-item {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            cursor: pointer;
-            border-radius: 50%;
-            transition: background 0.2s;
-            font-size: 16px;
-        }
-        .contact-card .contact-item:hover {
-            background: #fff0ef;
-        }
-        .contact-card .contact-item .icon {
-            font-size: 16px;
-        }
-        .contact-card .contact-item .text {
-            display: none;
-        }
-        .contact-card .contact-item::after {
-            content: attr(data-tip);
-            position: absolute;
-            right: 44px;
-            background: #1a1a2e;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s, visibility 0.2s;
-            pointer-events: none;
-            z-index: 1001;
-        }
-        .contact-card .contact-item:hover::after {
-            opacity: 1;
-            visibility: visible;
-        }
-        @media (max-width: 768px) {
-            .contact-card {
-                right: 12px;
-                bottom: 80px;
-                flex-direction: row;
-                flex-wrap: wrap;
-                justify-content: center;
-                width: auto;
-                max-width: calc(100vw - 24px);
-                gap: 4px;
-            }
-            .contact-card .contact-item::after {
-                display: none;
-            }
-        }
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            visibility: hidden;
-            opacity: 0;
-            transition: 0.2s;
-        }
-        .modal-overlay.active {
-            visibility: visible;
-            opacity: 1;
-        }
-        .modal-overlay .modal-card {
-            background: white;
-            border-radius: 20px;
-            padding: 28px;
-            max-width: 360px;
-            width: 90%;
-            text-align: center;
-            position: relative;
-        }
-        .modal-overlay .close-modal {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            font-size: 24px;
-            cursor: pointer;
-            color: #999;
-            line-height: 1;
-        }
-        .modal-overlay .close-modal:hover {
-            color: #333;
-        }
-        .modal-overlay .qrcode-img {
-            width: 200px;
-            height: 200px;
-            margin: 16px auto;
-            background: #f8f9fa;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .modal-overlay .qrcode-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-        .modal-overlay .copy-btn {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 24px;
-            font-size: 14px;
-            cursor: pointer;
-            margin-top: 12px;
-        }
+        .contact-card { position: fixed; right: 20px; bottom: 120px; background: rgba(255,255,255,0.95); border-radius: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); padding: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 1000; backdrop-filter: blur(8px); border: 1px solid rgba(255,107,107,0.2); transition: all 0.2s; }
+        .contact-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .contact-card .contact-item { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; cursor: pointer; border-radius: 50%; transition: background 0.2s; font-size: 16px; }
+        .contact-card .contact-item:hover { background: #fff0ef; }
+        .contact-card .contact-item::after { content: attr(data-tip); position: absolute; right: 44px; background: #1a1a2e; color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; pointer-events: none; z-index: 1001; }
+        .contact-card .contact-item:hover::after { opacity: 1; visibility: visible; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 2000; visibility: hidden; opacity: 0; transition: 0.2s; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-overlay .modal-card { background: white; border-radius: 20px; padding: 28px; max-width: 360px; width: 90%; text-align: center; position: relative; }
+        .modal-overlay .close-modal { position: absolute; top: 12px; right: 16px; font-size: 24px; cursor: pointer; color: #999; line-height: 1; }
+        .modal-overlay .close-modal:hover { color: #333; }
+        .modal-overlay .qrcode-img { width: 200px; height: 200px; margin: 16px auto; background: #f8f9fa; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .modal-overlay .qrcode-img img { width: 100%; height: 100%; object-fit: contain; }
+        .modal-overlay .copy-btn { background: linear-gradient(135deg, #ff6b6b, #ee5a24); color: white; border: none; padding: 10px 24px; border-radius: 24px; font-size: 14px; cursor: pointer; margin-top: 12px; }
 
         /* 回复模态框 */
     .reply-modal {
@@ -699,7 +551,7 @@
     
     .footer-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: 1fr 1fr 1fr 1fr;
         gap: 40px;
         margin-bottom: 40px;
     }
@@ -875,6 +727,41 @@
             max-height: 250px;
         }
     }
+    .login-modal {
+        width: 900px;
+        max-width: 90%;
+        background: white;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        display: flex;
+        flex-wrap: wrap;
+        transform: scale(0.95);
+        transition: transform 0.2s;
+    }
+    .modal-overlay.active .login-modal { transform: scale(1); }
+    .modal-left { flex:1; background:#ffffff; padding:40px 32px; color:#1a1a2e; display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; }
+    .modal-left::before { content:""; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%); animation:rotate 20s linear infinite; pointer-events:none; }
+    .modal-left::after { content:"🎤"; position:absolute; top:20px; right:20px; font-size:100px; opacity:0.15; animation:float-left 6s ease-in-out infinite; pointer-events:none; }
+    @keyframes rotate { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+    @keyframes float-left { 0%,100% { transform:translateY(0px) rotate(0deg); } 50% { transform:translateY(-15px) rotate(5deg); } }
+    .left-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:32px; background:white; padding:8px 32px 24px; border-radius:24px; }
+    .left-title { font-size:32px; font-weight:800; margin-bottom:16px; color:#EE5A24; transition:all 0.3s ease; display:inline-block; position:relative; top:-20px; }
+    .left-logo { transition:all 0.3s ease; }
+    .left-quote { font-size:24px; font-weight:600; line-height:1.3; margin-bottom:16px; color:#EE5A24; text-align:center; }
+    .left-desc { font-size:14px; line-height:1.5; margin-bottom:32px; color:#666; text-align:center; }
+    .modal-right { flex:1; padding:40px 32px; background:white; }
+    .input-group { margin-bottom:20px; }
+    .input-group label { display:block; margin-bottom:8px; font-weight:500; color:#333; }
+    .input-group input { width:100%; padding:12px 16px; border:1px solid #ddd; border-radius:28px; font-size:15px; transition:border 0.2s; }
+    .input-group input:focus { outline:none; border-color:#2a5298; }
+    .submit-btn { width:100%; background:linear-gradient(135deg,#1e3c72,#2a5298); color:white; border:none; padding:12px; border-radius:40px; font-weight:600; font-size:16px; cursor:pointer; transition:transform 0.1s,box-shadow 0.2s; }
+    .submit-btn:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(30,60,114,0.4); }
+    .switch-text { text-align:center; margin-top:20px; font-size:14px; color:#666; }
+    .switch-text a { color:#2a5298; font-weight:500; cursor:pointer; text-decoration:none; }
+    .close-modal { position:absolute; top:20px; right:20px; font-size:28px; cursor:pointer; color:#fff; background:rgba(0,0,0,0.3); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background 0.2s; z-index:2; line-height:1; }
+    .close-modal:hover { background:rgba(0,0,0,0.5); }
+    @media (max-width: 768px) { .login-modal { flex-direction:column; width:95%; } .modal-left { padding:32px 24px; } .close-modal { color:#333; background:rgba(0,0,0,0.1); } }
     </style>
     <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="7caa60b3-a34e-49aa-a091-832abce03dca";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 </head>
@@ -884,10 +771,10 @@
             <img src="/static/mianbar.png" alt="MianBar" style="height: 40px;"/>
         </div>
         <div class="nav-links">
-            <a href="/resume-analyzer.html">简历评估</a>
+            <a href="javascript:void(0)" onclick="requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a>
             <a href="#" id="reviewLink">专家复盘</a>
             <a href="#" id="mockLink">真实场景模拟</a>
-            <a href="/exchange.html" id="exchangeLink">兑换中心</a>
+            <a href="javascript:void(0)" id="exchangeLink" onclick="requireLogin('/exchange.html', '登录后就能兑换好礼啦～')">兑换中心</a>
             <a href="#" id="buyLink">购买套餐</a>
         </div>
         <div class="user-info">
@@ -1275,7 +1162,6 @@
                     <div class="admin-reply">
                         <div class="reply-label">✨ 作者回复</div>
                         <div class="reply-text">${escapeHtml(item.admin_reply)}</div>
-                        <div class="reply-time">${formatDate(item.admin_reply_at)}</div>
                     </div>
                 ` : '';
 
@@ -1297,9 +1183,6 @@
                         <div class="feedback-content">${escapeHtml(item.content)}</div>
                         ${adminReplyHtml}
                         ${replyBtnHtml}
-                        <div class="feedback-footer">
-                            <span class="feedback-time">${formatDate(item.created_at)}</span>
-                        </div>
                     </div>
                 `;
             }).join('');
@@ -1448,36 +1331,63 @@
 
     function logout() {
         localStorage.removeItem('token');
-        location.reload();
+        window.location.href = '/';
     }
 
-    async function goToReview() {
-        const isValid = await verifyToken();
-        if (isValid) {
-            window.location.href = '/index copy.html';
-        } else {
-            alert('还未登录，请先登录！');
-        }
+    function openAuthModal() { var m = document.getElementById('authModal'); if (m) m.classList.add('active'); }
+    function closeAuthModal() { var m = document.getElementById('authModal'); if (m) m.classList.remove('active'); }
+    function requireLogin(url, msg) { if (hasToken()) { window.location.href = url; } else { showToast(msg); openAuthModal(); } }
+    function switchToCodeLogin() { document.getElementById('codeLoginForm').style.display='block'; document.getElementById('passwordLoginForm').style.display='none'; document.getElementById('registerForm').style.display='none'; }
+    function switchToPasswordLogin() { document.getElementById('codeLoginForm').style.display='none'; document.getElementById('passwordLoginForm').style.display='block'; document.getElementById('registerForm').style.display='none'; }
+    function showRegisterForm() { document.getElementById('codeLoginForm').style.display='none'; document.getElementById('passwordLoginForm').style.display='none'; document.getElementById('registerForm').style.display='block'; }
+    var countdownTimer = null;
+    async function getCode(phoneInputId, btnId) {
+        var input = document.getElementById(phoneInputId), btn = document.getElementById(btnId);
+        if (!input || !btn) { showToast('表单元素不存在'); return; }
+        var phone = input.value.trim();
+        if (!phone) { showToast('请输入手机号'); return; }
+        if (!/^1[3-9]\d{9}$/.test(phone)) { showToast('手机号格式不正确'); return; }
+        try {
+            var res = await fetch('/api/send_code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone }) });
+            var data = await res.json();
+            if (data.success) { showToast('验证码已发送'); var c = 60; btn.disabled = true; btn.style.opacity = '0.6'; countdownTimer = setInterval(function() { c--; if (c <= 0) { clearInterval(countdownTimer); btn.disabled = false; btn.style.opacity = '1'; btn.textContent = '获取验证码'; } else { btn.textContent = c + 's'; } }, 1000); } else { showToast(data.detail || '发送失败'); }
+        } catch (e) { showToast('网络错误'); }
     }
-    function goToMock() {
-        const isValid = hasToken();
-        if (isValid) {
-            window.location.href = '/mock_interview.html';
-        } else {
-            alert('还未登录，请先登录！');
-        }
+    async function codeLogin() {
+        var phone = document.getElementById('codePhone').value.trim(), code = document.getElementById('smsCode').value.trim(), invite = document.getElementById('codeInviteCode').value.trim();
+        if (!phone || !code) { showToast('请填写手机号和验证码'); return; }
+        if (!document.getElementById('codeLoginAgreeCheckbox').checked) { showToast('请先阅读并同意隐私协议和服务条款'); return; }
+        try {
+            var res = await fetch('/api/login_code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, invite_code: invite }) });
+            var data = await res.json();
+            if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showToast('登录成功！'); updateNav(); } else { showToast(data.detail || '登录失败'); }
+        } catch (e) { showToast('网络错误'); }
     }
-
-    function goToBuy() {
-        const isValid = hasToken();
-        if (isValid) {
-            window.location.href = '/buy.html';
-        } else {
-            alert('还未登录，请先登录！');
-            openAuthModal();
-        }
+    async function passwordLogin() {
+        var phone = document.getElementById('passwordPhone').value.trim(), pwd = document.getElementById('password').value;
+        if (!phone || !pwd) { showToast('请填写手机号和密码'); return; }
+        try {
+            var res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, password: pwd }) });
+            var data = await res.json();
+            if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showToast('登录成功！'); updateNav(); } else { showToast(data.detail || '登录失败'); }
+        } catch (e) { showToast('网络错误'); }
     }
-
+    async function register() {
+        var phone = document.getElementById('regPhone').value.trim(), code = document.getElementById('regCode').value.trim(), password = document.getElementById('regPassword').value, inviteCode = document.getElementById('regInviteCode').value.trim();
+        if (!phone || !code || !password) { showToast('请填写手机号、验证码和密码'); return; }
+        if (password.length < 6) { showToast('密码至少6位'); return; }
+        if (!document.getElementById('agreeCheckbox').checked) { showToast('请先阅读并同意隐私协议和服务条款'); return; }
+        try {
+            var res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, code: code, password: password, invite_code: inviteCode }) });
+            var data = await res.json();
+            if (data.success) { localStorage.setItem('token', data.token); closeAuthModal(); showToast('注册成功！'); updateNav(); switchToPasswordLogin(); } else { showToast(data.detail || '注册失败'); }
+        } catch (e) { showToast('网络错误'); }
+    }
+    document.getElementById('getCodeBtn')?.addEventListener('click', function() { getCode('codePhone', 'getCodeBtn'); });
+    document.getElementById('regGetCodeBtn')?.addEventListener('click', function() { getCode('regPhone', 'regGetCodeBtn'); });
+    document.getElementById('codeLoginBtn')?.addEventListener('click', codeLogin);
+    document.getElementById('passwordLoginBtn')?.addEventListener('click', passwordLogin);
+    document.getElementById('registerBtn')?.addEventListener('click', register);
     document.getElementById('logoutBtn')?.addEventListener('click', logout);
 
     document.getElementById('feedbackForm').addEventListener('submit', submitFeedback);
@@ -1582,13 +1492,13 @@
         initQuiz();
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', async function() {
         await updateNav();
-        await checkIsAuthor(); // 先检查作者身份
+        await checkIsAuthor();
         await loadFeedbacks();
-        document.getElementById('reviewLink').addEventListener('click', (e) => { e.preventDefault(); goToReview(); });
-        document.getElementById('mockLink').addEventListener('click', (e) => { e.preventDefault(); goToMock(); });
-        document.getElementById('buyLink').addEventListener('click', (e) => { e.preventDefault(); goToBuy(); });
+        document.getElementById('reviewLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/index copy.html', '先登录一下，开启你的专属复盘～'); });
+        document.getElementById('mockLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～'); });
+        document.getElementById('buyLink').addEventListener('click', function(e) { e.preventDefault(); requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～'); });
     });
 
     function showContactPanel(type) {
@@ -1620,16 +1530,14 @@
     }
 
     function copyText(text) {
-        navigator.clipboard.writeText(text).then(() => {
-            alert('已复制：' + text);
-        }).catch(() => {
-            const textarea = document.createElement('textarea');
+        navigator.clipboard.writeText(text).then(function() { showToast('已复制'); }).catch(function() {
+            var textarea = document.createElement('textarea');
             textarea.value = text;
             document.body.appendChild(textarea);
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-            alert('已复制');
+            showToast('已复制');
         });
     }
 
@@ -1704,11 +1612,11 @@
             <div class="footer-col">
                 <h4>面吧服务</h4>
                 <ul>
-                    <li><a href="/resume-analyzer.html">简历评估</a></li>
-                    <li><a href="/index copy.html">专家复盘</a></li>
-                    <li><a href="/mock_interview.html">真实场景模拟</a></li>
-                    <li><a href="/exchange.html">兑换中心</a></li>
-                    <li><a href="/buy.html">购买套餐</a></li>
+                    <li><a href="javascript:void(0)" onclick="requireLogin('/resume-analyzer.html', '登录后就能诊断简历啦，去登录吧～')">简历评估</a></li>
+                    <li><a href="javascript:void(0)" onclick="requireLogin('/index copy.html', '先登录一下，开启你的专属复盘～')">专家复盘</a></li>
+                    <li><a href="javascript:void(0)" onclick="requireLogin('/mock_interview.html', '登录即可体验AI模拟面试哦～')">真实场景模拟</a></li>
+                    <li><a href="javascript:void(0)" onclick="requireLogin('/exchange.html', '登录后就能兑换好礼啦～')">兑换中心</a></li>
+                    <li><a href="javascript:void(0)" onclick="requireLogin('/buy.html', '登录后看看哪个套餐适合你吧～')">购买套餐</a></li>
                 </ul>
             </div>
 
@@ -1721,11 +1629,11 @@
                 </ul>
             </div>
 
-            <!-- 实用工具 -->
             <div class="footer-col">
-                <h4>实用工具</h4>
+                <h4>法律声明</h4>
                 <ul>
-                    <li><a href="https://mp3cut.net/cn/" target="_blank" rel="noopener noreferrer">✂️ 音频分段工具</a></li>
+                    <li><a href="/privacy.html">隐私协议</a></li>
+                    <li><a href="/terms.html">服务条款</a></li>
                 </ul>
             </div>
 
@@ -1745,7 +1653,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>© 2026 面吧 版权所有 | 让每一次面试都有回响</p>
+            <p>© 2025 面吧 版权所有 | 让每一次面试都有回响</p>
         </div>
     </div>
 </footer>
@@ -1756,6 +1664,47 @@
     <div class="qr-modal-content">
         <h3 class="qr-modal-title" id="qrModalTitle"></h3>
         <img id="qrModalImage" src="" alt="二维码">
+    </div>
+</div>
+
+<div id="authModal" class="modal-overlay">
+    <div class="login-modal">
+        <div class="close-modal" onclick="closeAuthModal()">&times;</div>
+        <div class="modal-left">
+            <div class="left-brand">
+                <div class="left-title">面吧</div>
+                <div class="left-logo"><img src="/static/mianbar.png" alt="MianBar" style="height:60px;"></div>
+            </div>
+            <div class="left-quote">让每一次面试<br>都有回响</div>
+            <div class="left-desc"></div>
+        </div>
+        <div class="modal-right">
+            <div id="codeLoginForm">
+                <div class="input-group"><label>手机号</label><input type="tel" id="codePhone" placeholder="请输入手机号"></div>
+                <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="smsCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="getCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
+                <div class="input-group"><label>邀请码（可选）</label><input type="text" id="codeInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
+                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="codeLoginAgreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="codeLoginAgreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《服务条款》</a></label></div>
+                <button class="submit-btn" id="codeLoginBtn">登录 / 注册</button>
+                <div class="switch-text" style="font-size:12px;color:#999;margin-top:12px;">未注册手机号验证后自动注册</div>
+                <div class="switch-text">使用 <a onclick="switchToPasswordLogin()">密码登录</a></div>
+            </div>
+            <div id="passwordLoginForm" style="display:none;">
+                <div class="input-group"><label>手机号</label><input type="tel" id="passwordPhone" placeholder="请输入手机号"></div>
+                <div class="input-group"><label>密码</label><input type="password" id="password" placeholder="请输入密码"></div>
+                <button class="submit-btn" id="passwordLoginBtn">登录</button>
+                <div class="switch-text">使用 <a onclick="switchToCodeLogin()">验证码登录</a></div>
+                <div class="switch-text">没有账号？ <a onclick="showRegisterForm()">立即注册</a></div>
+            </div>
+            <div id="registerForm" style="display:none;">
+                <div class="input-group"><label>手机号</label><input type="tel" id="regPhone" placeholder="请输入手机号"></div>
+                <div class="input-group"><label>验证码</label><div style="display:flex;gap:12px;"><input type="text" id="regCode" placeholder="请输入验证码" style="flex:1;"><button type="button" id="regGetCodeBtn" style="background:#ff6b6b;color:white;border:none;padding:0 20px;border-radius:40px;cursor:pointer;white-space:nowrap;">获取验证码</button></div></div>
+                <div class="input-group"><label>密码</label><input type="password" id="regPassword" placeholder="请输入密码（至少6位）"></div>
+                <div class="input-group"><label>邀请码（可选）</label><input type="text" id="regInviteCode" placeholder="填邀请码，10面豆等你薅～"></div>
+                <div style="display:flex;align-items:flex-start;gap:8px;margin:12px 0;"><input type="checkbox" id="agreeCheckbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><label for="agreeCheckbox" style="font-size:13px;color:#666;cursor:pointer;line-height:1.5;">我已阅读并同意 <a href="/privacy.html" target="_blank" style="color:#667eea;">《隐私协议》</a>和<a href="/terms.html" target="_blank" style="color:#667eea;">《服务条款》</a></label></div>
+                <button class="submit-btn" id="registerBtn">注册</button>
+                <div class="switch-text">已有账号？ <a onclick="switchToPasswordLogin()">去登录</a></div>
+            </div>
+        </div>
     </div>
 </div>
 </body>
