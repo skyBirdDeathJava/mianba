@@ -1,8 +1,15 @@
-# 个人知识库（RAG）+ AI 面试官出题 — 实现方案
+# AI 模拟面试（个人知识库 RAG + AI 出题 + 追问）— 实现方案
 
 > 状态：设计稿（待评审）  
 > 适用分支：基于 `main`  
 > 涉及目录：`backend/`
+
+> **产品定位**：本功能是一个**独立的端到端模块**——「**AI 模拟面试**」，由四部分合成一条完整体验：
+> **① 个人知识库（RAG）→ ② AI 面试官出题 → ③ 逐题作答 + 动态追问 → ④ 评分报告**。
+> 它在产品上作为**独立入口**出现（独立页面 / 导航项），与现有「面试复盘」「（基于复盘记录的）模拟面试」并列。
+> 工程上**复用** `mock_sessions` 生命周期与评分/报告链路，但对外是一个自成一体的功能。
+>
+> **另外**：其中的「**③ 追问**」能力是通用的，需**同时回填到现有的「基于复盘记录的模拟面试」**（`/api/mock/create`）中——即两种模拟面试都支持追问。详见 §9。
 
 ---
 
@@ -15,10 +22,14 @@
 - 之后 `start → next_question → answer / finish_with_audios → report` 是一套**通用的作答/评分/报告流程**，与「题目从哪来」无关。
 
 ### 1.2 目标
-新增一个**全新能力**：
+新增一个**独立的端到端功能「AI 模拟面试」**，由四段组成：
 
-1. **个人知识库**：用户上传文档（简历 / 项目 / 笔记等），系统抽取文本、切块、向量化入库。
-2. **AI 面试官出题**：结合 **个人知识库 + 目标岗位 / JD / 难度**，由大模型**主动生成一批面试题**（含参考答案），用户逐题作答后产出评分报告。
+1. **个人知识库（RAG）**：用户上传文档（简历 / 项目 / 笔记等），系统抽取文本、切块、向量化入库。
+2. **AI 面试官出题**：结合 **个人知识库 + 目标岗位 / JD / 难度**，由大模型**主动生成一批面试题**（含参考答案）。
+3. **逐题作答 + 动态追问**：用户逐题作答；AI 顺着真实回答**动态生成追问题**深挖（§9）。
+4. **评分报告**：作答（含追问）一并进入评分与报告。
+
+并且——**追问（第 3 段）是通用能力，需同时回填到现有「基于复盘记录的模拟面试」**（`/api/mock/create`），使两种模拟面试都支持追问。
 
 ### 1.3 已确认的产品决策
 | 决策项 | 结论 |
@@ -29,8 +40,10 @@
 | 计费 | **暂不计费**，登录即可用 |
 
 ### 1.4 预期结果
-- 新增两条链路：**知识库管理** + **AI 出题面试**。
+- 新增一个独立功能「**AI 模拟面试**」，含三条链路：**知识库管理** + **AI 出题** + **动态追问**。
 - 作答 → 评分 → 报告**完全复用**现有 `mock.py` / `mock_service.py` / `mock_report_service.py`。
+- **追问能力同时回填**到现有「基于复盘记录的模拟面试」（`/api/mock/create`），两种入口共用同一套追问逻辑。
+- 产品上以**独立页面/入口**呈现（建议新增 `static/ai_interview.html`），不与现有 `mock_interview.html` 混在一起。
 
 ---
 
@@ -189,16 +202,20 @@ class CreateAIRequest(BaseModel):
    - executor 跑 `create_mock_session(user_id, "", questions, optimized_answers, 0, title=position, ...)`；
    - `publish_progress(100, result={session_id, total_questions, questions})`。
 
-### 4.7 需改动的现有代码（两处，均为加 guard / 可选 kwarg，非重写）
+### 4.7 需改动的现有代码（三处，均为加 guard / 可选 kwarg，非重写）
 
 **(a) `services/mock_service.py` `create_mock_session`**  
 现签名 `(user_id, record_id, questions, optimized_answers=None, max_duration=0)`，且硬编码 `title="模拟面试"`。  
-→ 扩展为可选 `title=None, position=None, level=None`（默认 None，向后兼容），写入对应列（`title` 缺省时仍用「模拟面试」），使 AI session 可区分、标题用岗位名。这是**唯一**对现有 service 函数的改动。
+→ 扩展为可选 `title=None, position=None, level=None` + 追问参数 `enable_followup=True, max_followups=2, followup_depth=1`（默认值向后兼容）。除写列外，**统一**在此初始化 `config`（含追问开关）与 `question_meta`（按 `questions` 长度生成全 `base` 项）。这样**任何**入口创建的 session 都天然带追问元数据（见 §9.5c）。
 
 **(b) `routers/mock.py` `finish_with_audios`**  
 现会 `get_interview_record(session["record_id"])`，AI session 无 interview record。  
 → 加 guard：`record_id` 为空 / `"ai"` 时跳过该查询，标题取 `session["title"]`。  
 `create_mock_report` / `get_previous_session` 以空 `record_id` 查询自然为 no-op（"上一次对比" 退化为无，报告仍按 `user_id` 正常保存/列出）。
+
+**(c) `routers/mock.py` `/api/mock/create`（现有记录入口）+ `/api/mock/answer`**  
+→ `create` 的请求参数新增可选 `enable_followup=True`（及 `max_followups`/`followup_depth`），透传给 `create_mock_session`——**这是把追问回填到原有模拟面试的落点**。  
+→ `answer` 扩展为评分后按 `config` 生成并插入追问（两种入口共用，见 §9.5b）。
 
 ### 4.8 `requirements.txt`
 新增 `numpy`（当前仅经 `onnxruntime` 间接引入，显式 pin）。
@@ -223,12 +240,15 @@ catch-all `/{page}.html` 已能服务任意 `static/*.html`，无需额外页面
 
 可直接复用 profile 里已有的 `upload_background` fetch 代码。
 
-### 5.2 AI 出题入口
-扩展 `static/mock_interview.html`，新增「AI 出题」模式：
-1. 表单：岗位、JD、难度（basic/intermediate/advanced）、题数；
+### 5.2 AI 模拟面试入口（独立页面）
+**新建 `static/ai_interview.html`** 作为该功能的独立入口（不与现有 `mock_interview.html` 混用），并在导航/首页加独立入口卡片：
+1. 表单：岗位、JD、难度（basic/intermediate/advanced）、题数、是否开启追问；
 2. `POST /api/mock/create_ai` → 得 `task_id`；
 3. `new EventSource('/api/task/stream/' + task_id)`，显示进度，终态读 `result.session_id`（**首个前端 SSE 消费点**，参考面试分析页的事件解析代码）；
-4. 拿到 `session_id` 后**复用页面已有函数**：`start → next_question → 录音 → finish_with_audios → 渲染报告`（仅创建调用变了）。
+4. 拿到 `session_id` 后复用作答/报告流程：`start → next_question → 作答（含追问，见 §9.7）→ 报告`。
+
+### 5.3 追问回填到现有页面
+现有 `static/mock_interview.html` 的逐题作答处按 §9.7 同步改造（消费 `answer` 返回的 `followups`/`total_questions`），使旧入口也支持追问。两页追问 JS 可共用。
 
 ---
 
@@ -240,14 +260,15 @@ catch-all `/{page}.html` 已能服务任意 `static/*.html`，无需额外页面
 | `backend/config.py` | 新增 embedding 配置 |
 | `backend/services/embedding_service.py` | 新建：embed / chunk / retrieve / cosine |
 | `backend/services/kb_service.py` | 新建：ingest / list / delete / get_kb_context（复用 `extract_text_from_resume`） |
-| `backend/services/ai_interview_service.py` | 新建：`generate_interview_questions` + prompt（复用 `call_deepseek_v4_flash`） |
+| `backend/services/ai_interview_service.py` | 新建：`generate_interview_questions` + `generate_followup_questions` + prompts（复用 `call_deepseek_v4_flash`） |
 | `backend/routers/kb.py` | 新建：上传 / 列表 / 删除 |
-| `backend/routers/mock.py` | 加 `/api/mock/create_ai` + `finish_with_audios` guard |
-| `backend/services/mock_service.py` | `create_mock_session` 加可选 `title/position/level` |
+| `backend/routers/mock.py` | 加 `/api/mock/create_ai`；`finish_with_audios` 加 guard；`/api/mock/create` 加追问参数；`/api/mock/answer` 加追问生成 |
+| `backend/services/mock_service.py` | `create_mock_session` 加可选 `title/position/level` + 追问参数，统一初始化 `config`/`question_meta` |
 | `backend/main.py` | 注册 `kb.router` |
 | `backend/requirements.txt` | 加 `numpy` |
+| `backend/static/ai_interview.html` | **新建**：AI 模拟面试独立页面（出题 + 作答 + 追问） |
 | `backend/static/profile.html` | 知识库管理 UI |
-| `backend/static/mock_interview.html` | AI 出题模式 UI |
+| `backend/static/mock_interview.html` | 现有模拟面试页：作答处加追问消费（回填） |
 
 ---
 
@@ -273,3 +294,106 @@ catch-all `/{page}.html` 已能服务任意 `static/*.html`，无需额外页面
 | Embedding API 延迟 | 中 | ingest 每 ≤10 chunk 一次批量、出题一次 query embed，可接受；PDF/OCR 慢则把 ingest 切到 `create_task` |
 | SSE 多进程失效 | 中 | 仅 `start_simple.py` 单进程可靠（`interview.py` 既有遗留问题，本期不修） |
 | MySQL JSON 体积 | 低 | 1024 维 ≈ 10–15 KB / 向量，单用户数百条无压力 |
+
+---
+
+## 9. 追问功能（Follow-up Questions）— 增量设计
+
+### 9.1 现状（已核实）
+代码库中**不存在任何追问逻辑**。`home.html` / `mock_interview.html` / `profile.html` 等出现的「AI面试官逐题追问」均为**营销文案**，后端 `mock` 流程只是把预设题目按 `current_index` 逐条发出，**不会根据用户回答动态生成深挖题**。本节为新增能力。
+
+### 9.2 目标与适用范围
+由一道**基础题**出发，在用户作答后，AI 顺着回答**动态生成若干道追问题**（深挖含糊点 / 薄弱点 / 亮点），插入到本场面试中继续作答，最终一并计入评分报告。
+
+**适用范围（关键）：追问是通用能力，对两种模拟面试入口都生效：**
+1. 新增的「AI 模拟面试」（`/api/mock/create_ai`，题目由 KB+JD 生成）；
+2. 现有的「基于复盘记录的模拟面试」（`/api/mock/create`，题目从 `interview_records` 抽取）。
+
+两者都通过同一开关 `config.enable_followup` 与同一套 `/api/mock/answer` 追问逻辑驱动；区别仅在**追问检索的知识库上下文**：AI 入口本就有 KB，记录入口若用户也建了知识库则一并利用，没有则 `kb_context=''` 优雅降级（仅凭「基础题+回答」追问）。
+
+### 9.3 设计决策
+
+**(决策一) 动态追问 vs 预生成追问 —— 推荐「动态」。**
+- **动态（推荐）**：用户答完基础题后，用「基础题 + 用户真实回答 + 知识库上下文」调 LLM 生成追问。追问**对真实回答做出反应**，这才是追问的价值所在。
+- 预生成：出题时就为每道基础题静态生成几条追问。简单，但追问与真实回答无关，体验弱。仅作降级备选。
+
+**(决策二) 落在哪条作答链路 —— 一期落「文字作答」链路。**
+- 现有 `POST /api/mock/answer`（文字）是**逐题即时评分**（`evaluate_answer` 同步调豆包），天然适合「答完即生成追问」。
+- 现有 `POST /api/mock/finish_with_audios`（语音）是**结束时批量上传 + 批量评分**，答案直到最后才知道，**无法在过程中追问**。
+- 故：
+  - **一期**：在文字作答链路实现动态追问（改动小、复用即时评分）。
+  - **二期（可选）**：新增逐题语音作答端点（每题 ASR→评分→追问），让语音面试也具备追问；工作量更大，单列。
+
+**(决策三) 追问深度与数量控制（防无限追问）。**
+- 每道基础题最多追问 `max_followups`（默认 2）条。
+- 追问深度 `followup_depth`（默认 1）：即追问**不再**对追问继续追问（depth=1）。如需多层可调大。
+- AI 可判定「回答已充分」而返回 0 条追问（不强制凑数）。
+- 以上参数存 `mock_sessions.config`，由**两个创建端点**写入：`/api/mock/create_ai`（AI 入口，默认开）与 `/api/mock/create`（记录入口，新增同名可选参数，默认开）。
+
+### 9.4 数据模型（复用现有 JSON，不加列）
+- 继续复用 `mock_sessions.questions` / `optimized_answers` 两个**扁平有序数组**——`next_question` / `current_index` / `finish_with_audios` 全部按下标遍历，无需改其语义。
+- 追问生成后，**动态插入**到当前题之后：在 `questions` 和 `optimized_answers` 的 `current_index+1` 位置插入追问项，并 `UPDATE` 回该行。`next_question` 读 `questions[current_index]` 会自然把追问作为下一题发出。
+- 在 `config` 中新增**与 `questions` 平行的元数据** `question_meta: list`，每项 `{type: "base"|"followup", parent_index: int|None, focus: str}`，用于：① 前端区分「追问」标识；② 限制每道基础题的追问数与深度；③ 报告中分组展示。
+- **续答兼容**：追问已持久化进 session 行，现有 `GET /api/mock/resume` 按行返回进度，刷新后自然恢复，无需改动。
+
+### 9.5 后端实现
+
+**(a) 新增服务函数 `services/ai_interview_service.py`：**
+```python
+async def generate_followup_questions(
+    base_question: str,
+    user_answer: str,
+    kb_context: str,
+    level: str,
+    max_followups: int = 2,
+) -> list[dict]:
+    """顺着用户回答生成 0~max_followups 条追问。
+       每项 {question, reference_answer, focus}，reference_answer 同样带【参考回答】标记。
+       回答已充分时返回 []。"""
+```
+- 复用 `call_deepseek_v4_flash` + `extract_json_from_text` / `safe_json_loads`。
+- 追问专用 system prompt 要点：扮演面试官，针对**回答中含糊/缺量化/有亮点可深挖**之处提问；难度随 `level`；不重复基础题；`reference_answer` **必须**带 `【参考回答】` 标记（与 §4.5 同，保证报告复用）。
+- KB 上下文：可复用本场出题时的检索结果，或以 `base_question + user_answer` 为 query 再次 `get_kb_context`（更聚焦，推荐）。
+
+**(b) 扩展 `POST /api/mock/answer`（`routers/mock.py`）：**
+- 现逻辑：取当前题与参考答案 → `evaluate_answer` 评分 → `save_response` → `update_session_progress`。
+- 增量：评分保存后，读 `config`：若 `enable_followup` 且 当前题为 `base` 且 其已生成追问数 < `max_followups` 且 深度允许 →
+  1. `await generate_followup_questions(base_q, user_answer, kb_context, level, max_followups)`；
+  2. 将返回项插入 `questions` / `optimized_answers` 的 `current_index+1` 处，并向 `question_meta` 写入 `{type:"followup", parent_index:<base idx>}`；
+  3. `UPDATE mock_sessions`；
+  4. 响应体新增 `followups: [{question, focus}]` 与 `total_questions`（动态变化），前端据此刷新进度与题数。
+- **此逻辑对两种 session 通用**：因为它只读 session 的 `config.enable_followup` 与 `question_meta`，不关心题目来源。故 AI 入口与记录入口共用同一段代码，无需分叉。
+- 兼容：`enable_followup=false`（或 `config` 无该字段的历史 session）时，行为与现在完全一致。
+- `kb_context` 取法：以 `base_question + user_answer` 为 query 调 `get_kb_context(user_id, ...)`；用户无知识库时返回 `''`，追问仅凭题目+回答生成。
+- 性能：该请求本就同步调一次豆包评分，再加一次追问 LLM（~2–5s），可接受；如需更快可把追问放进 §2.4 的 `create_task` 异步推送，但会让「下一题」等待，故一期同步。
+
+**(c) 两个创建端点都要写入追问配置与初始化 `question_meta`：**
+- `services/mock_service.py` `create_mock_session(...)`（§4.7a 已要扩展）：**统一**在此初始化 `config.enable_followup/max_followups/followup_depth` 与 `question_meta`（按 `questions` 长度生成全 `base` 项），使**任何**经它创建的 session（AI 与记录入口都调它）天然带追问元数据。
+- `POST /api/mock/create_ai`（§4.6）：`CreateAIRequest` 增 `enable_followup: bool = True`、`max_followups: int = 2`、`followup_depth: int = 1`，透传给 `create_mock_session`。
+- `POST /api/mock/create`（现有记录入口）：请求模型/参数新增同名可选项（默认 `enable_followup=True`），透传给 `create_mock_session`——**这就是「把追问回填到原有模拟面试」的落点**，无需改动答题/报告链路。
+
+### 9.6 报告复用
+追问被插入 `questions` / `optimized_answers` 并正常作答 → 进入 `mock_responses` → 报告流程不变。`reference_answer` 带 `【参考回答】` 标记，`batch_evaluate_answers` / 单题评分均可原样解析。报告页可借 `question_meta` 把追问缩进展示在其基础题下。
+
+### 9.7 前端接入（新 `static/ai_interview.html` 与 现有 `static/mock_interview.html` 同步改）
+- 两个页面的逐题作答处都改：`POST /api/mock/answer` 返回的 `followups` / `total_questions` → 动态更新「第 X / N 题」与进度条。
+- 渲染当前题时读 `question_meta[current_index].type`，为追问加「↳ 追问」标识。
+- 其余 `start → next_question → answer → 报告` 流程不变。
+- 因追问逻辑在后端按 `config` 驱动，**前端两页改动一致**，可抽成共用 JS。
+
+### 9.8 验证（追加，覆盖两个入口）
+1. AI 入口出题：`create_ai {..., enable_followup:true, max_followups:2}`，确认 `config` 含追问参数、`question_meta` 初始全 `base`。
+2. 答基础题：`POST /api/mock/answer` 给一个**含糊**回答 → 响应 `followups` 非空、`total_questions` 增加；查 `mock_sessions.questions` 长度增加、`question_meta` 出现 `followup`。
+3. 续答下一题：`GET /api/mock/next_question` 返回的正是刚插入的追问。
+4. 充分回答：给一个**详尽**回答 → `followups` 可为 `[]`（不强凑）。
+5. 上限：同一基础题不超过 `max_followups`；追问不再触发新追问（depth=1）。
+6. 报告：完成后报告含追问题及其分数/参考答案，按基础题分组展示。
+7. **记录入口回填**：用现有 `POST /api/mock/create`（默认 `enable_followup=true`）建 session，重复步骤 2–3，确认**原有模拟面试**同样能在答完后追问（无 KB 时 `kb_context=''` 仍可追问）。
+
+### 9.9 风险（追加）
+| 风险 | 等级 | 应对 |
+|------|------|------|
+| 追问导致单次 `answer` 延迟变高 | 中 | 一期同步可接受；过慢则改异步 SSE 推送追问 |
+| 追问无限/过多，面试冗长 | 中 | `max_followups` + `followup_depth` 双重限制；AI 可返回 0 条 |
+| 语音链路无法过程中追问 | 中 | 一期仅文字链路；语音追问列二期（逐题 ASR 端点） |
+| 动态改 `total` 与前端进度不同步 | 低 | `answer` 响应回传最新 `total_questions`，前端以此为准 |
