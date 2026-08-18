@@ -12,6 +12,7 @@ from services.mock_service import (
 from services.interview_service import get_interview_record
 from services.quota_service import check_and_deduct_mock, check_and_deduct_mock_with_level, get_user_membership, refund_quota, create_pending_op, complete_pending_op, fail_pending_op
 from services.mock_report_service import create_mock_report, get_mock_report, get_user_mock_reports, batch_evaluate_answers, _clean_qa_pairs
+from services.kb_service import ingest_mock_report
 from services.llm_service import recognize_audio_file
 from services.tos_service import upload_to_oss, generate_presigned_url, generate_presigned_upload_url, build_object_key, init_multipart_upload, generate_part_upload_url, complete_multipart_upload
 from database import get_db
@@ -362,6 +363,14 @@ async def finish_mock_with_audios(
         max_score=max_score,
         audio_urls=audio_urls
     )
+
+    # 报告自动回灌知识库（异步执行，失败静默不影响主流程；幂等：同 report_id 不重复回灌）
+    try:
+        await loop.run_in_executor(None, partial(
+            ingest_mock_report, user["user_id"], report_id,
+            report_title, qa_pairs, None))
+    except Exception as e:
+        print(f"[KB] mock_report ingest failed: {e}")
 
     return {
         "success": True,

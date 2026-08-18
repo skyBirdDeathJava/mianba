@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>个人知识库 - 面吧</title>
+    <link rel="icon" href="/static/mianbar.png" type="image/png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f7fb;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e8ecf0;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 12px; }
+        .navbar-left img { height: 36px; }
+        .navbar-title { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+        .navbar a.back { color: #5b7cfa; text-decoration: none; font-size: 14px; }
+        .navbar a.back:hover { text-decoration: underline; }
+
+        .container { max-width: 860px; margin: 24px auto 48px; padding: 0 16px; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.06);
+            padding: 20px 24px;
+            margin-bottom: 16px;
+        }
+        .card h2 { font-size: 16px; color: #1a1a2e; margin-bottom: 16px; }
+
+        .upload-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .upload-row input[type=text] {
+            flex: 1 1 130px;
+            padding: 9px 12px;
+            border: 1px solid #d8dee9;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .upload-row input[type=text]:focus { border-color: #5b7cfa; }
+        .file-btn {
+            position: relative;
+            display: inline-block;
+            padding: 10px 16px;
+            background: #eef2ff;
+            color: #5b7cfa;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px dashed #5b7cfa;
+            white-space: nowrap;
+        }
+        .file-btn input[type=file] { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+        .file-name { font-size: 13px; color: #666; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            background: #5b7cfa;
+            color: #fff;
+        }
+        .btn:disabled { background: #b9c4f5; cursor: not-allowed; }
+        .btn-danger { background: #fff; color: #e74c3c; border: 1px solid #f0c4c0; padding: 6px 12px; font-size: 13px; }
+        .btn-danger:hover { background: #fdf0ef; }
+
+        .tip { font-size: 12px; color: #98a2b3; margin-top: 10px; }
+        .msg { margin-top: 12px; font-size: 14px; }
+        .msg.ok { color: #2e9e5b; }
+        .msg.err { color: #e74c3c; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #f0f2f7; }
+        th { color: #98a2b3; font-weight: 500; font-size: 13px; }
+        td { color: #333; }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .tag-ready { background: #e7f6ec; color: #2e9e5b; }
+        .tag-failed { background: #fdeceb; color: #e74c3c; }
+        .tag-processing { background: #e8f1fd; color: #3b82f6; }
+        .src { font-size: 12px; color: #98a2b3; }
+        .empty { text-align: center; color: #98a2b3; padding: 32px 0; }
+        .loading { text-align: center; color: #98a2b3; padding: 24px 0; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <img src="/static/mianbar.png" alt="面吧">
+            <span class="navbar-title">个人知识库</span>
+        </div>
+        <a class="back" href="/profile.html">← 返回个人中心</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>上传素材（简历 / 项目 / 面经）</h2>
+            <div class="upload-row">
+                <label class="file-btn">
+                    选择文件
+                    <input type="file" id="fileInput" accept=".txt,.docx,.pdf,.jpg,.jpeg,.png">
+                </label>
+                <span class="file-name" id="fileName">支持 .txt .docx .pdf .jpg .png</span>
+                <input type="text" id="titleInput" placeholder="标题（可选）">
+                <input type="text" id="companyInput" placeholder="公司（可选）">
+                <input type="text" id="positionInput" placeholder="岗位（可选，如 后端）">
+                <button class="btn" id="uploadBtn" onclick="doUpload()">上传</button>
+            </div>
+            <div class="tip">标注公司/岗位可让 AI 面试更精准地取用相关素材；不填则全库检索。</div>
+            <div class="msg" id="uploadMsg"></div>
+        </div>
+
+        <div class="card">
+            <h2>我的文档</h2>
+            <div id="listArea"><div class="loading">加载中…</div></div>
+        </div>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        const SOURCE_MAP = { upload: '用户上传', mock_report: '模拟报告', interview_record: '复盘报告' };
+        const STATUS_MAP = { ready: '就绪', failed: '失败', processing: '处理中' };
+
+        function esc(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function tagCls(status) {
+            if (status === 'ready') return 'tag-ready';
+            if (status === 'failed') return 'tag-failed';
+            return 'tag-processing';
+        }
+
+        async function loadList() {
+            const area = document.getElementById('listArea');
+            try {
+                const res = await fetchWithAuth('/api/kb/list');
+                if (!res.ok) throw new Error('加载失败');
+                const data = await res.json();
+                const docs = data.documents || [];
+                if (!docs.length) {
+                    area.innerHTML = '<div class="empty">暂无素材，先上传一份简历或项目说明吧</div>';
+                    return;
+                }
+                area.innerHTML = `
+                    <table>
+                        <thead><tr>
+                            <th>标题</th><th>来源</th><th>公司</th><th>岗位</th>
+                            <th>分块</th><th>状态</th><th>上传时间</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            ${docs.map(d => `
+                                <tr>
+                                    <td>${esc(d.title)}</td>
+                                    <td class="src">${esc(SOURCE_MAP[d.source_type] || d.source_type)}</td>
+                                    <td>${esc(d.company) || '-'}</td>
+                                    <td>${esc(d.position) || '-'}</td>
+                                    <td>${d.chunk_count || 0}</td>
+                                    <td><span class="tag ${tagCls(d.status)}">${esc(STATUS_MAP[d.status] || d.status)}</span></td>
+                                    <td class="src">${esc((d.created_at || '').replace('T', ' ').slice(0, 16))}</td>
+                                    <td><button class="btn-danger" onclick="doDelete('${esc(d.doc_id)}')">删除</button></td>
+                                </tr>`).join('')}
+                        </tbody>
+                    </table>`;
+            } catch (e) {
+                area.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
+            }
+        }
+
+        async function doUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const msg = document.getElementById('uploadMsg');
+            if (!fileInput.files.length) {
+                msg.className = 'msg err'; msg.textContent = '请先选择文件';
+                return;
+            }
+            const fd = new FormData();
+            fd.append('file', fileInput.files[0]);
+            if (document.getElementById('titleInput').value.trim()) fd.append('title', document.getElementById('titleInput').value.trim());
+            if (document.getElementById('companyInput').value.trim()) fd.append('company', document.getElementById('companyInput').value.trim());
+            if (document.getElementById('positionInput').value.trim()) fd.append('position', document.getElementById('positionInput').value.trim());
+
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            msg.className = 'msg'; msg.textContent = '上传入库中…';
+            try {
+                const res = await fetchWithAuth('/api/kb/upload', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || '上传失败');
+                msg.className = 'msg ok'; msg.textContent = '上传成功';
+                fileInput.value = '';
+                document.getElementById('fileName').textContent = '支持 .txt .docx .pdf .jpg .png';
+                document.getElementById('titleInput').value = '';
+                document.getElementById('companyInput').value = '';
+                document.getElementById('positionInput').value = '';
+                loadList();
+            } catch (e) {
+                msg.className = 'msg err'; msg.textContent = '上传失败：' + e.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function doDelete(docId) {
+            if (!confirm('确定删除该文档？其分块将一并删除。')) return;
+            try {
+                const res = await fetchWithAuth('/api/kb/' + encodeURIComponent(docId), { method: 'DELETE' });
+                if (!res.ok) throw new Error('删除失败');
+                loadList();
+            } catch (e) {
+                alert('删除失败：' + e.message);
+            }
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function() {
+            document.getElementById('fileName').textContent = this.files.length ? this.files[0].name : '支持 .txt .docx .pdf .jpg .png';
+        });
+
+        if (!hasToken()) {
+            window.location.href = '/home.html?expired=1';
+        } else {
+            loadList();
+        }
+    </script>
+</body>
+</html>

@@ -5,6 +5,7 @@ python-dotenv
 requests
 python-multipart
 pymysql
+psycopg2-binary
 python-jose
 aiofiles
 volcengine
@@ -19,3 +20,4 @@ cryptography
 qwen3-asr-toolkit
 onnxruntime
 mutagen
+numpy

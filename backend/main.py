@@ -3,7 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from database import init_db
-from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events, resume_analyzer
+from pg_database import init_pg_kb_database
+from routers import auth, user, interview, favorite, history, payment, sign, exchange, mock, feedback, quiz, tts, events, resume_analyzer, kb
 from services.ocr_service import init_visual_service
 import os
 import asyncio
@@ -26,8 +27,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 初始化数据库
+# 初始化 MySQL 数据库
 init_db()
+
+# 初始化 PostgreSQL 向量数据库（个人知识库 RAG）
+try:
+    init_pg_kb_database()
+except Exception as e:
+    print(f"[WARN] PostgreSQL KB database initialization failed: {e}")
+    print("[WARN] KB features will not be available. Please configure PG_* environment variables.")
 
 # 初始化商品和会员计划
 from services.product_service import init_products_and_plans
@@ -92,6 +100,7 @@ app.include_router(quiz.router)
 app.include_router(tts.router)
 app.include_router(events.router)
 app.include_router(resume_analyzer.router)
+app.include_router(kb.router)
 
 # 静态文件（前端 HTML）
 app.mount("/static", StaticFiles(directory="static"), name="static")

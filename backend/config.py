@@ -51,6 +51,12 @@ DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 QWEN_MODEL = "qwen-long"
 
+# Embedding（个人知识库 RAG；默认 DashScope text-embedding-v3，备选 Ark doubao-embedding）
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "dashscope")  # dashscope | ark
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-v3")
+EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "1024"))
+EMBEDDING_BATCH = 10  # DashScope 单次最多 10 条输入
+
 # DeepSeek-V3（通过火山方舟访问，复用 ARK_API_KEY）
 DEEPSEEK_MODEL = "deepseek-v3-2-251201"
 
@@ -88,3 +94,10 @@ ALIYUN_SMS_TEMPLATE_CODE = os.getenv("ALIYUN_SMS_TEMPLATE_CODE", "")
 TTS_ACCESS_KEY = os.getenv("VOLCENGINE_ACCESS_KEY")  # 与 ASR 相同
 TTS_RESOURCE_ID = os.getenv("TTS_RESOURCE_ID", "seed-tts-2.0")
 TTS_WS_URL = "wss://openspeech.bytedance.com/api/v3/tts/bidirection"
+
+# PostgreSQL 向量数据库配置（个人知识库 RAG）
+PG_HOST = os.getenv("PG_HOST", "localhost")
+PG_PORT = int(os.getenv("PG_PORT", "5432"))
+PG_USER = os.getenv("PG_USER", "postgres")
+PG_PASSWORD = os.getenv("PG_PASSWORD", "")
+PG_DATABASE = os.getenv("PG_DATABASE", "mianba_kb")

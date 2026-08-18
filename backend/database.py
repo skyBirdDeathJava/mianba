@@ -513,6 +513,52 @@ def init_db():
             INSERT IGNORE INTO site_config (config_key, config_value)
             VALUES ('buyer_count', '1050')
         """)
+
+        # 24. 个人知识库文档表（来源：用户上传 / 模拟报告 / 复盘报告）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS kb_documents (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                doc_id VARCHAR(255) NOT NULL UNIQUE,
+                user_id VARCHAR(255) NOT NULL,
+                source_type VARCHAR(50) NOT NULL,
+                source_ref VARCHAR(255),
+                title VARCHAR(255),
+                company VARCHAR(255),
+                position VARCHAR(255),
+                original_filename VARCHAR(255),
+                file_type VARCHAR(50),
+                tos_url TEXT,
+                text_length INT DEFAULT 0,
+                chunk_count INT DEFAULT 0,
+                status VARCHAR(50) DEFAULT 'processing',
+                error_message TEXT,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL,
+                INDEX idx_doc_id (doc_id),
+                INDEX idx_user_id (user_id),
+                INDEX idx_source_ref (source_ref),
+                INDEX idx_status (status)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        """)
+
+        # 25. 知识库分块表（含向量 JSON；to C 轻量暴力余弦检索）
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS kb_chunks (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                chunk_id VARCHAR(255) NOT NULL UNIQUE,
+                doc_id VARCHAR(255) NOT NULL,
+                user_id VARCHAR(255) NOT NULL,
+                chunk_index INT NOT NULL,
+                content TEXT NOT NULL,
+                embedding JSON,
+                embed_model VARCHAR(100),
+                meta_position VARCHAR(255),
+                created_at DATETIME NOT NULL,
+                INDEX idx_chunk_id (chunk_id),
+                INDEX idx_doc_id (doc_id),
+                INDEX idx_user_id (user_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        """)
         conn.commit()
 
         # 迁移：为现有表增加 deleted 列（逻辑删除）
